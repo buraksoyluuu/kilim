@@ -55,7 +55,10 @@ namespace Kilim.Game
             {
                 TagForUnderAgeOfConsent = underAge ? TagForUnderAgeOfConsent.True : TagForUnderAgeOfConsent.False,
             });
-            MobileAds.Initialize(_ => { LoadRewarded(); LoadInterstitial(); });
+            if (_inited) { EnsureUnits(); return; }
+            if (_initStarted) return;
+            _initStarted = true;
+            MobileAds.Initialize(_ => { _inited = true; LoadRewarded(); LoadInterstitial(); });
         }
 
         private AdRequest Request()
@@ -65,14 +68,58 @@ namespace Kilim.Game
             return r;
         }
 
-        private void LoadRewarded() => RewardedAd.Load(RewardedId, Request(), (ad, err) => { if (err == null) _rewarded = ad; });
-        private void LoadInterstitial() => InterstitialAd.Load(InterstitialId, Request(), (ad, err) => { if (err == null) _inter = ad; });
+        // Yükleme hatasında sessizce vazgeçme: artan aralıkla yeniden dene (5→60 sn); test modu değişirse birim yenilenir.
+        private bool _loadingR, _loadingI, _inited, _initStarted;
+        private int _failR, _failI;
+        private string _unitR, _unitI;
+        private static float Backoff(int n) => Mathf.Min(60f, 5f * (1 << Mathf.Min(n, 4)));
 
-        public bool RewardedReady => _rewarded != null && _rewarded.CanShowAd();
+        private void LoadRewarded()
+        {
+            if (!_inited || _loadingR) return;
+            _loadingR = true;
+            _unitR = RewardedId;
+            RewardedAd.Load(_unitR, Request(), (ad, err) =>
+            {
+                _loadingR = false;
+                if (err == null && ad != null) { _rewarded = ad; _failR = 0; return; }
+                Debug.LogWarning("[Ads] rewarded load failed: " + err?.GetMessage());
+                App.I?.Delay(Backoff(_failR++), LoadRewarded);
+            });
+        }
+
+        private void LoadInterstitial()
+        {
+            if (!_inited || _loadingI) return;
+            _loadingI = true;
+            _unitI = InterstitialId;
+            InterstitialAd.Load(_unitI, Request(), (ad, err) =>
+            {
+                _loadingI = false;
+                if (err == null && ad != null) { _inter = ad; _failI = 0; return; }
+                Debug.LogWarning("[Ads] interstitial load failed: " + err?.GetMessage());
+                App.I?.Delay(Backoff(_failI++), LoadInterstitial);
+            });
+        }
+
+        /// <summary>Uzaktan ayar (test modu) sonradan gelirse yanlış birimle yüklenen reklamı at, doğrusunu yükle.</summary>
+        private void EnsureUnits()
+        {
+            if (!_inited) return;
+            if (_unitR != null && _unitR != RewardedId && !_loadingR) { _rewarded?.Destroy(); _rewarded = null; LoadRewarded(); }
+            if (_unitI != null && _unitI != InterstitialId && !_loadingI) { _inter?.Destroy(); _inter = null; LoadInterstitial(); }
+            if (_rewarded == null) LoadRewarded();
+            if (_inter == null) LoadInterstitial();
+        }
+
+        public bool RewardedReady
+        {
+            get { EnsureUnits(); return _rewarded != null && _rewarded.CanShowAd(); }
+        }
 
         public void ShowRewarded(string placement, Action<bool> done)
         {
-            if (!RewardedReady) { done(false); LoadRewarded(); return; }
+            if (!RewardedReady) { done(false); return; }
             bool earned = false;
             var ad = _rewarded;
             _rewarded = null;
@@ -83,7 +130,8 @@ namespace Kilim.Game
 
         public void ShowInterstitial(string placement, Action<bool> done)
         {
-            if (_inter == null || !_inter.CanShowAd()) { done(false); LoadInterstitial(); return; }
+            EnsureUnits();
+            if (_inter == null || !_inter.CanShowAd()) { done(false); return; }
             var ad = _inter;
             _inter = null;
             ad.OnAdFullScreenContentClosed += () => { done(true); ad.Destroy(); LoadInterstitial(); };

@@ -924,7 +924,7 @@ namespace Kilim.Game
             hearts.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
             for (int i = 0; i < l.Config.Max; i++)
             {
-                var h = Ui.Icon(hearts, Art.Icon("heart"), 110, i < l.Count ? Theme.Primary : Theme.Neutral);
+                var h = Ui.Icon(hearts, Art.Icon("heart"), 110, i < l.Count ? Theme.Primary : Theme.Hex("D9C7A9"));
                 Ui.Size(h.gameObject, 110, 110, 0);
                 Fx.PopIn(h.transform, 0.35f, 0.08f * i);
             }
@@ -952,18 +952,34 @@ namespace Kilim.Game
                 var w = app.Meta.Wallet;
                 bool coinsOk = w.Coins >= l.Config.RefillCoins;
                 void Done() { app.Save(); app.Nav.Close(card); Audio.Play("unlock"); if (thenPlay != null) thenPlay(); else app.Nav.Toast("Canlar doldu!"); }
-                // 1) Reklam izle → +1 can (onaylı, kutlamalı)
-                if (app.Ads.RewardedReady)
+                // 1) Reklam izle → +1 can (onaylı, kutlamalı). Her zaman görünür: reklam yüklenene kadar "hazırlanıyor".
+                if (app.Meta.Ads.CanShowRewarded(app.Profile))
                 {
-                    var ad = Ui.Button(card, "Reklam izle · +1 can", () => app.ShowRewarded("lives", () =>
+                    Button ad = null;
+                    ad = Ui.Button(card, "Reklam izle · +1 can", () =>
                     {
-                        l.Add(1);
-                        app.Save();
-                        app.Nav.Close(card);
-                        Earned(app, thenPlay);
-                    }), Theme.Gold, Theme.Ink, 120, 40);
+                        if (!app.Ads.RewardedReady) { app.Nav.Toast("Reklam hazırlanıyor, birkaç saniye sonra tekrar dene."); return; }
+                        app.ShowRewarded("lives", () =>
+                        {
+                            l.Add(1);
+                            app.Save();
+                            app.Nav.Close(card);
+                            Earned(app, thenPlay);
+                        });
+                    }, Theme.Gold, Theme.Ink, 120, 40);
                     Fx.Shimmer(ad.targetGraphic, 2.2f, 0.55f);
+                    var adText = ad.GetComponentInChildren<Text>();
+                    void AdState()
+                    {
+                        if (ad == null) return;
+                        bool ready = app.Ads.RewardedReady;
+                        if (adText != null) adText.text = ready ? "Reklam izle · +1 can" : "Reklam hazırlanıyor…";
+                        ad.targetGraphic.color = ready ? Theme.Gold : Theme.WithAlpha(Theme.Gold, 0.55f);
+                        if (!ready) app.Delay(1f, AdState);
+                    }
+                    AdState();
                 }
+                else Ui.Label(card, "Bugünkü reklam hakların doldu.", 30, Theme.Muted);
                 // 2) 5 can paketi (mağaza fiyatı; TR'de ₺)
                 Ui.Button(card, $"{l.Config.Max} can · {app.Iap.LocalizedPrice(Skus.Lives)}", () => app.Buy(Skus.Lives, "lives", Done), Theme.Primary, Color.white, 120, 40);
                 // 3) Coinle doldur

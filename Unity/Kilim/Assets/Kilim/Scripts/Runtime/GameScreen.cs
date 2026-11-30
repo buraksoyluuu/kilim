@@ -620,8 +620,23 @@ namespace Kilim.Game
             if (_timerBg != null) Juice.Squash(_timerBg.transform, 0.2f, 0.4f);
         }
 
+        private float _stuck;
+
         public override void Tick()
         {
+            // Bekçi: bölüm bitti/süre doldu ama açık pencere yoksa (ör. kullanıcı kapattı) ekran kilitli kalmasın.
+            if ((_ending || _timeUpShown) && S.State != SessionState.Won && !App.Nav.HasModal && App.Nav.Current == this)
+            {
+                _stuck += Time.unscaledDeltaTime;
+                if (_stuck > 1.2f)
+                {
+                    _stuck = 0;
+                    if (_timeUpShown && !_ending) { _timeUpShown = false; OnTimeUp(); }
+                    else App.GoHome();
+                }
+                return;
+            }
+            _stuck = 0;
             if (!_timerOn || !_timerStarted || _timeUpShown || _ending || S.State != SessionState.Playing || App.Nav.HasModal) return;
             _timeLeft -= Time.unscaledDeltaTime;
             int whole = Mathf.CeilToInt(Mathf.Max(0, _timeLeft));
