@@ -215,13 +215,18 @@ namespace Kilim.Core
         {
             if (!CanDo(p, t) || !p.Wallet.TrySpendIlmek(CostOf(t))) return false;
             p.HomeTasksDone.Add(t.Id);
-            if (t.Styles != null) p.HomeStyles[t.Id] = style != null && t.Styles.Contains(style) ? style : t.Styles[0];
+            var v = Decor.Variants(t);
+            p.HomeStyles[t.Id] = style != null && v.Contains(style) ? style : v[0];
+            Decor.OnTaskDone(p, t);   // seçilen varyant ilmekle sahiplenilir
             return true;
         }
 
+        /// <summary>Yalnızca sahip olunan varyanta geçer (ücretsiz). Satın alma: Decor.SelectOrBuy.</summary>
         public static bool ChangeStyle(PlayerProfile p, HomeTask t, string style)
         {
-            if (!p.HomeTasksDone.Contains(t.Id) || t.Styles == null || !t.Styles.Contains(style)) return false;
+            var v = Decor.Variants(t);
+            int i = Array.IndexOf(v, style);
+            if (!p.HomeTasksDone.Contains(t.Id) || i < 0 || !Decor.Owns(p, t, i)) return false;
             p.HomeStyles[t.Id] = style;
             return true;
         }

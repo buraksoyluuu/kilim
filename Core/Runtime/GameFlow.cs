@@ -70,6 +70,7 @@ namespace Kilim.Core
             Profile = profile;
             Config = config;
             Clock = clock;
+            Decor.Migrate(profile);   // eski kayıt: seçili dekor stilleri sahiplenilir (ilerleme kaybolmaz)
             Lives = new Lives(profile, clock, config.Lives);
             Ads = new AdPolicy(config, clock);
             Starter = new StarterOffer(config, clock);

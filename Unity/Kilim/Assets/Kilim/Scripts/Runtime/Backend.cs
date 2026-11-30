@@ -21,6 +21,7 @@ namespace Kilim.Game
         private DateTime _tokenExpiry;
         private float _nextCloudSave;
 
+        public string BaseUrl => _base;
         public bool Configured => !string.IsNullOrEmpty(_base) && !string.IsNullOrEmpty(_apiKey);
         public bool Online { get; private set; }
         public string Platform => Application.platform == RuntimePlatform.IPhonePlayer ? "ios" : "android";

@@ -64,6 +64,13 @@ namespace Kilim.Game
 
             // Ev görseli (dokununca Ev ekranı)
             var house = Home.CurrentHouse(p);
+            // Sıradaki evin oda görsellerini önceden indir (ev yarılanınca); mevcut ev eksikse onu indir
+            if (!RoomAssets.HouseReady(house)) RoomAssets.EnsureHouse(app, house, null);
+            else if (Home.Progress(p, house) >= 0.5f)
+            {
+                int hi = Home.Houses.IndexOf(house);
+                if (hi + 1 < Home.Houses.Count) RoomAssets.EnsureHouse(app, Home.Houses[hi + 1], null);
+            }
             var next = Home.NextTask(p);
             HouseView.Card(v, app, house, () => app.Nav.Show(new DecorScreen()), flex: true);
 
@@ -347,9 +354,26 @@ namespace Kilim.Game
             var next = Home.NextTask(p);
             if (_area < 0) _area = next != null && next.House == _house.Id ? Array.IndexOf(_house.Areas, next.Area) : 0;
 
+            // Uzak oda görselleri: eksikse arka planda indir, bitince ekranı yenile (bu arada 2D çizim gösterilir)
+            if (!RoomAssets.HouseReady(_house))
+            {
+                var hh = _house; int ar = _area;
+                app.Nav.Toast("Oda görselleri hazırlanıyor…", 2f);
+                RoomAssets.EnsureHouse(app, hh, ok =>
+                {
+                    if (ok && app.Nav.Current is DecorScreen ds && ds._house == hh) app.Nav.Show(new DecorScreen(hh, ar));
+                });
+            }
+
             var v = Ui.VStack(root, 0, 0).Stretch();
             var header = Ui.Header(v, _house.Name, app.GoHome);
+            if (app.Config.AlbumOn)
+            {
+                var (ao, at) = Decor.Album(p, _house);
+                Ui.Button(header, Loc.T($"Albüm {ao}/{at}"), () => app.Nav.Show(new AlbumScreen(_house)), Theme.Panel, Theme.Ink, 80, 26, 230);
+            }
             Ui.IlmekPill(header, app);
+            app.Analytics.Track("decor_viewed", ("room", _house.Areas[Mathf.Clamp(_area < 0 ? 0 : _area, 0, _house.Areas.Length - 1)]), ("house", _house.Id));
 
             var body = Ui.VStack(v, 12, 18);
             Ui.Size(body.gameObject, -1, -1, -1, 1);
@@ -495,29 +519,49 @@ namespace Kilim.Game
                 Ui.Size(c.gameObject, 56, 70, 0);
             }
 
-            if (fDone && focus.Styles != null)
+            if (fDone)
             {
-                // canlı stil önizlemesi: dokununca eşya anında değişir
-                var styles = Ui.HStack(_card, 8, 0, TextAnchor.MiddleCenter, 84);
-                var group = new System.Collections.Generic.List<(int idx, Button btn)>();
-                for (int i = 0; i < focus.Styles.Length; i++)
+                // Dekor varyantları: sahip olunana geçiş ücretsiz, diğerleri coinle (önce önizleme, sonra onay)
+                var variants = Decor.Variants(focus);
+                var styles = Ui.HStack(_card, 8, 0, TextAnchor.MiddleCenter, 96);
+                int selIdx = Decor.SelectedIndex(p, focus);
+                for (int i = 0; i < variants.Length; i++)
                 {
                     int si = i;
-                    string style = focus.Styles[i];
-                    bool sel = p.HomeStyles.TryGetValue(focus.Id, out var cur) && cur == style;
+                    bool own = Decor.Owns(p, focus, i);
+                    bool sel = own && i == selIdx;
+                    int price = Decor.Price(app.Config, focus, i);
+                    string label = own ? (sel ? $"✓ {variants[i]}" : variants[i]) : (app.Config.DecorOn ? $"{variants[i]}\n● {Fmt.N(price)}" : $"{variants[i]} 🔒");
                     Button btn = null;
-                    btn = Ui.Button(styles, style, () =>
+                    btn = Ui.Button(styles, label, () =>
                     {
-                        if (p.HomeStyles.TryGetValue(focus.Id, out var now) && now == style) { Fx.Pop(btn.transform, 1.06f, 0.2f); return; }
-                        Home.ChangeStyle(p, focus, style);
-                        app.Save();
-                        foreach (var (gi, gb) in group) Fx.Tint(gb.targetGraphic, gb.targetGraphic.color, gi == si ? Theme.Gold : Theme.Neutral, 0.18f);
-                        Juice.Squash(btn.transform, 0.18f, 0.4f);
-                        _room?.PreviewStyle(focus, si);
-                        Audio.Play("match", 0.7f);
-                        Haptic.Light();
-                    }, sel ? Theme.Gold : Theme.Neutral, Theme.Ink, 84, 30);
-                    group.Add((si, btn));
+                        if (Decor.Owns(p, focus, si))
+                        {
+                            if (Decor.SelectedIndex(p, focus) == si) { Fx.Pop(btn.transform, 1.06f, 0.2f); return; }
+                            Decor.SelectOrBuy(p, app.Config, focus, si, out _);
+                            app.Save();
+                            _room?.PreviewStyle(focus, si);
+                            Audio.Play("match", 0.7f);
+                            Haptic.Light();
+                            BuildCard();
+                            return;
+                        }
+                        if (!app.Config.DecorOn) { app.Nav.Toast("Bu varyant şu an satışta değil."); return; }
+                        _room?.PreviewStyle(focus, si);   // önce gör
+                        app.Nav.Confirm(Loc.T($"{focus.Title} · {variants[si]}"), Loc.T($"Bu varyantı ● {Fmt.N(price)} coinle al? Sonra istediğin zaman ücretsiz değiştirirsin."),
+                            Loc.T($"Al · ● {Fmt.N(price)}"), () =>
+                            {
+                                var r = Decor.SelectOrBuy(p, app.Config, focus, si, out var cost);
+                                if (r == Decor.BuyResult.NotEnoughCoins) { _room?.PreviewStyle(focus, Decor.SelectedIndex(p, focus)); CoinPacks.Show(app, price - p.Wallet.Coins, () => BuildCard()); return; }
+                                if (r != Decor.BuyResult.Bought) return;
+                                app.Analytics.Track("decor_purchased", ("room", focus.Area), ("slot", focus.Id), ("variant", si), ("cost", cost));
+                                app.Save();
+                                Audio.Play("unlock");
+                                Fx.Confetti(app.Nav.Overlay, Vector2.zero, 30, 0.8f);
+                                CheckAlbum();
+                                BuildCard();
+                            }, "Vazgeç", () => _room?.PreviewStyle(focus, Decor.SelectedIndex(p, focus)));
+                    }, sel ? Theme.Gold : own ? Theme.Panel : Theme.Neutral, Theme.Ink, 92, 26);
                 }
             }
             else if (!fDone && focus == next)
@@ -536,6 +580,19 @@ namespace Kilim.Game
             }
             else if (!fDone) Ui.Label(_card, "Sırada bekliyor", 30, Theme.Muted, TextAnchor.MiddleCenter, false, 60);
             else Ui.Label(_card, $"Nine: \"{focus.NineNote}\"", 30, Theme.Muted, TextAnchor.MiddleCenter, false, 70);
+        }
+
+        private void CheckAlbum()
+        {
+            var app = App;
+            var (o, tot) = Decor.Album(app.Profile, _house);
+            app.Analytics.Track("album_progress", ("house", _house.Id), ("owned", o), ("total", tot));
+            if (!app.Config.AlbumOn) return;
+            int c = Decor.AlbumReward(app.Profile, app.Config, _house);
+            if (c <= 0) return;
+            app.Save();
+            app.Nav.Confirm(Loc.T($"{_house.Name} albümü tamam!"), Loc.T($"Nine'nin Albümü rozeti ve ● {c} coin senin."), "Harika", null, null, null);
+            Fx.Confetti(app.Nav.Overlay, Vector2.zero, 80, 1.2f);
         }
 
         private void Intro(House h)
@@ -581,7 +638,11 @@ namespace Kilim.Game
                     Fx.Confetti(app.Nav.Overlay, new Vector2(0, 300), 50, 1f);
                     int mins = app.Config.AreaUnlimitedLivesMinutes;
                     if (mins > 0) { app.Meta.Lives.GrantUnlimited(System.TimeSpan.FromMinutes(mins)); app.Save(); }
-                    RoomCompare.Show(app, _house, _area, p, () => app.Nav.Confirm($"{_house.Areas[_area]} tamamlandı!", (mins > 0 ? Loc.T($"Hediye: {mins} dakika sınırsız can ∞") + "\n" : "") + $"Nine: \"{t.NineNote}\"", "Sıradaki alan", () => app.Nav.Show(new DecorScreen(_house, Mathf.Min(_area + 1, 4))), null, null));
+                    var (rc, rb) = Decor.RoomReward(p, app.Config, _house, _area);
+                    app.Analytics.Track("room_completed", ("room", _house.Areas[_area]), ("house", _house.Id), ("coins", rc));
+                    app.Save();
+                    string reward = rc > 0 ? Loc.T($"Ödül: ● {rc} coin") + (rb.HasValue ? " + " + GameScreen.BoosterName(rb.Value) : "") + "\n" : "";
+                    RoomCompare.Show(app, _house, _area, p, () => app.Nav.Confirm($"{_house.Areas[_area]} tamamlandı!", reward + (mins > 0 ? Loc.T($"Hediye: {mins} dakika sınırsız can ∞") + "\n" : "") + $"Nine: \"{t.NineNote}\"", "Sıradaki alan", () => app.Nav.Show(new DecorScreen(_house, Mathf.Min(_area + 1, 4))), null, null));
                 }
                 else
                 {
@@ -1172,5 +1233,58 @@ namespace Kilim.Game
             Ui.Label(card, Loc.T($"Şu an {app.Meta.Lives.Count} canın var."), 36, Theme.Muted);
             Ui.Button(card, thenPlay != null ? "Oyna" : "Tamam", () => { app.Nav.Close(card); thenPlay?.Invoke(); });
         }
+    }
+
+    /// <summary>Nine'nin Albümü: evdeki tüm dekor varyantları; sahip olunmayanlar silüet. Tamamlanınca rozet.</summary>
+    public sealed class AlbumScreen : UiScreen
+    {
+        private readonly House _house;
+        public AlbumScreen(House h) { _house = h; }
+
+        public override void Build(RectTransform root)
+        {
+            var app = App;
+            var p = app.Profile;
+            var v = Ui.VStack(root, 0, 0).Stretch();
+            Ui.Header(v, "Nine'nin Albümü", () => app.Nav.Show(new DecorScreen(_house)));
+            var (o, t) = Decor.Album(p, _house);
+            bool badge = p.AlbumRewarded.Contains(_house.Id);
+            Ui.Label(v, Loc.T($"{_house.Name} · {o}/{t}") + (badge ? "  🏅" : ""), 40, Theme.Primary, TextAnchor.MiddleCenter, true, 70);
+            var content = Ui.Scroll(v, 12, 24);
+            for (int a = 0; a < _house.Areas.Length; a++)
+            {
+                Ui.Label(content, _house.Areas[a], 36, Theme.Ink, TextAnchor.MiddleLeft, true, 60);
+                foreach (var task in _house.Tasks.Skip(a * 4).Take(4))
+                {
+                    var row = Ui.HStack(content, 10, 0, TextAnchor.MiddleLeft, 150);
+                    row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+                    var name = Ui.Label(row, task.Title, 26, Theme.Muted, TextAnchor.MiddleLeft, false, 150);
+                    Ui.Size(name.gameObject, 260, 150, 0);
+                    var vars = Decor.Variants(task);
+                    for (int i = 0; i < 3; i++)
+                    {
+                        bool own = Decor.Owns(p, task, i);
+                        var cell = Ui.Box(row, "Var", own ? Theme.Cream : Theme.Hex("E6DAC4"), 200, 150);
+                        Ui.Size(cell.gameObject, 200, 150, 0);
+                        Ui.Round(cell, 1.1f);
+                        var tex = RoomView.VariantTexture(_house, a, task, i, out var tint);
+                        if (tex != null)
+                        {
+                            var img = Ui.Rect(cell.transform, "Img").Stretch(10, 30, 10, 6).gameObject.AddComponent<RawImage>();
+                            img.texture = tex;
+                            img.raycastTarget = false;
+                            var fit = img.gameObject.AddComponent<AspectRatioFitter>();
+                            fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+                            fit.aspectRatio = tex.width > 0 ? (float)tex.width / Mathf.Max(1, tex.height) : 1f;
+                            img.color = own ? tint : new Color(0.15f, 0.1f, 0.08f, 0.45f);   // kayıp varyant: silüet
+                        }
+                        var lab = Ui.Label(cell.transform, own ? vars[i] : "?", 22, own ? Theme.Ink : Theme.Muted, TextAnchor.LowerCenter, true, 26);
+                        ((RectTransform)lab.transform).Stretch(4, 4, 4, 2);
+                    }
+                }
+            }
+        }
+
+        public override bool OnBack() { App.Nav.Show(new DecorScreen(_house)); return true; }
     }
 }

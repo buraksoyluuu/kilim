@@ -147,3 +147,36 @@ Olaylar: `pack_downloaded {version, first, count}`, `pack_failed {version, reaso
 5. Sunucudaki paket dosyası değiştirilirse (hash uyuşmaz) istemci indirmeyi reddeder, `pack_failed reason=hash`.
 
 Birim testler: PACK-01 (100 sonsuz bölüm üretilir, çözülür, dalga, deterministik), PACK-02 (hash doğrulama, bozuk/eksik paket reddi, manifest okuma).
+
+## 10. PR4 · Meta derinliği (ev dekorasyonu)
+
+- Her oda 4 dekor noktası (görev) × **3 varyant** (stil çizimi olan görevlerde çizim; olmayanlarda Klasik / Doğal / Renkli tonları).
+- Görevi yaparken seçilen varyant **ilmekle** gelir; diğer ikisi **coinle** (fiyat = `decor_coin_base` + `decor_coin_step` × oda sırası; 3. varyant bir adım pahalı). Sahip olunan varyantlar arasında geçiş ücretsiz. Paralı (IAP) varyant yok; coin paketleri üzerinden bağlanır.
+- Oda bitince: açılış animasyonu + önce/sonra + **coin + sandık** (rastgele güçlendirici, bir kez).
+- **Nine'nin Albümü** (Ev ekranı › Albüm): evdeki tüm varyantlar; kayıp olanlar silüet. Tamamlanınca rozet 🏅 + `album_reward_coins`.
+- Sahnede eşyalara dokununca zıplama + ışıltı; eşyalar derinliğe göre hafif süzülür (paralaks).
+- **Kayıt taşıma (v0 → v1):** açılışta yapılmış her görevin seçili stili sahiplenilir; diğer stiller coinli olur (30.11 kararı). Sahiplikler bulut birleştirmede korunur (birleşim).
+
+| Anahtar | Varsayılan | Açıklama |
+|---|---|---|
+| `decor_on` | 1 | Coinle varyant satın alma |
+| `decor_coin_base` / `decor_coin_step` | 250 / 50 | Varyant fiyatı |
+| `room_complete_coins` / `room_chest_on` | 150 / 1 | Oda ödülü |
+| `album_on` / `album_reward_coins` | 1 / 1000 | Albüm ve ödülü |
+
+Olaylar: `decor_viewed {room, house}`, `decor_purchased {room, slot, variant, cost}`, `room_completed {room, house, coins}`, `album_progress {house, owned, total}`.
+
+### Test adımları
+1. Eski kayıtla aç: yapılmış odalar ve seçili stiller aynen durur; diğer stiller "● fiyat" gösterir.
+2. Yapılmış bir eşyada coinli varyanta dokun: önce sahnede önizleme, sonra onay; coin yetmezse paketler; aldıktan sonra geçiş ücretsiz.
+3. Bir odayı bitir: önce/sonra ekranı ve "Ödül: ● 150 coin + güçlendirici".
+4. Albüm: sahip olunmayanlar silüet; tüm varyantlar alınınca rozet + 1000 coin (bir kez).
+5. `decor_on=0` → yalnızca sahip olunan varyantlar seçilir.
+
+Birim testler: DECOR-01 (ilmekle ilk varyant, coinle diğerleri, ücretsiz geçiş, fiyat artışı, oda ödülü tek sefer, bayrak), DECOR-02 (kayıt taşıma, ToJson/FromJson, bulut birleştirme).
+
+### Oda görselleri sunucudan (kurulum boyutu)
+- İlk ev (Nine'nin Evi) uygulamada; diğer 3 evin 15 odası (~9,8 MB) `Backend/worker/public/rooms/<anahtar>/` altında (`Tools/split_rooms.py`, her odada `index.json` = dosya → sha256).
+- Ev ekranı açılınca eksik odalar indirilir, sha256 doğrulanır, cihazda saklanır; ev yarılanınca sıradaki ev önceden indirilir. İnmezse 2D çizim gösterilir, oyun durmaz.
+- Olaylar: `room_assets_downloaded {room}`, `room_assets_failed {room, reason}`.
+- Test: uçak modunda 2. eve geç → 2D çizim; internet açılınca "Oda görselleri hazırlanıyor…" ve ekran 2.5D'ye döner.

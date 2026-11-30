@@ -35,20 +35,24 @@ namespace Kilim.Game
         internal static Texture2D Tex(string path)
         {
             if (TexCache.TryGetValue(path, out var t) && t != null) return t;
-            t = Resources.Load<Texture2D>(path);
+            t = Resources.Load<Texture2D>(path) ?? RoomAssets.LoadCached(path);
             TexCache[path] = t;
             return t;
         }
 
-        public static bool HasArt(House h, int area) =>
-            Resources.Load<TextAsset>($"rooms/{h.AreaArt[Mathf.Clamp(area, 0, h.AreaArt.Length - 1)]}/meta") != null;
+        public static bool HasArt(House h, int area)
+        {
+            var key = h.AreaArt[Mathf.Clamp(area, 0, h.AreaArt.Length - 1)];
+            return Resources.Load<TextAsset>($"rooms/{key}/meta") != null || RoomAssets.IsCached(key);
+        }
 
         public static Dictionary<string, ObjMeta> LoadMeta(string key)
         {
             var res = new Dictionary<string, ObjMeta>();
             var ta = Resources.Load<TextAsset>($"rooms/{key}/meta");
-            if (ta == null) return res;
-            if (!(MiniJson.Parse(ta.text) is Dictionary<string, object> root) || !(root.TryGetValue("objects", out var o) && o is Dictionary<string, object> objs)) return res;
+            var text = ta != null ? ta.text : RoomAssets.CachedMeta(key);
+            if (text == null) return res;
+            if (!(MiniJson.Parse(text) is Dictionary<string, object> root) || !(root.TryGetValue("objects", out var o) && o is Dictionary<string, object> objs)) return res;
             foreach (var kv in objs)
             {
                 if (!(kv.Value is Dictionary<string, object> d)) continue;
@@ -105,7 +109,15 @@ namespace Kilim.Game
                 v._objs[t.Id] = img;
                 bool isDone = preview || p.HomeTasksDone.Contains(t.Id);
                 img.texture = Tex(v.ObjPath(t, v.StyleIndex(t)));
-                if (isDone) { img.color = Color.white; v.AddGlow(t); }
+                if (isDone)
+                {
+                    img.color = v.TintFor(t, v.StyleIndex(t));
+                    v.AddGlow(t);
+                    if (interactive) v.MakeTappable(t, img);
+                    // hafif paralaks: derin (önde) eşyalar biraz daha fazla süzülür
+                    var drift = img.gameObject.AddComponent<ParallaxDrift>();
+                    drift.Amount = 3f + 4f * Mathf.Clamp01(m.Depth);
+                }
                 else if (interactive && t == next) v.Ghost(img);
                 else img.gameObject.SetActive(false);
             }
@@ -135,11 +147,42 @@ namespace Kilim.Game
             return m != null && m.Styles > 1 ? $"rooms/{_key}/{t.Id}_{Mathf.Clamp(style, 0, m.Styles - 1)}" : $"rooms/{_key}/{t.Id}";
         }
 
-        private int StyleIndex(HomeTask t)
+        private int StyleIndex(HomeTask t) => _p == null ? 0 : Decor.SelectedIndex(_p, t);
+
+        /// <summary>Varyant görseli yoksa (tek çizim) varyantlar renk tonuyla ayrışır: Klasik / Doğal / Renkli.</summary>
+        private static readonly Color[] Tints = { Color.white, new Color(0.96f, 0.86f, 0.70f), new Color(1f, 0.76f, 0.80f) };
+
+        private Color TintFor(HomeTask t, int idx)
         {
-            if (t.Styles == null) return 0;
-            if (_p != null && _p.HomeStyles.TryGetValue(t.Id, out var s)) { int i = Array.IndexOf(t.Styles, s); return i < 0 ? 0 : i; }
-            return 0;
+            bool art = _meta.TryGetValue(t.Id, out var m) && m.Styles > 1;
+            return art ? Color.white : Tints[Mathf.Clamp(idx, 0, Tints.Length - 1)];
+        }
+
+        /// <summary>Albüm için: görev varyantının dokusu ve tonu (oda görseli yoksa null).</summary>
+        public static Texture2D VariantTexture(House h, int area, HomeTask t, int idx, out Color tint)
+        {
+            tint = Color.white;
+            string key = h.AreaArt[Mathf.Clamp(area, 0, h.AreaArt.Length - 1)];
+            var meta = LoadMeta(key);
+            if (!meta.TryGetValue(t.Id, out var m)) return null;
+            if (m.Styles > 1) return Tex($"rooms/{key}/{t.Id}_{Mathf.Clamp(idx, 0, m.Styles - 1)}");
+            tint = Tints[Mathf.Clamp(idx, 0, Tints.Length - 1)];
+            return Tex($"rooms/{key}/{t.Id}");
+        }
+
+        /// <summary>Eşyaya dokununca küçük canlanma (zıplama + ışıltı + ses).</summary>
+        private void MakeTappable(HomeTask t, RawImage img)
+        {
+            img.raycastTarget = true;
+            var b = img.gameObject.GetComponent<Button>() ?? img.gameObject.AddComponent<Button>();
+            b.onClick.RemoveAllListeners();
+            b.onClick.AddListener(() =>
+            {
+                Juice.Squash(img.rectTransform, 0.16f, 0.45f);
+                Particles.Emit(Burst.Sparkle, img.rectTransform, Vector2.zero, 8, Theme.Gold, 0.9f);
+                Audio.Play("click", 0.6f);
+                _onTap?.Invoke(t);
+            });
         }
 
         private void Ghost(RawImage img)
@@ -185,7 +228,8 @@ namespace Kilim.Game
             Fx.Kill(img);
             img.gameObject.SetActive(true);
             img.texture = Tex(ObjPath(t, StyleIndex(t)));
-            img.color = Color.white;
+            img.color = TintFor(t, StyleIndex(t));
+            MakeTappable(t, img);
             var rt = img.rectTransform;
             string anim = _meta.TryGetValue(t.Id, out var m) ? m.Anim : "pop";
             switch (anim)
@@ -256,6 +300,7 @@ namespace Kilim.Game
         {
             if (!_objs.TryGetValue(t.Id, out var img)) return;
             img.texture = Tex(ObjPath(t, index));
+            img.color = TintFor(t, index);
             Juice.Squash(img.rectTransform, 0.14f, 0.4f);
             Particles.Emit(Burst.Sparkle, img.rectTransform, Vector2.zero, 10, Theme.Gold, 1.1f);
         }
@@ -355,6 +400,115 @@ namespace Kilim.Game
                 _pos = Mathf.Clamp01((lp.x - _box.rect.xMin) / Mathf.Max(1, _box.rect.width));
                 Apply();
             }
+        }
+    }
+
+    /// <summary>Hafif paralaks: eşya kendi derinliğine göre yavaşça süzülür (sahne 2.5D hissi).</summary>
+    public sealed class ParallaxDrift : MonoBehaviour
+    {
+        public float Amount = 4f;
+        private RectTransform _rt;
+        private Vector2 _min, _max;
+        private float _phase;
+
+        private void Start()
+        {
+            _rt = (RectTransform)transform;
+            _min = _rt.offsetMin; _max = _rt.offsetMax;
+            _phase = UnityEngine.Random.value * 6.28f;
+        }
+
+        private void Update()
+        {
+            if (_rt == null) return;
+            float t = Time.unscaledTime * 0.45f + _phase;
+            var o = new Vector2(Mathf.Sin(t) * Amount, Mathf.Cos(t * 0.8f) * Amount * 0.5f);
+            _rt.offsetMin = _min + o;
+            _rt.offsetMax = _max + o;
+        }
+    }
+
+    /// <summary>
+    /// Uzak oda görselleri (kurulum boyutu küçük kalsın): ilk ev uygulamada; diğer evler sunucudan (Worker statik
+    /// /rooms/&lt;anahtar&gt;/index.json + dosyalar) indirilir, sha256 ile doğrulanır, cihazda saklanır. İnmezse 2D çizimle devam.
+    /// </summary>
+    public static class RoomAssets
+    {
+        private static string Dir(string key) => System.IO.Path.Combine(Application.persistentDataPath, "rooms", key);
+        private static readonly HashSet<string> Busy = new HashSet<string>();
+
+        public static bool IsCached(string key) => System.IO.File.Exists(System.IO.Path.Combine(Dir(key), ".ok"));
+
+        public static string CachedMeta(string key)
+        {
+            var f = System.IO.Path.Combine(Dir(key), "meta.json");
+            return IsCached(key) && System.IO.File.Exists(f) ? System.IO.File.ReadAllText(f) : null;
+        }
+
+        /// <summary>"rooms/&lt;anahtar&gt;/&lt;ad&gt;" → önbellekteki .png/.jpg dokusu (yoksa null).</summary>
+        public static Texture2D LoadCached(string path)
+        {
+            var parts = path.Split('/');
+            if (parts.Length != 3 || parts[0] != "rooms" || !IsCached(parts[1])) return null;
+            foreach (var ext in new[] { ".png", ".jpg" })
+            {
+                var f = System.IO.Path.Combine(Dir(parts[1]), parts[2] + ext);
+                if (!System.IO.File.Exists(f)) continue;
+                var tex = new Texture2D(2, 2);
+                if (tex.LoadImage(System.IO.File.ReadAllBytes(f))) return tex;
+            }
+            return null;
+        }
+
+        public static bool HouseReady(House h) => Enumerable.Range(0, h.AreaArt.Length).All(a => RoomView.HasArt(h, a));
+
+        /// <summary>Evin eksik odalarını indirir; bitince done(true/false). Aynı oda için ikinci istek beklemez.</summary>
+        public static void EnsureHouse(App app, House h, Action<bool> done)
+        {
+            var missing = h.AreaArt.Where(k => Resources.Load<TextAsset>($"rooms/{k}/meta") == null && !IsCached(k) && !Busy.Contains(k)).ToList();
+            if (missing.Count == 0 || app.Backend == null || string.IsNullOrEmpty(app.Backend.BaseUrl)) { done?.Invoke(HouseReady(h)); return; }
+            app.StartCoroutine(Download(app, missing, done));
+        }
+
+        private static System.Collections.IEnumerator Download(App app, List<string> keys, Action<bool> done)
+        {
+            bool ok = true;
+            foreach (var key in keys)
+            {
+                Busy.Add(key);
+                string baseUrl = app.Backend.BaseUrl + "/rooms/" + key + "/";
+                Dictionary<string, object> files = null;
+                using (var req = UnityEngine.Networking.UnityWebRequest.Get(baseUrl + "index.json"))
+                {
+                    req.timeout = 15;
+                    yield return req.SendWebRequest();
+                    if (req.result == UnityEngine.Networking.UnityWebRequest.Result.Success
+                        && MiniJson.Parse(req.downloadHandler.text) is Dictionary<string, object> idx)
+                        files = Data.Dict(idx, "files");
+                }
+                if (files == null) { ok = false; Busy.Remove(key); app.Analytics.Track("room_assets_failed", ("room", key), ("reason", "index")); continue; }
+                var dir = Dir(key);
+                System.IO.Directory.CreateDirectory(dir);
+                bool roomOk = true;
+                foreach (var kv in files)
+                {
+                    var target = System.IO.Path.Combine(dir, kv.Key);
+                    string sha = Data.Str(kv.Value as Dictionary<string, object>, "sha256", "");
+                    if (System.IO.File.Exists(target) && LevelPacks.Sha256Hex(System.IO.File.ReadAllBytes(target)) == sha) continue;
+                    using (var req = UnityEngine.Networking.UnityWebRequest.Get(baseUrl + kv.Key))
+                    {
+                        req.timeout = 30;
+                        yield return req.SendWebRequest();
+                        var data = req.result == UnityEngine.Networking.UnityWebRequest.Result.Success ? req.downloadHandler.data : null;
+                        if (data == null || LevelPacks.Sha256Hex(data) != sha) { roomOk = false; break; }
+                        System.IO.File.WriteAllBytes(target, data);
+                    }
+                }
+                if (roomOk) { System.IO.File.WriteAllText(System.IO.Path.Combine(dir, ".ok"), "1"); app.Analytics.Track("room_assets_downloaded", ("room", key)); }
+                else { ok = false; app.Analytics.Track("room_assets_failed", ("room", key), ("reason", "file")); }
+                Busy.Remove(key);
+            }
+            done?.Invoke(ok);
         }
     }
 }
