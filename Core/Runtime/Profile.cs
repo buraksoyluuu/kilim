@@ -68,6 +68,11 @@ namespace Kilim.Core
         public readonly Dictionary<string, int> RewardedByPlacement = new Dictionary<string, int>();
         /// <summary>Ödüllü reklam izlendi: sıradaki zorunlu reklam kapısı atlanacak.</summary>
         public bool SkipNextInterstitial;
+        /// <summary>Bölüm başına kayıp sayısı (kazanınca silinir) ve churn önerisi gösterilen bölümler.</summary>
+        public readonly Dictionary<int, int> FailsByLevel = new Dictionary<int, int>();
+        public readonly HashSet<int> ChurnOffered = new HashSet<int>();
+        /// <summary>Ücretsiz ipucu hakkı (churn önerisi vb.).</summary>
+        public int FreeHints;
         /// <summary>Haftalık sandığın açıldığı hafta (yyyy-Www).</summary>
         public string WeeklyChestWeek = "";
         public bool FirstSessionDone;
@@ -131,7 +136,7 @@ namespace Kilim.Core
                 { "noAds", NoAds }, { "noAdsUntil", NoAdsUntilMs }, { "lastPurchase", LastPurchaseMs },
                 { "lastInter", LastInterstitialMs }, { "levelsSinceInter", LevelsSinceInterstitial },
                 { "interCount", InterstitialCount }, { "adGate", LastAdGate }, { "livesInf", UnlimitedLivesUntilMs }, { "livesGift", LivesGiftGiven }, { "rankSeen", RankSeen }, { "noAdsOfferShown", NoAdsOfferShown },
-                { "rewardedDay", RewardedDay }, { "rewardedToday", RewardedToday }, { "lastRewarded", LastRewardedMs }, { "rvByPlace", RewardedByPlacement.ToDictionary(k => k.Key, k => (object)k.Value) }, { "skipNextInter", SkipNextInterstitial }, { "weeklyChest", WeeklyChestWeek },
+                { "rewardedDay", RewardedDay }, { "rewardedToday", RewardedToday }, { "lastRewarded", LastRewardedMs }, { "rvByPlace", RewardedByPlacement.ToDictionary(k => k.Key, k => (object)k.Value) }, { "skipNextInter", SkipNextInterstitial }, { "failsByLevel", FailsByLevel.ToDictionary(k => k.Key.ToString(), k => (object)k.Value) }, { "churnOffered", ChurnOffered.Cast<object>().ToList() }, { "freeHints", FreeHints }, { "weeklyChest", WeeklyChestWeek },
                 { "firstSessionDone", FirstSessionDone },
                 { "owned", OwnedNonConsumables.Cast<object>().ToList() },
                 { "tx", ProcessedTransactions.Cast<object>().ToList() },
@@ -206,6 +211,11 @@ namespace Kilim.Core
             AddStrs(p.StreakBadges, Data.List(d, "badges"));
             AddStrs(p.HomeTasksDone, Data.List(d, "homeDone"));
             AddStrs(p.CoachSeen, Data.List(d, "coach"));
+            var fbl = Data.Dict(d, "failsByLevel");
+            if (fbl != null) foreach (var kv in fbl) if (int.TryParse(kv.Key, out var lid)) p.FailsByLevel[lid] = Data.Int(fbl, kv.Key);
+            var cof = Data.List(d, "churnOffered");
+            if (cof != null) foreach (var o in cof) p.ChurnOffered.Add(Convert.ToInt32(o));
+            p.FreeHints = Data.Int(d, "freeHints");
             var rvp = Data.Dict(d, "rvByPlace");
             if (rvp != null) foreach (var kv in rvp) p.RewardedByPlacement[kv.Key] = Data.Int(rvp, kv.Key);
             AddStrs(p.Cosmetics, Data.List(d, "cosmetics"));

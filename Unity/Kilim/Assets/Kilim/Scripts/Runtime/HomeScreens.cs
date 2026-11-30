@@ -694,7 +694,7 @@ namespace Kilim.Game
             {
                 var lvl = app.Levels.Get(id);
                 if (lvl == null) continue;
-                var n = Node(nodes, pos[id], id, lvl.Boss, w.BestStars(id), id < p.CurrentLevel, id == p.CurrentLevel);
+                var n = Node(nodes, pos[id], id, lvl.Boss, w.BestStars(id), id < p.CurrentLevel, id == p.CurrentLevel, app.Config.TierOn && lvl.Tier == LevelTier.Hard);
                 if (id == p.CurrentLevel) currentNode = n;
             }
 
@@ -809,7 +809,7 @@ namespace Kilim.Game
             rt.anchoredPosition = at;
         }
 
-        private RectTransform Node(Transform parent, Vector2 at, int id, bool boss, int stars, bool won, bool current)
+        private RectTransform Node(Transform parent, Vector2 at, int id, bool boss, int stars, bool won, bool current, bool hard = false)
         {
             var app = App;
             bool open = won || current;
@@ -875,16 +875,16 @@ namespace Kilim.Game
                 }
             }
 
-            if (boss)
+            if (boss || hard)
             {
-                var tag = Ui.Box(holder, "Boss", Theme.Ink);
+                var tag = Ui.Box(holder, "Boss", boss ? Theme.Ink : Theme.Primary);
                 Ui.Round(tag, 1f, Art.Pill);
                 tag.raycastTarget = false;
                 var trt = (RectTransform)tag.transform;
                 trt.anchorMin = trt.anchorMax = new Vector2(0.5f, 0);
                 trt.sizeDelta = new Vector2(120, 40);
                 trt.anchoredPosition = new Vector2(0, -4);
-                var tt = Ui.Label(tag.transform, "Zorlu", 24, Theme.Gold, TextAnchor.MiddleCenter, true);   // rütbe "Usta" ile karışmasın
+                var tt = Ui.Label(tag.transform, boss ? "Zorlu" : "Zor", 24, boss ? Theme.Gold : Color.white, TextAnchor.MiddleCenter, true);   // rütbe "Usta" ile karışmasın
                 ((RectTransform)tt.transform).Stretch();
             }
 

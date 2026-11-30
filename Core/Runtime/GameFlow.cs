@@ -24,6 +24,8 @@ namespace Kilim.Core
         public int Stars;
         public double PatternPercent;
         public int Coins;
+        /// <summary>Zor/zorlu bölüm bonusu (Coins'e dahil).</summary>
+        public int TierBonusCoins;
         public int Ilmek;
         public int Piggy;
         public bool RaceFlag;
@@ -141,6 +143,10 @@ namespace Kilim.Core
                 Lives.Refund();
                 r.PreviousBest = Wallet.BestStars(run.Level.Id);
                 var (coins, ilmek, piggy) = Wallet.ApplyWin(run.Level.Id, stars, run.Level.Boss, Config.Economy, r.IsReplay);
+                // Zor/zorlu bölüm bonusu (uzak ayar yüzdesi)
+                int bonusPct = Config.TierBonusPct(run.Level.Tier);
+                if (bonusPct > 0) { int extra = coins * bonusPct / 100; Wallet.AddCoins(extra); coins += extra; r.TierBonusCoins = extra; }
+                Profile.FailsByLevel.Remove(run.Level.Id);
                 r.Coins = coins;
                 r.Ilmek = ilmek;
                 r.Piggy = piggy;
@@ -166,6 +172,19 @@ namespace Kilim.Core
             return r;
         }
 
+        /// <summary>Aynı bölümde eşik kadar kayıp → ücretsiz ipucu / kolay mod önerisi (bölüm başına bir kez).</summary>
+        public bool ShouldOfferChurnHelp(int levelId) =>
+            Config.ChurnOfferOn && !Profile.ChurnOffered.Contains(levelId)
+            && Profile.FailsByLevel.TryGetValue(levelId, out var f) && f >= Config.ChurnFailThreshold;
+
+        /// <summary>Churn önerisi kabul: "hint" → 1 ücretsiz ipucu, "easy" → kolay mod açılır.</summary>
+        public void AcceptChurnHelp(int levelId, string choice)
+        {
+            Profile.ChurnOffered.Add(levelId);
+            if (choice == "hint") Profile.FreeHints++;
+            else if (choice == "easy") Profile.EasyMode = true;
+        }
+
         /// <summary>Kazandın "coin ×2" (ödüllü reklam izlendi). Bölüm başına bir kez.</summary>
         public bool DoubleWinCoins(LevelRun run)
         {
@@ -187,6 +206,7 @@ namespace Kilim.Core
             // Öğrenme dönemi (FreeUntilLevel) ve mod geçiş bölümlerinde kaybetmek — süre dolması dahil — can götürmez.
             if (run.Level.Id <= Config.Lives.FreeUntilLevel || run.Level.Id == HintPolicy.GlyphFrom || run.Level.Id == HintPolicy.NoneFrom) Lives.Refund();
             Profile.ConsecutiveFails++;
+            Profile.FailsByLevel[run.Level.Id] = (Profile.FailsByLevel.TryGetValue(run.Level.Id, out var f) ? f : 0) + 1;
             if (Profile.ConsecutiveFails >= 3 && !Profile.FreeUndoGiftGiven.Contains(run.Level.Id)
                 && Wallet.IsUnlocked(Booster.Undo))
             {
@@ -201,7 +221,9 @@ namespace Kilim.Core
         public NextMove BuyHint(LevelRun run)
         {
             var m = HintPolicy.NextMove(run.Level, run.Session);
-            if (m == null || !Wallet.TrySpend(Config.HintCoins)) return null;
+            if (m == null) return null;
+            if (Profile.FreeHints > 0) { Profile.FreeHints--; return m; }   // churn önerisinden gelen ücretsiz ipucu önce
+            if (!Wallet.TrySpend(Config.HintCoins)) return null;
             return m;
         }
 

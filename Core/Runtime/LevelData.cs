@@ -18,6 +18,9 @@ namespace Kilim.Core
         public SolutionStep(int queueIndex, IReadOnlyList<Cell> cells) { QueueIndex = queueIndex; Cells = cells; }
     }
 
+    /// <summary>Zorluk dalgası sınıfı (Tools/tier_levels.py yazar).</summary>
+    public enum LevelTier { Easy, Normal, Hard, Boss }
+
     /// <summary>Bölüm verisi. Şema: Spec 1 §6.</summary>
     public sealed class LevelData
     {
@@ -29,6 +32,8 @@ namespace Kilim.Core
         public int Size { get; set; }
         public bool Boss { get; set; }
         public bool Tutorial { get; set; }
+        public LevelTier Tier { get; set; } = LevelTier.Normal;
+        public bool IsHardTier => Tier == LevelTier.Hard || Tier == LevelTier.Boss;
         public double PlayerWinRate { get; set; }
         public bool PerfectPossible { get; set; }
         /// <summary>2★ için gereken eşleşen hücre sayısı (stars.2).</summary>
@@ -64,6 +69,20 @@ namespace Kilim.Core
             if (m == color) return true;
             return m.IndexOf('|') >= 0 && m.Split('|').Contains(color);
         }
+
+        public static LevelTier ParseTier(string s, bool boss)
+        {
+            switch (s)
+            {
+                case "easy": return LevelTier.Easy;
+                case "normal": return LevelTier.Normal;
+                case "hard": return LevelTier.Hard;
+                case "boss": return LevelTier.Boss;
+                default: return boss ? LevelTier.Boss : LevelTier.Normal;
+            }
+        }
+
+        public static string TierName(LevelTier t) => t.ToString().ToLowerInvariant();
 
         /// <summary>
         /// Ezber bozucu varyant: aynı bölüm (zorluk, parça sayısı, çözülebilirlik aynı) farklı görünür. Tahta 8 simetriden
@@ -102,7 +121,7 @@ namespace Kilim.Core
             var sol = Solution?.Select(st => new SolutionStep(st.QueueIndex, st.Cells.Select(Map).ToList())).ToList();
             return new LevelData
             {
-                Id = Id, Region = Region, Size = Size, Boss = Boss, Tutorial = Tutorial, PlayerWinRate = PlayerWinRate,
+                Id = Id, Region = Region, Size = Size, Boss = Boss, Tutorial = Tutorial, Tier = Tier, PlayerWinRate = PlayerWinRate,
                 PerfectPossible = PerfectPossible, Star2Cells = Star2Cells, Star3Cells = Star3Cells,
                 Blocked = blocked, Motif = motif, Queue = queue, Solution = sol,
             };
@@ -186,6 +205,7 @@ namespace Kilim.Core
                 Queue = queue,
                 Solution = solution,
                 Boss = o.TryGetValue("boss", out var bo) && bo is bool bb && bb,
+                Tier = LevelData.ParseTier(o.TryGetValue("tier", out var tr) ? tr as string : null, o.TryGetValue("boss", out var bo2) && bo2 is bool bb2 && bb2),
                 Tutorial = o.TryGetValue("tutorial", out var to) && to is bool tb && tb,
                 PerfectPossible = o.TryGetValue("perfectPossible", out var pp) && pp is bool pb && pb,
                 PlayerWinRate = o.TryGetValue("playerWinRate", out var wr) && wr is double wd ? wd : 0,

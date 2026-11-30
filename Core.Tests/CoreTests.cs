@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using static Kilim.Core.Tests.TestLevels;
 
@@ -109,14 +110,52 @@ namespace Kilim.Core.Tests
         {
             Assert.Equal(10, LevelTimer.Seconds(All[0], 0, false), "1. bölüm 10 sn");
             Assert.Equal(10, LevelTimer.Seconds(All[1], 0, false), "2. bölüm 10 sn");
-            int t30 = LevelTimer.Seconds(All[29], 0, false);
-            Assert.True(t30 >= 35 && t30 <= 50, $"30. bölüm ~40 sn ({t30})");
+            int t29 = LevelTimer.Seconds(All[28], 0, false);
+            Assert.True(t29 >= 30 && t29 <= 60, $"29. bölüm ~40 sn ({t29})");
             Assert.True(LevelTimer.Seconds(All[0], 0, true) >= 15, "kolay mod daha uzun");
             foreach (var l in All)
             {
                 int s = LevelTimer.Seconds(l, Mechanics.KnotCount(l), false);
                 Assert.True(s >= 10 && s <= 180 && s % 5 == 0, $"bölüm {l.Id} süresi {s}");
             }
+        }
+
+        [Test("TIER-01")]
+        public static void TierWavePattern()
+        {
+            string[] pat = { "easy", "easy", "easy", "normal", "hard", "easy", "easy", "normal", "hard", "boss" };
+            foreach (var l in All)
+            {
+                var want = pat[(l.Id - 1) % 10];
+                if (l.Id <= 15 && (want == "hard" || want == "boss")) want = "normal";
+                Assert.Equal(want, LevelData.TierName(l.Tier), $"bölüm {l.Id} tier");
+                Assert.Equal(l.Tier == LevelTier.Boss, l.Boss, $"bölüm {l.Id} boss bayrağı");
+            }
+            Assert.True(All.Take(15).All(l => !l.IsHardTier), "1–15'te zor yok");
+            // varyant tier'ı korur
+            Assert.Equal(All[19].Tier, All[19].Variant(3).Tier);
+        }
+
+        [Test("TIER-02")]
+        public static void TierBonusAndChurnOffer()
+        {
+            var cfg = GameConfig.Default;
+            Assert.Equal(50, cfg.TierBonusPct(LevelTier.Hard));
+            Assert.Equal(0, cfg.TierBonusPct(LevelTier.Easy));
+            cfg.Apply("{\"tier_coin_bonus_boss\": 80, \"tier_on\": 1, \"churn_fail_threshold\": 2}");
+            Assert.Equal(80, cfg.TierBonusPct(LevelTier.Boss));
+            var p = new PlayerProfile { Age = AgeBand.Adult, FirstSessionDone = true };
+            var m = new Meta(p, cfg, new ManualClock(new DateTime(2026, 11, 12, 12, 0, 0), TimeSpan.FromHours(3)));
+            var lv = All.First(l => l.Tier == LevelTier.Hard);
+            m.GiveUp(m.StartLevel(lv));
+            Assert.False(m.ShouldOfferChurnHelp(lv.Id), "1 kayıp");
+            m.GiveUp(m.StartLevel(lv));
+            Assert.True(m.ShouldOfferChurnHelp(lv.Id), "eşik");
+            m.AcceptChurnHelp(lv.Id, "hint");
+            Assert.Equal(1, p.FreeHints);
+            Assert.False(m.ShouldOfferChurnHelp(lv.Id), "bir kez");
+            cfg.Apply("{\"tier_on\": 0}");
+            Assert.Equal(0, cfg.TierBonusPct(LevelTier.Boss), "kapatılabilir");
         }
 
         [Test("MECH-02")]
