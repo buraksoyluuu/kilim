@@ -105,7 +105,15 @@ namespace Kilim.Game
                 v._objs[t.Id] = img;
                 bool isDone = preview || p.HomeTasksDone.Contains(t.Id);
                 img.texture = Tex(v.ObjPath(t, v.StyleIndex(t)));
-                if (isDone) { img.color = Color.white; v.AddGlow(t); }
+                if (isDone)
+                {
+                    img.color = v.TintFor(t, v.StyleIndex(t));
+                    v.AddGlow(t);
+                    if (interactive) v.MakeTappable(t, img);
+                    // hafif paralaks: derin (önde) eşyalar biraz daha fazla süzülür
+                    var drift = img.gameObject.AddComponent<ParallaxDrift>();
+                    drift.Amount = 3f + 4f * Mathf.Clamp01(m.Depth);
+                }
                 else if (interactive && t == next) v.Ghost(img);
                 else img.gameObject.SetActive(false);
             }
@@ -135,11 +143,42 @@ namespace Kilim.Game
             return m != null && m.Styles > 1 ? $"rooms/{_key}/{t.Id}_{Mathf.Clamp(style, 0, m.Styles - 1)}" : $"rooms/{_key}/{t.Id}";
         }
 
-        private int StyleIndex(HomeTask t)
+        private int StyleIndex(HomeTask t) => _p == null ? 0 : Decor.SelectedIndex(_p, t);
+
+        /// <summary>Varyant görseli yoksa (tek çizim) varyantlar renk tonuyla ayrışır: Klasik / Doğal / Renkli.</summary>
+        private static readonly Color[] Tints = { Color.white, new Color(0.96f, 0.86f, 0.70f), new Color(1f, 0.76f, 0.80f) };
+
+        private Color TintFor(HomeTask t, int idx)
         {
-            if (t.Styles == null) return 0;
-            if (_p != null && _p.HomeStyles.TryGetValue(t.Id, out var s)) { int i = Array.IndexOf(t.Styles, s); return i < 0 ? 0 : i; }
-            return 0;
+            bool art = _meta.TryGetValue(t.Id, out var m) && m.Styles > 1;
+            return art ? Color.white : Tints[Mathf.Clamp(idx, 0, Tints.Length - 1)];
+        }
+
+        /// <summary>Albüm için: görev varyantının dokusu ve tonu (oda görseli yoksa null).</summary>
+        public static Texture2D VariantTexture(House h, int area, HomeTask t, int idx, out Color tint)
+        {
+            tint = Color.white;
+            string key = h.AreaArt[Mathf.Clamp(area, 0, h.AreaArt.Length - 1)];
+            var meta = LoadMeta(key);
+            if (!meta.TryGetValue(t.Id, out var m)) return null;
+            if (m.Styles > 1) return Tex($"rooms/{key}/{t.Id}_{Mathf.Clamp(idx, 0, m.Styles - 1)}");
+            tint = Tints[Mathf.Clamp(idx, 0, Tints.Length - 1)];
+            return Tex($"rooms/{key}/{t.Id}");
+        }
+
+        /// <summary>Eşyaya dokununca küçük canlanma (zıplama + ışıltı + ses).</summary>
+        private void MakeTappable(HomeTask t, RawImage img)
+        {
+            img.raycastTarget = true;
+            var b = img.gameObject.GetComponent<Button>() ?? img.gameObject.AddComponent<Button>();
+            b.onClick.RemoveAllListeners();
+            b.onClick.AddListener(() =>
+            {
+                Juice.Squash(img.rectTransform, 0.16f, 0.45f);
+                Particles.Emit(Burst.Sparkle, img.rectTransform, Vector2.zero, 8, Theme.Gold, 0.9f);
+                Audio.Play("click", 0.6f);
+                _onTap?.Invoke(t);
+            });
         }
 
         private void Ghost(RawImage img)
@@ -185,7 +224,8 @@ namespace Kilim.Game
             Fx.Kill(img);
             img.gameObject.SetActive(true);
             img.texture = Tex(ObjPath(t, StyleIndex(t)));
-            img.color = Color.white;
+            img.color = TintFor(t, StyleIndex(t));
+            MakeTappable(t, img);
             var rt = img.rectTransform;
             string anim = _meta.TryGetValue(t.Id, out var m) ? m.Anim : "pop";
             switch (anim)
@@ -256,6 +296,7 @@ namespace Kilim.Game
         {
             if (!_objs.TryGetValue(t.Id, out var img)) return;
             img.texture = Tex(ObjPath(t, index));
+            img.color = TintFor(t, index);
             Juice.Squash(img.rectTransform, 0.14f, 0.4f);
             Particles.Emit(Burst.Sparkle, img.rectTransform, Vector2.zero, 10, Theme.Gold, 1.1f);
         }
@@ -355,6 +396,31 @@ namespace Kilim.Game
                 _pos = Mathf.Clamp01((lp.x - _box.rect.xMin) / Mathf.Max(1, _box.rect.width));
                 Apply();
             }
+        }
+    }
+
+    /// <summary>Hafif paralaks: eşya kendi derinliğine göre yavaşça süzülür (sahne 2.5D hissi).</summary>
+    public sealed class ParallaxDrift : MonoBehaviour
+    {
+        public float Amount = 4f;
+        private RectTransform _rt;
+        private Vector2 _min, _max;
+        private float _phase;
+
+        private void Start()
+        {
+            _rt = (RectTransform)transform;
+            _min = _rt.offsetMin; _max = _rt.offsetMax;
+            _phase = UnityEngine.Random.value * 6.28f;
+        }
+
+        private void Update()
+        {
+            if (_rt == null) return;
+            float t = Time.unscaledTime * 0.45f + _phase;
+            var o = new Vector2(Mathf.Sin(t) * Amount, Mathf.Cos(t * 0.8f) * Amount * 0.5f);
+            _rt.offsetMin = _min + o;
+            _rt.offsetMax = _max + o;
         }
     }
 }

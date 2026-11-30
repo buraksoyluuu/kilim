@@ -71,6 +71,64 @@ namespace Kilim.Core.Tests
             Assert.True(HintPolicy.NextMove(l, s) != null, "yol gösterilebilir");
         }
 
+        [Test("DECOR-01")]
+        public static void DecorVariantsBuySelectRewardsAlbum()
+        {
+            var m = NewMeta();
+            var p = m.Profile;
+            var h = Home.Houses[0];
+            var t = h.Tasks[0];
+            p.Wallet.AddIlmek(100);
+            Assert.True(Home.Do(p, t));
+            Assert.True(Decor.Owns(p, t, 0), "ilk varyant ilmekle");
+            Assert.False(Decor.Owns(p, t, 1));
+            Assert.False(Home.ChangeStyle(p, t, Decor.Variants(t)[1]), "sahip olunmayan varyanta bedava geçilmez");
+            int price = Decor.Price(m.Config, t, 1);
+            Assert.True(price > 0);
+            int coins = p.Wallet.Coins;
+            Assert.Equal(Decor.BuyResult.Bought, Decor.SelectOrBuy(p, m.Config, t, 1, out var cost));
+            Assert.Equal(price, cost); Assert.Equal(coins - price, p.Wallet.Coins);
+            Assert.Equal(Decor.BuyResult.Selected, Decor.SelectOrBuy(p, m.Config, t, 0, out cost), "sahip olunana geçiş ücretsiz");
+            Assert.Equal(0, cost);
+            Assert.True(Decor.Price(m.Config, h.Tasks[4], 1) > price, "oda ilerledikçe pahalılaşır");
+            // oda ödülü bir kez
+            for (int i = 1; i < 4; i++) Assert.True(Home.Do(p, h.Tasks[i]));
+            var (rc, rb) = Decor.RoomReward(p, m.Config, h, 0);
+            Assert.Equal(m.Config.RoomCompleteCoins, rc); Assert.True(rb.HasValue, "sandık");
+            Assert.Equal(0, Decor.RoomReward(p, m.Config, h, 0).coins, "tekrar yok");
+            // uzak ayar kapatma
+            m.Config.Apply("{\"decor_on\": 0}");
+            Assert.Equal(Decor.BuyResult.Disabled, Decor.SelectOrBuy(p, m.Config, t, 2, out cost));
+            var (own, tot) = Decor.Album(p, h);
+            Assert.Equal(h.Tasks.Count * 3, tot); Assert.Equal(5, own);
+        }
+
+        [Test("DECOR-02")]
+        public static void DecorMigrationKeepsProgress()
+        {
+            var p = new PlayerProfile { Age = AgeBand.Adult, FirstSessionDone = true };
+            var h = Home.Houses[0];
+            var styled = h.Tasks.First(t => t.Styles != null);
+            p.HomeTasksDone.Add(h.Tasks[0].Id);
+            p.HomeTasksDone.Add(styled.Id);
+            p.HomeStyles[styled.Id] = styled.Styles[2];
+            var json = p.ToJson();
+            var old = PlayerProfile.FromJson(json);
+            Assert.Equal(0, old.DecorVersion);
+            var m = new Meta(old, GameConfig.Default, NewClock());   // taşıma açılışta
+            Assert.Equal(Decor.CurrentVersion, old.DecorVersion);
+            Assert.True(Decor.Owns(old, styled, 2), "seçili stil korunur");
+            Assert.True(Decor.Owns(old, h.Tasks[0], 0), "stilsiz görev → ilk varyant");
+            Assert.False(Decor.Owns(old, styled, 0), "diğer stiller coinli");
+            var again = PlayerProfile.FromJson(old.ToJson());
+            Assert.True(Decor.Owns(again, styled, 2), "kayıt/geri yükleme");
+            // bulut birleştirme sahipliği korur
+            var other = PlayerProfile.FromJson(old.ToJson());
+            other.DecorOwned.Add(Decor.Key(styled, 0));
+            var merged = PlayerProfile.Merge(old, other);
+            Assert.True(Decor.Owns(merged, styled, 0));
+        }
+
         [Test("WIN-08")]
         public static void WinRewardsAppliedExactlyOnce()
         {
@@ -442,7 +500,11 @@ namespace Kilim.Core.Tests
             var second = Home.NextTask(m.Profile);
             Assert.True(Home.Do(m.Profile, second, "Hereke"));
             Assert.Equal("Hereke", m.Profile.HomeStyles[second.Id]);
-            Assert.True(Home.ChangeStyle(m.Profile, second, "Yörük"));
+            Assert.False(Home.ChangeStyle(m.Profile, second, "Yörük"), "PR4: diğer stiller coinli");
+            Assert.True(Home.ChangeStyle(m.Profile, second, "Hereke"), "sahip olunan stile geçiş");
+            int yi = System.Array.IndexOf(second.Styles, "Yörük");
+            m.Profile.Wallet.AddCoins(5000);
+            Assert.Equal(Decor.BuyResult.Bought, Decor.SelectOrBuy(m.Profile, m.Config, second, yi, out _));
             Assert.Equal(6 - Home.CostOf(first) - Home.CostOf(second), m.Wallet.Ilmek);
         }
 

@@ -114,6 +114,11 @@ namespace Kilim.Core
         /// <summary>Gösterilmiş ilk açılış rehberi turları (her biri bir kez).</summary>
         public readonly HashSet<string> CoachSeen = new HashSet<string>();
         public readonly Dictionary<string, string> HomeStyles = new Dictionary<string, string>();
+        /// <summary>Sahip olunan dekor varyantları ("görev:index"), ödül alınan odalar ("ev:alan"), albümü biten evler, dekor kayıt sürümü.</summary>
+        public readonly HashSet<string> DecorOwned = new HashSet<string>();
+        public readonly HashSet<string> RoomRewarded = new HashSet<string>();
+        public readonly HashSet<string> AlbumRewarded = new HashSet<string>();
+        public int DecorVersion;
         public readonly HashSet<string> Cosmetics = new HashSet<string>();
 
         public bool IsNoAdsActive(DateTime utcNow) => NoAds || Data.ToMs(utcNow) < NoAdsUntilMs;
@@ -156,6 +161,8 @@ namespace Kilim.Core
                 { "homeDone", HomeTasksDone.Cast<object>().ToList() },
                 { "coach", CoachSeen.Cast<object>().ToList() },
                 { "homeStyles", HomeStyles.ToDictionary(k => k.Key, k => (object)k.Value) },
+                { "decorOwned", DecorOwned.Cast<object>().ToList() }, { "roomRewarded", RoomRewarded.Cast<object>().ToList() },
+                { "albumRewarded", AlbumRewarded.Cast<object>().ToList() }, { "decorV", DecorVersion },
                 { "cosmetics", Cosmetics.Cast<object>().ToList() },
             };
             return MiniJson.Serialize(d);
@@ -213,6 +220,10 @@ namespace Kilim.Core
             AddStrs(p.StreakBadges, Data.List(d, "badges"));
             AddStrs(p.HomeTasksDone, Data.List(d, "homeDone"));
             AddStrs(p.CoachSeen, Data.List(d, "coach"));
+            AddStrs(p.DecorOwned, Data.List(d, "decorOwned"));
+            AddStrs(p.RoomRewarded, Data.List(d, "roomRewarded"));
+            AddStrs(p.AlbumRewarded, Data.List(d, "albumRewarded"));
+            p.DecorVersion = Data.Int(d, "decorV");
             var fbl = Data.Dict(d, "failsByLevel");
             if (fbl != null) foreach (var kv in fbl) if (int.TryParse(kv.Key, out var lid)) p.FailsByLevel[lid] = Data.Int(fbl, kv.Key);
             var cof = Data.List(d, "churnOffered");
@@ -243,6 +254,10 @@ namespace Kilim.Core
             foreach (var t in other.ProcessedTransactions) main.ProcessedTransactions.Add(t);
             main.NoAds |= other.NoAds;
             main.GoldPass |= other.GoldPass && other.SeasonId == main.SeasonId;
+            // Coinle alınmış dekor varyantları cihazlar arasında kaybolmasın
+            foreach (var k in other.DecorOwned) main.DecorOwned.Add(k);
+            foreach (var k in other.RoomRewarded) main.RoomRewarded.Add(k);
+            foreach (var k in other.AlbumRewarded) main.AlbumRewarded.Add(k);
             return main;
         }
     }

@@ -97,6 +97,13 @@ namespace Kilim.Core
         }
 
         /// <summary>Ev görevine ilmek harcar.</summary>
+        public void AddIlmek(int amount)
+        {
+            if (amount <= 0) return;
+            Ilmek += amount;
+            Changed?.Invoke();
+        }
+
         public bool TrySpendIlmek(int amount)
         {
             if (amount < 0 || Ilmek < amount) return false;
