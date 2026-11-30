@@ -73,6 +73,8 @@ namespace Kilim.Core
         public readonly HashSet<int> ChurnOffered = new HashSet<int>();
         /// <summary>Ücretsiz ipucu hakkı (churn önerisi vb.).</summary>
         public int FreeHints;
+        /// <summary>Haritada "Yeni bölümler" rozeti için görülen son paket sürümü.</summary>
+        public int SeenPackVersion;
         /// <summary>Haftalık sandığın açıldığı hafta (yyyy-Www).</summary>
         public string WeeklyChestWeek = "";
         public bool FirstSessionDone;
@@ -136,7 +138,7 @@ namespace Kilim.Core
                 { "noAds", NoAds }, { "noAdsUntil", NoAdsUntilMs }, { "lastPurchase", LastPurchaseMs },
                 { "lastInter", LastInterstitialMs }, { "levelsSinceInter", LevelsSinceInterstitial },
                 { "interCount", InterstitialCount }, { "adGate", LastAdGate }, { "livesInf", UnlimitedLivesUntilMs }, { "livesGift", LivesGiftGiven }, { "rankSeen", RankSeen }, { "noAdsOfferShown", NoAdsOfferShown },
-                { "rewardedDay", RewardedDay }, { "rewardedToday", RewardedToday }, { "lastRewarded", LastRewardedMs }, { "rvByPlace", RewardedByPlacement.ToDictionary(k => k.Key, k => (object)k.Value) }, { "skipNextInter", SkipNextInterstitial }, { "failsByLevel", FailsByLevel.ToDictionary(k => k.Key.ToString(), k => (object)k.Value) }, { "churnOffered", ChurnOffered.Cast<object>().ToList() }, { "freeHints", FreeHints }, { "weeklyChest", WeeklyChestWeek },
+                { "rewardedDay", RewardedDay }, { "rewardedToday", RewardedToday }, { "lastRewarded", LastRewardedMs }, { "rvByPlace", RewardedByPlacement.ToDictionary(k => k.Key, k => (object)k.Value) }, { "skipNextInter", SkipNextInterstitial }, { "failsByLevel", FailsByLevel.ToDictionary(k => k.Key.ToString(), k => (object)k.Value) }, { "churnOffered", ChurnOffered.Cast<object>().ToList() }, { "freeHints", FreeHints }, { "seenPack", SeenPackVersion }, { "weeklyChest", WeeklyChestWeek },
                 { "firstSessionDone", FirstSessionDone },
                 { "owned", OwnedNonConsumables.Cast<object>().ToList() },
                 { "tx", ProcessedTransactions.Cast<object>().ToList() },
@@ -216,6 +218,7 @@ namespace Kilim.Core
             var cof = Data.List(d, "churnOffered");
             if (cof != null) foreach (var o in cof) p.ChurnOffered.Add(Convert.ToInt32(o));
             p.FreeHints = Data.Int(d, "freeHints");
+            p.SeenPackVersion = Data.Int(d, "seenPack");
             var rvp = Data.Dict(d, "rvByPlace");
             if (rvp != null) foreach (var kv in rvp) p.RewardedByPlacement[kv.Key] = Data.Int(rvp, kv.Key);
             AddStrs(p.Cosmetics, Data.List(d, "cosmetics"));

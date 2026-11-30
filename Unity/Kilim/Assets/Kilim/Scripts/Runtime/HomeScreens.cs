@@ -89,7 +89,7 @@ namespace Kilim.Game
 
             var bottom = Ui.HStack(v, 16, 0, TextAnchor.MiddleCenter, 150);
             bool canTask = next != null && m.Wallet.Ilmek >= Home.CostOf(next);
-            NavTile(bottom, "map", "Harita", () => app.Nav.Show(new LevelMapScreen()), false);
+            NavTile(bottom, "map", "Harita", () => app.Nav.Show(new LevelMapScreen()), app.Config.NewLevelsBadgeOn && app.Levels.PackVersion > p.SeenPackVersion);
             NavTile(bottom, "home", "Ev", () => app.Nav.Show(new DecorScreen()), canTask);
             NavTile(bottom, "shop", "Mağaza", () => app.Nav.Show(new ShopScreen()), false);
             Tick();
@@ -616,7 +616,8 @@ namespace Kilim.Game
             var v = Ui.VStack(root, 0, 0).Stretch();
             Ui.Header(v, "Bölümler", app.GoHome, app);
             int totalStars = 0;
-            for (int i = 1; i <= app.Levels.Count; i++) totalStars += w.BestStars(i);
+            int known = app.Levels.KnownCount;
+            for (int i = 1; i <= known; i++) totalStars += w.BestStars(i);
             var sumRow = Ui.Rect(v, "Summary");
             Ui.Size(sumRow.gameObject, -1, 76);
             var sum = Ui.Box(sumRow, "StarPill", Theme.Ink);
@@ -624,7 +625,22 @@ namespace Kilim.Game
             var srt = (RectTransform)sum.transform;
             srt.anchorMin = srt.anchorMax = srt.pivot = new Vector2(0.5f, 0.5f);
             srt.sizeDelta = new Vector2(380, 64);
-            var sl = Ui.Label(sum.transform, $"★ {totalStars} / {app.Levels.Count * 3}", 36, Theme.Gold, TextAnchor.MiddleCenter, true);
+            var sl = Ui.Label(sum.transform, $"★ {totalStars} / {known * 3}", 36, Theme.Gold, TextAnchor.MiddleCenter, true);
+            // "Yeni bölümler" rozeti: indirilen paket henüz görülmediyse (haritayı açınca görüldü sayılır)
+            if (app.Config.NewLevelsBadgeOn && app.Levels.PackVersion > p.SeenPackVersion)
+            {
+                var nb = Ui.Box(sumRow, "NewLevels", Theme.Primary);
+                Ui.Round(nb, 1f, Art.Pill);
+                var nrt = (RectTransform)nb.transform;
+                nrt.anchorMin = nrt.anchorMax = nrt.pivot = new Vector2(1f, 0.5f);
+                nrt.sizeDelta = new Vector2(250, 56);
+                nrt.anchoredPosition = new Vector2(-24, 0);
+                var nl = Ui.Label(nb.transform, "Yeni bölümler!", 28, Color.white, TextAnchor.MiddleCenter, true);
+                ((RectTransform)nl.transform).Stretch();
+                Fx.Breathe(nrt, 0.06f, 1.2f);
+                p.SeenPackVersion = app.Levels.PackVersion;
+                app.Save();
+            }
             ((RectTransform)sl.transform).Stretch(0, 0, 0, 2);
 
             // Kaydırma alanı (kendi içeriği; düğümler mutlak konumlu)
@@ -649,7 +665,7 @@ namespace Kilim.Game
             sr.content = content;
             sr.viewport = view;
 
-            int count = app.Levels.Count;
+            int count = app.Levels.MapCount(p.CurrentLevel);
             int regions = (count + Levels.PerRegion - 1) / Levels.PerRegion;
             float height = Margin * 2 + count * Step + regions * Milestone;
             content.sizeDelta = new Vector2(0, height);
@@ -692,9 +708,10 @@ namespace Kilim.Game
             RectTransform currentNode = null;
             for (int id = 1; id <= count; id++)
             {
-                var lvl = app.Levels.Get(id);
-                if (lvl == null) continue;
-                var n = Node(nodes, pos[id], id, lvl.Boss, w.BestStars(id), id < p.CurrentLevel, id == p.CurrentLevel, app.Config.TierOn && lvl.Tier == LevelTier.Hard);
+                // Bilinmeyen (sonsuz) bölüm haritada üretilmez: tier dalgadan okunur, bölüm oynanınca üretilir.
+                var tier = id <= app.Levels.KnownCount ? app.Levels.Get(id)?.Tier : LevelGenerator.TierFor(id);
+                if (tier == null) continue;
+                var n = Node(nodes, pos[id], id, tier == LevelTier.Boss, w.BestStars(id), id < p.CurrentLevel, id == p.CurrentLevel, app.Config.TierOn && tier == LevelTier.Hard);
                 if (id == p.CurrentLevel) currentNode = n;
             }
 

@@ -193,6 +193,7 @@ namespace Kilim.Game
             { "Zor", "Hard" },
             { "Bölüm {0} · Zorlu", "Level {0} · Boss" },
             { "Bölüm {0} · Zor", "Level {0} · Hard" },
+            { "Yeni bölümler!", "New levels!" },
             { "Canlar {0} sonra dolar", "Lives refill in {0}" }, { "Hepsini doldur · ● {0}", "Refill all · ● {0}" },
             { "Hepsini doldur · {0}", "Refill all · {0}" }, { "Reklam izle · +1 can", "Watch ad · +1 life" },
             { "Kalan {0} parça", "{0} pieces left" }, { "Parça kalmadı", "No pieces left" }, { "Desen kartı", "Pattern card" },

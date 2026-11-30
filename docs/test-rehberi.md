@@ -121,3 +121,29 @@ Olaylar: `level_start {level, tier, attempt, region}`, `level_end {level, tier, 
 5. `tier_on=0` → rozet, bonus, teklif kapanır.
 
 Birim testler: TIER-01 (desen, 1–15 kuralı, boss bayrağı, varyant tier'ı korur), TIER-02 (bonus, uzak ayar, churn eşiği ve tek seferlik).
+
+## 9. PR3 · Haftalık içerik + sonsuz mod
+
+- **Üretici** (`Core/Runtime/Endless.cs › LevelGenerator`): simetrik kilim desenleri (elmas/kare/çapraz halkalar), renk bölgeleri 2–5 hücrelik parçalara bölünür; parçaların yerleri kayıtlı çözümdür. Dalga deseni (E E E N H E E N H B) bölüm no'dan; tier boyut/renk/parça büyüklüğünü belirler. Deterministik: aynı bölüm no → aynı bölüm.
+- **Paket aracı:** `dotnet run --project Core.Tests -- pack <sürüm>` → `Backend/worker/public/levels/pack/<v>.json` + `manifest.json` (version, firstId, count, sha256, url). Bölümler 161 + 50·(v−1)'den başlar. CI ayrıca Python çözücüyle doğrular.
+- **Sunucu:** `GET /levels/manifest` (cache 5 dk), `GET /levels/pack/{v}` (cache 1 yıl, immutable); Worker statik dosya (`[assets]`), kimlik gerekmez.
+- **İstemci:** açılışta önbellekteki paketler sha256 ile yeniden doğrulanır (bozuksa silinir); manifestte yeni sürüm → indir, doğrula, `persistentDataPath/packs` altına yaz. Ağ yok / hash hatalı → gömülü bölümlerle devam, hata gösterilmez.
+- **Sonsuz mod:** paketler bitince bölüm cihazda üretilir (seed = bölüm no; doğrulanamazsa sonraki seed; toplam 2 sn sınırı).
+
+| Anahtar | Varsayılan | Açıklama |
+|---|---|---|
+| `packs_on` | 1 | Paket indirme |
+| `endless_on` | 1 | Sonsuz mod (kapalıysa son bölümden sonra "Yeni desenler yakında") |
+| `endless_budget_ms` | 2000 | Sonsuz bölüm üretim süresi sınırı |
+| `new_levels_badge_on` | 1 | Haritada / ana ekranda "Yeni bölümler" rozeti |
+
+Olaylar: `pack_downloaded {version, first, count}`, `pack_failed {version, reason: network|hash}`, `endless_level_generated {level, ms}`.
+
+### Test adımları
+1. Uçak modunda aç: 160 gömülü bölüm oynanır, hata yok.
+2. İnternetle aç: haritada "Yeni bölümler!" rozeti; bölüm 161–210 haritada; rozet bir kez görünür.
+3. `packs_on=0` → indirme yok. `endless_on=0` → 210'dan sonra "Yeni desenler yakında".
+4. 210'u geçince (ya da test için `CurrentLevel=211`) bölüm anında üretilir; aynı bölüm tekrar açılınca aynı desen.
+5. Sunucudaki paket dosyası değiştirilirse (hash uyuşmaz) istemci indirmeyi reddeder, `pack_failed reason=hash`.
+
+Birim testler: PACK-01 (100 sonsuz bölüm üretilir, çözülür, dalga, deterministik), PACK-02 (hash doğrulama, bozuk/eksik paket reddi, manifest okuma).

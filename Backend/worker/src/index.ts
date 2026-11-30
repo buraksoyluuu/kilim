@@ -75,6 +75,13 @@ const routes: Record<string, Handler> = {
   'POST /delete': async ({ uid, store }) => { await L.deletePlayer(store, uid, Date.now()); return { ok: true }; },
 };
 
+async function levelAsset(env: Env, url: URL, file: string, cache: string): Promise<Response> {
+  if (!env.ASSETS) return json({ error: 'not_found' }, 404);
+  const r = await env.ASSETS.fetch(new Request(new URL(file, url.origin).toString()));
+  if (!r.ok) return json({ error: 'not_found' }, 404);
+  return new Response(r.body, { status: 200, headers: { 'content-type': 'application/json', 'cache-control': cache } });
+}
+
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } });
 
@@ -86,6 +93,10 @@ export default {
     try {
       if (req.method === 'GET' && (path === '/privacy' || path === '/gizlilik'))
         return privacyPage(url.searchParams.get('lang') ?? (path === '/privacy' && !(req.headers.get('accept-language') ?? '').startsWith('tr') ? 'en' : 'tr'));
+      // Haftalık bölüm paketleri (kimliksiz, statik): manifest kısa, paket uzun önbellek (sürüm adresi değişmez).
+      if (req.method === 'GET' && path === '/levels/manifest') return levelAsset(env, url, '/levels/manifest.json', 'public, max-age=300');
+      const pm = req.method === 'GET' ? /^\/levels\/pack\/(\d+)$/.exec(path) : null;
+      if (pm) return levelAsset(env, url, `/levels/pack/${pm[1]}.json`, 'public, max-age=31536000, immutable');
       // Mağaza bildirimleri (kimliksiz; içerik Apple/Google API'sinden yeniden doğrulanır)
       if (req.method === 'POST' && path === '/notify/apple') return json(await appleNotification(env, store, await req.json()));
       if (req.method === 'POST' && path === '/notify/google') {
