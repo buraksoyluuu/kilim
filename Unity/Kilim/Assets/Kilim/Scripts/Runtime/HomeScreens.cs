@@ -346,6 +346,8 @@ namespace Kilim.Game
 
         public DecorScreen(House house = null, int area = -1, string select = null) { _house = house; _area = area; _select = select; }
 
+        public override void OnClose() { PostFx.Calm = false; }
+
         public override void Build(RectTransform root)
         {
             var app = App;
@@ -365,11 +367,16 @@ namespace Kilim.Game
                 });
             }
 
+            PostFx.Calm = true;
             var v = Ui.VStack(root, 0, 0).Stretch();
             var header = Ui.Header(v, _house.Name, app.GoHome);
             if (app.Config.AlbumOn)
             {
-                var (ao, at) = Decor.Album(p, _house);
+                // albüm sayacı odanın kendi koleksiyonu (12) — toplam 60 ilk gün "çok uzun yol" dedirtiyordu
+                int aIdx = Mathf.Clamp(_area, 0, _house.Areas.Length - 1);
+                var roomTasks = _house.Tasks.Skip(aIdx * 4).Take(4).ToList();
+                int ao = roomTasks.Sum(t => Enumerable.Range(0, 3).Count(i => Decor.Owns(p, t, i)));
+                int at = roomTasks.Count * 3;
                 Ui.Button(header, Loc.T($"Albüm {ao}/{at}"), () => app.Nav.Show(new AlbumScreen(_house)), Theme.Panel, Theme.Ink, 80, 26, 230);
             }
             Ui.IlmekPill(header, app);
@@ -397,7 +404,7 @@ namespace Kilim.Game
 
             // Sahne: büyük 2.5D oda (kaydırınca oda değişir)
             _sceneHolder = Ui.Rect(body, "Scene");
-            Ui.Size(_sceneHolder.gameObject, -1, 560, -1, 1);
+            Ui.Size(_sceneHolder.gameObject, -1, 1000, -1, 0);   // kare sahne ekran genişliğinde; boş şerit yok
             var frame = _sceneHolder.gameObject.AddComponent<Image>();
             frame.color = Theme.WithAlpha(Theme.Cream, 0.0f);
             frame.raycastTarget = true;
@@ -424,6 +431,8 @@ namespace Kilim.Game
 
             // Alt kart: seçili görev / sıradaki iş / stil önizleme
             _card = Ui.Card(body, 10, 22, Theme.Cream);
+            Ui.Size(_card.gameObject, -1, 360, -1, 1);
+            Ui.Soft(_card.GetComponent<Image>(), 10);
             Ui.Size(_card.gameObject, -1, 300);
             BuildCard();
 
@@ -448,11 +457,20 @@ namespace Kilim.Game
                 int idx = i;
                 int done = Home.DoneInArea(p, _house, i);
                 bool sel = i == _area;
-                var b = Ui.Button(_strip, "", () => { if (idx != _area) app.Nav.Show(new DecorScreen(_house, idx)); }, sel ? Theme.Gold : Theme.Panel, Theme.Ink, 150, 20);
+                Button b = null;
+                b = Ui.Button(_strip, "", () =>
+                {
+                    bool lockedNow = Home.DoneInArea(p, _house, idx) == 0 && Home.NextTask(p) is HomeTask nn && nn.House == _house.Id && idx > Array.IndexOf(_house.Areas, nn.Area);
+                    if (lockedNow) { app.Nav.Toast(Loc.T($"{_house.Areas[Mathf.Max(0, idx - 1)]} bitince açılır.")); Fx.Shake((RectTransform)b.transform, 8, 0.25f); return; }
+                    if (idx != _area) app.Nav.Show(new DecorScreen(_house, idx));
+                }, sel ? Theme.Gold : Theme.Panel, Theme.Ink, 150, 20);
                 var thumb = Ui.Rect(b.transform, "Thumb").Stretch(6, 6, 6, 40);
                 thumb.gameObject.AddComponent<RectMask2D>();
                 string key = _house.AreaArt[i];
-                var tex = Resources.Load<Texture2D>($"rooms/{key}/base_{(done > 0 ? "new" : "old")}");
+                var nextT = Home.NextTask(p);
+                int nextArea = nextT != null && nextT.House == _house.Id ? Array.IndexOf(_house.Areas, nextT.Area) : (Home.IsComplete(p, _house) ? 99 : -1);
+                bool locked = done == 0 && i > nextArea;
+                var tex = RoomView.Tex($"rooms/{key}/base_{(done > 0 ? "new" : "old")}");
                 if (tex != null)
                 {
                     var ri = Ui.Rect(thumb, "Img").gameObject.AddComponent<RawImage>();
@@ -462,8 +480,16 @@ namespace Kilim.Game
                     var aspect = ri.gameObject.AddComponent<AspectRatioFitter>();
                     aspect.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
                     aspect.aspectRatio = 1f;
+                    if (locked) ri.color = new Color(0.25f, 0.2f, 0.17f, 0.55f);   // silüet
                 }
-                var lbl = Ui.Label(b.transform, done == 4 ? "✓" : $"{done}/4", 24, done == 4 ? Theme.Ok : Theme.Ink, TextAnchor.MiddleCenter, true);
+                if (locked)
+                {
+                    var lk = Ui.Icon(thumb, Art.Lock, 54, Color.white);
+                    var lkr = (RectTransform)lk.transform;
+                    lkr.anchorMin = lkr.anchorMax = new Vector2(0.5f, 0.5f);
+                    lkr.sizeDelta = new Vector2(54, 54);
+                }
+                var lbl = Ui.Label(b.transform, locked ? Loc.T("Kilitli") : done == 4 ? "✓" : $"{done}/4", 28, done == 4 ? Theme.Ok : locked ? Theme.Muted : Theme.Ink, TextAnchor.MiddleCenter, true);
                 var lrt = (RectTransform)lbl.transform;
                 lrt.anchorMin = new Vector2(0, 0); lrt.anchorMax = new Vector2(1, 0);
                 lrt.pivot = new Vector2(0.5f, 0); lrt.sizeDelta = new Vector2(0, 38); lrt.anchoredPosition = new Vector2(0, 4);
@@ -492,18 +518,18 @@ namespace Kilim.Game
 
             // görev ilerlemesi: biten dilimler yeşil ✓, sıradaki altın (nabız), kalanlar gri — tek bakışta "neredeyim"
             int doneCount = tasks.Count(t => p.HomeTasksDone.Contains(t.Id));
-            var prog = Ui.HStack(_card, 6, 0, TextAnchor.MiddleCenter, 60);
+            var prog = Ui.HStack(_card, 8, 0, TextAnchor.MiddleCenter, 76);
             foreach (var t in tasks)
             {
                 var task = t;
                 bool done = p.HomeTasksDone.Contains(t.Id);
                 bool isNext = t == next;
                 var bg = done ? Theme.Ok : isNext ? Theme.Gold : Theme.Hex("E6DAC4");
-                var seg = Ui.Button(prog, done ? "✓" : isNext ? "Sıradaki" : "", () => SelectTask(task, done || isNext), bg, done ? Color.white : Theme.Ink, 60, 28);
+                var seg = Ui.Button(prog, done ? "✓" : isNext ? "Sıradaki" : "", () => SelectTask(task, done || isNext), bg, done ? Color.white : Theme.Ink, 76, 34);
                 if (t == focus) Ui.Gloss(seg.targetGraphic as Image, 0.8f);
                 if (isNext) Fx.Pulse(seg.targetGraphic, Theme.Gold, Theme.Hex("F3D27A"), 0.9f);
             }
-            Ui.Label(_card, Loc.T($"{doneCount}/4 tamamlandı"), 26, doneCount == 4 ? Theme.Ok : Theme.Muted, TextAnchor.MiddleCenter, true, 32);
+            Ui.Label(_card, Loc.T($"{doneCount}/4 tamamlandı"), 36, doneCount == 4 ? Theme.Ok : Theme.Muted, TextAnchor.MiddleCenter, true, 44);
 
             bool fDone = p.HomeTasksDone.Contains(focus.Id);
             var row = Ui.HStack(_card, 12, 0, TextAnchor.MiddleLeft, 70);
@@ -523,7 +549,7 @@ namespace Kilim.Game
             {
                 // Dekor varyantları: sahip olunana geçiş ücretsiz, diğerleri coinle (önce önizleme, sonra onay)
                 var variants = Decor.Variants(focus);
-                var styles = Ui.HStack(_card, 8, 0, TextAnchor.MiddleCenter, 96);
+                var styles = Ui.HStack(_card, 10, 0, TextAnchor.MiddleCenter, 190);
                 int selIdx = Decor.SelectedIndex(p, focus);
                 for (int i = 0; i < variants.Length; i++)
                 {
@@ -531,7 +557,7 @@ namespace Kilim.Game
                     bool own = Decor.Owns(p, focus, i);
                     bool sel = own && i == selIdx;
                     int price = Decor.Price(app.Config, focus, i);
-                    string label = own ? (sel ? $"✓ {variants[i]}" : variants[i]) : (app.Config.DecorOn ? $"{variants[i]}\n● {Fmt.N(price)}" : $"{variants[i]} 🔒");
+                    string label = "";
                     Button btn = null;
                     btn = Ui.Button(styles, label, () =>
                     {
@@ -561,7 +587,23 @@ namespace Kilim.Game
                                 CheckAlbum();
                                 BuildCard();
                             }, "Vazgeç", () => _room?.PreviewStyle(focus, Decor.SelectedIndex(p, focus)));
-                    }, sel ? Theme.Gold : own ? Theme.Panel : Theme.Neutral, Theme.Ink, 92, 26);
+                    }, sel ? Theme.Gold : own ? Theme.Panel : Theme.Neutral, Theme.Ink, 190, 26);
+                    // Varyant kartı: eşyanın o varyanttaki resmi + ad + büyük fiyat (ne aldığını görsün)
+                    var tex = RoomView.VariantTexture(_house, _area, focus, i, out var tint);
+                    if (tex != null)
+                    {
+                        var im = Ui.Rect(btn.transform, "Thumb").Stretch(16, 62, 16, 8).gameObject.AddComponent<RawImage>();
+                        im.texture = tex; im.color = tint; im.raycastTarget = false;
+                        var af = im.gameObject.AddComponent<AspectRatioFitter>();
+                        af.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+                        af.aspectRatio = tex.width > 0 ? (float)tex.width / Mathf.Max(1, tex.height) : 1f;
+                    }
+                    string under = own ? (sel ? "✓ " + Loc.T(variants[i]) : Loc.T(variants[i])) : app.Config.DecorOn ? $"● {Fmt.N(price)}" : "🔒";
+                    var ul = Ui.Label(btn.transform, under, own ? 28 : 34, own ? Theme.Ink : Theme.Primary, TextAnchor.LowerCenter, true, 56);
+                    var urt = (RectTransform)ul.transform;
+                    urt.anchorMin = new Vector2(0, 0); urt.anchorMax = new Vector2(1, 0); urt.pivot = new Vector2(0.5f, 0);
+                    urt.sizeDelta = new Vector2(0, 56); urt.anchoredPosition = new Vector2(0, 6);
+                    if (!own) Ui.Badge(btn.transform, Loc.T(variants[i]), Theme.Ink).fontSize = 22;
                 }
             }
             else if (!fDone && focus == next)
@@ -618,6 +660,15 @@ namespace Kilim.Game
             Audio.Play("unlock");
             Haptic.Medium();
             _room?.Reveal(t);
+            // Ödül anı: kamera eşyaya yakınlaşır, konfeti, büyük "+1/4"
+            app.Delay(0.35f, () =>
+            {
+                if (_room == null || _sceneHolder == null) return;
+                _room.Focus(t.Id, 1.25f, 1.4f);
+                Fx.Confetti(_sceneHolder, new Vector2(0, 80), 40, 0.9f);
+                Fx.FloatText(_sceneHolder, new Vector2(0, -60), $"+1 · {Home.DoneInArea(app.Profile, _house, _area)}/4", Theme.Gold, 96);
+                Juice.Impact(0.7f, new Color(1f, 0.92f, 0.72f));
+            });
             _select = t.Id;
             BuildCard();
             BuildStrip();
@@ -647,7 +698,7 @@ namespace Kilim.Game
                 else
                 {
                     // Nine'nin sözü kartta yazıyor; adımların üstüne binen toast yerine sahnede balon
-                    if (_room != null) Fx.FloatText(_sceneHolder, new Vector2(0, 120), $"Nine: \"{t.NineNote}\"", Theme.Ink, 34);
+                    NineSpeech.Show(app, _sceneHolder, t.NineNote);
                 }
             });
         }
@@ -686,7 +737,12 @@ namespace Kilim.Game
             var srt = (RectTransform)sum.transform;
             srt.anchorMin = srt.anchorMax = srt.pivot = new Vector2(0.5f, 0.5f);
             srt.sizeDelta = new Vector2(380, 64);
-            var sl = Ui.Label(sum.transform, $"★ {totalStars} / {known * 3}", 36, Theme.Gold, TextAnchor.MiddleCenter, true);
+            // Bölge yıldızı: "★ 15/630" yerine bulunduğun bölgenin hedefi (moral bozucu payda yok)
+            int curRegion = (Mathf.Max(1, p.CurrentLevel) - 1) / Levels.PerRegion + 1;
+            int rFirst = (curRegion - 1) * Levels.PerRegion + 1, rStars = 0;
+            for (int i = rFirst; i < rFirst + Levels.PerRegion; i++) rStars += w.BestStars(i);
+            srt.sizeDelta = new Vector2(520, 64);
+            var sl = Ui.Label(sum.transform, $"{Loc.T(RegionNames[(curRegion - 1) % RegionNames.Length])}  ★ {rStars}/{Levels.PerRegion * 3}", 34, Theme.Gold, TextAnchor.MiddleCenter, true);
             // "Yeni bölümler" rozeti: indirilen paket henüz görülmediyse (haritayı açınca görüldü sayılır)
             if (app.Config.NewLevelsBadgeOn && app.Levels.PackVersion > p.SeenPackVersion)
             {
@@ -780,11 +836,12 @@ namespace Kilim.Game
             App.StartCoroutine(ScrollTo(sr, view, height, curY));
 
             // Aktif bölümden uzaklaşınca beliren "bölümüme dön" butonu
-            var back = Ui.Button(root, "◉  Bölüm " + p.CurrentLevel, () => App.StartCoroutine(ScrollTo(sr, view, height, curY)), Theme.Primary, Color.white, 96, 34, 300);
+            var back = Ui.Button(root, "Bölüm " + p.CurrentLevel, () => App.StartCoroutine(ScrollTo(sr, view, height, curY)), Theme.Primary, Color.white, 80, 30, 240);
             var brt = (RectTransform)back.transform;
-            brt.anchorMin = brt.anchorMax = brt.pivot = new Vector2(0.5f, 0);
-            brt.sizeDelta = new Vector2(300, 96);
-            brt.anchoredPosition = new Vector2(0, 60);
+            brt.anchorMin = brt.anchorMax = brt.pivot = new Vector2(1f, 0);   // köşede, düğümlerin üstüne binmez
+            brt.sizeDelta = new Vector2(240, 80);
+            brt.anchoredPosition = new Vector2(-24, 40);
+            var backLabel = back.GetComponentInChildren<Text>();
             back.gameObject.SetActive(false);
             sr.onValueChanged.AddListener(_ =>
             {
@@ -792,7 +849,9 @@ namespace Kilim.Game
                 float viewH = view.rect.height;
                 float range = Mathf.Max(1, height - viewH);
                 float centerY = sr.verticalNormalizedPosition * range + viewH * 0.5f;
-                back.gameObject.SetActive(Mathf.Abs(centerY - curY) > viewH * 0.75f);
+                bool far = Mathf.Abs(centerY - curY) > viewH * 0.75f;
+                back.gameObject.SetActive(far);
+                if (far && backLabel != null) backLabel.text = (curY > centerY ? "▲ " : "▼ ") + Loc.T($"Bölüm {p.CurrentLevel}");
             });
         }
 
@@ -806,7 +865,7 @@ namespace Kilim.Game
                 var kb = Ui.Rect(parent, "KilimBg").gameObject.AddComponent<RawImage>();
                 kb.texture = tex;
                 kb.raycastTarget = false;
-                kb.color = Color.white;
+                kb.color = new Color(1, 1, 1, 0.55f);   // desen yanlarda, soluk
                 var krt = kb.rectTransform;
                 krt.anchorMin = new Vector2(0, 0);
                 krt.anchorMax = new Vector2(1, 0);
@@ -814,6 +873,35 @@ namespace Kilim.Game
                 krt.sizeDelta = new Vector2(0, h);
                 krt.anchoredPosition = new Vector2(0, y - Step * 0.4f - 8);
                 kb.uvRect = new Rect(0, 0, 1080f / 380f, h / 380f);
+                // Orta yolluk: düğümler krem kilim yolluğunun üstünde (göz yola gitsin)
+                var run = Ui.Box(parent, "Runner", Theme.WithAlpha(Theme.Cream, 0.9f));
+                run.raycastTarget = false;
+                var rrt2 = (RectTransform)run.transform;
+                rrt2.anchorMin = rrt2.anchorMax = new Vector2(0.5f, 0);
+                rrt2.pivot = new Vector2(0.5f, 0);
+                rrt2.sizeDelta = new Vector2(800, h);
+                rrt2.anchoredPosition = new Vector2(0, y - Step * 0.4f - 8);
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    var edge = Ui.Box(parent, "RunnerEdge", Theme.WithAlpha(Theme.Hex("8E5A1E"), 0.45f));
+                    edge.raycastTarget = false;
+                    var ert = (RectTransform)edge.transform;
+                    ert.anchorMin = ert.anchorMax = new Vector2(0.5f, 0);
+                    ert.pivot = new Vector2(0.5f, 0);
+                    ert.sizeDelta = new Vector2(10, h);
+                    ert.anchoredPosition = new Vector2(side * 400, y - Step * 0.4f - 8);
+                }
+                // Bölge sınırı: kilim saçağı şeridi (bıçakla kesilmiş renk geçişi yerine)
+                if (Art.Band != null)
+                {
+                    var fr = Ui.Box(parent, "Fringe", Color.white);
+                    fr.sprite = Art.Band; fr.type = Image.Type.Tiled; fr.raycastTarget = false;
+                    var frt2 = (RectTransform)fr.transform;
+                    frt2.anchorMin = new Vector2(0, 0); frt2.anchorMax = new Vector2(1, 0);
+                    frt2.pivot = new Vector2(0.5f, 0.5f);
+                    frt2.sizeDelta = new Vector2(0, 44);
+                    frt2.anchoredPosition = new Vector2(0, y - Step * 0.4f - 8);
+                }
             }
             var band = Ui.Box(parent, "Band", region % 2 == 0 ? Theme.WithAlpha(Theme.Sand, 0.22f) : Theme.WithAlpha(Theme.Cream, 0.18f));
             band.raycastTarget = false;
@@ -861,7 +949,7 @@ namespace Kilim.Game
             mrt.anchorMin = mrt.anchorMax = new Vector2(0.5f, 0.5f);
             mrt.sizeDelta = new Vector2(ms, ms);
             mrt.anchoredPosition = new Vector2(0, 30);
-            var rib = Ui.Box(holder, "Ribbon", !reached ? Theme.Muted : rankGate ? Theme.Hex("26385F") : Theme.Primary);
+            var rib = Ui.Box(holder, "Ribbon", !reached ? Theme.Hex("6E625A") : rankGate ? Theme.Ink : Theme.Primary);
             if (Art.Ribbon != null) { rib.sprite = Art.Ribbon; rib.type = Image.Type.Sliced; rib.pixelsPerUnitMultiplier = 1.4f; }
             rib.raycastTarget = false;
             var rrt = (RectTransform)rib.transform;
@@ -871,7 +959,7 @@ namespace Kilim.Game
             Ui.Soft(rib, 6);
             string name = RegionNames[(region - 1) % RegionNames.Length];
             string text = rankGate ? Loc.T($"Rütbe: {rank.Name}") + " · " + Loc.T(name) : Loc.T($"Bölge {region}") + " · " + Loc.T(name);
-            var t = Ui.Label(rib.transform, text, 34, rankGate ? Theme.Gold : Color.white, TextAnchor.MiddleCenter, true);
+            var t = Ui.Label(rib.transform, text, 36, Theme.Cream, TextAnchor.MiddleCenter, true);
             ((RectTransform)t.transform).Stretch(60, 0, 60, 6);
             if (reached) Fx.Breathe(med.transform, 0.02f, 2.4f);
         }
@@ -930,11 +1018,29 @@ namespace Kilim.Game
             }
             else
             {
-                var lk = Ui.Icon(img.transform, Art.Lock, size * 0.42f, Theme.Muted);
+                // Kilitli ama numaralı (merak): soluk numara + köşede küçük kilit
+                var num = Ui.Label(img.transform, id.ToString(), boss ? 54 : 46, Theme.WithAlpha(Theme.Ink, 0.45f), TextAnchor.MiddleCenter, true);
+                ((RectTransform)num.transform).Stretch(0, 0, 0, size * 0.1f);
+                var lk = Ui.Icon(holder, Art.Lock, 40, Theme.Ink);
                 var lrt = (RectTransform)lk.transform;
-                lrt.anchorMin = lrt.anchorMax = new Vector2(0.5f, 0.5f);
-                lrt.sizeDelta = new Vector2(size * 0.42f, size * 0.42f);
-                lrt.anchoredPosition = new Vector2(0, size * 0.05f);
+                lrt.anchorMin = lrt.anchorMax = new Vector2(1f, 0f);
+                lrt.sizeDelta = new Vector2(40, 40);
+                lrt.anchoredPosition = new Vector2(-14, 18);
+            }
+            // Zor/zorlu: kalın halka (zorlu koyu + düğüm simgesi), uzaktan fark edilsin
+            if (boss || hard)
+            {
+                var ring = Ui.Icon(holder, Art.Glow, size * 1.35f, boss ? Theme.WithAlpha(Theme.Ink, 0.55f) : Theme.WithAlpha(Theme.Primary, 0.5f));
+                ring.transform.SetAsFirstSibling();
+                ((RectTransform)ring.transform).sizeDelta = new Vector2(size * 1.35f, size * 1.35f);
+                if (boss && Art.Knot != null)
+                {
+                    var kn = Ui.Icon(holder, Art.Knot, 56, Color.white);
+                    var krt = (RectTransform)kn.transform;
+                    krt.anchorMin = krt.anchorMax = new Vector2(0f, 1f);
+                    krt.sizeDelta = new Vector2(56, 56);
+                    krt.anchoredPosition = new Vector2(18, -14);
+                }
             }
 
             if (won)
@@ -962,7 +1068,8 @@ namespace Kilim.Game
                 trt.anchorMin = trt.anchorMax = new Vector2(0.5f, 0);
                 trt.sizeDelta = new Vector2(120, 40);
                 trt.anchoredPosition = new Vector2(0, -4);
-                var tt = Ui.Label(tag.transform, boss ? "Zorlu" : "Zor", 24, boss ? Theme.Gold : Color.white, TextAnchor.MiddleCenter, true);   // rütbe "Usta" ile karışmasın
+                trt.sizeDelta = new Vector2(boss ? 150 : 120, 46);
+                var tt = Ui.Label(tag.transform, boss ? "Zorlu" : "Zor", 30, boss ? Theme.Gold : Color.white, TextAnchor.MiddleCenter, true);   // rütbe "Usta" ile karışmasın
                 ((RectTransform)tt.transform).Stretch();
             }
 
@@ -1014,9 +1121,9 @@ namespace Kilim.Game
             bool left = pin.anchoredPosition.x < 0;
             brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 1);
             brt.pivot = new Vector2(left ? 1f : 0f, 0f);
-            brt.sizeDelta = new Vector2(380, 110);
-            brt.anchoredPosition = new Vector2(pin.anchoredPosition.x + (left ? 40 : -40), 80);
-            var t = Ui.Label(bubble.transform, "", 30, Theme.Ink, TextAnchor.MiddleCenter, true);
+            brt.sizeDelta = new Vector2(440, 130);
+            brt.anchoredPosition = new Vector2(pin.anchoredPosition.x + (left ? 60 : -60), 110);
+            var t = Ui.Label(bubble.transform, "", 32, Theme.Ink, TextAnchor.MiddleCenter, true);
             ((RectTransform)t.transform).Stretch(16, 8, 16, 8);
             Ui.Fit(t, 0.7f);
             var btn = bubble.gameObject.AddComponent<Button>();
@@ -1286,5 +1393,68 @@ namespace Kilim.Game
         }
 
         public override bool OnBack() { App.Nav.Show(new DecorScreen(_house)); return true; }
+    }
+
+    /// <summary>
+    /// Nine konuşur: sahnenin üstünde Nine'nin yüzüyle konuşma balonu. Metin harf harf yazılır, en az birkaç saniye
+    /// kalır (uzunluğa göre), dokununca kapanır. Uçup giden düz yazının yerine.
+    /// </summary>
+    public static class NineSpeech
+    {
+        private static GameObject _current;
+
+        public static void Show(App app, RectTransform parent, string text, float minSeconds = 4f)
+        {
+            if (parent == null || string.IsNullOrEmpty(text)) return;
+            if (_current != null) UnityEngine.Object.Destroy(_current);
+            var box = Ui.Box(parent, "NineSpeech", Theme.Cream);
+            Ui.Round(box, 1.4f);
+            Ui.Soft(box, 12);
+            _current = box.gameObject;
+            var le = box.GetComponent<LayoutElement>() ?? box.gameObject.AddComponent<LayoutElement>();
+            le.ignoreLayout = true;
+            var rt = (RectTransform)box.transform;
+            rt.anchorMin = new Vector2(0.04f, 1f); rt.anchorMax = new Vector2(0.96f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.sizeDelta = new Vector2(0, 190);
+            rt.anchoredPosition = new Vector2(0, -80);
+            var face = Ui.Icon(box.transform, Art.Nine, 150, Color.white);
+            var frt = (RectTransform)face.transform;
+            frt.anchorMin = frt.anchorMax = new Vector2(0, 0.5f); frt.pivot = new Vector2(0, 0.5f);
+            frt.sizeDelta = new Vector2(150, 150); frt.anchoredPosition = new Vector2(18, 0);
+            var name = Ui.Label(box.transform, "Nine", 28, Theme.Primary, TextAnchor.UpperLeft, true, 36);
+            var nrt = (RectTransform)name.transform;
+            nrt.anchorMin = new Vector2(0, 1); nrt.anchorMax = new Vector2(1, 1); nrt.pivot = new Vector2(0, 1);
+            nrt.offsetMin = new Vector2(186, -48); nrt.offsetMax = new Vector2(-20, -10);
+            var t = Ui.Label(box.transform, "", 36, Theme.Ink, TextAnchor.UpperLeft, false);
+            var trt = (RectTransform)t.transform;
+            trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one;
+            trt.offsetMin = new Vector2(186, 14); trt.offsetMax = new Vector2(-24, -50);
+            Ui.Fit(t, 0.7f);
+            var btn = box.gameObject.AddComponent<Button>();
+            btn.targetGraphic = box;
+            var cg = box.gameObject.AddComponent<CanvasGroup>();
+            Fx.PopIn(rt, 0.3f);
+            Fx.Breathe(frt, 0.04f, 1.2f);
+            Audio.Play("click", 0.5f);
+            string full = "\u201C" + text + "\u201D";
+            int shown = 0;
+            bool closing = false;
+            void Close()
+            {
+                if (closing || box == null) return;
+                closing = true;
+                Fx.Fade(cg, 1, 0, 0.3f);
+                app.Delay(0.32f, () => { if (box != null) UnityEngine.Object.Destroy(box.gameObject); });
+            }
+            btn.onClick.AddListener(() => { if (shown < full.Length) { shown = full.Length; t.text = full; } else Close(); });
+            void Type()
+            {
+                if (box == null || closing) return;
+                if (shown < full.Length) { shown++; t.text = full.Substring(0, shown); app.Delay(0.03f, Type); return; }
+                app.Delay(Mathf.Max(minSeconds, full.Length * 0.06f), Close);
+            }
+            Type();
+        }
     }
 }

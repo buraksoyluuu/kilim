@@ -85,6 +85,9 @@ namespace Kilim.Game
             enabled = _m != null;
         }
 
+        /// <summary>Sakin profil (ev/oda ekranları): bloom ve pozlama düşük, sahne yanmasın.</summary>
+        public static bool Calm;
+
         public static void Punch(float k = 1f) { if (I != null) I._punch = Mathf.Max(I._punch, k); }
 
         public static void Flash(Color c, float k = 0.35f)
@@ -107,7 +110,7 @@ namespace Kilim.Game
             int n = 0;
             if (_hdr)
             {
-                _m.SetFloat(PThreshold, 1.0f);
+                _m.SetFloat(PThreshold, Calm ? 1.2f : 1.0f);
                 _m.SetFloat(PKnee, 0.35f);
                 int w = src.width / 2, h = src.height / 2;
                 var fmt = src.format;
@@ -124,7 +127,7 @@ namespace Kilim.Game
                 }
                 for (int i = n - 2; i >= 0; i--) Graphics.Blit(_chain[i + 1], _chain[i], _m, 2);
                 _m.SetTexture(PBloom, _chain[0]);
-                _m.SetFloat(PIntensity, 0.85f + _punch * 0.8f);
+                _m.SetFloat(PIntensity, (Calm ? 0.35f : 0.85f) + _punch * (Calm ? 0.4f : 0.8f));
             }
             else
             {
@@ -133,8 +136,8 @@ namespace Kilim.Game
             }
             _m.SetFloat(PVignette, 1.35f);
             _m.SetFloat(PGrain, 0.022f);
-            _m.SetFloat(PSat, 1.06f + _punch * 0.12f);
-            _m.SetFloat(PExposure, 1f + _punch * 0.06f);
+            _m.SetFloat(PSat, (Calm ? 1.14f : 1.06f) + _punch * 0.12f);
+            _m.SetFloat(PExposure, (Calm ? 0.93f : 1f) + _punch * 0.06f);
             _m.SetFloat(PChroma, _punch * 0.012f);
             _m.SetVector(PLift, new Vector4(0.035f, 0.018f, 0.0f, 0));
             _m.SetVector(PGain, new Vector4(1.02f, 1.0f, 0.95f, 1));

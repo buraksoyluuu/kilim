@@ -194,7 +194,7 @@ namespace Kilim.Game
         private void AddGlow(HomeTask t)
         {
             if (!_meta.TryGetValue(t.Id, out var m) || m.Anim != "glow" || _glows.ContainsKey(t.Id) || Art.Glow == null) return;
-            var g = Ui.Icon(_cam, Art.Glow, 0, new Color(1f, 0.82f, 0.45f, 0.55f));
+            var g = Ui.Icon(_cam, Art.Glow, 0, new Color(1f, 0.82f, 0.45f, 0.28f));
             if (Mats.Additive != null) g.material = Mats.Additive;
             var rt = g.rectTransform;
             rt.anchorMin = rt.anchorMax = new Vector2(m.X + m.W * 0.5f, m.Y + m.H * 0.45f);
