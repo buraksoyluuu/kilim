@@ -592,7 +592,32 @@ namespace Kilim.Game
             Unknot();
             if (_light && !lightBefore) ChainLight();
             if (slot < GameSession.TraySlots && S.Tray[slot] != null) _slots[slot].PopIn(0.12f);
+            GuardDeadEnd();
             return true;
+        }
+
+        /// <summary>Rehberli bölümde son hamle kalan parçaların hiçbirine renge uyan yer bırakmadıysa geri al ve doğru yeri göster.</summary>
+        private void GuardDeadEnd()
+        {
+            if (!Guided || S.State != SessionState.Playing || S.PlacementCount == 0) return;
+            bool anyPiece = false;
+            for (int i = 0; i < GameSession.TraySlots; i++)
+            {
+                if (S.Tray[i] == null) continue;
+                anyPiece = true;
+                if (FindFullMatch(S.Tray[i], out _, out _)) return;
+            }
+            if (!anyPiece) return;
+            App.Delay(0.7f, () =>
+            {
+                if (this == null || S.State != SessionState.Playing) return;
+                if (!S.Undo()) return;
+                Refresh();
+                Audio.Play("rotate");
+                App.Nav.Toast("Bu yerleşim kalan parçaların yolunu kapattı, geri aldık. Parlayan yere koy.", 3f);
+                _idle = 0;
+                ShowGuide(-1);
+            });
         }
 
         // -----------------------------------------------------------------
@@ -1126,11 +1151,40 @@ namespace Kilim.Game
             return true;
         }
 
+        private bool FullyMatches(Shape shape, string color, Cell anchor)
+        {
+            foreach (var c in shape.Cells)
+            {
+                var at = anchor.Offset(c);
+                if (at.Row < 0 || at.Col < 0 || at.Row >= L.Size || at.Col >= L.Size) return false;
+                if (!L.Matches(at.Row, at.Col, color)) return false;
+            }
+            return true;
+        }
+
+        /// <summary>Parçanın (herhangi bir dönüşüyle) renge tam oturacağı boş bir yer var mı.</summary>
+        private bool FindFullMatch(TrayPiece piece, out Shape shape, out Cell anchor)
+        {
+            shape = null; anchor = default;
+            if (piece == null || piece.IsSingleStitch) return false;
+            foreach (var sh in piece.Shape.DistinctRotations())
+                for (int r = 0; r < L.Size; r++)
+                    for (int c = 0; c < L.Size; c++)
+                    {
+                        var a = new Cell(r, c);
+                        if (S.Board.CanPlace(sh, a) && FullyMatches(sh, piece.Color, a)) { shape = sh; anchor = a; return true; }
+                    }
+            return false;
+        }
+
         private bool TutorialAllowsMove(int slot, Cell anchor)
         {
             // İlk hamle dahil: aynı renkli ize tam oturan HER yerleşim kabul (gösterilen yer tek doğru değil).
+            // Tahtada bu parçaya tam uyan yer kalmadıysa kilitleme: serbest bırak (yoksa oyuncu çıkmaza düşer).
             if (!Guided) return true;
-            return FullyMatches(S.Tray[slot], anchor);
+            var piece = S.Tray[slot];
+            if (FullyMatches(piece, anchor)) return true;
+            return !FindFullMatch(piece, out _, out _);
         }
 
         /// <summary>Yanlış bırakmada neden olduğunu söyle ve doğru yeri göster.</summary>
@@ -1170,7 +1224,17 @@ namespace Kilim.Game
                         break;
                     }
                 }
-            if (slot < 0) return;
+            if (slot < 0)
+            {
+                // Çözüm sırası bozulduysa: tam uyan herhangi bir yer; o da yoksa Geri Al öner.
+                for (int i = 0; i < GameSession.TraySlots && slot < 0; i++)
+                    if (FindFullMatch(S.Tray[i], out var sh, out var a)) { slot = i; shape = sh; at = a; }
+                if (slot < 0)
+                {
+                    if (S.PlacementCount > 0) App.Nav.Toast("Parçalar kalan izlere tam oturmuyor. Geri Al ile son hamleyi geri alıp başka yere dene.", 3f);
+                    return;
+                }
+            }
             _guideShowing = true;
             SetGhost(shape, at, S.Tray[slot].Color);
             _slots[slot].Spin();

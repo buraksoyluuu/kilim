@@ -113,6 +113,8 @@ namespace Kilim.Game
             { "zeytin yeşili", "olive" },
             { "mürdüm", "plum" },
             { "aynı renkli", "matching" },
+            { "Bu yerleşim kalan parçaların yolunu kapattı, geri aldık. Parlayan yere koy.", "That placement blocked the remaining pieces, so we undid it. Use the glowing spot." },
+            { "Parçalar kalan izlere tam oturmuyor. Geri Al ile son hamleyi geri alıp başka yere dene.", "The pieces don't fit the remaining marks. Undo your last move and try elsewhere." },
             { "Canlar {0} sonra dolar", "Lives refill in {0}" }, { "Hepsini doldur · ● {0}", "Refill all · ● {0}" },
             { "Hepsini doldur · {0}", "Refill all · {0}" }, { "Reklam izle · +1 can", "Watch ad · +1 life" },
             { "Kalan {0} parça", "{0} pieces left" }, { "Parça kalmadı", "No pieces left" }, { "Desen kartı", "Pattern card" },
