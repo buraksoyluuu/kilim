@@ -30,6 +30,8 @@ namespace Kilim.Game
 
         /// <summary>Sürüklenen parça gibi üst katman görselleri için (ekranın üstünde, modalın altında).</summary>
         public RectTransform Overlay => _overlay;
+        /// <summary>Ekran katmanı (Juice.Shake bunu sarsar).</summary>
+        public RectTransform ScreenLayer => _screenLayer;
 
         public Navigator(App app, RectTransform safeRoot, RectTransform canvasRoot)
         {

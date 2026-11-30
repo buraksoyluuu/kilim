@@ -176,6 +176,7 @@ namespace Kilim.Game
             btn.colors = colors;
             Depth(img, color);
             Gloss(img);
+            if (color == Theme.Primary || color == Theme.Gold || color == Theme.Ok) Mats.ApplyShine(img);
             img.gameObject.AddComponent<PressFx>();
             var label = Label(img.transform, text, fontSize, fg ?? Color.white, TextAnchor.MiddleCenter, true);
             ((RectTransform)label.transform).Stretch(16, 0, 16, 6);

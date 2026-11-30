@@ -181,12 +181,15 @@ namespace Kilim.Game
             Color bg = claimed ? Theme.WithAlpha(Theme.Ok, 0.16f)
                      : can ? (gold ? Theme.Gold : Theme.Cream)
                      : gold ? Theme.WithAlpha(Theme.Gold, 0.28f) : Theme.WithAlpha(Theme.Neutral, 0.75f);
-            var b = Ui.Button(row, "", () =>
+            Button b = null;
+            b = Ui.Button(row, "", () =>
             {
                 if (pass.Claim(p, lvl, gold) != null)
                 {
                     Audio.Play("unlock");
                     Haptic.Medium();
+                    Particles.Emit(Burst.Coins, (RectTransform)b.transform, Vector2.zero, 18, Theme.Gold, 1f);
+                    Juice.Impact(0.6f);
                     Fx.Confetti(app.Nav.Overlay, Vector2.zero, 30, 0.6f);
                     app.Save();
                     app.Nav.Show(new PassScreen());
@@ -379,6 +382,13 @@ namespace Kilim.Game
             ConsentScreen.Toggle(list, "Titreşim", p.Haptics, on => { p.Haptics = on; app.ApplySettings(); app.Save(); });
             ConsentScreen.Toggle(list, "Sol el modu", p.LeftHanded, on => { p.LeftHanded = on; app.Save(); });
             ConsentScreen.Toggle(list, "Kolay mod (ipucu hep tahtada, tıkanınca son hamle geri alınır)", p.EasyMode, on => { p.EasyMode = on; app.Save(); });
+            string[] q = { "Grafik: Düşük", "Grafik: Orta", "Grafik: Yüksek" };
+            Ui.Button(list, q[Mats.Quality], () =>
+            {
+                Mats.Quality = (Mats.Quality + 2) % 3; // Yüksek → Orta → Düşük → Yüksek
+                app.Nav.Toast("Grafik ayarı uygulamayı yeniden açınca etkinleşir.", 2.6f);
+                app.Nav.Show(new SettingsScreen());
+            }, Theme.Neutral, Theme.Ink, 110, 36);
             Ui.Button(list, "Hikâyeyi yeniden izle", () => app.Nav.Show(new IntroScreen(() => app.Nav.Show(new SettingsScreen()))), Theme.Neutral, Theme.Ink, 110, 40);
             ConsentScreen.Toggle(list, "Bildirimler", p.Notifications, on =>
             {
@@ -396,7 +406,7 @@ namespace Kilim.Game
             }, Theme.Neutral, Theme.Ink, 110, 40);
             Ui.Button(list, "Bulut kayıt (Game Center / Play Games)", () => app.Nav.Toast("Bulut kayıt bu sürümde test modunda."), Theme.Neutral, Theme.Ink, 110, 36);
             Ui.Button(list, "Satın alımları geri yükle", app.RestorePurchases, Theme.Neutral, Theme.Ink, 110, 40);
-            Ui.Button(list, "Destek", () => Application.OpenURL("mailto:destek@example.com?subject=Kilim%20" + p.PlayerId.Substring(0, 8)), Theme.Neutral, Theme.Ink, 110, 40);
+            Ui.Button(list, "Destek", () => Application.OpenURL("mailto:oyunkilim@gmail.com?subject=Kilim%20" + p.PlayerId.Substring(0, 8)), Theme.Neutral, Theme.Ink, 110, 40);
             Ui.Label(list, "Gizlilik", 40, Theme.Ink, TextAnchor.MiddleLeft, true);
             ConsentScreen.Toggle(list, "Analitik (KVKK açık rıza)", p.AnalyticsConsent, on =>
             {

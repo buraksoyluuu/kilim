@@ -158,12 +158,37 @@ namespace Kilim.Game
         // Kanvas
         // ---------------------------------------------------------------
 
+        /// <summary>UI kamerası (kalite ≥1); Overlay modunda null. Ekran→UI dönüşümlerinde kullanılır.</summary>
+        public Camera UiCamera { get; private set; }
+
         private void BuildCanvas()
         {
             var canvasGo = new GameObject("Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             canvasGo.transform.SetParent(transform, false);
             var canvas = canvasGo.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            // UI kamerası: post-processing (bloom, tonlama, vinyet, grenli film) için kanvas kameraya bağlanır.
+            // Kalite 0'da (zayıf cihaz) eskisi gibi Overlay.
+            if (Mats.Quality >= 1)
+            {
+                var camGo = new GameObject("UiCamera", typeof(Camera));
+                camGo.transform.SetParent(transform, false);
+                camGo.transform.position = new Vector3(0, 0, -100);
+                var cam = camGo.GetComponent<Camera>();
+                cam.orthographic = true;
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = Theme.Bg;
+                cam.nearClipPlane = 0.3f;
+                cam.farClipPlane = 1000f;
+                cam.depth = 10;
+                cam.allowMSAA = false;
+                foreach (var other in Camera.allCameras) if (other != cam) other.enabled = false; // sahnedeki boş Main Camera
+                camGo.AddComponent<PostFx>();
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = cam;
+                canvas.planeDistance = 100f;
+                UiCamera = cam;
+            }
+            else canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             var scaler = canvasGo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1080, 1920);
@@ -180,6 +205,7 @@ namespace Kilim.Game
             var bgImg = bg.GetComponent<Image>();
             bgImg.sprite = Art.Pattern;
             bgImg.type = Image.Type.Tiled;
+            if (Mats.Background != null && bgImg.sprite != null) { bgImg.type = Image.Type.Simple; bgImg.material = Mats.Background; }
             if (bgImg.sprite == null) bgImg.color = Theme.Bg;
             // Işık: üstte sıcak parıltı, kenarlarda yumuşak kararma (düz kâğıt görünümünü kırar).
             var vig = Ui.Panel(canvasGo.transform, "Vignette", Color.white);
@@ -190,6 +216,9 @@ namespace Kilim.Game
             var safe = Ui.Rect(canvasGo.transform, "SafeArea").Stretch();
             safe.gameObject.AddComponent<SafeArea>();
             Nav = new Navigator(this, safe, (RectTransform)canvasGo.transform);
+            var fxLayer = Ui.Rect(canvasGo.transform, "Fx").Stretch();   // en üstte: parçacıklar modal/toast üstünde de görünür
+            Particles.Init(fxLayer);
+            Juice.Init(Nav.ScreenLayer);
             vig.SetAsFirstSibling();
             bg.SetAsFirstSibling();
         }

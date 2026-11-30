@@ -48,7 +48,8 @@ namespace UnityEngine
     }
     public class Transform : Component, IEnumerable
     {
-        public Transform parent => null;
+        public Transform parent => null; public Vector3 position;
+        public Vector3 TransformPoint(Vector3 p) => p; public Vector3 InverseTransformPoint(Vector3 p) => p;
         public int childCount => 0;
         public Transform Find(string n) => null;
         public Vector3 localScale;
@@ -69,7 +70,7 @@ namespace UnityEngine
     public struct Rect
     {
         public Rect(float x, float y, float w, float h) { xMin = x; yMin = y; xMax = x + w; yMax = y + h; }
-        public float xMin, yMin, xMax, yMax;
+        public float xMin, yMin, xMax, yMax; public Vector2 center => default;
         public Vector2 size => default; public float width => xMax - xMin; public float height => yMax - yMin;
         public static bool operator ==(Rect a, Rect b) => true;
         public static bool operator !=(Rect a, Rect b) => false;
@@ -80,6 +81,9 @@ namespace UnityEngine
     {
         public float x, y;
         public Vector2(float x, float y) { this.x = x; this.y = y; }
+        public static bool operator ==(Vector2 a, Vector2 b) => true; public static bool operator !=(Vector2 a, Vector2 b) => false;
+        public override bool Equals(object o) => false; public override int GetHashCode() => 0;
+        public static implicit operator Vector3(Vector2 v) => default; public static implicit operator Vector2(Vector3 v) => default;
         public static Vector2 zero => default; public static Vector2 one => default;
         public static Vector2 operator +(Vector2 a, Vector2 b) => default;
         public static Vector2 operator *(Vector2 a, float b) => default;
@@ -94,16 +98,21 @@ namespace UnityEngine
         public static Vector3 zero => default;
         public static Vector3 one => default;
     }
+    public struct Color32 { public static implicit operator Color32(Color c) => default; }
     public struct Color
     {
         public float r, g, b, a;
         public Color(float r, float g, float b, float a = 1) { this.r = r; this.g = g; this.b = b; this.a = a; }
+        public static bool operator ==(Color a, Color b) => true; public static bool operator !=(Color a, Color b) => false;
+        public override bool Equals(object o) => false; public override int GetHashCode() => 0;
         public static Color white => default; public static Color black => default; public static Color clear => default;
         public static Color Lerp(Color a, Color b, float t) => default;
     }
     public static class ColorUtility { public static bool TryParseHtmlString(string s, out Color c) { c = default; return true; } }
     public static class Mathf
     {
+        public const float Deg2Rad = 0.0174533f; public static float MoveTowards(float a, float b, float d) => b;
+        public static float PerlinNoise(float x, float y) => 0; public static float Exp(float x) => 0;
         public static float Clamp01(float v) => v; public static float Min(float a, float b) => a; public static int Min(int a, int b) => a;
         public static float Max(float a, float b) => a; public static int Max(int a, int b) => a; public static int RoundToInt(float f) => 0;
         public static float Clamp(float v, float a, float b) => v;
@@ -117,9 +126,9 @@ namespace UnityEngine
         public static void Log(object o) { } public static void LogWarning(object o) { } public static void LogError(object o) { }
     }
     public enum SystemLanguage { Turkish, English, Unknown }
-    public struct Vector4 { public Vector4(float x, float y, float z, float w) { } }
+    public struct Vector4 { public Vector4(float x, float y, float z, float w) { } public static implicit operator Vector4(Vector2 v) => default; }
     public class Texture : Object { public int width => 0; public int height => 0; }
-    public sealed class Texture2D : Texture { }
+    public sealed class Texture2D : Texture { public static Texture2D blackTexture => null; public static Texture2D whiteTexture => null; }
     public enum SpriteMeshType { FullRect, Tight }
     public sealed class Sprite : Object
     {
@@ -136,6 +145,7 @@ namespace UnityEngine
     public static class PlayerPrefs
     {
         public static string GetString(string k, string d) => d; public static void SetString(string k, string v) { }
+        public static int GetInt(string k, int d) => d; public static void SetInt(string k, int v) { }
         public static void DeleteKey(string k) { } public static void Save() { }
     }
     public static class Application
@@ -161,8 +171,35 @@ namespace UnityEngine
         public static T GetBuiltinResource<T>(string path) where T : Object => null;
     }
     public enum RenderMode { ScreenSpaceOverlay, ScreenSpaceCamera, WorldSpace }
-    public sealed class Canvas : Behaviour { public RenderMode renderMode; public int sortingOrder; public static void ForceUpdateCanvases() { } }
-    public sealed class Camera : Behaviour { }
+    public sealed class Canvas : Behaviour { public RenderMode renderMode; public int sortingOrder; public Camera worldCamera; public float planeDistance; public static void ForceUpdateCanvases() { } }
+    public enum CameraClearFlags { Skybox, SolidColor, Depth, Nothing }
+    public sealed class Camera : Behaviour
+    {
+        public bool orthographic, allowHDR, allowMSAA; public CameraClearFlags clearFlags; public Color backgroundColor;
+        public float nearClipPlane, farClipPlane, depth; public static Camera[] allCameras => null; public static Camera main => null;
+    }
+    [Flags] public enum HideFlags { None = 0, DontSave = 52 }
+    public sealed class Shader : Object { public bool isSupported => true; public static int PropertyToID(string n) => 0; public static Shader Find(string n) => null; }
+    public class Material : Object
+    {
+        public Material(Shader s) { } public HideFlags hideFlags;
+        public void SetFloat(int id, float v) { } public void SetVector(int id, Vector4 v) { } public void SetColor(int id, Color c) { }
+        public void SetTexture(int id, Texture t) { }
+    }
+    public enum RenderTextureFormat { ARGB32, DefaultHDR, Default }
+    public sealed class RenderTexture : Texture
+    {
+        public RenderTextureFormat format => default;
+        public static RenderTexture GetTemporary(int w, int h, int d, RenderTextureFormat f) => null; public static void ReleaseTemporary(RenderTexture t) { }
+    }
+    public static class Graphics { public static void Blit(Texture s, RenderTexture d) { } public static void Blit(Texture s, RenderTexture d, Material m, int pass) { } }
+    public static class SystemInfo
+    {
+        public static int systemMemorySize => 4000; public static int graphicsShaderLevel => 45;
+        public static bool SupportsRenderTextureFormat(RenderTextureFormat f) => true;
+    }
+    [AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
+    public sealed class RequireComponent : Attribute { public RequireComponent(System.Type t) { } }
     public static class RectTransformUtility
     {
         public static bool ScreenPointToLocalPointInRectangle(RectTransform r, Vector2 p, Camera c, out Vector2 local) { local = default; return true; }
@@ -220,8 +257,18 @@ namespace UnityEngine.EventSystems
 namespace UnityEngine.UI
 {
     using UnityEngine.EventSystems;
-    public abstract class Graphic : UIBehaviour { public Color color; public bool raycastTarget; public RectTransform rectTransform => null; }
+    public abstract class Graphic : UIBehaviour
+    {
+        public Color color; public bool raycastTarget; public RectTransform rectTransform => null; public Material material;
+        public virtual Texture mainTexture => null; protected static Texture2D s_WhiteTexture => null;
+        public void SetVerticesDirty() { } protected virtual void OnPopulateMesh(VertexHelper vh) { }
+    }
     public abstract class MaskableGraphic : Graphic { }
+    public struct UIVertex { public Vector3 position; public Color32 color; public Vector4 uv0; public static UIVertex simpleVert => default; }
+    public sealed class VertexHelper
+    {
+        public int currentVertCount => 0; public void Clear() { } public void AddVert(UIVertex v) { } public void AddTriangle(int a, int b, int c) { }
+    }
     public sealed class Image : MaskableGraphic
     {
         public enum Type { Simple, Sliced, Tiled, Filled }

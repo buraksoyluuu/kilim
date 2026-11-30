@@ -23,6 +23,7 @@ namespace Kilim.Game
             var m = app.Meta;
             ClaimRaceIfEnded();
 
+            Ambient.Add(root, 1.6f);
             var v = Ui.VStack(root, 22, 28).Stretch();
             Ui.Band(v);
 
@@ -393,7 +394,7 @@ namespace Kilim.Game
                                 bool on = st == style;
                                 Fx.Tint(b2.targetGraphic, b2.targetGraphic.color, on ? Theme.Gold : Theme.Neutral, 0.18f);
                             }
-                            Fx.Pop(btn.transform, 1.14f, 0.3f);
+                            Juice.Squash(btn.transform, 0.18f, 0.4f);
                             Fx.Flash(frame.rectTransform, Vector2.zero, 700, Theme.WithAlpha(Theme.Gold, 0.45f), 0.5f);
                             Fx.Sparkles(frame.rectTransform, Vector2.zero, 10, Theme.Gold, 260);
                             Audio.Play("match", 0.7f);
@@ -452,6 +453,8 @@ namespace Kilim.Game
                 app.Save();
                 Audio.Play("unlock");
                 Haptic.Medium();
+                Juice.Impact(0.9f, new Color(1f, 0.95f, 0.8f));
+                if (restoredLayer != null) Particles.Emit(Burst.Sparkle, restoredLayer.rectTransform, Vector2.zero, 26, Theme.Gold, 2f);
                 float from = restoredLayer != null ? restoredLayer.color.a : 0;
                 float to = Home.DoneInArea(p, _house, _area) / 4f;
                 Fx.To(restoredLayer, 1.1f, Ease.InOutSine, k => { if (restoredLayer != null) restoredLayer.color = new Color(1, 1, 1, Mathf.Lerp(from, to, k)); });
@@ -539,6 +542,7 @@ namespace Kilim.Game
             float height = Margin * 2 + count * Step + regions * Milestone;
             content.sizeDelta = new Vector2(0, height);
 
+            Ambient.Add(view, 1.4f);
             var layer = Ui.Rect(content, "Layers").Stretch();
             var bands = Ui.Rect(layer, "Bands").Stretch();
             var path = Ui.Rect(layer, "Path").Stretch();
@@ -704,7 +708,7 @@ namespace Kilim.Game
             btn.onClick.AddListener(() =>
             {
                 Audio.Click();
-                if (open) app.StartLevel(id);
+                if (open) { Particles.Emit(Burst.Sparkle, holder, Vector2.zero, 10, Theme.Gold, 0.9f); app.StartLevel(id); }
                 else { app.Nav.Toast($"Önce Bölüm {app.Profile.CurrentLevel}'i bitir."); Fx.Shake(holder, 10, 0.25f); }
             });
 
@@ -771,7 +775,9 @@ namespace Kilim.Game
                 var pt = Ui.Label(play.transform, "Oyna", 30, Color.white, TextAnchor.MiddleCenter, true);
                 ((RectTransform)pt.transform).Stretch(0, 0, 0, 3);
                 Fx.Breathe(holder, 0.05f, 1.2f);
+                Mats.ApplyShine(img);
             }
+            else if (won) Mats.ApplyShine(img);
             return holder;
         }
 

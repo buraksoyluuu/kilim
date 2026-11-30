@@ -212,7 +212,9 @@ namespace Kilim.Game
         /// <summary>Yıldız parıltısı: dört köşeli ışıltılar merkezden saçılıp döner ve söner (yerleştirme, ödül).</summary>
         public static void Sparkles(RectTransform layer, Vector2 origin, int count = 8, Color? color = null, float radius = 120)
         {
-            if (layer == null || Art.Sparkle == null) return;
+            if (layer == null) return;
+            if (Particles.Enabled) { Particles.Emit(Burst.Sparkle, layer, origin, count, color, Mathf.Clamp(radius / 160f, 0.5f, 2f)); return; }
+            if (Art.Sparkle == null) return;
             var col = color ?? new Color(1f, 0.93f, 0.7f, 1f);
             for (int i = 0; i < count; i++)
             {
@@ -241,7 +243,9 @@ namespace Kilim.Game
         /// <summary>Yumuşak ışık halkası: genişleyip söner (yerleşme, bölüm düğümü).</summary>
         public static void Flash(RectTransform layer, Vector2 origin, float size, Color color, float dur = 0.5f)
         {
-            if (layer == null || Art.Glow == null) return;
+            if (layer == null) return;
+            if (Particles.Enabled) Particles.Emit(Burst.Ring, layer, origin, 1, color, size / 420f);
+            if (Art.Glow == null) return;
             var img = Ui.Icon(layer, Art.Glow, 0, color);
             var rt = (RectTransform)img.transform;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
@@ -288,6 +292,12 @@ namespace Kilim.Game
         public static void Confetti(RectTransform layer, Vector2 origin, int count = 46, float power = 1f)
         {
             if (layer == null) return;
+            if (Particles.Enabled)
+            {
+                Particles.Emit(Burst.Confetti, layer, origin, Mathf.RoundToInt(count * 1.4f), null, power);
+                if (count >= 30) Particles.Emit(Burst.Sparkle, layer, origin, 14, Theme.Gold, 1.4f * power);
+                return;
+            }
             string[] colors = { "K", "L", "S", "Z", "M" };
             for (int i = 0; i < count; i++)
             {
@@ -342,7 +352,7 @@ namespace Kilim.Game
         {
             if (!_down) return;
             _down = false;
-            Fx.Scale(transform, transform.localScale.x, 1f, 0.28f, Ease.OutBack);
+            Fx.Scale(transform, transform.localScale.x, 1f, 0.34f, Ease.OutElastic);
         }
 
         private void OnDisable() { _down = false; transform.localScale = Vector3.one; }

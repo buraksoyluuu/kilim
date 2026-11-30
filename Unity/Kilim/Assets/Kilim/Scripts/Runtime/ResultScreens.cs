@@ -59,6 +59,8 @@ namespace Kilim.Game
                     Audio.Play($"star{idx + 1}");
                     Haptic.Light();
                     Fx.Pop(holder, 1.12f, 0.25f);
+                    Particles.Emit(Burst.Stars, holder, new Vector2(0, idx == 1 ? 20 : -10), 10 + idx * 6, Theme.Gold, 1f + idx * 0.2f);
+                    Juice.Impact(0.5f + idx * 0.3f, idx == 2 ? new Color(1f, 0.93f, 0.72f) : (Color?)null);
                     if (idx == 2) Fx.Confetti(App.Nav.Overlay, new Vector2(0, 300), 70, 1.1f);
                 }, delay);
             }

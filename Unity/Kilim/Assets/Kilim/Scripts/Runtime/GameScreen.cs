@@ -68,6 +68,7 @@ namespace Kilim.Game
                 ShowRotateCoach(force: true);
             };
 
+            Ambient.Add(root, 1.2f);
             var v = Ui.VStack(root, 14, 20).Stretch();
             BuildTop(v);
             _hintText = Ui.Label(v, "", 36, Theme.Ink, TextAnchor.MiddleCenter, false, 64);
@@ -289,7 +290,14 @@ namespace Kilim.Game
             int n = L.Size;
             for (int r = 0; r < n; r++)
                 for (int c = 0; c < n; c++)
-                    if (L.IsPlayable(r, c)) Fx.PopIn(_cells[r, c].transform, 0.32f, 0.02f * (r + c));
+                    if (L.IsPlayable(r, c))
+                    {
+                        var crt = (RectTransform)_cells[r, c].transform;
+                        var to = crt.anchoredPosition;
+                        float d = 0.025f * (r + c);
+                        Fx.Move(crt, to + new Vector2(0, 120), to, 0.5f, Ease.OutBack, d);
+                        Fx.PopIn(crt, 0.36f, d);
+                    }
         }
 
         private void RefreshBoard()
@@ -307,12 +315,14 @@ namespace Kilim.Game
                     {
                         string col = S.Board.ColorAt(r, c);
                         if (Art.Weave != null) img.sprite = Art.Weave;
+                        if (img.material != Mats.Shine && Mats.Shine != null) img.material = Mats.Shine;
                         img.color = Theme.Motif(col);
                         Mark(g, string.IsNullOrEmpty(col) ? "" : col, new Color(1, 1, 1, 0.5f));
                         _outlines[r, c].enabled = S.Board.IsMatchAt(r, c);
                     }
                     else if (_ghost.Contains(here))
                     {
+                        if (img.material == Mats.Shine && Mats.Shine != null) img.material = null;
                         if (Art.WeaveFlat != null) img.sprite = Art.WeaveFlat;
                         img.color = Theme.WithAlpha(Theme.Motif(_ghostColor), 0.5f);
                         Mark(g, "", Color.clear);
@@ -321,6 +331,7 @@ namespace Kilim.Game
                     }
                     else if (S.Board.IsKnot(r, c))
                     {
+                        if (img.material == Mats.Shine && Mats.Shine != null) img.material = null;
                         // Düğümlü karo: koyu, altın düğüm işaretli; komşusuna parça konunca çözülür.
                         if (Art.WeaveFlat != null) img.sprite = Art.WeaveFlat;
                         _outlines[r, c].enabled = false;
@@ -331,6 +342,7 @@ namespace Kilim.Game
                     }
                     else
                     {
+                        if (img.material == Mats.Shine && Mats.Shine != null) img.material = null;
                         if (Art.WeaveFlat != null) img.sprite = Art.WeaveFlat;
                         _outlines[r, c].enabled = false;
                         switch (EffHint)
@@ -365,7 +377,7 @@ namespace Kilim.Game
         /// <summary>Ekran noktasını, sürüklenen şekil için tahta hücre çapasına çevirir (mıknatıs dahil).</summary>
         public Cell? AnchorFor(Vector2 screenPos, Shape shape)
         {
-            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_board, screenPos, null, out var local)) return null;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_board, screenPos, App.UiCamera, out var local)) return null;
             float w = shape.Width * _pitch, h = shape.Height * _pitch;
             float tlx = local.x - w / 2f;
             float tly = local.y + DragLift + h;
@@ -577,6 +589,8 @@ namespace Kilim.Game
                 Audio.Play("unlock", 0.7f);
                 Haptic.Medium();
                 Fx.FloatText(_board, CellCenter(list[0]) + new Vector2(0, 40), "Düğüm çözüldü!", Theme.Gold, 52);
+                foreach (var c in list) Particles.Emit(Burst.Swirl, _board, CellCenter(c), 1, Theme.Gold, _pitch / 110f);
+                Juice.Impact(0.6f);
             }
         }
 
@@ -587,6 +601,8 @@ namespace Kilim.Game
             Fx.FloatText(_board, new Vector2(0, 80), $"Zincir ×{S.Chain} · Desen ışığı!", Theme.Gold, 64);
             Audio.Play("star2", 0.8f);
             Haptic.Medium();
+            Particles.Emit(Burst.Embers, _board, new Vector2(0, -BoardSize * 0.35f), 40, Theme.Gold, 2.2f);
+            Juice.Impact(1f, new Color(1f, 0.9f, 0.6f));
         }
 
         private void Invalid(int slot)
@@ -602,7 +618,7 @@ namespace Kilim.Game
             {
                 var c = res.Cells[i];
                 var img = _cells[c.Row, c.Col];
-                Fx.Pop(img.transform, 1.16f, 0.3f, i * 0.035f);
+                Juice.Squash(img.transform, 0.2f, 0.45f, i * 0.03f);
                 if (S.Board.IsMatchAt(c.Row, c.Col))
                     Fx.Tint(img, Color.Lerp(Theme.Motif(piece.Color), Color.white, 0.55f), Theme.Motif(piece.Color), 0.45f, Ease.OutQuad, i * 0.035f);
             }
@@ -610,6 +626,9 @@ namespace Kilim.Game
             _streak = full ? _streak + 1 : 0;
             var center = CellCenter(res.Cells[res.Cells.Count / 2]);
             Fx.Flash(_board, center, _pitch * 3.2f, Theme.WithAlpha(Color.Lerp(Theme.Motif(piece.Color), Color.white, 0.6f), 0.8f), 0.45f);
+            Particles.Emit(Burst.Dust, _board, center, 5, null, _pitch / 140f);
+            if (full) Juice.Impact(0.35f);
+            else Juice.Shake(4f, 0.16f);
             if (res.MatchedCells > 0)
             {
                 Fx.Sparkles(_board, center, 6 + res.MatchedCells * 2, null, _pitch * 1.6f);
@@ -631,7 +650,10 @@ namespace Kilim.Game
                 {
                     lbl.color = Theme.Gold;
                     Fx.Pop(lbl.transform, 1.6f, 0.5f);
+                    var lrt = (RectTransform)lbl.transform;
+                    Particles.Emit(Burst.Stars, lrt, Vector2.zero, 12, Theme.Gold, 0.8f);
                 }
+                Juice.Impact(0.8f, new Color(1f, 0.92f, 0.7f));
                 Audio.Play(starsNow >= 3 ? "star3" : "star2");
                 Haptic.Medium();
             }
@@ -975,6 +997,7 @@ namespace Kilim.Game
         private bool _dragging;
         private int _pointerId = int.MinValue;
         private TrayPiece _last;
+        private float _tilt;
 
         public int Slot => _slot;
 
@@ -1057,9 +1080,14 @@ namespace Kilim.Game
             var p = _game.PieceAt(_slot);
             if (p == null || _floating == null) return;
             var overlay = App.I.Nav.Overlay;
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(overlay, e.position, null, out var local);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(overlay, e.position, App.I.UiCamera, out var local);
             var size = overlay.rect.size;
-            _floating.anchoredPosition = new Vector2(local.x + size.x * overlay.pivot.x, local.y + size.y * overlay.pivot.y + GameScreen.DragLift);
+            var target = new Vector2(local.x + size.x * overlay.pivot.x, local.y + size.y * overlay.pivot.y + GameScreen.DragLift);
+            // Juice: hızla orantılı eğilme (parça "taşınıyor" hissi)
+            float dx = _floating.anchoredPosition == Vector2.zero ? 0 : target.x - _floating.anchoredPosition.x;
+            _tilt = Mathf.Lerp(_tilt, Mathf.Clamp(-dx * 0.35f, -14f, 14f), 0.35f);
+            _floating.localRotation = Quaternion.Euler(0, 0, _tilt);
+            _floating.anchoredPosition = target;
             var anchor = _game.AnchorFor(e.position, p.Shape);
             _game.SetGhost(p.Shape, anchor, p.Color);
         }
@@ -1105,6 +1133,7 @@ namespace Kilim.Game
             {
                 var img = Ui.Box(root, "P", baseColor);
                 if (Art.Weave != null) { img.sprite = Art.Weave; img.type = Image.Type.Simple; }
+                Mats.ApplyShine(img);
                 img.raycastTarget = false;
                 var sh = img.gameObject.AddComponent<Shadow>();
                 sh.effectColor = lifted ? new Color(0.1f, 0.05f, 0.02f, 0.32f) : new Color(0.1f, 0.05f, 0.02f, 0.18f);
