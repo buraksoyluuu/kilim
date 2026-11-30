@@ -256,7 +256,9 @@ namespace Kilim.Game
 
         public void GoHome() => Nav.Show(new HomeScreen());
 
-        public void StartLevel(int levelId)
+        public void StartLevel(int levelId) => StartLevel(levelId, false);
+
+        public void StartLevel(int levelId, bool preDone)
         {
             var level = Levels.Get(levelId);
             if (level == null) { Nav.Show(new HomeScreen()); return; }
@@ -267,10 +269,85 @@ namespace Kilim.Game
                 LivesModal.Show(this, () => StartLevel(levelId));
                 return;
             }
+            if (!preDone && PreLevel(level, () => StartLevel(levelId, true))) return;
             var run = Meta.StartLevel(level);
             Save();
-            Analytics.Track("level_start", ("level", level.Id), ("attempt", run.Attempt), ("region", level.Region));
+            Analytics.Track("level_start", ("level", level.Id), ("tier", LevelData.TierName(level.Tier)), ("attempt", run.Attempt), ("region", level.Region));
             Nav.Show(new GameScreen(run));
+        }
+
+        /// <summary>
+        /// Bölüm öncesi: (1) aynı bölümde eşik kadar kayıp → ücretsiz ipucu / kolay mod önerisi (churn önleme),
+        /// (2) zor/zorlu bölümde rozet + güçlendirici teklifi. Bir pencere açtıysa true; seçimden sonra then() çağrılır.
+        /// </summary>
+        private bool PreLevel(LevelData level, Action then)
+        {
+            var cfg = Config;
+            if (Meta.ShouldOfferChurnHelp(level.Id))
+            {
+                Analytics.Track("churn_offer", ("level", level.Id), ("tier", LevelData.TierName(level.Tier)));
+                Nav.Choice(Loc.T($"Bölüm {level.Id} zorladı mı?"), "Sana yardım edelim: bir ücretsiz ipucu ya da kolay mod (daha uzun süre, daha az düğüm).", new (string, Action)[]
+                {
+                    ("Ücretsiz ipucu al", () => { Meta.AcceptChurnHelp(level.Id, "hint"); Save(); Analytics.Track("churn_accept", ("level", level.Id), ("choice", "hint")); then(); }),
+                    ("Kolay modu aç", () => { Meta.AcceptChurnHelp(level.Id, "easy"); Save(); Analytics.Track("churn_accept", ("level", level.Id), ("choice", "easy")); then(); }),
+                    ("Böyle devam", () => { Meta.AcceptChurnHelp(level.Id, "none"); Save(); then(); }),
+                });
+                return true;
+            }
+            if (cfg.TierOn && level.IsHardTier && (cfg.TierBadgeOn || cfg.TierBoosterOfferOn))
+            {
+                bool boss = level.Tier == LevelTier.Boss;
+                var card = Nav.Modal();
+                var rib = Ui.Box(card, "HardRibbon", boss ? Theme.Ink : Theme.Primary, -1, 92);
+                Ui.Round(rib, 1f, Art.Pill);
+                var rt = Ui.Label(rib.transform, boss ? "ZORLU BÖLÜM" : "ZOR BÖLÜM", 52, boss ? Theme.Gold : Color.white, TextAnchor.MiddleCenter, true);
+                ((RectTransform)rt.transform).Stretch();
+                Fx.PopIn(rib.transform, 0.4f);
+                int pct = cfg.TierBonusPct(level.Tier);
+                Ui.Label(card, Loc.T($"Bölüm {level.Id} · kazanırsan +%{pct} coin"), 38, Theme.Ink, TextAnchor.MiddleCenter, true);
+                if (cfg.TierBoosterOfferOn)
+                {
+                    Ui.Label(card, "Güçlendiricini hazırla:", 32, Theme.Muted);
+                    var row = Ui.HStack(card, 12, 0, TextAnchor.MiddleCenter, 120);
+                    var w = Meta.Wallet;
+                    foreach (var b in new[] { Booster.Undo, Booster.SingleStitch })
+                    {
+                        if (!w.IsUnlocked(b)) continue;
+                        var bb = b;
+                        int price = cfg.Economy.BoosterPrice[b];
+                        Button btn = null;
+                        btn = Ui.Button(row, Loc.T($"{GameScreen.BoosterName(b)} +1 · ● {price}"), () =>
+                        {
+                            if (!w.TrySpend(price)) { CoinPacks.Show(this, price - w.Coins, null); return; }
+                            w.AddBooster(bb, 1);
+                            Save();
+                            Audio.Play("coin");
+                            Analytics.Track("booster_preoffer_bought", ("level", level.Id), ("type", bb.ToString()), ("coins", price));
+                            Fx.Pop(btn.transform, 1.15f);
+                        }, Theme.Panel, Theme.Ink, 110, 32);
+                    }
+                    if (row.childCount == 0) UnityEngine.Object.Destroy(row.gameObject);
+                }
+                Ui.Button(card, "Başla", () => { Nav.Close(card); then(); }, Theme.Primary, Color.white, 130, 44);
+                Ui.Button(card, "Vazgeç", () => Nav.Close(card), Theme.Neutral, Theme.Ink, 100, 32);
+                Audio.Play("unlock");
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>Bölümden vazgeçme/kayıp: can kuralı + level_end olayı tek yerden.</summary>
+        public void GiveUp(LevelRun run, string result, bool timedOut = false)
+        {
+            Meta.GiveUp(run, timedOut);
+            TrackLevelEnd(run, result);
+        }
+
+        public void TrackLevelEnd(LevelRun run, string result)
+        {
+            if (run == null || run.IsDaily) return;
+            Analytics.Track("level_end", ("level", run.Level.Id), ("tier", LevelData.TierName(run.Level.Tier)), ("attempt", run.Attempt),
+                ("result", result), ("boosters_used", run.BoostersUsed.Count), ("continues", run.Ladder.ContinuesTaken));
         }
 
         public void StartDaily()

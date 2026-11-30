@@ -66,7 +66,7 @@ namespace Kilim.Game
             _hint = HintPolicy.For(L.Id, App.Profile.EasyMode, _run.IsDaily);
             _rank = Mechanics.RankOf(L.Id);
             _timerOn = !_run.IsDaily && App.Config.TimerOn && L.Id >= App.Config.TimerFromLevel;   // öğrenme döneminde süre yok
-            _timeTotal = LevelTimer.Seconds(L, S.Board.Knots.Count, App.Profile.EasyMode, App.Config.TimerMult);
+            _timeTotal = LevelTimer.Seconds(L, S.Board.Knots.Count, App.Profile.EasyMode, App.Config.TimerMult * (App.Config.TierOn ? App.Config.TierTimerMult[L.Tier] : 1.0));
             _timeLeft = _timeTotal;
             S.StateChanged += OnState;
             S.AutoUndone += _ =>
@@ -206,7 +206,10 @@ namespace Kilim.Game
 
             var mid = Ui.VStack(top, 8, 0, TextAnchor.MiddleCenter);
             Ui.Size(mid.gameObject, -1, 132, 1);
-            string title = _run.IsDaily ? "Günün Deseni" : L.Boss ? $"Bölüm {L.Id} · Usta" : $"Bölüm {L.Id}";
+            string title = _run.IsDaily ? "Günün Deseni"
+                : App.Config.TierOn && App.Config.TierBadgeOn && L.Tier == LevelTier.Boss ? $"Bölüm {L.Id} · Zorlu"
+                : App.Config.TierOn && App.Config.TierBadgeOn && L.Tier == LevelTier.Hard ? $"Bölüm {L.Id} · Zor"
+                : $"Bölüm {L.Id}";
             if (!_run.IsDaily && _rank.Index > 0) title += $"  ·  {Loc.T(_rank.Name)}";
             Ui.Label(mid, title, 44, Theme.Ink, TextAnchor.MiddleCenter, true, 54);
 
@@ -849,7 +852,7 @@ namespace Kilim.Game
             {
                 app.Nav.Close(card);
                 _ending = true;
-                app.Meta.GiveUp(_run, timedOut: true);
+                app.GiveUp(_run, "timeout", timedOut: true);
                 app.Analytics.Track("level_timeout", ("level", L.Id), ("percent", matched), ("lives", app.Meta.Lives.Count));
                 app.Save();
                 app.StartLevel(L.Id);
@@ -858,7 +861,7 @@ namespace Kilim.Game
             {
                 app.Nav.Close(card);
                 _ending = true;
-                app.Meta.GiveUp(_run, timedOut: true);
+                app.GiveUp(_run, "timeout", timedOut: true);
                 app.Save();
                 app.GoHome();
             }, Theme.Neutral, Theme.Ink, 100, 32);
@@ -1189,6 +1192,7 @@ namespace Kilim.Game
                     var report = App.Meta.CompleteWin(_run);
                     App.Save();   // ödül tek işlemde kalıcı (UAT WIN-08)
                     if (report.RaceFlag) App.Backend.RaceFlag(L.Id, _run.Attempt);
+                    App.TrackLevelEnd(_run, "win");
                     App.Analytics.Track("level_win", ("level", L.Id), ("stars", report.Stars), ("motif_pct", Mathf.RoundToInt((float)report.PatternPercent * 100)),
                         ("duration_s", report.DurationSeconds), ("attempts", _run.Attempt), ("boosters_used", _run.BoostersUsed.Count));
                     if (_run.IsDaily) App.Analytics.Track("daily_pattern", ("date", App.Meta.Daily.Today), ("stars", report.Stars));
@@ -1248,10 +1252,10 @@ namespace Kilim.Game
                 ("Yeniden başlat", () =>
                 {
                     if (_run.IsDaily) App.StartDaily();
-                    else { App.Meta.GiveUp(_run); App.Save(); App.StartLevel(L.Id); }
+                    else { App.GiveUp(_run, "restart"); App.Save(); App.StartLevel(L.Id); }
                 }),
-                ("Bölüm haritası", () => App.Nav.Show(new LevelMapScreen())),
-                ("Ana menü", () => App.GoHome()),
+                ("Bölüm haritası", () => { App.TrackLevelEnd(_run, "quit"); App.Nav.Show(new LevelMapScreen()); }),
+                ("Ana menü", () => { App.TrackLevelEnd(_run, "quit"); App.GoHome(); }),
             });
         }
 

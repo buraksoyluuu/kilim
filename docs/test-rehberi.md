@@ -92,3 +92,32 @@ Değişmeyen kurallar: 1–5 zorunlu reklam yok, sonra 3 bölümde bir; kayıpta
 7. Analitikte `rv_offer_shown`, `rv_started`, `rv_completed`, `rv_failed` olayları `{placement, level}` ile gelir.
 
 Birim testler: RV-01 (yer sınırı, bekleme, aç/kapa, gün dönümü, NoAds), RV-02 (sıradaki kapıyı atlama, kayıptan sonra asla, bayrak), RV-03 (haftalık sandık, uzak ayar).
+
+## 8. PR2 · Zorluk dalgası
+
+Her bölümde `tier`: easy / normal / hard / boss. 10'luk blok deseni: **E E E N H E E N H B**; 1–15'te hard/boss yok (normal).
+`Tools/tier_levels.py` çözücü metrikleriyle (hücre, parça, renk, çözüm dallanması, simüle oyuncu kazanma oranı) skor üretir,
+16+ bölümleri blok içinde yeniden sıralar ve etiketler. 1–15 (öğretici akış) yerinde kalır. CI: `python Tools/tier_levels.py --check`.
+Simülasyon ajanı gerçek oyuncudan zayıf olduğundan betik mutlak oranı değil **sıralamayı** doğrular (easy < normal < hard < boss).
+Gerçek ilk deneme oranı `level_end` olayıyla ölçülür; sapma `tier_timer_mult_*` ile canlıda ayarlanır.
+
+| Anahtar | Varsayılan | Açıklama |
+|---|---|---|
+| `tier_on` | 1 | Tier sistemi (rozet, bonus, teklif, süre çarpanı) |
+| `tier_coin_bonus_hard` / `_boss` | 50 / 50 | Kazanınca ek coin (%) |
+| `tier_badge_on` | 1 | "Zor Bölüm / Zorlu Bölüm" rozeti |
+| `tier_booster_offer_on` | 1 | Bölüm öncesi güçlendirici teklifi |
+| `tier_timer_mult_<tier>` | 1.0 | Tier başına süre çarpanı |
+| `tier_win_min_<tier>` / `tier_win_max_<tier>` | E .90–1, N .75–.85, H .50–.65, B .40–.55 | Hedef ilk deneme kazanma oranı |
+| `churn_offer_on` / `churn_fail_threshold` | 1 / 3 | Aynı bölümde N kayıp → ücretsiz ipucu / kolay mod önerisi |
+
+Olaylar: `level_start {level, tier, attempt, region}`, `level_end {level, tier, attempt, result(win/fail/timeout/restart/quit), boosters_used, continues}`, `churn_offer`, `churn_accept`, `booster_preoffer_bought`.
+
+### Test adımları
+1. Haritada zor bölümlerde kırmızı "Zor", her 10'uncuda koyu "Zorlu" etiketi; 1–15'te yok.
+2. Zor bölüme dokun: "ZOR BÖLÜM · +%50 coin" penceresi, Geri Al/Yama +1 teklifi (coin yetmezse paketler), Başla/Vazgeç.
+3. Zor bölümü kazan: coin %50 fazla.
+4. Aynı bölümü 3 kez kaybet (süre/yeniden başlat/ana menü): 4. girişte "Bölüm N zorladı mı?" → ücretsiz ipucu (ipucu düğmesi coin düşmeden çalışır) ya da kolay mod.
+5. `tier_on=0` → rozet, bonus, teklif kapanır.
+
+Birim testler: TIER-01 (desen, 1–15 kuralı, boss bayrağı, varyant tier'ı korur), TIER-02 (bonus, uzak ayar, churn eşiği ve tek seferlik).

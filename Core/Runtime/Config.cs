@@ -43,7 +43,26 @@ namespace Kilim.Core
         public int DailyGiftCoins = 50;
         /// <summary>Haftalık sandık: aç/kapa ve coin (uzak ayar: weekly_chest_on, weekly_chest_coins); reklamla ×2.</summary>
         public bool WeeklyChestOn = true;
+        /// <summary>Zor/zorlu tier coin bonusu yüzdesi.</summary>
+        public int TierBonusPct(LevelTier t) => !TierOn ? 0 : t == LevelTier.Boss ? TierCoinBonusBoss : t == LevelTier.Hard ? TierCoinBonusHard : 0;
         public int WeeklyChestCoins = 300;
+
+        // ---------- Zorluk dalgası (PR2) ----------
+        /// <summary>Tier sistemi aç/kapa (kapalıysa rozet, bonus, teklif yok). Uzak ayar: tier_on.</summary>
+        public bool TierOn = true;
+        /// <summary>Zor/zorlu bölüm coin bonusu (%). Uzak ayar: tier_coin_bonus_hard, tier_coin_bonus_boss.</summary>
+        public int TierCoinBonusHard = 50, TierCoinBonusBoss = 50;
+        /// <summary>Tier başına süre çarpanı (canlı ayar). Uzak ayar: tier_timer_mult_easy/normal/hard/boss.</summary>
+        public readonly Dictionary<LevelTier, double> TierTimerMult = new Dictionary<LevelTier, double>
+            { { LevelTier.Easy, 1.0 }, { LevelTier.Normal, 1.0 }, { LevelTier.Hard, 1.0 }, { LevelTier.Boss, 1.0 } };
+        /// <summary>Hedef ilk deneme kazanma oranı (analitik karşılaştırma). Uzak ayar: tier_win_min_/tier_win_max_&lt;tier&gt;.</summary>
+        public readonly Dictionary<LevelTier, (double min, double max)> TierWinTarget = new Dictionary<LevelTier, (double, double)>
+            { { LevelTier.Easy, (0.90, 1.0) }, { LevelTier.Normal, (0.75, 0.85) }, { LevelTier.Hard, (0.50, 0.65) }, { LevelTier.Boss, (0.40, 0.55) } };
+        /// <summary>Zor bölüm rozeti ve bölüm öncesi güçlendirici teklifi. Uzak ayar: tier_badge_on, tier_booster_offer_on.</summary>
+        public bool TierBadgeOn = true, TierBoosterOfferOn = true;
+        /// <summary>Aynı bölümde N kayıp → ücretsiz ipucu / kolay mod önerisi. Uzak ayar: churn_offer_on, churn_fail_threshold.</summary>
+        public bool ChurnOfferOn = true;
+        public int ChurnFailThreshold = 3;
         public int StarterPackLevel = 8;
         public int StarterPackHours = 48;
         public int NoAdsOfferAfterInterstitials = 3;
@@ -141,6 +160,20 @@ namespace Kilim.Core
             RewardedSkipsNextInterstitial = Data.Int(d, "rv_skip_next_inter", RewardedSkipsNextInterstitial ? 1 : 0) == 1;
             RewardedHideUnloaded = Data.Int(d, "rv_hide_unloaded", RewardedHideUnloaded ? 1 : 0) == 1;
             RewardedHintsPerLevel = Math.Max(0, Data.Int(d, "rv_hint_per_level", RewardedHintsPerLevel));
+            TierOn = Data.Int(d, "tier_on", TierOn ? 1 : 0) == 1;
+            TierCoinBonusHard = Math.Max(0, Data.Int(d, "tier_coin_bonus_hard", TierCoinBonusHard));
+            TierCoinBonusBoss = Math.Max(0, Data.Int(d, "tier_coin_bonus_boss", TierCoinBonusBoss));
+            foreach (LevelTier t in Enum.GetValues(typeof(LevelTier)))
+            {
+                var n = LevelData.TierName(t);
+                TierTimerMult[t] = Math.Max(0.5, Math.Min(3.0, Data.Double(d, "tier_timer_mult_" + n, TierTimerMult[t])));
+                var tw = TierWinTarget[t];
+                TierWinTarget[t] = (Data.Double(d, "tier_win_min_" + n, tw.min), Data.Double(d, "tier_win_max_" + n, tw.max));
+            }
+            TierBadgeOn = Data.Int(d, "tier_badge_on", TierBadgeOn ? 1 : 0) == 1;
+            TierBoosterOfferOn = Data.Int(d, "tier_booster_offer_on", TierBoosterOfferOn ? 1 : 0) == 1;
+            ChurnOfferOn = Data.Int(d, "churn_offer_on", ChurnOfferOn ? 1 : 0) == 1;
+            ChurnFailThreshold = Math.Max(1, Data.Int(d, "churn_fail_threshold", ChurnFailThreshold));
             DailyGiftCoins = Math.Max(0, Data.Int(d, "daily_gift_coins", DailyGiftCoins));
             WeeklyChestOn = Data.Int(d, "weekly_chest_on", WeeklyChestOn ? 1 : 0) == 1;
             WeeklyChestCoins = Math.Max(0, Data.Int(d, "weekly_chest_coins", WeeklyChestCoins));
