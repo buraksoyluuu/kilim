@@ -395,6 +395,7 @@ namespace Kilim.Game
             trt.anchoredPosition = new Vector2(0, -6);
             int doneHere = Home.DoneInArea(p, _house, _area);
             var tt = Ui.Label(tag.transform, $"{_house.Areas[_area]} · {doneHere}/4", 32, Color.white, TextAnchor.MiddleCenter, true);
+            _areaTag = tt;
             ((RectTransform)tt.transform).Stretch(0, 0, 0, 2);
 
             // Alt kart: seçili görev / sıradaki iş / stil önizleme
@@ -410,8 +411,11 @@ namespace Kilim.Game
             }
         }
 
+        private Text _areaTag;
+
         private void BuildStrip()
         {
+            if (_areaTag != null) _areaTag.text = $"{_house.Areas[_area]} · {Home.DoneInArea(App.Profile, _house, _area)}/4";
             var app = App;
             var p = app.Profile;
             Ui.Clear(_strip);
@@ -462,17 +466,20 @@ namespace Kilim.Game
             var next = Home.NextTask(p);
             HomeTask focus = tasks.FirstOrDefault(t => t.Id == _select) ?? (tasks.Contains(next) ? next : tasks.LastOrDefault(t => p.HomeTasksDone.Contains(t.Id) && t.Styles != null) ?? tasks.Last());
 
-            // görev çipleri
-            var chips = Ui.HStack(_card, 10, 0, TextAnchor.MiddleCenter, 70);
+            // görev ilerlemesi: biten dilimler yeşil ✓, sıradaki altın (nabız), kalanlar gri — tek bakışta "neredeyim"
+            int doneCount = tasks.Count(t => p.HomeTasksDone.Contains(t.Id));
+            var prog = Ui.HStack(_card, 6, 0, TextAnchor.MiddleCenter, 60);
             foreach (var t in tasks)
             {
                 var task = t;
                 bool done = p.HomeTasksDone.Contains(t.Id);
                 bool isNext = t == next;
-                string mark = done ? "✓" : isNext ? "●" : "·";
-                var bg = t == focus ? Theme.Gold : done ? Theme.WithAlpha(Theme.Ok, 0.2f) : isNext ? Theme.Panel : Theme.WithAlpha(Theme.Neutral, 0.7f);
-                Ui.Button(chips, mark, () => SelectTask(task, done || isNext), bg, done ? Theme.Ok : Theme.Ink, 70, 34);
+                var bg = done ? Theme.Ok : isNext ? Theme.Gold : Theme.Hex("E6DAC4");
+                var seg = Ui.Button(prog, done ? "✓" : isNext ? "Sıradaki" : "", () => SelectTask(task, done || isNext), bg, done ? Color.white : Theme.Ink, 60, 28);
+                if (t == focus) Ui.Gloss(seg.targetGraphic as Image, 0.8f);
+                if (isNext) Fx.Pulse(seg.targetGraphic, Theme.Gold, Theme.Hex("F3D27A"), 0.9f);
             }
+            Ui.Label(_card, Loc.T($"{doneCount}/4 tamamlandı"), 26, doneCount == 4 ? Theme.Ok : Theme.Muted, TextAnchor.MiddleCenter, true, 32);
 
             bool fDone = p.HomeTasksDone.Contains(focus.Id);
             var row = Ui.HStack(_card, 12, 0, TextAnchor.MiddleLeft, 70);

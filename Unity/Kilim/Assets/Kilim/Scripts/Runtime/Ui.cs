@@ -372,8 +372,13 @@ namespace Kilim.Game
                 if (t == null) return;
                 int now = app.Meta.Wallet.Coins;
                 if (now == shown) return;
+                // Harcama/kazanç görünür olsun: sayaç akar, yanında "-100" / "+50" süzülür.
+                int diff = now - shown;
                 Fx.Count(t, shown, now, 0.6f, Fmt.N);
-                Fx.Pop(t.transform.parent, 1.08f);
+                Fx.Pop(t.transform.parent, diff < 0 ? 1.15f : 1.08f);
+                var pr = (RectTransform)t.transform.parent;
+                Fx.FloatText(pr, new Vector2(0, -60), (diff > 0 ? "+" : "−") + Fmt.N(Math.Abs(diff)), diff > 0 ? Theme.Ok : Theme.Primary, 44);
+                if (diff < 0) Audio.Play("click", 0.5f);
                 shown = now;
             }
             app.Meta.Wallet.Changed += Refresh;

@@ -92,6 +92,15 @@ namespace Kilim.Game
             remRt.sizeDelta = new Vector2(440, 48);
             _remaining = Ui.Label(remPill.transform, "", 32, Theme.Ink, TextAnchor.MiddleCenter, true);
             ((RectTransform)_remaining.transform).Stretch(16, 0, 16, 2);
+            // Coin: ipucu/güçlendirici harcadıkça sayaç akarak düşer
+            var coinT = Ui.CoinPill(remRow, App);
+            var cpr = (RectTransform)coinT.transform.parent;
+            var cle = cpr.GetComponent<LayoutElement>() ?? cpr.gameObject.AddComponent<LayoutElement>();
+            cle.ignoreLayout = true;
+            cpr.anchorMin = cpr.anchorMax = cpr.pivot = new Vector2(1f, 0.5f);
+            cpr.sizeDelta = new Vector2(210, 58);
+            cpr.anchoredPosition = new Vector2(-24, 0);
+            coinT.fontSize = 30;
             // Uzun telefonlar (iPhone 1170×2532 → ~2340 birim): fazla yükseklik tezgâha gider, parçalar irileşir.
             float extra = Mathf.Clamp(1080f * Screen.height / Mathf.Max(1, Screen.width) - 2000f, 0, 420);
             // 4 yuva + 3 boşluk ekran genişliğine (1080) sığmalı; uzun telefonda yükseklik kazancı genişliği aşmasın.

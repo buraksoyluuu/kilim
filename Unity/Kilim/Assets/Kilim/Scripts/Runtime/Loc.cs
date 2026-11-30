@@ -156,6 +156,7 @@ namespace Kilim.Game
             { "Desenler büyüyor; tahtada daha az ipucu var.", "Patterns grow; fewer hints on the board." },
             { "Düğümler sıklaşıyor; zinciri korumaya çalış.", "Knots get denser; keep your chain going." },
             { "Köyün efsane dokumacısısın. Son desenler en zorları.", "You're the village's legendary weaver. The final patterns are the hardest." },
+            { "{0}/4 tamamlandı", "{0}/4 done" },
             { "Canlar {0} sonra dolar", "Lives refill in {0}" }, { "Hepsini doldur · ● {0}", "Refill all · ● {0}" },
             { "Hepsini doldur · {0}", "Refill all · {0}" }, { "Reklam izle · +1 can", "Watch ad · +1 life" },
             { "Kalan {0} parça", "{0} pieces left" }, { "Parça kalmadı", "No pieces left" }, { "Desen kartı", "Pattern card" },
