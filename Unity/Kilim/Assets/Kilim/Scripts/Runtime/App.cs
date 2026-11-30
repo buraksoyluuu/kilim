@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Collections;
 using Kilim.Core;
@@ -76,6 +77,7 @@ namespace Kilim.Game
             Analytics.Track("app_start", ("version", Application.version));
             Nav.Show(new SplashScreen());
             StartCoroutine(Backend.Startup());
+            Application.logMessageReceived += OnLog;
             Push.Init();
             Push.ClearDelivered();
             StartCoroutine(Push.ConsumeOpened(OpenFromNotification));
@@ -240,6 +242,16 @@ namespace Kilim.Game
         {
             bool personalized = AdPolicy.PersonalizedAdsAllowed(Profile, umpPersonalized);
             Ads.Initialize(personalized, Profile.Age != AgeBand.Adult);
+        }
+
+        // Çökme raporu: oturum başına en çok 5 farklı hata, aynı mesaj bir kez.
+        private readonly HashSet<string> _reported = new HashSet<string>();
+        private void OnLog(string message, string stack, LogType type)
+        {
+            if (type != LogType.Exception && type != LogType.Assert) return;
+            if (_reported.Count >= 5 || !_reported.Add(message)) return;
+            var scene = Nav?.Current != null ? Nav.Current.GetType().Name : "";
+            StartCoroutine(Backend.ReportCrash(message, stack, scene));
         }
 
         public void GoHome() => Nav.Show(new HomeScreen());

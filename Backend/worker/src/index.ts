@@ -56,6 +56,22 @@ const routes: Record<string, Handler> = {
   },
   'POST /race/claim': async ({ uid, body, store }) => L.claimRace(store, uid, String(body.weekId), Date.now(), Number(body.tz ?? 0)),
 
+  // Çökme/hata raporu: kişisel veri yok; imza başına sayaç + son örnek (Actions › Crash report ile okunur).
+  'POST /crash': async ({ body, store }) => {
+    const msg = String(body.message ?? '').slice(0, 300);
+    const stack = String(body.stack ?? '').slice(0, 2000);
+    const ver = String(body.version ?? '').slice(0, 20);
+    const plat = String(body.platform ?? '').slice(0, 10);
+    let h = 0;
+    for (const c of (msg.split('\n')[0] + stack.split('\n')[0])) h = (h * 31 + c.charCodeAt(0)) | 0;
+    const id = `crashes/${plat}-${(h >>> 0).toString(16)}`;
+    await store.run(async (tx) => {
+      const d = (await tx.get(id)) ?? { count: 0, first: Date.now() };
+      tx.set(id, { ...d, count: (d.count ?? 0) + 1, message: msg, stack, version: ver, platform: plat, scene: String(body.scene ?? '').slice(0, 40), last: Date.now() });
+    });
+    return { ok: true };
+  },
+
   'POST /delete': async ({ uid, store }) => { await L.deletePlayer(store, uid, Date.now()); return { ok: true }; },
 };
 

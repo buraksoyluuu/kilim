@@ -43,6 +43,10 @@ namespace Kilim.Core
             if (_cfg.InterNoAfterPurchaseHours > 0 && p.LastPurchaseMs > 0 &&
                 _clock.UtcNow - Data.FromMs(p.LastPurchaseMs) < TimeSpan.FromHours(_cfg.InterNoAfterPurchaseHours))
                 return InterstitialBlock.RecentPurchase;
+            // Gönüllü reklam izleyen oyuncuya hemen ardından zorunlu reklam gösterme (kapı açık kalır, sonra gösterilir).
+            if (_cfg.InterAfterRewardedSeconds > 0 && p.LastRewardedMs > 0 &&
+                _clock.UtcNow - Data.FromMs(p.LastRewardedMs) < TimeSpan.FromSeconds(_cfg.InterAfterRewardedSeconds))
+                return InterstitialBlock.TimeGap;
             if (_cfg.InterGapSeconds > 0 && p.LastInterstitialMs > 0 &&
                 _clock.UtcNow - Data.FromMs(p.LastInterstitialMs) < TimeSpan.FromSeconds(_cfg.InterGapSeconds))
                 return InterstitialBlock.TimeGap;

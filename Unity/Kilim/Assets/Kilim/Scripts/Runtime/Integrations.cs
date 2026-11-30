@@ -50,6 +50,7 @@ namespace Kilim.Game
             b.AddProduct(Skus.NoAds, ProductType.NonConsumable);
             b.AddProduct(Skus.Starter, ProductType.NonConsumable);
             b.AddProduct(Skus.Lives, ProductType.Consumable);
+            b.AddProduct(Skus.Lives7, ProductType.Consumable);
             _fallback?.Initialize(onDeferredSuccess);
             UnityPurchasing.Initialize(this, b);
         }

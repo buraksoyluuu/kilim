@@ -121,7 +121,7 @@ namespace UnityEngine
         public static int Clamp(int v, int a, int b) => v;
         public const float PI = 3.14159265f;
         public static float Sin(float f) => 0; public static float Cos(float f) => 0; public static float Pow(float a, float b) => 0;
-        public static float Abs(float f) => f; public static float Lerp(float a, float b, float t) => a; public static float LerpUnclamped(float a, float b, float t) => a;
+        public static float Abs(float f) => f; public static float Lerp(float a, float b, float t) => a; public static float LerpUnclamped(float a, float b, float t) => a; public static float InverseLerp(float a, float b, float v) => 0;
     }
     public static class Debug
     {
@@ -150,8 +150,9 @@ namespace UnityEngine
         public static int GetInt(string k, int d) => d; public static void SetInt(string k, int v) { }
         public static void DeleteKey(string k) { } public static void Save() { }
     }
+    public enum LogType { Error, Assert, Warning, Log, Exception }
     public static class Application
-    {
+    { public delegate void LogCallback(string condition, string stackTrace, LogType type); public static event LogCallback logMessageReceived;
         public static RuntimePlatform platform => RuntimePlatform.Android;
         public static SystemLanguage systemLanguage => SystemLanguage.Turkish; public static bool isEditor => true;
         public static string persistentDataPath => ""; public static string version => "";
@@ -246,7 +247,7 @@ namespace UnityEngine.EventSystems
     public sealed class EventSystem : UIBehaviour { }
     public sealed class StandaloneInputModule : UIBehaviour { }
     public class BaseEventData { }
-    public sealed class PointerEventData : BaseEventData { public Vector2 position; public int pointerId; }
+    public sealed class PointerEventData : BaseEventData { public Vector2 position; public int pointerId; public Camera pressEventCamera; }
     public interface IPointerClickHandler { void OnPointerClick(PointerEventData e); }
     public interface IBeginDragHandler { void OnBeginDrag(PointerEventData e); }
     public interface IDragHandler { void OnDrag(PointerEventData e); }

@@ -4,12 +4,9 @@ namespace Kilim.Core
 {
     public sealed class LivesConfig
     {
-        public int Max = 3;
-        /// <summary>
-        /// Toplu dolum süresi (saat): ilk can harcandığında sayaç başlar, süre dolunca TÜM canlar dolar.
-        /// Uzaktan ayarlanır (config: lives_refill_hours), koda dokunmadan 3 → 5 saat yapılabilir.
-        /// </summary>
-        public double RefillHours = 3;
+        public int Max = 5;
+        /// <summary>Her can ayrı dolar: bir canın dolma süresi (dakika). Uzak ayar: lives_refill_min.</summary>
+        public double RefillMinutes = 30;
         /// <summary>Canları coin ile hemen doldurma bedeli.</summary>
         public int RefillCoins = 900;
         /// <summary>Bu bölüme kadar (dahil) kaybetmek can götürmez (öğrenme dönemi; config: lives_free_until).</summary>
@@ -19,7 +16,7 @@ namespace Kilim.Core
     /// <summary>
     /// Can sistemi (Candy Crush mantığı): bölüme başlamak 1 can harcar, kazanınca can geri verilir. Böylece
     /// kaybetmek, pes etmek ya da oyundan çıkmak 1 cana mal olur (uygulamayı kapatıp kaçmak da). Can 0 ise
-    /// bölüm başlamaz; ilk can harcandıktan RefillHours sonra hepsi birden dolar. Hemen oynamak için: coin, satın alma ya da ödüllü reklam (+1).
+    /// bölüm başlamaz; her can RefillMinutes dakikada bir dolar. Hemen oynamak için: coin, satın alma ya da ödüllü reklam (+1).
     /// Günün Deseni can harcamaz. Saat geri alınırsa sayaç baştan başlar (hile koruması; saat sunucudan doğrulanır).
     /// </summary>
     public sealed class Lives
@@ -36,15 +33,19 @@ namespace Kilim.Core
         }
 
         private DateTime Now => _clock.UtcNow;
-        private TimeSpan RefillSpan => TimeSpan.FromHours(Config.RefillHours);
+        private TimeSpan RefillSpan => TimeSpan.FromMinutes(Math.Max(1, Config.RefillMinutes));
 
-        /// <summary>Süre dolduysa canları toptan doldurur.</summary>
+        /// <summary>Geçen süre kadar can ekler (her RefillSpan'de 1). LivesSinceUtc = sıradaki canın sayacının başlangıcı.</summary>
         private void Tick()
         {
             if (_p.Lives >= Config.Max) { _p.Lives = Config.Max; _p.LivesSinceUtc = 0; return; }
             var now = Now;
             if (_p.LivesSinceUtc <= 0 || _p.LivesSinceUtc > now.Ticks) { _p.LivesSinceUtc = now.Ticks; return; } // saat geri alındıysa baştan
-            if (now - new DateTime(_p.LivesSinceUtc, DateTimeKind.Utc) >= RefillSpan) { _p.Lives = Config.Max; _p.LivesSinceUtc = 0; }
+            long span = RefillSpan.Ticks;
+            long gained = (now.Ticks - _p.LivesSinceUtc) / span;
+            if (gained <= 0) return;
+            _p.Lives = (int)Math.Min(Config.Max, _p.Lives + gained);
+            _p.LivesSinceUtc = _p.Lives >= Config.Max ? 0 : _p.LivesSinceUtc + gained * span;
         }
 
         public int Count { get { Tick(); return _p.Lives; } }
@@ -63,8 +64,8 @@ namespace Kilim.Core
             _p.UnlimitedLivesUntilMs = Data.ToMs(start + span);
         }
 
-        /// <summary>Canların toplu dolmasına kalan süre (dolu ise sıfır).</summary>
-        public TimeSpan FullIn
+        /// <summary>Sıradaki canın dolmasına kalan süre (dolu ise sıfır).</summary>
+        public TimeSpan NextIn
         {
             get
             {
@@ -75,7 +76,16 @@ namespace Kilim.Core
             }
         }
 
-        public TimeSpan NextIn => FullIn;
+        /// <summary>Tüm canların dolmasına kalan süre.</summary>
+        public TimeSpan FullIn
+        {
+            get
+            {
+                var next = NextIn;
+                if (next == TimeSpan.Zero) return TimeSpan.Zero;
+                return next + TimeSpan.FromTicks(RefillSpan.Ticks * Math.Max(0, Config.Max - _p.Lives - 1));
+            }
+        }
 
         /// <summary>Bölüm başı: 1 can harcar. Can yoksa false.</summary>
         public bool TryConsume()
@@ -83,7 +93,7 @@ namespace Kilim.Core
             Tick();
             if (Unlimited) return true;   // sınırsız canda harcanmaz
             if (_p.Lives <= 0) return false;
-            if (_p.Lives >= Config.Max) _p.LivesSinceUtc = Now.Ticks; // yenilenme sayacı ilk eksilmede başlar
+            if (_p.Lives >= Config.Max || _p.LivesSinceUtc <= 0) _p.LivesSinceUtc = Now.Ticks; // sayaç ilk eksilmede başlar
             _p.Lives--;
             return true;
         }

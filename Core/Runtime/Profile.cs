@@ -37,7 +37,7 @@ namespace Kilim.Core
         /// <summary>Kolay mod: desen ipucu her bölümde tahtada (HintPolicy).</summary>
         public bool EasyMode;
         /// <summary>Can sayısı ve yenilenme sayacının başladığı an (UTC tick, 0 = dolu).</summary>
-        public int Lives = 3;
+        public int Lives = 5;
         public long LivesSinceUtc;
         /// <summary>Tanıtım hikâyesi görüldü.</summary>
         public bool IntroSeen;
@@ -56,6 +56,10 @@ namespace Kilim.Core
         public int LastAdGate;
         /// <summary>Süreli sınırsız can bitişi (UTC ms).</summary>
         public long UnlimitedLivesUntilMs;
+        /// <summary>İlk kez canı bitince bir kerelik hediye dolum verildi mi.</summary>
+        public bool LivesGiftGiven;
+        /// <summary>Töreni gösterilmiş en yüksek rütbe sırası.</summary>
+        public int RankSeen;
         public bool NoAdsOfferShown;
         public string RewardedDay = "";
         public int RewardedToday;
@@ -118,7 +122,7 @@ namespace Kilim.Core
                 { "easy", EasyMode }, { "lives", Lives }, { "livesSince", LivesSinceUtc }, { "intro", IntroSeen }, { "housesIntro", HousesIntroduced.Cast<object>().ToList() },
                 { "noAds", NoAds }, { "noAdsUntil", NoAdsUntilMs }, { "lastPurchase", LastPurchaseMs },
                 { "lastInter", LastInterstitialMs }, { "levelsSinceInter", LevelsSinceInterstitial },
-                { "interCount", InterstitialCount }, { "adGate", LastAdGate }, { "livesInf", UnlimitedLivesUntilMs }, { "noAdsOfferShown", NoAdsOfferShown },
+                { "interCount", InterstitialCount }, { "adGate", LastAdGate }, { "livesInf", UnlimitedLivesUntilMs }, { "livesGift", LivesGiftGiven }, { "rankSeen", RankSeen }, { "noAdsOfferShown", NoAdsOfferShown },
                 { "rewardedDay", RewardedDay }, { "rewardedToday", RewardedToday }, { "lastRewarded", LastRewardedMs },
                 { "firstSessionDone", FirstSessionDone },
                 { "owned", OwnedNonConsumables.Cast<object>().ToList() },
@@ -165,10 +169,10 @@ namespace Kilim.Core
                 Music = Data.Bool(d, "music", true), Sfx = Data.Bool(d, "sfx", true),
                 Haptics = Data.Bool(d, "haptics", true), LeftHanded = Data.Bool(d, "leftHanded"),
                 DailyNotification = Data.Bool(d, "dailyNotif"), Notifications = Data.Bool(d, "notif", true), NotifAsked = Data.Bool(d, "notifAsked"), RotateLearned = Data.Bool(d, "rotLearned"), Language = Data.Str(d, "lang", "tr"),
-                EasyMode = Data.Bool(d, "easy"), Lives = Data.Int(d, "lives", 3), LivesSinceUtc = Data.Long(d, "livesSince"), IntroSeen = Data.Bool(d, "intro"),
+                EasyMode = Data.Bool(d, "easy"), Lives = Data.Int(d, "lives", 5), LivesSinceUtc = Data.Long(d, "livesSince"), IntroSeen = Data.Bool(d, "intro"),
                 NoAds = Data.Bool(d, "noAds"), NoAdsUntilMs = Data.Long(d, "noAdsUntil"),
                 LastPurchaseMs = Data.Long(d, "lastPurchase"), LastInterstitialMs = Data.Long(d, "lastInter"),
-                LevelsSinceInterstitial = Data.Int(d, "levelsSinceInter"), InterstitialCount = Data.Int(d, "interCount"), LastAdGate = Data.Int(d, "adGate"), UnlimitedLivesUntilMs = Data.Long(d, "livesInf"),
+                LevelsSinceInterstitial = Data.Int(d, "levelsSinceInter"), InterstitialCount = Data.Int(d, "interCount"), LastAdGate = Data.Int(d, "adGate"), UnlimitedLivesUntilMs = Data.Long(d, "livesInf"), LivesGiftGiven = Data.Bool(d, "livesGift", false), RankSeen = Data.Int(d, "rankSeen"),
                 NoAdsOfferShown = Data.Bool(d, "noAdsOfferShown"),
                 RewardedDay = Data.Str(d, "rewardedDay", ""), RewardedToday = Data.Int(d, "rewardedToday"),
                 LastRewardedMs = Data.Long(d, "lastRewarded"), FirstSessionDone = Data.Bool(d, "firstSessionDone"),

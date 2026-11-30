@@ -1,0 +1,23 @@
+# Oyundan gelen çökme/hata raporlarını listeler (en sık görülen önce). Kişisel veri yok.
+name: Crash report
+on: workflow_dispatch
+env:
+  CLOUDFLARE_ACCOUNT_ID: b27e75d57b7f7ca1ade2984c4a43fc06
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  WRANGLER_SEND_METRICS: "false"
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Backend/worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm ci
+      - name: Listele
+        run: |
+          ID=$(npx wrangler d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{console.log(JSON.parse(s).find(d=>d.name==="kilim").uuid)})')
+          sed -i "s/REPLACE_WITH_D1_ID/$ID/" wrangler.toml
+          npx wrangler d1 execute kilim --remote --command "SELECT path, json_extract(data,'$.count') AS n, json_extract(data,'$.version') AS v, json_extract(data,'$.scene') AS scene, json_extract(data,'$.message') AS msg, substr(json_extract(data,'$.stack'),1,400) AS stack FROM docs WHERE parent='crashes' ORDER BY n DESC LIMIT 30"

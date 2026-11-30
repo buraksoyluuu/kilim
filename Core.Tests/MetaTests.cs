@@ -118,11 +118,15 @@ namespace Kilim.Core.Tests
             p.GoldPass = true;
             Assert.True(m.Lives.Unlimited, "Altın Yol = sınırsız can");
             p.GoldPass = false;
-            // süre dolması öğrenme bölümünde de can götürür
+            // öğrenme döneminde süre dolması can götürmez; sonrasında götürür
             var run = m.StartLevel(TestLevels.Legacy1);
-            int afterStart = m.Lives.Count;
+            int full = m.Lives.Count + 1;
             m.GiveUp(run, timedOut: true);
-            Assert.Equal(afterStart, m.Lives.Count, "süre dolunca iade yok");
+            Assert.Equal(full, m.Lives.Count, "öğrenmede süre dolması iade");
+            var run2 = m.StartLevel(Region1[11]);
+            int afterStart = m.Lives.Count;
+            m.GiveUp(run2, timedOut: true);
+            Assert.Equal(afterStart, m.Lives.Count, "11+ süre dolunca iade yok");
         }
 
         [Test("ADS-09")]
@@ -424,25 +428,29 @@ namespace Kilim.Core.Tests
         {
             var m = NewMeta();
             var clock = (ManualClock)m.Clock;
-            Assert.Equal(3, m.Lives.Count);
+            Assert.Equal(5, m.Lives.Count);
             m.GiveUp(m.StartLevel(Region1[0]));
-            Assert.Equal(3, m.Lives.Count, "ilk 10 bölümde kayıp can götürmez");
+            Assert.Equal(5, m.Lives.Count, "ilk 10 bölümde kayıp can götürmez");
             var run = m.StartLevel(Region1[11]);
-            Assert.Equal(2, m.Lives.Count, "başlarken 1 can");
+            Assert.Equal(4, m.Lives.Count, "başlarken 1 can");
             m.GiveUp(run);
-            Assert.Equal(2, m.Lives.Count, "pes etmek ek can yakmaz");
-            m.StartLevel(Region1[11]); m.StartLevel(Region1[11]);
+            Assert.Equal(4, m.Lives.Count, "pes etmek ek can yakmaz");
+            for (int i = 0; i < 4; i++) m.StartLevel(Region1[11]);
             Assert.Equal(0, m.Lives.Count);
             Assert.False(m.Lives.CanPlay);
-            Assert.True(m.Lives.FullIn.TotalMinutes > 179 && m.Lives.FullIn.TotalMinutes <= 180, "3 saatte dolar");
-            clock.Advance(System.TimeSpan.FromHours(2));
+            Assert.True(m.Lives.NextIn.TotalMinutes > 29 && m.Lives.NextIn.TotalMinutes <= 30, "sıradaki can 30 dk");
+            Assert.True(m.Lives.FullIn.TotalMinutes > 149 && m.Lives.FullIn.TotalMinutes <= 150, "5 can 2,5 saat");
+            clock.Advance(System.TimeSpan.FromMinutes(29));
             Assert.Equal(0, m.Lives.Count, "süre dolmadan can yok");
-            clock.Advance(System.TimeSpan.FromHours(1.01));
-            Assert.Equal(3, m.Lives.Count, "3 saatte hepsi birden");
-            m.Config.Apply("{\"lives_refill_hours\": 5}");
-            Assert.Equal(5.0, m.Config.Lives.RefillHours, "uzaktan ayar");
+            clock.Advance(System.TimeSpan.FromMinutes(32));
+            Assert.Equal(2, m.Lives.Count, "her 30 dk'da 1 can");
+            Assert.True(m.Lives.NextIn.TotalMinutes < 30, "sayaç devam eder");
+            clock.Advance(System.TimeSpan.FromHours(3));
+            Assert.Equal(5, m.Lives.Count, "en fazla Max");
+            m.Config.Apply("{\"lives_refill_min\": 20}");
+            Assert.Equal(20.0, m.Config.Lives.RefillMinutes, "uzaktan ayar");
             m.CompleteWin(WinLevel(m, Region1[11]));
-            Assert.Equal(3, m.Lives.Count, "kazanınca iade");
+            Assert.Equal(5, m.Lives.Count, "kazanınca iade");
         }
 
         [Test("LIFE-02")]
@@ -450,17 +458,19 @@ namespace Kilim.Core.Tests
         {
             var m = NewMeta();
             var clock = (ManualClock)m.Clock;
-            m.StartLevel(Region1[0]); m.StartLevel(Region1[0]); m.StartLevel(Region1[0]);
+            for (int i = 0; i < 3; i++) m.StartLevel(Region1[0]);
             m.Wallet.AddCoins(1000);
             Assert.True(m.Lives.TryRefillWithCoins(m.Wallet));
-            Assert.Equal(3, m.Lives.Count);
+            Assert.Equal(5, m.Lives.Count);
             m.StartLevel(Region1[0]);
             clock.Advance(System.TimeSpan.FromHours(-10)); // saat geri alındı
-            Assert.Equal(2, m.Lives.Count, "geri saat can vermez");
+            Assert.Equal(4, m.Lives.Count, "geri saat can vermez");
             Assert.Equal(PurchaseOutcome.Granted, m.ApplyPurchase(Skus.Lives, "tx-l1"));
-            Assert.Equal(3, m.Lives.Count);
+            Assert.Equal(5, m.Lives.Count);
             var p = PlayerProfile.FromJson(m.Profile.ToJson());
-            Assert.Equal(3, p.Lives);
+            Assert.Equal(5, p.Lives);
+            Assert.Equal(PurchaseOutcome.Granted, m.ApplyPurchase(Skus.Lives7, "tx-l7"));
+            Assert.True(m.Lives.Unlimited && m.Lives.UnlimitedLeft.TotalDays > 6.9, "7 gün sınırsız can");
         }
 
         [Test("FAIL-09")]

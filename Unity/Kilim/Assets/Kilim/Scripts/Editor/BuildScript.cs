@@ -49,6 +49,7 @@ namespace Kilim.EditorTools
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
             PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36; // Play: hedef API ≥ 36
+            ConfigureAndroidSymbols();
             // iOS
             PlayerSettings.iOS.targetOSVersionString = "14.0";
             PlayerSettings.iOS.appleEnableAutomaticSigning = true;
@@ -62,6 +63,22 @@ namespace Kilim.EditorTools
             EnsureScene();
             AssetDatabase.SaveAssets();
             Debug.Log("[Kilim] Proje ayarları uygulandı");
+        }
+
+        /// <summary>Play "yerel hata ayıklama sembolü yok" uyarısı: sembol tablosunu AAB içine koy (Unity 6, yansıma ile; API yoksa atla).</summary>
+        private static void ConfigureAndroidSymbols()
+        {
+            try
+            {
+                var ubs = Type.GetType("UnityEditor.Android.UserBuildSettings, UnityEditor.Android.Extensions");
+                var ds = ubs?.GetNestedType("DebugSymbols");
+                var lvl = ds?.GetProperty("level");
+                var fmt = ds?.GetProperty("format");
+                if (lvl != null) lvl.SetValue(null, Enum.Parse(lvl.PropertyType, "SymbolTable"));
+                if (fmt != null) fmt.SetValue(null, Enum.Parse(fmt.PropertyType, "IncludeInBundle"));
+                Debug.Log($"[Build] Android symbols: {(lvl != null ? "ok" : "api yok")}");
+            }
+            catch (Exception e) { Debug.LogWarning("[Build] Android symbols atlandı: " + e.Message); }
         }
 
         /// <summary>

@@ -39,7 +39,11 @@ namespace Kilim.Core
         /// <summary>Bölüm süresi açık mı (uzak ayar: timer_on).</summary>
         public bool TimerOn = true;
         /// <summary>Tüm sürelere çarpan (uzak ayar: timer_mult; 1 = varsayılan).</summary>
-        public double TimerMult = 1.0;
+        public double TimerMult = 1.5;
+        /// <summary>Süreli bölümler bu bölümden başlar (öğrenme dönemi süresiz). Uzak ayar: timer_from.</summary>
+        public int TimerFromLevel = 11;
+        /// <summary>Oyuncu ödüllü reklam izlediyse bu kadar saniye zorunlu reklam gösterilmez. Uzak ayar: inter_after_rewarded_s.</summary>
+        public int InterAfterRewardedSeconds = 180;
         /// <summary>Süre dolunca eklenen saniye ve coin bedeli.</summary>
         public int TimeExtendSeconds = 15;
         public int TimeExtendCoins = 200;
@@ -62,7 +66,7 @@ namespace Kilim.Core
 
             var lv = Lives;
             lv.Max = Data.Int(d, "lives_max", lv.Max);
-            lv.RefillHours = Data.Double(d, "lives_refill_hours", lv.RefillHours);
+            lv.RefillMinutes = Math.Max(1, Data.Double(d, "lives_refill_min", lv.RefillMinutes));
             lv.RefillCoins = Data.Int(d, "lives_refill_coins", lv.RefillCoins);
             lv.FreeUntilLevel = Data.Int(d, "lives_free_until", lv.FreeUntilLevel);
             HintCoins = Data.Int(d, "hint_coins", HintCoins);
@@ -102,6 +106,8 @@ namespace Kilim.Core
             InterNoAfterPurchaseHours = Math.Max(0, Data.Int(d, "inter_after_purchase_h", InterNoAfterPurchaseHours));
             TimerOn = Data.Int(d, "timer_on", TimerOn ? 1 : 0) == 1;
             TimerMult = Math.Max(0.5, Math.Min(3.0, Data.Double(d, "timer_mult", TimerMult)));
+            TimerFromLevel = Math.Max(1, Data.Int(d, "timer_from", TimerFromLevel));
+            InterAfterRewardedSeconds = Math.Max(0, Data.Int(d, "inter_after_rewarded_s", InterAfterRewardedSeconds));
             TimeExtendSeconds = Math.Max(5, Data.Int(d, "time_extend_s", TimeExtendSeconds));
             TimeExtendCoins = Math.Max(0, Data.Int(d, "time_extend_coins", TimeExtendCoins));
             AreaUnlimitedLivesMinutes = Math.Max(0, Data.Int(d, "area_inf_lives_min", AreaUnlimitedLivesMinutes));
@@ -127,6 +133,8 @@ namespace Kilim.Core
         public const string GoldPass = "kilim.goldpass";
         /// <summary>Canları hemen doldur (tüketilebilir).</summary>
         public const string Lives = "kilim.lives";
+        /// <summary>7 gün sınırsız can (tüketilebilir; süre üst üste eklenir).</summary>
+        public const string Lives7 = "kilim.lives7d";
 
         public static readonly (string sku, int coins, string usd, string badge)[] CoinPacks =
         {
@@ -143,7 +151,7 @@ namespace Kilim.Core
         public static readonly System.Collections.Generic.Dictionary<string, string> TryPrices = new System.Collections.Generic.Dictionary<string, string>
         {
             { Coins1, "49,99 ₺" }, { Coins2, "119,99 ₺" }, { Coins3, "229,99 ₺" }, { Coins4, "449,99 ₺" }, { Coins5, "899,99 ₺" },
-            { Lives, "49,99 ₺" }, { Starter, "89,99 ₺" }, { Piggy, "129,99 ₺" }, { NoAds, "229,99 ₺" }, { GoldPass, "229,99 ₺" },
+            { Lives, "19,99 ₺" }, { Lives7, "49,99 ₺" }, { Starter, "89,99 ₺" }, { Piggy, "129,99 ₺" }, { NoAds, "229,99 ₺" }, { GoldPass, "229,99 ₺" },
         };
 
         /// <summary>Mağaza fiyatı alınamadığında gösterilecek fiyat: Türkiye'de TL, diğer ülkelerde $ (mağaza fiyatı her zaman önceliklidir).</summary>
@@ -159,7 +167,8 @@ namespace Kilim.Core
                 case Starter: return "1,99 $";
                 case Piggy: return "2,99 $";
                 case GoldPass: return "4,99 $";
-                case Lives: return "0,99 $";
+                case Lives: return "0,49 $";
+                case Lives7: return "0,99 $";
                 default: return "";
             }
         }

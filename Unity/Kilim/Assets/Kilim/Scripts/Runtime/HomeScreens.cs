@@ -550,7 +550,7 @@ namespace Kilim.Game
                     Fx.Confetti(app.Nav.Overlay, new Vector2(0, 300), 50, 1f);
                     int mins = app.Config.AreaUnlimitedLivesMinutes;
                     if (mins > 0) { app.Meta.Lives.GrantUnlimited(System.TimeSpan.FromMinutes(mins)); app.Save(); }
-                    app.Nav.Confirm($"{_house.Areas[_area]} tamamlandı!", (mins > 0 ? Loc.T($"Hediye: {mins} dakika sınırsız can ∞") + "\n" : "") + $"Nine: \"{t.NineNote}\"", "Sıradaki alan", () => app.Nav.Show(new DecorScreen(_house, Mathf.Min(_area + 1, 4))), null, null);
+                    RoomCompare.Show(app, _house, _area, p, () => app.Nav.Confirm($"{_house.Areas[_area]} tamamlandı!", (mins > 0 ? Loc.T($"Hediye: {mins} dakika sınırsız can ∞") + "\n" : "") + $"Nine: \"{t.NineNote}\"", "Sıradaki alan", () => app.Nav.Show(new DecorScreen(_house, Mathf.Min(_area + 1, 4))), null, null));
                 }
                 else
                 {
@@ -936,13 +936,26 @@ namespace Kilim.Game
                 Ui.Button(card, thenPlay != null ? "Oyna" : "Tamam", () => { app.Nav.Close(card); thenPlay?.Invoke(); });
                 return;
             }
+            // İlk kez can biten oyuncuya ödeme ekranı yerine bir kerelik hediye.
+            if (empty && !app.Profile.LivesGiftGiven)
+            {
+                app.Profile.LivesGiftGiven = true;
+                l.Refill();
+                app.Save();
+                Ui.Label(card, "Hediye: canların doldu!", 56, Theme.Primary, TextAnchor.MiddleCenter, true);
+                Ui.Label(card, "İlk seferine özel Nine'den. Canlar ayrıca her 30 dakikada bir kendiliğinden dolar.", 34, Theme.Muted);
+                Fx.Confetti(app.Nav.Overlay, Vector2.zero, 50, 0.9f);
+                Audio.Play("unlock");
+                Ui.Button(card, thenPlay != null ? "Oyna" : "Harika", () => { app.Nav.Close(card); thenPlay?.Invoke(); }, Theme.Primary, Color.white, 120, 40);
+                return;
+            }
             Ui.Label(card, empty ? "Canların bitti" : $"{l.Count} canın var", 56, Theme.Ink, TextAnchor.MiddleCenter, true);
             var timer = Ui.Label(card, "", 36, Theme.Muted);
             void Tick()
             {
                 if (timer == null) return;
                 timer.text = l.IsFull ? Loc.T("Canların dolu. Kazandığın bölümde can harcanmaz.")
-                    : Loc.T($"Canlar {Clock(l.FullIn)} sonra dolar");
+                    : Loc.T($"Sıradaki can {Clock(l.NextIn)} sonra · hepsi {Clock(l.FullIn)}");
                 if (thenPlay != null && empty && l.CanPlay) { app.Nav.Close(card); thenPlay(); return; }
                 app.Delay(1f, Tick);
             }
@@ -980,7 +993,15 @@ namespace Kilim.Game
                     AdState();
                 }
                 else Ui.Label(card, "Bugünkü reklam hakların doldu.", 30, Theme.Muted);
-                // 2) 5 can paketi (mağaza fiyatı; TR'de ₺)
+                // 2) 7 gün sınırsız can: düşük eşikli premium (Altın Yol'dan önce)
+                Ui.Button(card, $"7 gün sınırsız can · {app.Iap.LocalizedPrice(Skus.Lives7)}", () => app.Buy(Skus.Lives7, "lives_7d", () =>
+                {
+                    app.Save();
+                    app.Nav.Close(card);
+                    app.Nav.Confirm("7 gün sınırsız can!", "Bir hafta boyunca can harcanmaz.", thenPlay != null ? "Oyna" : "Harika", () => thenPlay?.Invoke(), null, null);
+                    Fx.Confetti(app.Nav.Overlay, Vector2.zero, 50, 1f);
+                }), Theme.Ink, Theme.Gold, 120, 40);
+                // 3) 5 can paketi (mağaza fiyatı; TR'de ₺)
                 Ui.Button(card, $"{l.Config.Max} can · {app.Iap.LocalizedPrice(Skus.Lives)}", () => app.Buy(Skus.Lives, "lives", Done), Theme.Primary, Color.white, 120, 40);
                 // 3) Coinle doldur
                 if (coinsOk)

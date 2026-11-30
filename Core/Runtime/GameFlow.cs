@@ -179,8 +179,8 @@ namespace Kilim.Core
         public bool GiveUp(LevelRun run, bool timedOut = false)
         {
             if (run.IsDaily) return false;
-            // Süre dolması her bölümde 1 can götürür (öğrenme muafiyeti yalnızca elle pes etmede).
-            if (!timedOut && run.Level.Id <= Config.Lives.FreeUntilLevel || run.Level.Id == HintPolicy.GlyphFrom || run.Level.Id == HintPolicy.NoneFrom) Lives.Refund();   // öğrenme + mod geçiş bölümleri   // öğrenme döneminde kayıp can götürmez
+            // Öğrenme dönemi (FreeUntilLevel) ve mod geçiş bölümlerinde kaybetmek — süre dolması dahil — can götürmez.
+            if (run.Level.Id <= Config.Lives.FreeUntilLevel || run.Level.Id == HintPolicy.GlyphFrom || run.Level.Id == HintPolicy.NoneFrom) Lives.Refund();
             Profile.ConsecutiveFails++;
             if (Profile.ConsecutiveFails >= 3 && !Profile.FreeUndoGiftGiven.Contains(run.Level.Id)
                 && Wallet.IsUnlocked(Booster.Undo))
@@ -220,6 +220,9 @@ namespace Kilim.Core
             {
                 case Skus.Lives:
                     Lives.Refill();
+                    break;
+                case Skus.Lives7:
+                    Lives.GrantUnlimited(TimeSpan.FromDays(7));
                     break;
                 case Skus.NoAds:
                     Profile.NoAds = true;
@@ -267,7 +270,7 @@ namespace Kilim.Core
             switch (sku)
             {
                 case Skus.Lives:
-                    Lives.Refill();
+                case Skus.Lives7:
                     break;
                 case Skus.NoAds: Profile.NoAds = false; Profile.OwnedNonConsumables.Remove(sku); break;
                 case Skus.GoldPass: Profile.GoldPass = false; break;

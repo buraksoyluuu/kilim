@@ -32,7 +32,7 @@ namespace Kilim.Game
 
         private static readonly Dictionary<string, Texture2D> TexCache = new Dictionary<string, Texture2D>();
 
-        private static Texture2D Tex(string path)
+        internal static Texture2D Tex(string path)
         {
             if (TexCache.TryGetValue(path, out var t) && t != null) return t;
             t = Resources.Load<Texture2D>(path);
@@ -272,6 +272,89 @@ namespace Kilim.Game
         {
             var d = e.position - _start;
             if (Mathf.Abs(d.x) > Screen.width * 0.12f && Mathf.Abs(d.x) > Mathf.Abs(d.y) * 1.3f) OnSwipe?.Invoke(d.x < 0 ? 1 : -1);
+        }
+    }
+
+    /// <summary>Önce/Sonra: alan bitince eski hâl üstte, sürükleyerek (ya da kendiliğinden gidip gelen çizgiyle) yeni hâl açılır.</summary>
+    public static class RoomCompare
+    {
+        public static void Show(App app, House house, int area, PlayerProfile p, Action then)
+        {
+            if (!RoomView.HasArt(house, area)) { then?.Invoke(); return; }
+            var card = app.Nav.Modal();
+            Ui.Label(card, "Odanın dönüşümü", 50, Theme.Ink, TextAnchor.MiddleCenter, true);
+            var box = Ui.Rect(card, "Compare");
+            Ui.Size(box.gameObject, -1, 760, 0);
+            var view = RoomView.Create(box, house, area, p, null, interactive: false, preview: true);
+            var root = view.Root;   // kare sahne: eski görüntü ve çizgi aynı karede hizalanır
+            var mask = Ui.Rect(root, "OldMask");
+            mask.anchorMin = Vector2.zero; mask.anchorMax = new Vector2(0.5f, 1f);
+            mask.offsetMin = mask.offsetMax = Vector2.zero;
+            mask.gameObject.AddComponent<RectMask2D>();
+            var old = Ui.Rect(mask, "Old").gameObject.AddComponent<RawImage>();
+            old.raycastTarget = false;
+            old.texture = RoomView.Tex($"rooms/{house.AreaArt[Mathf.Clamp(area, 0, house.AreaArt.Length - 1)]}/base_old");
+            var line = Ui.Box(root, "Line", Color.white, 8, -1);
+            var lrt = (RectTransform)line.transform;
+            lrt.anchorMin = new Vector2(0.5f, 0); lrt.anchorMax = new Vector2(0.5f, 1);
+            lrt.sizeDelta = new Vector2(8, 0);
+            var tags = Ui.HStack(card, 0, 0, TextAnchor.MiddleCenter, 50);
+            Ui.Label(tags, "◀ Önce", 32, Theme.Muted, TextAnchor.MiddleLeft, true);
+            Ui.Label(tags, "Sonra ▶", 32, Theme.Primary, TextAnchor.MiddleRight, true);
+            var w = root.gameObject.AddComponent<CompareWipe>();
+            w.Init(root, mask, old.rectTransform, lrt);
+            Ui.Button(card, "Harika", () => { app.Nav.Close(card); then?.Invoke(); }, Theme.Primary, Color.white, 120, 40);
+            Audio.Play("unlock");
+        }
+    }
+
+    public sealed class CompareWipe : MonoBehaviour, IDragHandler, IPointerDownHandler
+    {
+        private RectTransform _box, _mask, _old, _line;
+        private float _t, _pos = 0.5f;
+        private bool _user;
+
+        public void Init(RectTransform box, RectTransform mask, RectTransform old, RectTransform line)
+        {
+            _box = box; _mask = mask; _old = old; _line = line;
+            var hit = gameObject.GetComponent<Image>() ?? gameObject.AddComponent<Image>();
+            hit.color = new Color(0, 0, 0, 0);
+            Apply();
+        }
+
+        private void Apply()
+        {
+            if (_box == null) return;
+            _mask.anchorMax = new Vector2(_pos, 1f);
+            // eski görüntü kutunun tamamı boyunda kalsın (maskeyle kırpılır, sıkışmaz)
+            float w = _box.rect.width;
+            _old.anchorMin = Vector2.zero; _old.anchorMax = new Vector2(0, 1);
+            _old.pivot = new Vector2(0, 0.5f);
+            _old.sizeDelta = new Vector2(w, 0);
+            _old.anchoredPosition = Vector2.zero;
+            _line.anchorMin = new Vector2(_pos, 0); _line.anchorMax = new Vector2(_pos, 1);
+            _line.anchoredPosition = Vector2.zero;
+        }
+
+        private void Update()
+        {
+            if (_user) return;
+            _t += Time.unscaledDeltaTime;
+            _pos = 0.5f + 0.42f * Mathf.Sin(_t * 1.3f);
+            Apply();
+        }
+
+        public void OnPointerDown(PointerEventData e) => Drag(e);
+        public void OnDrag(PointerEventData e) => Drag(e);
+
+        private void Drag(PointerEventData e)
+        {
+            _user = true;
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(_box, e.position, e.pressEventCamera, out var lp))
+            {
+                _pos = Mathf.Clamp01((lp.x - _box.rect.xMin) / Mathf.Max(1, _box.rect.width));
+                Apply();
+            }
         }
     }
 }

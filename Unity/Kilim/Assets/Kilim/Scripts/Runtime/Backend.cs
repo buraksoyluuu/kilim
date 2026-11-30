@@ -57,6 +57,17 @@ namespace Kilim.Game
             yield return SyncRefunds();
         }
 
+        /// <summary>Yakalanmamış hata raporu (kişisel veri yok). Çevrimdışıysa sessizce düşer.</summary>
+        public IEnumerator ReportCrash(string message, string stack, string scene)
+        {
+            if (!Configured) yield break;
+            yield return Call("POST", "/crash", new Dictionary<string, object>
+            {
+                { "message", message }, { "stack", stack }, { "scene", scene },
+                { "version", Application.version }, { "platform", Platform },
+            }, null);
+        }
+
         public IEnumerator SyncRefunds()
         {
             var acked = new List<object>();

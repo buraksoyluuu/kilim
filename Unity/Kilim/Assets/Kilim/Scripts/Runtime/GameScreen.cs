@@ -65,7 +65,7 @@ namespace Kilim.Game
             Audio.Track(MusicFor(L, _run.IsDaily));
             _hint = HintPolicy.For(L.Id, App.Profile.EasyMode, _run.IsDaily);
             _rank = Mechanics.RankOf(L.Id);
-            _timerOn = !_run.IsDaily && App.Config.TimerOn;
+            _timerOn = !_run.IsDaily && App.Config.TimerOn && L.Id >= App.Config.TimerFromLevel;   // öğrenme döneminde süre yok
             _timeTotal = LevelTimer.Seconds(L, S.Board.Knots.Count, App.Profile.EasyMode, App.Config.TimerMult);
             _timeLeft = _timeTotal;
             S.StateChanged += OnState;
@@ -466,6 +466,7 @@ namespace Kilim.Game
             var le = bubble.GetComponent<LayoutElement>() ?? bubble.gameObject.AddComponent<LayoutElement>();
             le.ignoreLayout = true;
             _coach = bubble.gameObject;
+            if (_remaining != null) _remaining.transform.parent.gameObject.SetActive(false);   // balon "Kalan N parça" yazısının üstüne binmesin
             Fx.PopIn(rt, 0.3f);
             void Loop()
             {
@@ -481,6 +482,7 @@ namespace Kilim.Game
         {
             if (_coach != null) UnityEngine.Object.Destroy(_coach);
             _coach = null;
+            if (_remaining != null) _remaining.transform.parent.gameObject.SetActive(true);
         }
 
         /// <summary>Coinle ipucu: doğru parçayı ve yerini 3 sn gösterir.</summary>
@@ -573,7 +575,7 @@ namespace Kilim.Game
             SetGhost(null, null, null);
             if (!IsPlaying) return false;
             if (!anchor.HasValue) { Invalid(slot); return false; }
-            if (!TutorialAllowsMove(slot, anchor.Value)) { Invalid(slot); App.Nav.Toast("Önce gösterilen hamleyi yap."); return false; }
+            if (!TutorialAllowsMove(slot, anchor.Value)) { Invalid(slot); ExplainWrong(slot, anchor.Value); return false; }
             var piece = S.Tray[slot];
             bool rotated = piece.Rotation != 0;
             int starsBefore = CurrentStars();
@@ -615,6 +617,7 @@ namespace Kilim.Game
         /// <summary>Süre ilk dokunuşta başlar (okuma/öğretici sırasında süre gitmez).</summary>
         public void StartTimer()
         {
+            _idle = 0;
             if (!_timerOn || _timerStarted) return;
             _timerStarted = true;
             if (_timerBg != null) Juice.Squash(_timerBg.transform, 0.2f, 0.4f);
@@ -637,6 +640,7 @@ namespace Kilim.Game
                 return;
             }
             _stuck = 0;
+            GuideTick();
             if (!_timerOn || !_timerStarted || _timeUpShown || _ending || S.State != SessionState.Playing || App.Nav.HasModal) return;
             _timeLeft -= Time.unscaledDeltaTime;
             int whole = Mathf.CeilToInt(Mathf.Max(0, _timeLeft));
@@ -647,13 +651,17 @@ namespace Kilim.Game
                 if (_timerBg != null)
                 {
                     float frac = _timeLeft / Mathf.Max(1, _timeTotal);
-                    _timerBg.color = whole <= 5 ? Theme.Primary : frac < 0.35f ? Theme.Hex("8E5A1E") : Theme.Ink;
+                    // Renk akışı: koyu → bakır (%35) → kırmızı (son 5 sn); %35'ten sonra her saniye hafif nabız.
+                    _timerBg.color = whole <= 5 ? Theme.Primary
+                        : frac < 0.35f ? Color.Lerp(Theme.Primary, Theme.Hex("8E5A1E"), Mathf.InverseLerp(5f / Mathf.Max(1, _timeTotal), 0.35f, frac))
+                        : Theme.Ink;
                     if (whole <= 5 && whole > 0)
                     {
                         Juice.Squash(_timerBg.transform, 0.16f, 0.35f);
                         Audio.Play("click", 0.5f);
                         Haptic.Tick();
                     }
+                    else if (frac < 0.35f && whole > 0) Juice.Squash(_timerBg.transform, 0.07f, 0.3f);
                 }
             }
             if (_timeLeft <= 0) OnTimeUp();
@@ -675,7 +683,10 @@ namespace Kilim.Game
             Fx.PopIn(ic.transform, 0.4f);
             Ui.Label(card, "Süre doldu!", 60, Theme.Ink, TextAnchor.MiddleCenter, true);
             int matched = Mathf.RoundToInt((float)S.PatternPercent * 100);
-            Ui.Label(card, $"Desen %{matched} tamam. Ek süre al ya da 1 can harcayıp yeniden dene.", 34, Theme.Muted);
+            bool free = L.Id <= app.Config.Lives.FreeUntilLevel;
+            Ui.Label(card, free ? $"Desen %{matched} tamam. Ek süre al ya da yeniden dene (bu bölümde can gitmez)."
+                                : $"Desen %{matched} tamam. Ek süre al ya da 1 can harcayıp yeniden dene.", 34, Theme.Muted);
+            Ui.Label(card, "💡 " + LossTip(matched), 30, Theme.Primary);
             void Extend()
             {
                 app.Nav.Close(card);
@@ -686,10 +697,25 @@ namespace Kilim.Game
                 Particles.Emit(Burst.Sparkle, _timerBg != null ? (RectTransform)_timerBg.transform : _board, Vector2.zero, 14, Theme.Gold, 1f);
                 Audio.Play("unlock", 0.7f);
             }
-            if (_extendsAd == 0 && app.Ads.RewardedReady)
+            if (_extendsAd == 0 && app.Meta.Ads.CanShowRewarded(app.Profile))
             {
-                var ad = Ui.Button(card, $"+{cfg.TimeExtendSeconds} sn · Reklam izle", () => app.ShowRewarded("time_extend", () => { _extendsAd++; Extend(); }), Theme.Gold, Theme.Ink, 120, 40);
+                Button ad = null;
+                ad = Ui.Button(card, $"+{cfg.TimeExtendSeconds} sn · Reklam izle", () =>
+                {
+                    if (!app.Ads.RewardedReady) { app.Nav.Toast("Reklam hazırlanıyor, birkaç saniye sonra tekrar dene."); return; }
+                    app.ShowRewarded("time_extend", () => { _extendsAd++; Extend(); });
+                }, Theme.Gold, Theme.Ink, 120, 40);
                 Fx.Shimmer(ad.targetGraphic, 2f, 0.6f);
+                var adText = ad.GetComponentInChildren<Text>();
+                void AdState()
+                {
+                    if (ad == null) return;
+                    bool ready = app.Ads.RewardedReady;
+                    if (adText != null) adText.text = ready ? $"+{cfg.TimeExtendSeconds} sn · Reklam izle" : "Reklam hazırlanıyor…";
+                    ad.targetGraphic.color = ready ? Theme.Gold : Theme.WithAlpha(Theme.Gold, 0.55f);
+                    if (!ready) app.Delay(1f, AdState);
+                }
+                AdState();
             }
             if (cfg.TimeExtendCoins > 0)
             {
@@ -701,7 +727,7 @@ namespace Kilim.Game
                 }, ok ? Theme.Primary : Theme.Neutral, ok ? Color.white : Theme.Ink, 120, 40);
             }
             bool inf = app.Meta.Lives.Unlimited;
-            Ui.Button(card, inf ? "Tekrar dene · ∞ can" : "1 can harca · Tekrar dene", () =>
+            Ui.Button(card, inf ? "Tekrar dene · ∞ can" : free ? "Tekrar dene · can gitmez" : "1 can harca · Tekrar dene", () =>
             {
                 app.Nav.Close(card);
                 _ending = true;
@@ -718,6 +744,15 @@ namespace Kilim.Game
                 app.Save();
                 app.GoHome();
             }, Theme.Neutral, Theme.Ink, 100, 32);
+        }
+
+        /// <summary>Kayıp anında kısa taktik: oyuncu öfkelenmeden öğrensin.</summary>
+        private string LossTip(int matched)
+        {
+            if (S.Board.Knots.Count > 0) return "Düğümlü karoların komşusundan başla; düğüm çözülünce yer açılır.";
+            if (matched >= 70) return "Az kaldı! Büyük parçaları önce köşelere yerleştir, küçükleri sona sakla.";
+            if (matched >= 40) return "Parçayı koymadan önce dokunup döndür; desendeki rengi karonun rengiyle eşle.";
+            return "Önce kenar ve köşeleri doldur; ortası küçük parçalarla kolayca kapanır.";
         }
 
         /// <summary>Komşusu dokunan düğümler çözülür: patlama, ışık, ses.</summary>
@@ -1059,15 +1094,90 @@ namespace Kilim.Game
 
         private bool FirstMoveForced => !_run.IsDaily && L.Id == 1 && L.Tutorial && S.PlacementCount == 0 && L.Solution.Count > 0;
 
+        /// <summary>Rehberli bölümler (1–5): yanlış renge koymak engellenir ve nedeni anlatılır; oyuncu takılırsa yol gösterilir.</summary>
+        private bool Guided => !_run.IsDaily && L.Id <= GuidedUntil;
+        private const int GuidedUntil = 5;
+        private float _idle;
+        private bool _guideShowing;
+
+        private static string ColorName(string code)
+        {
+            switch (code)
+            {
+                case "K": return "kırmızı";
+                case "L": return "lacivert";
+                case "S": return "safran sarısı";
+                case "Z": return "zeytin yeşili";
+                case "M": return "mürdüm";
+                default: return "aynı renkli";
+            }
+        }
+
+        /// <summary>Parça bu konumda desenle tam eşleşiyor mu (her karesi kendi renginin izine).</summary>
+        private bool FullyMatches(TrayPiece piece, Cell anchor)
+        {
+            if (piece == null || piece.IsSingleStitch) return true;
+            foreach (var c in piece.Shape.Cells)
+            {
+                var at = anchor.Offset(c);
+                if (at.Row < 0 || at.Col < 0 || at.Row >= L.Size || at.Col >= L.Size) return false;
+                if (!L.Matches(at.Row, at.Col, piece.Color)) return false;
+            }
+            return true;
+        }
+
         private bool TutorialAllowsMove(int slot, Cell anchor)
         {
-            if (!FirstMoveForced) return true;
-            var step = L.Solution[0];
+            // İlk hamle dahil: aynı renkli ize tam oturan HER yerleşim kabul (gösterilen yer tek doğru değil).
+            if (!Guided) return true;
+            return FullyMatches(S.Tray[slot], anchor);
+        }
+
+        /// <summary>Yanlış bırakmada neden olduğunu söyle ve doğru yeri göster.</summary>
+        private void ExplainWrong(int slot, Cell anchor)
+        {
             var piece = S.Tray[slot];
-            if (piece == null || piece.QueueIndex != step.QueueIndex) return false;
-            var target = new HashSet<Cell>(step.Cells);
-            foreach (var c in piece.Shape.Cells) if (!target.Contains(anchor.Offset(c))) return false;
-            return true;
+            if (piece == null) return;
+            App.Nav.Toast(Loc.T($"Bu parça {ColorName(piece.Color)}. Onu {ColorName(piece.Color)} izlerin üstüne koy; parlayan yeri dene."), 2.6f);
+            ShowGuide(preferSlot: slot);
+        }
+
+        /// <summary>Rehberli bölümde oyuncu 5 sn (2. bölümden sonra 8 sn) bir şey yapmazsa sıradaki doğru hamle parlar.</summary>
+        private void GuideTick()
+        {
+            if (!Guided || _guideShowing || !IsPlaying) { _idle = 0; return; }
+            _idle += Time.unscaledDeltaTime;
+            if (_idle >= (L.Id <= 2 ? 5f : 8f)) { _idle = 0; ShowGuide(-1); }
+        }
+
+        private void ShowGuide(int preferSlot)
+        {
+            // Tezgâhtaki bir parçanın çözümdeki yeri hâlâ boşsa onu göster; yoksa tam eşleşen herhangi bir yer bul.
+            int slot = -1; Shape shape = null; Cell at = default;
+            for (int pass = 0; pass < 2 && slot < 0; pass++)
+                for (int i = 0; i < GameSession.TraySlots && slot < 0; i++)
+                {
+                    if (pass == 0 && preferSlot >= 0 && i != preferSlot) continue;
+                    var p = S.Tray[i];
+                    if (p == null) continue;
+                    foreach (var st in L.Solution)
+                    {
+                        if (st.QueueIndex != p.QueueIndex) continue;
+                        bool free = true;
+                        foreach (var c in st.Cells) if (!S.Board.IsFree(c.Row, c.Col)) { free = false; break; }
+                        if (!free) continue;
+                        slot = i; shape = Shape.From(st.Cells); at = new Cell(MinRow(st.Cells), MinCol(st.Cells));
+                        break;
+                    }
+                }
+            if (slot < 0) return;
+            _guideShowing = true;
+            SetGhost(shape, at, S.Tray[slot].Color);
+            _slots[slot].Spin();
+            Juice.Squash(_slots[slot].transform, 0.12f, 0.4f);
+            if (S.Tray[slot] != null && !S.Tray[slot].Shape.Equals(shape) && S.Tray[slot].Shape.DistinctRotations().Count > 1)
+                App.Nav.Toast("İpucu: parçaya dokunup döndür, sonra parlayan yere sürükle.", 2.4f);
+            App.Delay(2.6f, () => { if (this == null) return; _guideShowing = false; SetGhost(null, null, null); RefreshBoard(); });
         }
 
         private bool TutorialAllowsRotate() => !FirstMoveForced;
@@ -1084,6 +1194,8 @@ namespace Kilim.Game
                 SetGhostSilently(Shape.From(step.Cells), new Cell(MinRow(step.Cells), MinCol(step.Cells)), L.Queue[step.QueueIndex].Color);
             }
             else if (!_run.IsDaily && L.Id == 2 && S.PlacementCount < 2) _hintText.text = Loc.T("Rengi motifle eşleşen parça desen yıldızı kazandırır.");
+            else if (!_run.IsDaily && L.Id == 3 && S.PlacementCount < 2) _hintText.text = Loc.T("Nine: \"Her parçayı kendi renginin izine koy. Takılırsan doğru yer parlar.\"");
+            else if (!_run.IsDaily && L.Id == 4 && S.PlacementCount < 2) _hintText.text = Loc.T("Nine: \"Büyük parçaları önce yerleştir, küçükleri sona sakla.\"");
             else if (!_run.IsDaily && L.Id == 5 && S.PlacementCount == 0) _hintText.text = Loc.T("Parçaya dokun: saat yönünde döner.");
             else if (_run.IsDaily) _hintText.text = Loc.T("Süre yok, kaybetmek yok.");
             else if (_hint != HintLevel.Full && S.PlacementCount == 0) _hintText.text = Loc.T("Desen kartına dokun: hedef deseni gör.");
@@ -1114,12 +1226,46 @@ namespace Kilim.Game
                         : "Yama: tek bir boş kareyi kapatır. Hiçbir parça sığmadığında kalan deliği yamala.";
                     NewThing($"Yeni: {BoosterName(kv.Key)}", $"{what}\n3 tane hediye!", Art.Icon(kv.Key == Booster.Undo ? "undo" : kv.Key == Booster.Swap ? "swap" : "stitch"));
                 }
-            if (Mechanics.IsRankStart(L.Id))
-                NewThing($"Yeni rütbe: {Loc.T(_rank.Name)}", string.IsNullOrEmpty(_rank.Intro) ? "Bu aşamada desenler büyüyor; daha az ipucuyla doku." : _rank.Intro, Art.Medallion ?? Art.Icon("pattern"));
+            if (_rank.Index > 0 && App.Profile.RankSeen < _rank.Index)
+            {
+                App.Profile.RankSeen = _rank.Index;
+                App.Save();
+                RankCeremony();
+            }
+            if (_timerOn && L.Id == App.Config.TimerFromLevel)
+                NewThing("Süreli bölümler başladı", "Artık her bölümün bir süresi var. Süre ilk dokunuşunda başlar; süre biterse ek süre alabilirsin.", Art.Icon("pattern"));
             if (!App.Profile.EasyMode && L.Id == HintPolicy.GlyphFrom)
                 NewThing("Usta dokumacı", "Tahtada renkler soldu, motifler duruyor. Renkleri sağ üstteki desen kartından oku. Bu bölümde can harcanmaz!", Art.Icon("pattern"));
             if (!App.Profile.EasyMode && L.Id == HintPolicy.NoneFrom)
                 NewThing("Ezbere dokuma", "Bundan sonra tahta boş. Desen kartına bak, deseni aklında tut ve doku!\n(Ayarlar › Kolay mod ipuçlarını geri getirir.)", Art.Icon("pattern"));
+        }
+
+        /// <summary>Rütbe töreni: tam ekran madalya, rütbe zinciri, konfeti; yeni mekanik bir cümleyle.</summary>
+        private void RankCeremony()
+        {
+            var card = App.Nav.Modal();
+            Ui.Label(card, "YENİ RÜTBE", 34, Theme.Gold, TextAnchor.MiddleCenter, true);
+            var md = Ui.Icon(card, Art.Medallion ?? Art.Icon("pattern"), 220, Color.white);
+            Ui.Size(md.gameObject, 220, 220, 0);
+            Fx.PopIn(md.transform, 0.6f, 0.15f);
+            Ui.Label(card, Loc.T(_rank.Name), 84, Theme.Primary, TextAnchor.MiddleCenter, true, 100);
+            var chain = Ui.HStack(card, 10, 0, TextAnchor.MiddleCenter, 60);
+            chain.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+            foreach (var r in Mechanics.Ranks)
+            {
+                bool done = r.Index <= _rank.Index;
+                var pill = Ui.Box(chain, "Rank", done ? (r.Index == _rank.Index ? Theme.Primary : Theme.Gold) : Theme.Hex("E6DAC4"), 0, 56);
+                Ui.Size(pill.gameObject, 150, 56, 0);
+                Ui.Round(pill, 1.2f);
+                var t = Ui.Label(pill.transform, Loc.T(r.Name), 26, done ? Color.white : Theme.Muted, TextAnchor.MiddleCenter, true, 56);
+                ((RectTransform)t.transform).Stretch();
+            }
+            Ui.Label(card, string.IsNullOrEmpty(_rank.Intro) ? "Desenler büyüyor; daha az ipucuyla doku." : _rank.Intro, 34, Theme.Muted);
+            Ui.Button(card, "Dokumaya devam", () => App.Nav.Close(card), Theme.Primary, Color.white, 120, 40);
+            Audio.Stinger("win", 2.5f);
+            Haptic.Success();
+            Juice.Impact(1f, new Color(1f, 0.92f, 0.7f));
+            Fx.Confetti(App.Nav.Overlay, Vector2.zero, 70, 1f);
         }
 
         private void NewThing(string title, string body, Sprite icon)
