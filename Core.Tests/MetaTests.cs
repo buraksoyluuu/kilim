@@ -206,6 +206,79 @@ namespace Kilim.Core.Tests
             Assert.True(m.Ads.CanShowRewarded(m.Profile), "ertesi gün");
         }
 
+        [Test("RV-01")]
+        public static void RewardedPlacementCapsCooldownAndFlags()
+        {
+            var clock = NewClock();
+            var m = NewMeta(clock);
+            var p = m.Profile;
+            // günlük hediye yer başı 1
+            Assert.True(m.Ads.CanShowRewarded(p, RvPlacement.DailyGift));
+            m.Ads.OnRewardedEarned(p, RvPlacement.DailyGift);
+            clock.Advance(TimeSpan.FromSeconds(31));
+            Assert.False(m.Ads.CanShowRewarded(p, RvPlacement.DailyGift), "yer sınırı");
+            Assert.True(m.Ads.CanShowRewarded(p, RvPlacement.Hint), "başka yer serbest");
+            // 30 sn bekleme tüm yerlerde
+            m.Ads.OnRewardedEarned(p, RvPlacement.Hint);
+            Assert.False(m.Ads.CanShowRewarded(p, RvPlacement.Lives), "bekleme");
+            clock.Advance(TimeSpan.FromSeconds(31));
+            Assert.True(m.Ads.CanShowRewarded(p, RvPlacement.Lives));
+            // uzak ayar: sınır ve kapatma
+            m.Config.Apply("{\"rv_cap_hint\": 1, \"rv_on_lives\": 0, \"rewarded_gap_s\": 0, \"rv_hide_unloaded\": 0}");
+            Assert.False(m.Ads.CanShowRewarded(p, RvPlacement.Hint), "uzak yer sınırı");
+            Assert.False(m.Ads.CanShowRewarded(p, RvPlacement.Lives), "yer kapalı");
+            Assert.False(m.Config.RewardedHideUnloaded);
+            // ertesi gün yer sayaçları sıfırlanır
+            clock.Advance(TimeSpan.FromDays(1));
+            Assert.True(m.Ads.CanShowRewarded(p, RvPlacement.DailyGift), "ertesi gün");
+            // NoAds ödüllüyü engellemez
+            p.NoAds = true;
+            Assert.True(m.Ads.CanShowRewarded(p, RvPlacement.WinDouble));
+        }
+
+        [Test("RV-02")]
+        public static void RewardedSkipsNextInterstitialGate()
+        {
+            var clock = NewClock();
+            var m = NewMeta(clock);
+            var p = m.Profile;
+            p.CurrentLevel = 6;
+            Assert.Equal(InterstitialBlock.None, m.Ads.CanShowInterstitial(p, 5, false));
+            m.Ads.OnRewardedEarned(p, RvPlacement.WinDouble);
+            Assert.Equal(InterstitialBlock.AfterRewarded, m.Ads.CanShowInterstitial(p, 5, false));
+            m.Ads.OnInterstitialSkipped(p);
+            Assert.False(p.SkipNextInterstitial);
+            clock.Advance(TimeSpan.FromMinutes(10));
+            Assert.Equal(InterstitialBlock.LevelGap, m.Ads.CanShowInterstitial(p, 5, false), "kapı tüketildi");
+            p.CurrentLevel = 9;
+            Assert.Equal(InterstitialBlock.None, m.Ads.CanShowInterstitial(p, 8, false), "sonraki kapı normal");
+            // kayıptan sonra asla
+            Assert.Equal(InterstitialBlock.AfterFail, m.Ads.CanShowInterstitial(p, 8, true));
+            // bayrak kapatılabilir
+            m.Config.Apply("{\"rv_skip_next_inter\": 0}");
+            m.Ads.OnRewardedEarned(p, RvPlacement.Hint);
+            clock.Advance(TimeSpan.FromMinutes(10));
+            Assert.Equal(InterstitialBlock.None, m.Ads.CanShowInterstitial(p, 8, false));
+        }
+
+        [Test("RV-03")]
+        public static void WeeklyChestOncePerWeekAndConfig()
+        {
+            var clock = NewClock();
+            var m = NewMeta(clock);
+            var p = m.Profile;
+            int c0 = m.Wallet.Coins;
+            Assert.True(m.Weekly.Available(p));
+            Assert.Equal(600, m.Weekly.Open(p, true), "reklamla ×2");
+            Assert.False(m.Weekly.Available(p));
+            clock.Advance(TimeSpan.FromDays(7));
+            Assert.True(m.Weekly.Available(p), "yeni hafta");
+            m.Config.Apply("{\"weekly_chest_on\": 0, \"daily_gift_coins\": 70}");
+            Assert.False(m.Weekly.Available(p), "kapatılabilir");
+            Assert.Equal(70, m.Daily.OpenChest(p, false), "günlük hediye uzak ayar");
+            Assert.Equal(c0 + 670, m.Wallet.Coins);
+        }
+
         [Test("OFFER-01, OFFER-02")]
         public static void StarterOfferRealTimer()
         {

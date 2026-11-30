@@ -106,10 +106,10 @@ namespace Kilim.Game
                 }
             }
 
-            if (!_r.IsDaily && _r.CanDoubleCoins && !_r.Doubled && app.Ads.RewardedReady)
+            if (!_r.IsDaily && _r.CanDoubleCoins && !_r.Doubled && app.Ads.RewardedReady && app.RewardedOffer(RvPlacement.WinDouble))
             {
                 _double = Ui.Button(v, "Reklam izle · coin ×2", () =>
-                    app.ShowRewarded("win_double", () =>
+                    app.ShowRewarded(RvPlacement.WinDouble, () =>
                     {
                         if (App.Meta.DoubleWinCoins(_run))
                         {
@@ -285,13 +285,13 @@ namespace Kilim.Game
                     Ui.Label(card, $"Coin {Fmt.N(wallet.Coins)} / {Fmt.N(price)} · {Fmt.N(Skus.CoinsOf(sku))} coin paketi alınır, {Fmt.N(price)} harcanır", 26, Theme.Muted);
                 }
 
-                bool adPossible = app.Config.ContinueAdEnabled && ladder.CanUseAd && app.Meta.Ads.CanShowRewarded(app.Profile);
-                if (adPossible && app.Ads.RewardedReady)
+                bool adPossible = app.Config.ContinueAdEnabled && ladder.CanUseAd && app.RewardedAllowed(RvPlacement.Continue);
+                if (adPossible && app.Ads.RewardedReady && app.RewardedOffer(RvPlacement.Continue))
                 {
                     Ui.Button(card, "Reklam izle · ücretsiz devam", () =>
-                        app.ShowRewarded("continue", () =>
+                        app.ShowRewarded(RvPlacement.Continue, () =>
                         {
-                            if (ladder.ContinueWithRewardedAd(wallet, run.Session)) { app.Meta.Ads.OnRewardedEarned(app.Profile); Done("ad"); }
+                            if (ladder.ContinueWithRewardedAd(wallet, run.Session)) Done("ad");
                         }), Theme.Gold, Theme.Ink, 120, 40);
                 }
                 else if (adPossible && !app.Backend.Online)
