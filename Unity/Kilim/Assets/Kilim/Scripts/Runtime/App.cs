@@ -168,6 +168,7 @@ namespace Kilim.Game
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1080, 1920);
             scaler.matchWidthOrHeight = 0f;
+            canvasGo.AddComponent<ScreenFit>(); // geniş/kısa ekranlarda (tablet, katlanabilir) yüksekliğe göre ölçekler
 
             if (FindObjectOfType<EventSystem>() == null)
             {
@@ -378,6 +379,25 @@ namespace Kilim.Game
     }
 
     /// <summary>Ekranı güvenli alana (çentik, ana çubuk) sığdırır.</summary>
+    /// <summary>
+    /// Duyarlı ölçek: 9:16'dan uzun telefonlarda genişlik esas (yatay taşma yok), daha geniş/kısa ekranlarda
+    /// (tablet 3:4, katlanabilir) yükseklik esas alınır; böylece dikey yığınlar ekrandan taşmaz.
+    /// </summary>
+    public sealed class ScreenFit : MonoBehaviour
+    {
+        private int _w, _h;
+        private CanvasScaler _s;
+        private void Awake() => _s = GetComponent<CanvasScaler>();
+        private void Update()
+        {
+            if (_s == null || (Screen.width == _w && Screen.height == _h) || Screen.height == 0) return;
+            _w = Screen.width; _h = Screen.height;
+            float aspect = (float)_w / _h;
+            // 0.5625 = 9:16. Daha genişse yükseklik ağırlığı kademeli artar (0.62 ve üstünde tamamen yükseklik).
+            _s.matchWidthOrHeight = Mathf.Clamp01((aspect - 0.5625f) / (0.62f - 0.5625f));
+        }
+    }
+
     public sealed class SafeArea : MonoBehaviour
     {
         private Rect _last;

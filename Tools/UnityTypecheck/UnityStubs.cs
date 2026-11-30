@@ -50,6 +50,7 @@ namespace UnityEngine
     {
         public Transform parent => null;
         public int childCount => 0;
+        public Transform Find(string n) => null;
         public Vector3 localScale;
         public Quaternion localRotation;
         public Transform GetChild(int i) => null;
@@ -90,6 +91,7 @@ namespace UnityEngine
     {
         public float x, y, z;
         public Vector3(float x, float y, float z) { this.x = x; this.y = y; this.z = z; }
+        public static Vector3 zero => default;
         public static Vector3 one => default;
     }
     public struct Color
@@ -256,7 +258,7 @@ namespace UnityEngine.UI
     public sealed class ScrollRect : UIBehaviour
     {
         public enum MovementType { Unrestricted, Elastic, Clamped }
-        public bool horizontal, vertical; public MovementType movementType; public RectTransform content, viewport;
+        public bool horizontal, vertical; public float decelerationRate; public MovementType movementType; public RectTransform content, viewport;
         public float verticalNormalizedPosition, horizontalNormalizedPosition;
     }
     public abstract class BaseMeshEffect : UIBehaviour { }

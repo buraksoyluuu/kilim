@@ -76,6 +76,7 @@ namespace Kilim.Game
             {
                 var play = Ui.Button(v, $"Bölüm {lvl}", () => app.StartLevel(lvl), Theme.Primary, Color.white, 200, 76);
                 Fx.Breathe(play.transform, 0.025f, 1.8f);
+                Fx.Shimmer(play.targetGraphic, 2.6f, 0.5f);
             }
             else
             {
@@ -420,8 +421,16 @@ namespace Kilim.Game
     /// Bölüm haritası: bölgeler halinde tüm bölümler, her birinde kazanılan yıldızlar. Kazanılmış bölümler tekrar
     /// oynanabilir (3★ için); sıradaki bölüm nefes alır; kilitliler kilitli. Açılışta sıradaki bölüme kaydırır.
     /// </summary>
+    /// <summary>
+    /// Bölüm haritası (saga yolu): aşağıdan yukarı kıvrılan yol; tamamlanan bölümler altın madalyon + yıldız,
+    /// sıradaki bölüm nabız gibi atan kırmızı madalyon + Nine işareti, kilitliler gri + kilit. Her bölgenin başında
+    /// kilim göbeği dönüm noktası. Oynanabilirlik kuralı eskisiyle aynı: kazanılmış ya da sıradaki bölüm açılır.
+    /// </summary>
     public sealed class LevelMapScreen : UiScreen
     {
+        private const float Step = 200f, Amp = 290f, Milestone = 300f, Margin = 260f;
+        private static readonly string[] RegionNames = { "Elibelinde", "Koçboynuzu", "Bereket", "Hayat Ağacı", "Yıldız", "Nazar", "Kurt İzi", "Pıtrak", "Su Yolu", "Akrep" };
+
         public override void Build(RectTransform root)
         {
             var app = App;
@@ -431,68 +440,245 @@ namespace Kilim.Game
             Ui.Header(v, "Bölümler", app.GoHome, app);
             int totalStars = 0;
             for (int i = 1; i <= app.Levels.Count; i++) totalStars += w.BestStars(i);
-            Ui.Label(v, $"★ {totalStars} / {app.Levels.Count * 3}", 38, Theme.Ink, TextAnchor.MiddleCenter, true, 64);
+            var sumRow = Ui.Rect(v, "Summary");
+            Ui.Size(sumRow.gameObject, -1, 76);
+            var sum = Ui.Box(sumRow, "StarPill", Theme.Ink);
+            Ui.Round(sum, 1f, Art.Pill);
+            var srt = (RectTransform)sum.transform;
+            srt.anchorMin = srt.anchorMax = srt.pivot = new Vector2(0.5f, 0.5f);
+            srt.sizeDelta = new Vector2(380, 64);
+            var sl = Ui.Label(sum.transform, $"★ {totalStars} / {app.Levels.Count * 3}", 36, Theme.Gold, TextAnchor.MiddleCenter, true);
+            ((RectTransform)sl.transform).Stretch(0, 0, 0, 2);
 
-            var list = Ui.Scroll(v, 18, 28);
-            var sr = list.parent.GetComponent<ScrollRect>();
-            int regions = (app.Levels.Count + Levels.PerRegion - 1) / Levels.PerRegion;
-            int currentRow = 0, row = 0;
-            for (int r = 1; r <= regions; r++)
+            // Kaydırma alanı (kendi içeriği; düğümler mutlak konumlu)
+            var view = Ui.Rect(v, "MapView");
+            Ui.Size(view.gameObject, -1, -1, 1, 1);
+            view.gameObject.AddComponent<RectMask2D>();
+            var sr = view.gameObject.AddComponent<ScrollRect>();
+            sr.horizontal = false;
+            sr.vertical = true;
+            sr.movementType = ScrollRect.MovementType.Elastic;
+            sr.decelerationRate = 0.12f;
+            var content = Ui.Rect(view, "MapContent");
+            content.anchorMin = new Vector2(0, 1);
+            content.anchorMax = new Vector2(1, 1);
+            content.pivot = new Vector2(0.5f, 1);
+            sr.content = content;
+            sr.viewport = view;
+
+            int count = app.Levels.Count;
+            int regions = (count + Levels.PerRegion - 1) / Levels.PerRegion;
+            float height = Margin * 2 + count * Step + regions * Milestone;
+            content.sizeDelta = new Vector2(0, height);
+
+            var layer = Ui.Rect(content, "Layers").Stretch();
+            var bands = Ui.Rect(layer, "Bands").Stretch();
+            var path = Ui.Rect(layer, "Path").Stretch();
+            var nodes = Ui.Rect(layer, "Nodes").Stretch();
+
+            var pos = new Vector2[count + 1];
+            float y = Margin;
+            for (int id = 1; id <= count; id++)
             {
-                Ui.Label(list, $"Bölge {r}", 44, Theme.Ink, TextAnchor.MiddleLeft, true, 70);
-                row++;
-                RectTransform line = null;
-                for (int k = 0; k < Levels.PerRegion; k++)
+                int k = (id - 1) % Levels.PerRegion;
+                if (k == 0)
                 {
-                    int id = (r - 1) * Levels.PerRegion + k + 1;
-                    var lvl = app.Levels.Get(id);
-                    if (lvl == null) break;
-                    if (k % 5 == 0) { line = Ui.HStack(list, 16, 0, TextAnchor.MiddleCenter, 190); row++; }
-                    Node(line, id, lvl.Boss, w.BestStars(id), id < p.CurrentLevel, id == p.CurrentLevel);
-                    if (id == p.CurrentLevel) currentRow = row;
+                    int r = (id - 1) / Levels.PerRegion + 1;
+                    RegionBand(bands, r, y, Levels.PerRegion * Step + Milestone);
+                    MilestoneAt(nodes, r, y + Milestone * 0.45f, p.CurrentLevel > id - 1 || id == 1);
+                    y += Milestone;
+                }
+                pos[id] = new Vector2(Mathf.Sin(id * 0.78f) * Amp, y);
+                y += Step;
+            }
+
+            // Yol: düğümler arası noktalar (geçilen kısım altın)
+            for (int id = 1; id < count; id++)
+            {
+                bool done = id < p.CurrentLevel;
+                var a = pos[id]; var b2 = pos[id + 1];
+                for (int d = 1; d <= 3; d++)
+                {
+                    float t = d / 4f;
+                    var q = Vector2.Lerp(a, b2, t);
+                    Dot(path, q, done ? Theme.Gold : Theme.WithAlpha(Theme.Muted, 0.45f), done ? 22 : 18);
                 }
             }
-            int rows = Mathf.Max(1, row);
-            App.StartCoroutine(ScrollTo(sr, 1f - Mathf.Clamp01((currentRow - 2f) / rows)));
+
+            RectTransform currentNode = null;
+            for (int id = 1; id <= count; id++)
+            {
+                var lvl = app.Levels.Get(id);
+                if (lvl == null) continue;
+                var n = Node(nodes, pos[id], id, lvl.Boss, w.BestStars(id), id < p.CurrentLevel, id == p.CurrentLevel);
+                if (id == p.CurrentLevel) currentNode = n;
+            }
+
+            float curY = p.CurrentLevel >= 1 && p.CurrentLevel <= count ? pos[p.CurrentLevel].y : height - Margin;
+            App.StartCoroutine(ScrollTo(sr, view, height, curY));
         }
 
-        private static IEnumerator ScrollTo(ScrollRect sr, float pos)
+        private static void RegionBand(Transform parent, int region, float y, float h)
+        {
+            var band = Ui.Box(parent, "Band", region % 2 == 0 ? Theme.WithAlpha(Theme.Sand, 0.55f) : Theme.WithAlpha(Theme.Cream, 0.5f));
+            band.raycastTarget = false;
+            Ui.Round(band, 0.8f);
+            var rt = (RectTransform)band.transform;
+            rt.anchorMin = new Vector2(0, 0);
+            rt.anchorMax = new Vector2(1, 0);
+            rt.pivot = new Vector2(0.5f, 0);
+            rt.sizeDelta = new Vector2(-48, h - 16);
+            rt.anchoredPosition = new Vector2(0, y - Step * 0.4f);
+        }
+
+        private static void MilestoneAt(Transform parent, int region, float y, bool reached)
+        {
+            var holder = Ui.Rect(parent, "Milestone");
+            holder.anchorMin = holder.anchorMax = new Vector2(0.5f, 0);
+            holder.pivot = new Vector2(0.5f, 0.5f);
+            holder.sizeDelta = new Vector2(760, 200);
+            holder.anchoredPosition = new Vector2(0, y);
+            var med = Ui.Icon(holder, Art.Medallion, 170, reached ? Color.white : new Color(0.62f, 0.6f, 0.58f, 1));
+            var mrt = (RectTransform)med.transform;
+            mrt.anchorMin = mrt.anchorMax = new Vector2(0.5f, 0.5f);
+            mrt.sizeDelta = new Vector2(170, 170);
+            mrt.anchoredPosition = new Vector2(0, 30);
+            var rib = Ui.Box(holder, "Ribbon", reached ? Theme.Primary : Theme.Muted);
+            if (Art.Ribbon != null) { rib.sprite = Art.Ribbon; rib.type = Image.Type.Sliced; rib.pixelsPerUnitMultiplier = 1.4f; }
+            rib.raycastTarget = false;
+            var rrt = (RectTransform)rib.transform;
+            rrt.anchorMin = rrt.anchorMax = new Vector2(0.5f, 0.5f);
+            rrt.sizeDelta = new Vector2(520, 84);
+            rrt.anchoredPosition = new Vector2(0, -62);
+            Ui.Soft(rib, 6);
+            string name = RegionNames[(region - 1) % RegionNames.Length];
+            var t = Ui.Label(rib.transform, Loc.T($"Bölge {region}") + " · " + Loc.T(name), 34, Color.white, TextAnchor.MiddleCenter, true);
+            ((RectTransform)t.transform).Stretch(60, 0, 60, 6);
+            if (reached) Fx.Breathe(med.transform, 0.02f, 2.4f);
+        }
+
+        private static void Dot(Transform parent, Vector2 at, Color c, float size)
+        {
+            var d = Ui.Box(parent, "Dot", c);
+            Ui.Round(d, 1f, Art.Pill);
+            d.raycastTarget = false;
+            var rt = (RectTransform)d.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0);
+            rt.sizeDelta = new Vector2(size, size);
+            rt.anchoredPosition = at;
+        }
+
+        private RectTransform Node(Transform parent, Vector2 at, int id, bool boss, int stars, bool won, bool current)
+        {
+            var app = App;
+            bool open = won || current;
+            float size = boss ? 168 : current ? 160 : 132;
+            var holder = Ui.Rect(parent, $"Node{id}");
+            holder.anchorMin = holder.anchorMax = new Vector2(0.5f, 0);
+            holder.pivot = new Vector2(0.5f, 0.5f);
+            holder.sizeDelta = new Vector2(size, size);
+            holder.anchoredPosition = at;
+
+            if (current)
+            {
+                var glow = Ui.Icon(holder, Art.Glow, size * 2.1f, Theme.WithAlpha(Theme.Gold, 0.85f));
+                ((RectTransform)glow.transform).sizeDelta = new Vector2(size * 2.1f, size * 2.1f);
+                Fx.Breathe(glow.transform, 0.12f, 1.4f);
+            }
+
+            var col = current ? Theme.Primary : won ? Theme.Gold : Theme.Neutral;
+            var img = Ui.Box(holder, "Disc", col);
+            if (Art.MapNode != null) { img.sprite = Art.MapNode; img.type = Image.Type.Simple; }
+            ((RectTransform)img.transform).Stretch();
+            var btn = img.gameObject.AddComponent<Button>();
+            btn.targetGraphic = img;
+            img.gameObject.AddComponent<PressFx>();
+            btn.onClick.AddListener(() =>
+            {
+                Audio.Click();
+                if (open) app.StartLevel(id);
+                else { app.Nav.Toast($"Önce Bölüm {app.Profile.CurrentLevel}'i bitir."); Fx.Shake(holder, 10, 0.25f); }
+            });
+
+            if (open)
+            {
+                var num = Ui.Label(img.transform, id.ToString(), boss ? 60 : 54, current ? Color.white : Theme.Ink, TextAnchor.MiddleCenter, true);
+                ((RectTransform)num.transform).Stretch(0, 0, 0, size * 0.1f);
+                var sh = num.gameObject.AddComponent<Shadow>();
+                sh.effectColor = new Color(0, 0, 0, current ? 0.35f : 0.12f);
+                sh.effectDistance = new Vector2(0, -3);
+            }
+            else
+            {
+                var lk = Ui.Icon(img.transform, Art.Lock, size * 0.42f, Theme.Muted);
+                var lrt = (RectTransform)lk.transform;
+                lrt.anchorMin = lrt.anchorMax = new Vector2(0.5f, 0.5f);
+                lrt.sizeDelta = new Vector2(size * 0.42f, size * 0.42f);
+                lrt.anchoredPosition = new Vector2(0, size * 0.05f);
+            }
+
+            if (won)
+            {
+                // Üç yıldız yayı: kazanılan altın, eksik soluk
+                for (int i = 0; i < 3; i++)
+                {
+                    var st = Ui.Icon(holder, Art.Star, 46, i < stars ? Color.white : new Color(0.55f, 0.5f, 0.45f, 0.55f));
+                    var stt = (RectTransform)st.transform;
+                    stt.anchorMin = stt.anchorMax = new Vector2(0.5f, 1);
+                    stt.sizeDelta = new Vector2(i == 1 ? 50 : 42, i == 1 ? 50 : 42);
+                    stt.anchoredPosition = new Vector2((i - 1) * 44, i == 1 ? 14 : 4);
+                }
+            }
+
+            if (boss)
+            {
+                var tag = Ui.Box(holder, "Boss", Theme.Ink);
+                Ui.Round(tag, 1f, Art.Pill);
+                tag.raycastTarget = false;
+                var trt = (RectTransform)tag.transform;
+                trt.anchorMin = trt.anchorMax = new Vector2(0.5f, 0);
+                trt.sizeDelta = new Vector2(120, 40);
+                trt.anchoredPosition = new Vector2(0, -4);
+                var tt = Ui.Label(tag.transform, "Usta", 24, Theme.Gold, TextAnchor.MiddleCenter, true);
+                ((RectTransform)tt.transform).Stretch();
+            }
+
+            if (current)
+            {
+                // Nine işareti + "Oyna" balonu
+                var pin = Ui.Icon(holder, Art.Nine, 120);
+                var prt = (RectTransform)pin.transform;
+                prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 1);
+                prt.sizeDelta = new Vector2(120, 120);
+                prt.anchoredPosition = new Vector2(at.x > 0 ? -150 : 150, 10);
+                Fx.Breathe(pin.transform, 0.05f, 1.6f);
+                var play = Ui.Box(holder, "PlayTag", Theme.Ok);
+                Ui.Round(play, 1f, Art.Pill);
+                play.raycastTarget = false;
+                Ui.Gloss(play, 0.8f);
+                var plt = (RectTransform)play.transform;
+                plt.anchorMin = plt.anchorMax = new Vector2(0.5f, 0);
+                plt.sizeDelta = new Vector2(150, 52);
+                plt.anchoredPosition = new Vector2(0, -12);
+                var pt = Ui.Label(play.transform, "Oyna", 30, Color.white, TextAnchor.MiddleCenter, true);
+                ((RectTransform)pt.transform).Stretch(0, 0, 0, 3);
+                Fx.Breathe(holder, 0.05f, 1.2f);
+            }
+            return holder;
+        }
+
+        private static IEnumerator ScrollTo(ScrollRect sr, RectTransform view, float height, float targetY)
         {
             yield return null;
             yield return null;
             if (sr == null) yield break;
             Canvas.ForceUpdateCanvases();
+            float viewH = view.rect.height;
+            float range = Mathf.Max(1, height - viewH);
+            float pos = Mathf.Clamp01((targetY - viewH * 0.45f) / range); // 0 = alt
+            sr.verticalNormalizedPosition = Mathf.Clamp01(pos - 0.08f);
             float from = sr.verticalNormalizedPosition;
-            Fx.To(sr, 0.6f, Ease.OutCubic, k => { if (sr != null) sr.verticalNormalizedPosition = Mathf.Lerp(from, pos, k); });
-        }
-
-        private void Node(Transform parent, int id, bool boss, int stars, bool won, bool current)
-        {
-            var app = App;
-            bool open = won || current;
-            var bg = current ? Theme.Primary : won ? Theme.Panel : Theme.Neutral;
-            var b = Ui.Button(parent, "", () =>
-            {
-                if (open) app.StartLevel(id);
-                else app.Nav.Toast($"Önce Bölüm {app.Profile.CurrentLevel}'i bitir.");
-            }, bg, Theme.Ink, 180, 30);
-            var inner = Ui.VStack(b.transform, 0, 4, TextAnchor.MiddleCenter);
-            inner.Stretch(4, 8, 4, 14);
-            if (open)
-            {
-                Ui.Label(inner, id.ToString(), 52, current ? Color.white : Theme.Ink, TextAnchor.MiddleCenter, true, 70);
-                string s = "";
-                for (int i = 0; i < 3; i++) s += i < stars ? "★" : "☆";
-                Ui.Label(inner, current ? "Oyna" : s, 32, current ? Color.white : Theme.Gold, TextAnchor.MiddleCenter, true, 40);
-            }
-            else
-            {
-                var ic = Ui.Icon(inner, Art.Lock, 56, Theme.Muted);
-                Ui.Size(ic.gameObject, 56, 56, 0);
-                Ui.Label(inner, id.ToString(), 30, Theme.Muted, TextAnchor.MiddleCenter, true, 36);
-            }
-            if (boss) Ui.Badge(b.transform, "Usta", Theme.Gold);
-            if (current) Fx.Breathe(b.transform, 0.05f, 1.2f);
+            Fx.To(sr, 0.8f, Ease.OutCubic, k => { if (sr != null) sr.verticalNormalizedPosition = Mathf.Lerp(from, pos, k); });
         }
 
         public override bool OnBack() { App.GoHome(); return true; }

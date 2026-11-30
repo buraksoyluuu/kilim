@@ -209,6 +209,81 @@ namespace Kilim.Game
             Fade(g, 1, 0, 0.35f, 0.6f, () => { if (t != null) Destroy(t.gameObject); });
         }
 
+        /// <summary>Yıldız parıltısı: dört köşeli ışıltılar merkezden saçılıp döner ve söner (yerleştirme, ödül).</summary>
+        public static void Sparkles(RectTransform layer, Vector2 origin, int count = 8, Color? color = null, float radius = 120)
+        {
+            if (layer == null || Art.Sparkle == null) return;
+            var col = color ?? new Color(1f, 0.93f, 0.7f, 1f);
+            for (int i = 0; i < count; i++)
+            {
+                var img = Ui.Icon(layer, Art.Sparkle, 0, col);
+                var rt = (RectTransform)img.transform;
+                rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+                float size = UnityEngine.Random.Range(26f, 58f);
+                rt.sizeDelta = new Vector2(size, size);
+                float ang = (i + UnityEngine.Random.Range(0f, 0.6f)) / count * Mathf.PI * 2;
+                float dist = radius * UnityEngine.Random.Range(0.55f, 1.1f);
+                var to = origin + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * dist;
+                float life = UnityEngine.Random.Range(0.45f, 0.7f);
+                float spin = UnityEngine.Random.Range(-200f, 200f);
+                rt.anchoredPosition = origin;
+                rt.localScale = Vector3.zero;
+                To(rt, life, Ease.OutCubic, k =>
+                {
+                    rt.anchoredPosition = Vector2.Lerp(origin, to, k);
+                    float s = k < 0.35f ? k / 0.35f : 1 - (k - 0.35f) / 0.65f;
+                    rt.localScale = new Vector3(s, s, 1);
+                    rt.localRotation = Quaternion.Euler(0, 0, spin * k);
+                }, () => { if (rt != null) Destroy(rt.gameObject); }, i * 0.015f);
+            }
+        }
+
+        /// <summary>Yumuşak ışık halkası: genişleyip söner (yerleşme, bölüm düğümü).</summary>
+        public static void Flash(RectTransform layer, Vector2 origin, float size, Color color, float dur = 0.5f)
+        {
+            if (layer == null || Art.Glow == null) return;
+            var img = Ui.Icon(layer, Art.Glow, 0, color);
+            var rt = (RectTransform)img.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = origin;
+            rt.sizeDelta = new Vector2(size, size);
+            To(rt, dur, Ease.OutCubic, k =>
+            {
+                float s = 0.5f + k * 0.8f;
+                rt.localScale = new Vector3(s, s, 1);
+                var c = color; c.a = color.a * (1 - k); img.color = c;
+            }, () => { if (rt != null) Destroy(rt.gameObject); });
+        }
+
+        /// <summary>
+        /// Parlama şeridi: grafiğin üzerinden periyodik çapraz ışık geçer (oyna butonu, altın yol, ödül).
+        /// Kendi maskesini kurar; hedefin boyutunu ve tıklanabilirliğini değiştirmez.
+        /// </summary>
+        public static void Shimmer(Graphic host, float period = 2.8f, float alpha = 0.55f)
+        {
+            if (host == null || Art.Shine == null) return;
+            var mask = Ui.Rect(host.transform, "Shimmer").Stretch();
+            mask.gameObject.AddComponent<RectMask2D>();
+            mask.SetSiblingIndex(0);
+            var shine = Ui.Icon(mask, Art.Shine, 0, new Color(1, 1, 1, alpha));
+            shine.preserveAspect = false;
+            var rt = (RectTransform)shine.transform;
+            rt.anchorMin = new Vector2(0, -0.2f);
+            rt.anchorMax = new Vector2(0, 1.2f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.localRotation = Quaternion.Euler(0, 0, -18);
+            void Loop()
+            {
+                if (rt == null || mask == null) return;
+                float w = Mathf.Max(80, mask.rect.width);
+                rt.sizeDelta = new Vector2(w * 0.32f, 0);
+                To(rt, 0.9f, Ease.InOutSine, k => rt.anchoredPosition = new Vector2(Mathf.Lerp(-w * 0.3f, w * 1.3f, k), 0),
+                   () => To(rt, period, Ease.Linear, _ => { }, Loop, 0, "shimmerWait"), 0, "shimmer");
+            }
+            rt.anchoredPosition = new Vector2(-9999, 0);
+            Loop();
+        }
+
         /// <summary>Konfeti: renkli küçük kilim karoları yukarı saçılıp düşer.</summary>
         public static void Confetti(RectTransform layer, Vector2 origin, int count = 46, float power = 1f)
         {

@@ -40,6 +40,13 @@ namespace Kilim.Game
         /// <summary>Ahşap tezgâh çerçevesi (9-dilim).</summary>
         public static Sprite FrameWood => Get("frame_wood", 64);
         public static Sprite Vignette => Get("vignette");
+        public static Sprite MapNode => Get("map_node");
+        public static Sprite Glow => Get("glow");
+        public static Sprite Sparkle => Get("sparkle");
+        public static Sprite Shine => Get("shine");
+        public static Sprite Ribbon => Get("ribbon", 44);
+        public static Sprite Medallion => Get("medallion");
+        public static Sprite Gloss => Get("gloss", 30);
 
         /// <summary>Arayüz simgesi (beyaz, çalışma anında renklendirilir): Resources/art/icon_{name}.png.</summary>
         public static Sprite Icon(string name) => Get("icon_" + name);

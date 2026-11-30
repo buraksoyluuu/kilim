@@ -175,11 +175,27 @@ namespace Kilim.Game
             colors.fadeDuration = 0.06f;
             btn.colors = colors;
             Depth(img, color);
+            Gloss(img);
             img.gameObject.AddComponent<PressFx>();
             var label = Label(img.transform, text, fontSize, fg ?? Color.white, TextAnchor.MiddleCenter, true);
             ((RectTransform)label.transform).Stretch(16, 0, 16, 6);
             btn.onClick.AddListener(() => { Audio.Click(); onClick?.Invoke(); });
             return btn;
+        }
+
+        /// <summary>Üst yarıda yumuşak cam parlaklığı (dokunsal, şekerli buton hissi). Metnin arkasında kalır.</summary>
+        public static Image Gloss(Image host, float alpha = 1f)
+        {
+            if (host == null || Art.Gloss == null) return null;
+            var g = Rect(host.transform, "Gloss").Stretch();
+            g.SetSiblingIndex(0);
+            var img = g.gameObject.AddComponent<Image>();
+            img.sprite = Art.Gloss;
+            img.type = Image.Type.Sliced;
+            img.pixelsPerUnitMultiplier = host.pixelsPerUnitMultiplier > 0 ? host.pixelsPerUnitMultiplier : 1.5f;
+            img.color = new Color(1, 1, 1, alpha);
+            img.raycastTarget = false;
+            return img;
         }
 
         /// <summary>Alt kenar gölgesi: rengin koyu tonu 8 px aşağıda (kabartma hissi).</summary>

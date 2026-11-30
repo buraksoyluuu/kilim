@@ -68,7 +68,16 @@ namespace Kilim.Game
             BuildTop(v);
             _hintText = Ui.Label(v, "", 36, Theme.Ink, TextAnchor.MiddleCenter, false, 64);
             BuildBoard(v);
-            _remaining = Ui.Label(v, "", 32, Theme.Muted, TextAnchor.MiddleCenter, true, 46);
+            var remRow = Ui.Rect(v, "RemainingRow");
+            Ui.Size(remRow.gameObject, -1, 50);
+            var remPill = Ui.Box(remRow, "RemainingPill", Theme.Cream);
+            Ui.Round(remPill, 1f, Art.Pill);
+            Ui.Soft(remPill, 4);
+            var remRt = (RectTransform)remPill.transform;
+            remRt.anchorMin = remRt.anchorMax = remRt.pivot = new Vector2(0.5f, 0.5f);
+            remRt.sizeDelta = new Vector2(440, 48);
+            _remaining = Ui.Label(remPill.transform, "", 32, Theme.Ink, TextAnchor.MiddleCenter, true);
+            ((RectTransform)_remaining.transform).Stretch(16, 0, 16, 2);
             // Uzun telefonlar (iPhone 1170×2532 → ~2340 birim): fazla yükseklik tezgâha gider, parçalar irileşir.
             float extra = Mathf.Clamp(1080f * Screen.height / Mathf.Max(1, Screen.width) - 2000f, 0, 420);
             // 4 yuva + 3 boşluk ekran genişliğine (1080) sığmalı; uzun telefonda yükseklik kazancı genişliği aşmasın.
@@ -101,8 +110,14 @@ namespace Kilim.Game
 
         private void BuildTop(Transform parent)
         {
-            var top = Ui.HStack(parent, 18, 0, TextAnchor.MiddleCenter, 132, "Top");
-            top.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+            var top = Ui.HStack(parent, 18, 0, TextAnchor.MiddleCenter, 146, "Top");
+            var tg = top.GetComponent<HorizontalLayoutGroup>();
+            tg.childForceExpandWidth = false;
+            tg.padding = new RectOffset(14, 14, 7, 7);
+            var topBg = top.gameObject.AddComponent<Image>();
+            topBg.color = Theme.WithAlpha(Theme.Cream, 0.96f);
+            Ui.Round(topBg, 1.2f);
+            Ui.Soft(topBg, 8);
             var pause = Ui.Button(top, "", Pause, Theme.Panel, Theme.Ink, 112, 40, 112);
             Ui.Icon(pause.transform, Art.Icon("pause"), 52, Theme.Ink);
 
@@ -122,12 +137,17 @@ namespace Kilim.Game
             barArea.sizeDelta = new Vector2(0, 38);
             _bar = Ui.Bar(barArea, 38, Theme.Gold, Theme.Neutral);
             ((RectTransform)barArea.GetChild(0)).Stretch();
+            var barFill = barArea.GetChild(0).Find("Fill");
+            if (barFill != null) Fx.Shimmer(barFill.GetComponent<Image>(), 2.4f, 0.7f);
             // Yıldız eşikleri çubuğun ALTINDA (başlıkla çakışmaz).
             float t2 = (float)L.Star2Cells / L.Star3Cells;
             _star2 = Marker(barHolder, t2, "★★");
             _star3 = Marker(barHolder, 1f, "★★★");
-            _percent = Ui.Label(barRow, "%0", 34, Theme.Ink, TextAnchor.MiddleRight, true);
-            Ui.Size(_percent.gameObject, 104, 70);
+            var pctBox = Ui.Box(barRow, "Percent", Theme.Ink, 112, 52);
+            Ui.Round(pctBox, 1f, Art.Pill);
+            Ui.Size(pctBox.gameObject, 112, 52, 0);
+            _percent = Ui.Label(pctBox.transform, "%0", 32, Color.white, TextAnchor.MiddleCenter, true);
+            ((RectTransform)_percent.transform).Stretch(0, 0, 0, 2);
 
             PatternCard(top, 124);   // her modda: kolay modda da referans kaybolmasın
         }
@@ -154,10 +174,21 @@ namespace Kilim.Game
         /// <summary>Desen kartı: hedef desenin küçük önizlemesi. Dokununca büyür (ipucu azaldıkça desen buradan okunur).</summary>
         private void PatternCard(Transform parent, float size)
         {
-            var card = Ui.Box(parent, "PatternCard", Theme.BoardBg, size, size);
+            var card = Ui.Box(parent, "PatternCard", Color.white, size, size);
+            if (Art.FrameWood != null) { card.sprite = Art.FrameWood; card.type = Image.Type.Sliced; card.pixelsPerUnitMultiplier = 3.2f; }
+            else card.color = Theme.BoardBg;
             Ui.Size(card.gameObject, size, size, 0);
             Ui.Soft(card, 6);
-            DrawPattern(card.transform, size, 6);
+            DrawPattern(card.transform, size, 14);
+            var tag = Ui.Box(card.transform, "Tag", Theme.Primary);
+            Ui.Round(tag, 1f, Art.Pill);
+            tag.raycastTarget = false;
+            var tagRt = (RectTransform)tag.transform;
+            tagRt.anchorMin = tagRt.anchorMax = tagRt.pivot = new Vector2(0.5f, 0);
+            tagRt.sizeDelta = new Vector2(96, 30);
+            tagRt.anchoredPosition = new Vector2(0, -12);
+            var tagT = Ui.Label(tag.transform, "Hedef", 20, Color.white, TextAnchor.MiddleCenter, true);
+            ((RectTransform)tagT.transform).Stretch();
             var btn = card.gameObject.AddComponent<Button>();
             btn.targetGraphic = card;
             card.gameObject.AddComponent<PressFx>();
@@ -530,8 +561,10 @@ namespace Kilim.Game
             bool full = !piece.IsSingleStitch && res.MatchedCells == res.Cells.Count;
             _streak = full ? _streak + 1 : 0;
             var center = CellCenter(res.Cells[res.Cells.Count / 2]);
+            Fx.Flash(_board, center, _pitch * 3.2f, Theme.WithAlpha(Color.Lerp(Theme.Motif(piece.Color), Color.white, 0.6f), 0.8f), 0.45f);
             if (res.MatchedCells > 0)
             {
+                Fx.Sparkles(_board, center, 6 + res.MatchedCells * 2, null, _pitch * 1.6f);
                 Fx.FloatText(_board, center, $"+{res.MatchedCells}", Theme.Gold, 58);
                 Fx.Confetti(_board, center, 10 + res.MatchedCells * 3, 0.45f);
             }
@@ -580,14 +613,20 @@ namespace Kilim.Game
 
         private void HintButton()
         {
-            var btn = Ui.Button(_boosterRow, "", OnHintTap, Theme.Panel, Theme.Ink, 140, 30);
+            var btn = Ui.Button(_boosterRow, "", OnHintTap, Theme.Gold, Theme.Ink, 140, 30);
             var label = Ui.ButtonLabel(btn);
             label.text = "";
             var inner = Ui.VStack(btn.transform, 2, 6, TextAnchor.MiddleCenter);
             inner.Stretch(8, 8, 8, 14);
             Ui.Label(inner, "💡", 52, Theme.Ink, TextAnchor.MiddleCenter, false, 64);
             Ui.Label(inner, "İpucu", 30, Theme.Ink, TextAnchor.MiddleCenter, true, 36);
-            Ui.Label(inner, $"{App.Config.HintCoins} coin", 24, Theme.Muted, TextAnchor.MiddleCenter, false, 28);
+            var price = Ui.HStack(inner, 4, 0, TextAnchor.MiddleCenter, 30);
+            price.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+            var coin = Ui.Icon(price, Art.Coin, 26);
+            Ui.Size(coin.gameObject, 26, 26, 0);
+            var pl = Ui.Label(price, App.Config.HintCoins.ToString(), 24, Theme.Ink, TextAnchor.MiddleLeft, true);
+            Ui.Size(pl.gameObject, -1, 30, 0);
+            Fx.Shimmer(btn.targetGraphic, 3.2f, 0.45f);
         }
 
         private void BoosterButton(Booster b, string name, string icon)
@@ -892,6 +931,7 @@ namespace Kilim.Game
         public static TraySlotView Create(Transform parent, GameScreen game, int slot, float size)
         {
             var bg = Ui.Box(parent, $"Slot{slot}", Theme.WithAlpha(Theme.Sand, 0.85f), size, size);
+            if (Art.WeaveFlat != null) { bg.sprite = Art.WeaveFlat; bg.type = Image.Type.Simple; }
             Ui.Soft(bg, 6);
             var v = bg.gameObject.AddComponent<TraySlotView>();
             v._game = game;
@@ -951,7 +991,7 @@ namespace Kilim.Game
             _floating.pivot = new Vector2(0.5f, 0);
             float cell = _game.Pitch - GameScreen.CellGap;
             PieceRenderer.Draw(_floating, p.Shape, p.Color, cell, GameScreen.CellGap, topLeftOrigin: true, lifted: true);
-            Fx.Scale(_floating, 0.6f, 1f, 0.22f, Ease.OutBack);
+            Fx.Scale(_floating, 0.6f, 1.06f, 0.22f, Ease.OutBack);
             Haptic.Tick();
             Move(e);
         }
@@ -1017,8 +1057,8 @@ namespace Kilim.Game
                 if (Art.Weave != null) { img.sprite = Art.Weave; img.type = Image.Type.Simple; }
                 img.raycastTarget = false;
                 var sh = img.gameObject.AddComponent<Shadow>();
-                sh.effectColor = lifted ? new Color(0, 0, 0, 0.28f) : Theme.WithAlpha(Theme.Darker(baseColor, 0.62f), 1f);
-                sh.effectDistance = lifted ? new Vector2(0, -cell * 0.18f) : new Vector2(0, -cell * 0.09f);
+                sh.effectColor = lifted ? new Color(0.1f, 0.05f, 0.02f, 0.32f) : new Color(0.1f, 0.05f, 0.02f, 0.18f);
+                sh.effectDistance = lifted ? new Vector2(cell * 0.06f, -cell * 0.24f) : new Vector2(0, -cell * 0.05f);
                 var rt = (RectTransform)img.transform;
                 rt.anchorMin = rt.anchorMax = new Vector2(0, 1);
                 rt.pivot = new Vector2(0, 1);

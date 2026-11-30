@@ -68,32 +68,103 @@ namespace Kilim.Game
     /// <summary>11.2 Sezon kartı: 30 seviye, ücretsiz/altın satırlar, kalan gün; altın yol geçmiş ödülleri de verir.</summary>
     public sealed class PassScreen : UiScreen
     {
+        private ScrollRect _sr;
+
         public override void Build(RectTransform root)
         {
             var app = App;
             var p = app.Profile;
             var pass = app.Meta.Pass;
             pass.Roll(p);
+            int cur = pass.Level(p);
             var v = Ui.VStack(root, 0, 0).Stretch();
             Ui.Header(v, $"Sezon {pass.SeasonNumber} · Fas", app.GoHome, app);
-            var info = Ui.Card(v, 12, 28);
-            Ui.Label(info, $"Seviye {pass.Level(p)} / {SeasonPass.Levels} · Makara {pass.SpoolsInLevel(p)}/{SeasonPass.SpoolsPerLevel} · {Fmt.Span(pass.Remaining)} kaldı", 34, Theme.Ink);
-            Ui.Bar(info, 24, Theme.Gold, Theme.Neutral)((float)pass.SpoolsInLevel(p) / SeasonPass.SpoolsPerLevel);
-            Ui.Label(info, "Her kazanılan bölüm 1 makara, 10 makara 1 seviye. Sezon bitince alınmamış ödüller kaybolur.", 28, Theme.Muted, TextAnchor.MiddleCenter, false, 80);
-            if (!p.GoldPass)
-                Ui.Button(info, $"Altın yolu aç · {app.Iap.LocalizedPrice(Skus.GoldPass)}", () => app.Buy(Skus.GoldPass, "pass", () => app.Nav.Show(new PassScreen())), Theme.Gold, Theme.Ink, 110, 38);
 
-            var list = Ui.Scroll(v, 12, 24);
+            // --- Banner: sezon + seviye + süre + makara çubuğu + altın yol ---
+            var pad = Ui.VStack(v, 14, 0);
+            pad.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(28, 28, 8, 12);
+            var banner = Ui.VStack(pad, 10, 26, TextAnchor.UpperCenter, "Banner");
+            var bimg = banner.gameObject.AddComponent<Image>();
+            bimg.color = Theme.Primary;
+            Ui.Round(bimg, 1.2f);
+            Ui.Depth(bimg, Theme.Primary, 10);
+            Ui.Gloss(bimg, 0.7f);
+            var head = Ui.HStack(banner, 18, 0, TextAnchor.MiddleLeft, 128);
+            head.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+            var med = Ui.Icon(head, Art.Medallion ?? Art.Icon("pass"), 120);
+            Ui.Size(med.gameObject, 120, 120, 0);
+            Fx.Breathe(med.transform, 0.03f, 2.2f);
+            var titles = Ui.VStack(head, 2, 0, TextAnchor.MiddleLeft);
+            Ui.Size(titles.gameObject, -1, 120, 1);
+            Ui.Label(titles, $"Seviye {cur} / {SeasonPass.Levels}", 50, Color.white, TextAnchor.MiddleLeft, true, 62);
+            Ui.Label(titles, $"Makara {pass.SpoolsInLevel(p)}/{SeasonPass.SpoolsPerLevel}", 32, Theme.WithAlpha(Color.white, 0.85f), TextAnchor.MiddleLeft, false, 40);
+            var timer = Ui.Box(head, "Timer", Theme.WithAlpha(Theme.Ink, 0.55f), 210, 64);
+            Ui.Round(timer, 1f, Art.Pill);
+            Ui.Size(timer.gameObject, 210, 64, 0);
+            var tt = Ui.Label(timer.transform, "⏱ " + Fmt.Span(pass.Remaining), 30, Color.white, TextAnchor.MiddleCenter, true);
+            ((RectTransform)tt.transform).Stretch(0, 0, 0, 2);
+            var setBar = Ui.Bar(banner, 34, Theme.Gold, Theme.WithAlpha(Theme.Ink, 0.4f));
+            setBar((float)pass.SpoolsInLevel(p) / SeasonPass.SpoolsPerLevel);
+            Ui.Label(banner, "Her kazanılan bölüm 1 makara, 10 makara 1 seviye. Sezon bitince alınmamış ödüller kaybolur.", 26, Theme.WithAlpha(Color.white, 0.85f), TextAnchor.MiddleCenter, false, 70);
+            if (!p.GoldPass)
+            {
+                var gold = Ui.Button(pad, $"Altın yolu aç · {app.Iap.LocalizedPrice(Skus.GoldPass)}", () => app.Buy(Skus.GoldPass, "pass", () => app.Nav.Show(new PassScreen())), Theme.Gold, Theme.Ink, 112, 40);
+                Fx.Shimmer(gold.targetGraphic, 2.2f, 0.6f);
+            }
+
+            // --- Sütun başlıkları ---
+            var cols = Ui.HStack(v, 12, 0, TextAnchor.MiddleCenter, 54);
+            cols.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(28, 28, 0, 0);
+            Ui.Label(cols, "Ücretsiz", 30, Theme.Muted, TextAnchor.MiddleCenter, true);
+            var mid = Ui.Rect(cols, "Mid");
+            Ui.Size(mid.gameObject, 110, 54, 0);
+            Ui.Label(cols, p.GoldPass ? "Altın ✓" : "Altın", 30, Theme.Gold, TextAnchor.MiddleCenter, true);
+
+            var list = Ui.Scroll(v, 14, 24);
+            _sr = list.parent.GetComponent<ScrollRect>();
             for (int lvl = 1; lvl <= SeasonPass.Levels; lvl++)
             {
                 int L = lvl;
-                var row = Ui.HStack(list, 12, 0, TextAnchor.MiddleCenter, 120);
-                var n = Ui.Label(row, L.ToString(), 40, L <= pass.Level(p) ? Theme.Ink : Theme.Muted, TextAnchor.MiddleCenter, true);
-                Ui.Size(n.gameObject, 80, 120, 0);
+                var row = Ui.HStack(list, 12, 0, TextAnchor.MiddleCenter, 170);
+                row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
                 RewardCell(row, L, false);
+                LevelBadge(row, L, cur);
                 RewardCell(row, L, true);
             }
+            App.StartCoroutine(ScrollToLevel(Mathf.Clamp(cur, 1, SeasonPass.Levels)));
             app.Analytics.Track("pass_level", ("season", pass.SeasonKey), ("level", pass.Level(p)), ("gold", p.GoldPass));
+        }
+
+        private System.Collections.IEnumerator ScrollToLevel(int lvl)
+        {
+            yield return null;
+            yield return null;
+            if (_sr == null) yield break;
+            Canvas.ForceUpdateCanvases();
+            float pos = 1f - Mathf.Clamp01((lvl - 2f) / (SeasonPass.Levels - 3f));
+            float from = _sr.verticalNormalizedPosition;
+            Fx.To(_sr, 0.6f, Ease.OutCubic, k => { if (_sr != null) _sr.verticalNormalizedPosition = Mathf.Lerp(from, pos, k); });
+        }
+
+        private static void LevelBadge(Transform row, int lvl, int cur)
+        {
+            var holder = Ui.Rect(row, "Lvl");
+            Ui.Size(holder.gameObject, 110, 170, 0);
+            // dikey bağ çizgisi
+            var line = Ui.Box(holder, "Line", lvl <= cur ? Theme.Gold : Theme.Neutral);
+            line.sprite = null; line.type = Image.Type.Simple; line.raycastTarget = false;
+            var lrt = (RectTransform)line.transform;
+            lrt.anchorMin = new Vector2(0.5f, 0); lrt.anchorMax = new Vector2(0.5f, 1);
+            lrt.sizeDelta = new Vector2(10, 14);
+            var disc = Ui.Box(holder, "Disc", lvl <= cur ? Theme.Gold : Theme.Neutral);
+            if (Art.MapNode != null) { disc.sprite = Art.MapNode; disc.type = Image.Type.Simple; }
+            disc.raycastTarget = false;
+            var drt = (RectTransform)disc.transform;
+            drt.anchorMin = drt.anchorMax = new Vector2(0.5f, 0.5f);
+            drt.sizeDelta = new Vector2(92, 92);
+            var n = Ui.Label(disc.transform, lvl.ToString(), 38, lvl <= cur ? Theme.Ink : Theme.Muted, TextAnchor.MiddleCenter, true);
+            ((RectTransform)n.transform).Stretch(0, 0, 0, 8);
+            if (lvl == cur + 1) Fx.Breathe(disc.transform, 0.06f, 1.3f);
         }
 
         private void RewardCell(Transform row, int lvl, bool gold)
@@ -104,12 +175,64 @@ namespace Kilim.Game
             var r = gold ? SeasonPass.GoldReward(lvl) : SeasonPass.FreeReward(lvl);
             bool claimed = (gold ? p.PassClaimedGold : p.PassClaimedFree).Contains(lvl);
             bool can = pass.CanClaim(p, lvl, gold);
-            string prefix = gold ? "Altın: " : "";
-            var b = Ui.Button(row, claimed ? $"{prefix}{r.Label} ✓" : $"{prefix}{r.Label}", () =>
+            bool reached = lvl <= pass.Level(p);
+            bool goldLocked = gold && !p.GoldPass;
+
+            Color bg = claimed ? Theme.WithAlpha(Theme.Ok, 0.16f)
+                     : can ? (gold ? Theme.Gold : Theme.Cream)
+                     : gold ? Theme.WithAlpha(Theme.Gold, 0.28f) : Theme.WithAlpha(Theme.Neutral, 0.75f);
+            var b = Ui.Button(row, "", () =>
             {
-                if (pass.Claim(p, lvl, gold) != null) { app.Save(); app.Nav.Show(new PassScreen()); }
-            }, gold ? Theme.WithAlpha(Theme.Gold, 0.5f) : Theme.Panel, Theme.Ink, 110, 30);
-            Ui.SetEnabled(b, can);
+                if (pass.Claim(p, lvl, gold) != null)
+                {
+                    Audio.Play("unlock");
+                    Haptic.Medium();
+                    Fx.Confetti(app.Nav.Overlay, Vector2.zero, 30, 0.6f);
+                    app.Save();
+                    app.Nav.Show(new PassScreen());
+                }
+                else if (goldLocked) app.Nav.Toast("Altın yolu açınca alabilirsin.");
+                else if (!reached) app.Nav.Toast($"Seviye {lvl}'e ulaşınca açılır.");
+            }, bg, Theme.Ink, 160, 30);
+            Ui.Size(b.gameObject, -1, 160, 1);
+            Ui.ButtonLabel(b).text = "";
+            var inner = Ui.HStack(b.transform, 14, 0, TextAnchor.MiddleLeft);
+            inner.Stretch(20, 10, 16, 18);
+            inner.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+            var icon = Ui.Icon(inner, RewardIcon(r), 84, claimed || !reached && !can ? new Color(1, 1, 1, 0.55f) : Color.white);
+            Ui.Size(icon.gameObject, 84, 84, 0);
+            var t = Ui.Label(inner, r.Label, 28, claimed ? Theme.Muted : Theme.Ink, TextAnchor.MiddleLeft, true);
+            Ui.Size(t.gameObject, -1, 120, 1);
+
+            if (claimed) Ui.Badge(b.transform, "✓", Theme.Ok);
+            else if (can)
+            {
+                Ui.Badge(b.transform, "Al", Theme.Primary);
+                Fx.Shimmer(b.targetGraphic, 1.8f, 0.6f);
+            }
+            else if (goldLocked || !reached)
+            {
+                var lk = Ui.Icon(b.transform, Art.Lock, 40, Theme.WithAlpha(Theme.Ink, 0.55f));
+                var lrt = (RectTransform)lk.transform;
+                lrt.anchorMin = lrt.anchorMax = new Vector2(1, 1);
+                lrt.anchoredPosition = new Vector2(-30, -30);
+                lrt.sizeDelta = new Vector2(40, 40);
+            }
+        }
+
+        private static Sprite RewardIcon(PassReward r)
+        {
+            if (!string.IsNullOrEmpty(r.Cosmetic)) return Art.Medallion ?? Art.Icon("pass");
+            if (r.Booster.HasValue)
+            {
+                switch (r.Booster.Value)
+                {
+                    case Booster.Undo: return Art.Icon("undo");
+                    case Booster.Swap: return Art.Icon("swap");
+                    default: return Art.Icon("stitch");
+                }
+            }
+            return Art.Coin;
         }
 
         public override bool OnBack() { App.GoHome(); return true; }
