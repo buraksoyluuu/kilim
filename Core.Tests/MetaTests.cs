@@ -72,39 +72,46 @@ namespace Kilim.Core.Tests
             var clock = NewClock();
             var m = NewMeta(clock);
             var p = m.Profile;
-            Assert.Equal(InterstitialBlock.BeforeLevel, m.Ads.CanShowInterstitial(p, 11, false));
-            Assert.Equal(InterstitialBlock.None, m.Ads.CanShowInterstitial(p, 12, false));
-            Assert.Equal(InterstitialBlock.AfterFail, m.Ads.CanShowInterstitial(p, 12, true));
-            m.Ads.OnInterstitialShown(p);
-            m.Ads.OnLevelCompleted(p);
-            clock.Advance(TimeSpan.FromSeconds(120));
-            Assert.Equal(InterstitialBlock.LevelGap, m.Ads.CanShowInterstitial(p, 13, false));
-            m.Ads.OnLevelCompleted(p);
-            Assert.Equal(InterstitialBlock.None, m.Ads.CanShowInterstitial(p, 14, false));
-            p.LastInterstitialMs = Data.ToMs(clock.UtcNow.AddSeconds(-30));
-            Assert.Equal(InterstitialBlock.TimeGap, m.Ads.CanShowInterstitial(p, 14, false));
+            p.FirstSessionDone = false; // ilk oturumda da kurala göre gösterilir
+            // 1–5 arası reklam yok: 5'i kazanınca CurrentLevel=6 → reklam
+            var shown = new System.Collections.Generic.List<int>();
+            for (int won = 1; won <= 16; won++)
+            {
+                p.CurrentLevel = won + 1;
+                if (m.Ads.CanShowInterstitial(p, won, false) == InterstitialBlock.None) { shown.Add(p.CurrentLevel); m.Ads.OnInterstitialShown(p); }
+                m.Ads.OnLevelCompleted(p);
+            }
+            Assert.Equal("6,9,12,15", string.Join(",", shown), "reklam yalnızca 6, 9, 12, 15'e geçmeden önce");
 
-            p.FirstSessionDone = false;
-            Assert.Equal(InterstitialBlock.FirstSession, m.Ads.CanShowInterstitial(p, 20, false));
-            p.FirstSessionDone = true;
-            p.LastPurchaseMs = Data.ToMs(clock.UtcNow.AddHours(-71));
-            Assert.Equal(InterstitialBlock.RecentPurchase, m.Ads.CanShowInterstitial(p, 20, false));
-            p.LastPurchaseMs = 0;
+            // Tekrar oynanan eski bölüm ek reklam tetiklemez
+            p.CurrentLevel = 17;
+            Assert.Equal(InterstitialBlock.LevelGap, m.Ads.CanShowInterstitial(p, 4, false));
+            // Kayıptan sonra asla
+            p.CurrentLevel = 18;
+            Assert.Equal(InterstitialBlock.AfterFail, m.Ads.CanShowInterstitial(p, 17, true));
+            Assert.Equal(InterstitialBlock.None, m.Ads.CanShowInterstitial(p, 17, false));
+            // Reklam yüklenemezse kapı açık kalır: 18'de gösterilmeyen 18 kapısı 19'a geçerken gösterilir
+            p.CurrentLevel = 19;
+            Assert.Equal(InterstitialBlock.None, m.Ads.CanShowInterstitial(p, 18, false));
+            // Reklamsız paket
             p.NoAds = true;
-            Assert.Equal(InterstitialBlock.NoAds, m.Ads.CanShowInterstitial(p, 20, false));
+            Assert.Equal(InterstitialBlock.NoAds, m.Ads.CanShowInterstitial(p, 18, false));
+            p.NoAds = false;
+            // İlk 5 bölümde hiç reklam yok
+            var q = NewMeta(clock).Profile;
+            for (int lvl = 2; lvl <= 5; lvl++) { q.CurrentLevel = lvl; Assert.Equal(InterstitialBlock.BeforeLevel, m.Ads.CanShowInterstitial(q, lvl - 1, false)); }
         }
 
         [Test("ADS-09")]
-        public static void TeenInterstitialEveryThreeLevels()
+        public static void TeenSameCadenceAndChildrenNever()
         {
             var m = NewMeta(age: AgeBand.Teen);
             var p = m.Profile;
-            m.Ads.OnInterstitialShown(p);
-            m.Ads.OnLevelCompleted(p); m.Ads.OnLevelCompleted(p);
-            ((ManualClock)m.Clock).Advance(TimeSpan.FromMinutes(5));
-            Assert.Equal(InterstitialBlock.LevelGap, m.Ads.CanShowInterstitial(p, 20, false));
-            m.Ads.OnLevelCompleted(p);
-            Assert.Equal(InterstitialBlock.None, m.Ads.CanShowInterstitial(p, 21, false));
+            p.CurrentLevel = 6;
+            Assert.Equal(InterstitialBlock.None, m.Ads.CanShowInterstitial(p, 5, false));
+            var k = NewMeta(age: AgeBand.Blocked).Profile;
+            k.CurrentLevel = 6;
+            Assert.Equal(InterstitialBlock.Blocked, m.Ads.CanShowInterstitial(k, 5, false));
         }
 
         [Test("ADS-10, ADS-11")]
@@ -456,7 +463,7 @@ namespace Kilim.Core.Tests
         public static void RemoteConfigOverridesOnlyGivenKeys()
         {
             var c = GameConfig.Default;
-            c.Apply("{\"continue_prices\":[700,1500,2500],\"inter_from_level\":20,\"booster_prices\":{\"undo\":250}}");
+            c.Apply("{\"continue_prices\":[700,1500,2500],\"inter_first_gate\":20,\"booster_prices\":{\"undo\":250}}");
             Assert.Equal(700, c.Economy.ContinuePrice(0));
             Assert.Equal(20, c.InterFromLevel);
             Assert.Equal(250, c.Economy.BoosterPrice[Booster.Undo]);

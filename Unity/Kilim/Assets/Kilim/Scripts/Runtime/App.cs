@@ -287,10 +287,11 @@ namespace Kilim.Game
             then = () => { next?.Invoke(); MaybeAskNotifications(); };
             var block = Meta.Ads.CanShowInterstitial(Profile, levelWon, cameFromFail: false);
             if (block != InterstitialBlock.None) { then?.Invoke(); return; }
-            Ads.ShowInterstitial("win_exit", () =>
+            Ads.ShowInterstitial("win_exit", shown =>
             {
+                Analytics.Track("ad_interstitial", ("placement", "win_exit"), ("result", shown ? "shown" : "not_ready"), ("gate", Meta.Ads.GateFor(Profile.CurrentLevel)));
+                if (!shown) { then?.Invoke(); return; } // kapı açık kalır; sonraki çıkışta yeniden denenir
                 Meta.Ads.OnInterstitialShown(Profile);
-                Analytics.Track("ad_interstitial", ("placement", "win_exit"), ("result", "shown"));
                 Save();
                 then?.Invoke();
                 if (Meta.Ads.ShouldOfferNoAds(Profile))

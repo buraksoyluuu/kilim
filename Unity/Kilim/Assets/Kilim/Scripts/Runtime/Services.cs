@@ -62,7 +62,8 @@ namespace Kilim.Game
         bool RewardedReady { get; }
         /// <summary>done(true) yalnızca ödül kazanıldığında; erken kapatma/yükleme hatası = false (UAT ADS-12).</summary>
         void ShowRewarded(string placement, Action<bool> done);
-        void ShowInterstitial(string placement, Action done);
+        /// <summary>done(shown): reklam gerçekten gösterildiyse true (yüklenmemiş/hazır değilse false).</summary>
+        void ShowInterstitial(string placement, Action<bool> done);
     }
 
     /// <summary>Editör/test reklamı: gerçek SDK yerine test penceresi açar. Gerçek ağ: AdMobAdService (KILIM_ADMOB).</summary>
@@ -89,10 +90,10 @@ namespace Kilim.Game
                 "Sonuna kadar izle", () => done(true), "Erken kapat", () => done(false));
         }
 
-        public void ShowInterstitial(string placement, Action done)
+        public void ShowInterstitial(string placement, Action<bool> done)
         {
-            if (!Initialized) { done(); return; }
-            _app.Nav.Confirm("Test reklamı (tam ekran)", $"Yerleşim: {placement}", "Kapat", done, null, null);
+            if (!Initialized) { done(false); return; }
+            _app.Nav.Confirm("Test reklamı (tam ekran)", $"Yerleşim: {placement}", "Kapat", () => done(true), null, null);
         }
     }
 

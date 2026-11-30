@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace Kilim.Core
@@ -12,11 +13,16 @@ namespace Kilim.Core
         public NotifConfig Notif { get; } = new NotifConfig();
 
         public bool ContinueAdEnabled = true;
-        public int InterFromLevel = 12;
-        public int InterGapLevels = 2;
-        public int InterGapSeconds = 90;
+        /// <summary>İlk tam ekran reklam, bu bölüme GEÇMEDEN önce (1–5 reklamsız).</summary>
+        public int InterFromLevel = 6;
+        /// <summary>Sonra her N bölümde bir: 6, 9, 12, 15… bölümlere geçmeden önce.</summary>
+        public int InterEveryLevels = 3;
+        public int InterGapLevels = 3;
+        /// <summary>İki reklam arası en az süre (sn). 0 = kapalı (kural yalnızca bölüm sayısına bakar).</summary>
+        public int InterGapSeconds = 0;
         public int InterTeenGapLevels = 3;
-        public int InterNoAfterPurchaseHours = 72;
+        /// <summary>Herhangi bir satın almadan sonra reklamsız süre (saat). 0 = kapalı; yalnızca "Reklamsız" paketi muaf tutar.</summary>
+        public int InterNoAfterPurchaseHours = 0;
         public int RewardedDailyCap = 20;
         public int RewardedGapSeconds = 30;
         public int StarterPackLevel = 8;
@@ -80,9 +86,11 @@ namespace Kilim.Core
             AdsTestMode = Data.Int(d, "ads_test_mode", AdsTestMode ? 1 : 0) == 1;
             IapTestStore = Data.Int(d, "iap_test_store", IapTestStore ? 1 : 0) == 1;
             ContinueAdEnabled = Data.Bool(d, "continue_ad_enabled", ContinueAdEnabled);
-            InterFromLevel = Data.Int(d, "inter_from_level", InterFromLevel);
-            InterGapLevels = Data.Int(d, "inter_gap_levels", InterGapLevels);
-            InterGapSeconds = Data.Int(d, "inter_gap_s", InterGapSeconds);
+            // Yeni anahtarlar (eski inter_from_level/inter_gap_* farklı anlamdaydı; karışmasın diye ayrı ad)
+            InterFromLevel = Math.Max(2, Data.Int(d, "inter_first_gate", InterFromLevel));
+            InterEveryLevels = Math.Max(1, Data.Int(d, "inter_every", InterEveryLevels));
+            InterGapSeconds = Math.Max(0, Data.Int(d, "inter_min_gap_s", InterGapSeconds));
+            InterNoAfterPurchaseHours = Math.Max(0, Data.Int(d, "inter_after_purchase_h", InterNoAfterPurchaseHours));
             InterTeenGapLevels = Data.Int(d, "inter_teen_gap_levels", InterTeenGapLevels);
             RewardedDailyCap = Data.Int(d, "rewarded_daily_cap", RewardedDailyCap);
             StarterPackLevel = Data.Int(d, "starter_pack_level", StarterPackLevel);

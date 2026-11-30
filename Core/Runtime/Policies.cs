@@ -15,21 +15,35 @@ namespace Kilim.Core
 
         public AdPolicy(GameConfig cfg, IClock clock) { _cfg = cfg; _clock = clock; }
 
-        /// <summary>Kazandın → Ana geçişinde tam ekran reklam gösterilebilir mi. Kayıptan sonra asla çağrılmaz.</summary>
+        /// <summary>
+        /// Reklam kapısı: oyuncunun geçeceği bölüm (CurrentLevel) için en son reklam kapısı. Kapılar 6, 9, 12, 15…
+        /// (InterFromLevel + k·InterEveryLevels). 1–5 reklamsız. Kapı yoksa 0.
+        /// </summary>
+        public int GateFor(int nextLevel)
+        {
+            if (nextLevel < _cfg.InterFromLevel) return 0;
+            int every = Math.Max(1, _cfg.InterEveryLevels);
+            return _cfg.InterFromLevel + (nextLevel - _cfg.InterFromLevel) / every * every;
+        }
+
+        /// <summary>
+        /// Kazandın ekranından çıkarken (sonraki bölüm / tekrar / ana menü) tam ekran reklam gösterilsin mi.
+        /// Kural: "Reklamsız" satın almayan oyuncuya, 6. bölüme geçmeden önce, sonra her 3 bölümde bir (9, 12, 15…)
+        /// bir reklam. Her kapı bir kez gösterilir (tekrar oynanan bölümler ek reklam tetiklemez); reklam yüklenemezse
+        /// kapı açık kalır ve sonraki çıkışta gösterilir. Kayıptan sonra ve 13 yaş altı / yaşı bilinmeyen profilde asla.
+        /// </summary>
         public InterstitialBlock CanShowInterstitial(PlayerProfile p, int levelJustWon, bool cameFromFail)
         {
             if (p.Age == AgeBand.Blocked || p.Age == AgeBand.Unknown) return InterstitialBlock.Blocked;
             if (cameFromFail) return InterstitialBlock.AfterFail;
             if (p.IsNoAdsActive(_clock.UtcNow)) return InterstitialBlock.NoAds;
-            if (!p.FirstSessionDone) return InterstitialBlock.FirstSession;
-            if (levelJustWon <= _cfg.TutorialLastLevel) return InterstitialBlock.Tutorial;
-            if (levelJustWon < _cfg.InterFromLevel) return InterstitialBlock.BeforeLevel;
-            if (p.LastPurchaseMs > 0 &&
+            int gate = GateFor(p.CurrentLevel);
+            if (gate == 0) return InterstitialBlock.BeforeLevel;
+            if (gate <= p.LastAdGate) return InterstitialBlock.LevelGap;
+            if (_cfg.InterNoAfterPurchaseHours > 0 && p.LastPurchaseMs > 0 &&
                 _clock.UtcNow - Data.FromMs(p.LastPurchaseMs) < TimeSpan.FromHours(_cfg.InterNoAfterPurchaseHours))
                 return InterstitialBlock.RecentPurchase;
-            int gap = p.Age == AgeBand.Teen ? Math.Max(_cfg.InterGapLevels, _cfg.InterTeenGapLevels) : _cfg.InterGapLevels;
-            if (p.InterstitialCount > 0 && p.LevelsSinceInterstitial < gap) return InterstitialBlock.LevelGap;
-            if (p.LastInterstitialMs > 0 &&
+            if (_cfg.InterGapSeconds > 0 && p.LastInterstitialMs > 0 &&
                 _clock.UtcNow - Data.FromMs(p.LastInterstitialMs) < TimeSpan.FromSeconds(_cfg.InterGapSeconds))
                 return InterstitialBlock.TimeGap;
             return InterstitialBlock.None;
@@ -42,6 +56,7 @@ namespace Kilim.Core
         {
             p.LastInterstitialMs = Data.ToMs(_clock.UtcNow);
             p.LevelsSinceInterstitial = 0;
+            p.LastAdGate = Math.Max(p.LastAdGate, GateFor(p.CurrentLevel));
             p.InterstitialCount++;
         }
 

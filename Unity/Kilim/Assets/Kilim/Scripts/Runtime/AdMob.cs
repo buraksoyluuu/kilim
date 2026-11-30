@@ -81,13 +81,13 @@ namespace Kilim.Game
             ad.Show(_ => earned = true);
         }
 
-        public void ShowInterstitial(string placement, Action done)
+        public void ShowInterstitial(string placement, Action<bool> done)
         {
-            if (_inter == null || !_inter.CanShowAd()) { done(); LoadInterstitial(); return; }
+            if (_inter == null || !_inter.CanShowAd()) { done(false); LoadInterstitial(); return; }
             var ad = _inter;
             _inter = null;
-            ad.OnAdFullScreenContentClosed += () => { done(); ad.Destroy(); LoadInterstitial(); };
-            ad.OnAdFullScreenContentFailed += _ => { done(); ad.Destroy(); LoadInterstitial(); };
+            ad.OnAdFullScreenContentClosed += () => { done(true); ad.Destroy(); LoadInterstitial(); };
+            ad.OnAdFullScreenContentFailed += _ => { done(false); ad.Destroy(); LoadInterstitial(); };
             ad.Show();
         }
     }
