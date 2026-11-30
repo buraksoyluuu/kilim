@@ -35,20 +35,24 @@ namespace Kilim.Game
         internal static Texture2D Tex(string path)
         {
             if (TexCache.TryGetValue(path, out var t) && t != null) return t;
-            t = Resources.Load<Texture2D>(path);
+            t = Resources.Load<Texture2D>(path) ?? RoomAssets.LoadCached(path);
             TexCache[path] = t;
             return t;
         }
 
-        public static bool HasArt(House h, int area) =>
-            Resources.Load<TextAsset>($"rooms/{h.AreaArt[Mathf.Clamp(area, 0, h.AreaArt.Length - 1)]}/meta") != null;
+        public static bool HasArt(House h, int area)
+        {
+            var key = h.AreaArt[Mathf.Clamp(area, 0, h.AreaArt.Length - 1)];
+            return Resources.Load<TextAsset>($"rooms/{key}/meta") != null || RoomAssets.IsCached(key);
+        }
 
         public static Dictionary<string, ObjMeta> LoadMeta(string key)
         {
             var res = new Dictionary<string, ObjMeta>();
             var ta = Resources.Load<TextAsset>($"rooms/{key}/meta");
-            if (ta == null) return res;
-            if (!(MiniJson.Parse(ta.text) is Dictionary<string, object> root) || !(root.TryGetValue("objects", out var o) && o is Dictionary<string, object> objs)) return res;
+            var text = ta != null ? ta.text : RoomAssets.CachedMeta(key);
+            if (text == null) return res;
+            if (!(MiniJson.Parse(text) is Dictionary<string, object> root) || !(root.TryGetValue("objects", out var o) && o is Dictionary<string, object> objs)) return res;
             foreach (var kv in objs)
             {
                 if (!(kv.Value is Dictionary<string, object> d)) continue;
@@ -421,6 +425,90 @@ namespace Kilim.Game
             var o = new Vector2(Mathf.Sin(t) * Amount, Mathf.Cos(t * 0.8f) * Amount * 0.5f);
             _rt.offsetMin = _min + o;
             _rt.offsetMax = _max + o;
+        }
+    }
+
+    /// <summary>
+    /// Uzak oda görselleri (kurulum boyutu küçük kalsın): ilk ev uygulamada; diğer evler sunucudan (Worker statik
+    /// /rooms/&lt;anahtar&gt;/index.json + dosyalar) indirilir, sha256 ile doğrulanır, cihazda saklanır. İnmezse 2D çizimle devam.
+    /// </summary>
+    public static class RoomAssets
+    {
+        private static string Dir(string key) => System.IO.Path.Combine(Application.persistentDataPath, "rooms", key);
+        private static readonly HashSet<string> Busy = new HashSet<string>();
+
+        public static bool IsCached(string key) => System.IO.File.Exists(System.IO.Path.Combine(Dir(key), ".ok"));
+
+        public static string CachedMeta(string key)
+        {
+            var f = System.IO.Path.Combine(Dir(key), "meta.json");
+            return IsCached(key) && System.IO.File.Exists(f) ? System.IO.File.ReadAllText(f) : null;
+        }
+
+        /// <summary>"rooms/&lt;anahtar&gt;/&lt;ad&gt;" → önbellekteki .png/.jpg dokusu (yoksa null).</summary>
+        public static Texture2D LoadCached(string path)
+        {
+            var parts = path.Split('/');
+            if (parts.Length != 3 || parts[0] != "rooms" || !IsCached(parts[1])) return null;
+            foreach (var ext in new[] { ".png", ".jpg" })
+            {
+                var f = System.IO.Path.Combine(Dir(parts[1]), parts[2] + ext);
+                if (!System.IO.File.Exists(f)) continue;
+                var tex = new Texture2D(2, 2);
+                if (tex.LoadImage(System.IO.File.ReadAllBytes(f))) return tex;
+            }
+            return null;
+        }
+
+        public static bool HouseReady(House h) => Enumerable.Range(0, h.AreaArt.Length).All(a => RoomView.HasArt(h, a));
+
+        /// <summary>Evin eksik odalarını indirir; bitince done(true/false). Aynı oda için ikinci istek beklemez.</summary>
+        public static void EnsureHouse(App app, House h, Action<bool> done)
+        {
+            var missing = h.AreaArt.Where(k => Resources.Load<TextAsset>($"rooms/{k}/meta") == null && !IsCached(k) && !Busy.Contains(k)).ToList();
+            if (missing.Count == 0 || app.Backend == null || string.IsNullOrEmpty(app.Backend.BaseUrl)) { done?.Invoke(HouseReady(h)); return; }
+            app.StartCoroutine(Download(app, missing, done));
+        }
+
+        private static System.Collections.IEnumerator Download(App app, List<string> keys, Action<bool> done)
+        {
+            bool ok = true;
+            foreach (var key in keys)
+            {
+                Busy.Add(key);
+                string baseUrl = app.Backend.BaseUrl + "/rooms/" + key + "/";
+                Dictionary<string, object> files = null;
+                using (var req = UnityEngine.Networking.UnityWebRequest.Get(baseUrl + "index.json"))
+                {
+                    req.timeout = 15;
+                    yield return req.SendWebRequest();
+                    if (req.result == UnityEngine.Networking.UnityWebRequest.Result.Success
+                        && MiniJson.Parse(req.downloadHandler.text) is Dictionary<string, object> idx)
+                        files = Data.Dict(idx, "files");
+                }
+                if (files == null) { ok = false; Busy.Remove(key); app.Analytics.Track("room_assets_failed", ("room", key), ("reason", "index")); continue; }
+                var dir = Dir(key);
+                System.IO.Directory.CreateDirectory(dir);
+                bool roomOk = true;
+                foreach (var kv in files)
+                {
+                    var target = System.IO.Path.Combine(dir, kv.Key);
+                    string sha = Data.Str(kv.Value as Dictionary<string, object>, "sha256", "");
+                    if (System.IO.File.Exists(target) && LevelPacks.Sha256Hex(System.IO.File.ReadAllBytes(target)) == sha) continue;
+                    using (var req = UnityEngine.Networking.UnityWebRequest.Get(baseUrl + kv.Key))
+                    {
+                        req.timeout = 30;
+                        yield return req.SendWebRequest();
+                        var data = req.result == UnityEngine.Networking.UnityWebRequest.Result.Success ? req.downloadHandler.data : null;
+                        if (data == null || LevelPacks.Sha256Hex(data) != sha) { roomOk = false; break; }
+                        System.IO.File.WriteAllBytes(target, data);
+                    }
+                }
+                if (roomOk) { System.IO.File.WriteAllText(System.IO.Path.Combine(dir, ".ok"), "1"); app.Analytics.Track("room_assets_downloaded", ("room", key)); }
+                else { ok = false; app.Analytics.Track("room_assets_failed", ("room", key), ("reason", "file")); }
+                Busy.Remove(key);
+            }
+            done?.Invoke(ok);
         }
     }
 }

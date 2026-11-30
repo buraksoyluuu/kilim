@@ -64,6 +64,13 @@ namespace Kilim.Game
 
             // Ev görseli (dokununca Ev ekranı)
             var house = Home.CurrentHouse(p);
+            // Sıradaki evin oda görsellerini önceden indir (ev yarılanınca); mevcut ev eksikse onu indir
+            if (!RoomAssets.HouseReady(house)) RoomAssets.EnsureHouse(app, house, null);
+            else if (Home.Progress(p, house) >= 0.5f)
+            {
+                int hi = Home.Houses.IndexOf(house);
+                if (hi + 1 < Home.Houses.Count) RoomAssets.EnsureHouse(app, Home.Houses[hi + 1], null);
+            }
             var next = Home.NextTask(p);
             HouseView.Card(v, app, house, () => app.Nav.Show(new DecorScreen()), flex: true);
 
@@ -346,6 +353,17 @@ namespace Kilim.Game
             if (_house == null) _house = Home.CurrentHouse(p);
             var next = Home.NextTask(p);
             if (_area < 0) _area = next != null && next.House == _house.Id ? Array.IndexOf(_house.Areas, next.Area) : 0;
+
+            // Uzak oda görselleri: eksikse arka planda indir, bitince ekranı yenile (bu arada 2D çizim gösterilir)
+            if (!RoomAssets.HouseReady(_house))
+            {
+                var hh = _house; int ar = _area;
+                app.Nav.Toast("Oda görselleri hazırlanıyor…", 2f);
+                RoomAssets.EnsureHouse(app, hh, ok =>
+                {
+                    if (ok && app.Nav.Current is DecorScreen ds && ds._house == hh) app.Nav.Show(new DecorScreen(hh, ar));
+                });
+            }
 
             var v = Ui.VStack(root, 0, 0).Stretch();
             var header = Ui.Header(v, _house.Name, app.GoHome);

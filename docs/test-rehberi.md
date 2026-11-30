@@ -174,3 +174,9 @@ Olaylar: `decor_viewed {room, house}`, `decor_purchased {room, slot, variant, co
 5. `decor_on=0` → yalnızca sahip olunan varyantlar seçilir.
 
 Birim testler: DECOR-01 (ilmekle ilk varyant, coinle diğerleri, ücretsiz geçiş, fiyat artışı, oda ödülü tek sefer, bayrak), DECOR-02 (kayıt taşıma, ToJson/FromJson, bulut birleştirme).
+
+### Oda görselleri sunucudan (kurulum boyutu)
+- İlk ev (Nine'nin Evi) uygulamada; diğer 3 evin 15 odası (~9,8 MB) `Backend/worker/public/rooms/<anahtar>/` altında (`Tools/split_rooms.py`, her odada `index.json` = dosya → sha256).
+- Ev ekranı açılınca eksik odalar indirilir, sha256 doğrulanır, cihazda saklanır; ev yarılanınca sıradaki ev önceden indirilir. İnmezse 2D çizim gösterilir, oyun durmaz.
+- Olaylar: `room_assets_downloaded {room}`, `room_assets_failed {room, reason}`.
+- Test: uçak modunda 2. eve geç → 2D çizim; internet açılınca "Oda görselleri hazırlanıyor…" ve ekran 2.5D'ye döner.
