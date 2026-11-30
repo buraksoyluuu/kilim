@@ -38,6 +38,12 @@ namespace Kilim.Game
         private readonly List<TraySlotView> _slots = new List<TraySlotView>();
         private Text _remaining, _percent, _star2, _star3;
         private bool _light;                       // zincir ödülü: bir hamle boyunca desen tahtada aydınlık
+        // Bölüm süresi (ilk dokunuşta başlar; modal/duraklatmada durur)
+        private bool _timerOn, _timerStarted, _timeUpShown;
+        private float _timeLeft;
+        private int _timeTotal, _extendsAd, _lastWholeSec = -1;
+        private Text _timerText;
+        private Image _timerBg;
         private Rank _rank;
         private HintLevel EffHint => _light && S.Chain > 0 ? HintLevel.Full : _hint;
         private System.Action<float> _bar;
@@ -56,9 +62,12 @@ namespace Kilim.Game
         public override void Build(RectTransform root)
         {
             _boosters = new BoosterService(App.Meta.Wallet, App.Config.Economy);
-            Audio.Track("music_game");
+            Audio.Track(MusicFor(L, _run.IsDaily));
             _hint = HintPolicy.For(L.Id, App.Profile.EasyMode, _run.IsDaily);
             _rank = Mechanics.RankOf(L.Id);
+            _timerOn = !_run.IsDaily && App.Config.TimerOn;
+            _timeTotal = LevelTimer.Seconds(L, S.Board.Knots.Count, App.Profile.EasyMode, App.Config.TimerMult);
+            _timeLeft = _timeTotal;
             S.StateChanged += OnState;
             S.AutoUndone += _ =>
             {
@@ -125,6 +134,16 @@ namespace Kilim.Game
             Ui.Soft(topBg, 8);
             var pause = Ui.Button(top, "", Pause, Theme.Panel, Theme.Ink, 112, 40, 112);
             Ui.Icon(pause.transform, Art.Icon("pause"), 52, Theme.Ink);
+            if (_timerOn)
+            {
+                _timerBg = Ui.Box(top, "Timer", Theme.Ink, 150, 112);
+                Ui.Size(_timerBg.gameObject, 150, 112, 0);
+                Ui.Gloss(_timerBg, 0.6f);
+                var tv = Ui.VStack(_timerBg.transform, 0, 0, TextAnchor.MiddleCenter);
+                tv.Stretch(4, 6, 4, 10);
+                Ui.Label(tv, "⏱", 30, Theme.Gold, TextAnchor.MiddleCenter, true, 34);
+                _timerText = Ui.Label(tv, Clock(_timeTotal), 40, Color.white, TextAnchor.MiddleCenter, true, 48);
+            }
 
             var mid = Ui.VStack(top, 8, 0, TextAnchor.MiddleCenter);
             Ui.Size(mid.gameObject, -1, 132, 1);
@@ -467,6 +486,7 @@ namespace Kilim.Game
         /// <summary>Coinle ipucu: doğru parçayı ve yerini 3 sn gösterir.</summary>
         private void OnHintTap()
         {
+            StartTimer();
             if (!IsPlaying || App.Nav.HasModal) return;
             var cost = App.Config.HintCoins;
             if (HintPolicy.NextMove(L, S) == null) { App.Nav.Toast("Önce bir hamleyi geri al, sonra ipucu iste."); return; }
@@ -525,6 +545,7 @@ namespace Kilim.Game
         /// <summary>Tezgâh parçasına dokunuş: döndür (ya da Değiştir modunda değiştir).</summary>
         public void OnSlotTap(int slot)
         {
+            StartTimer();
             if (_swapMode)
             {
                 // Değiştir kayıp anında da (kurtarma) çalışır.
@@ -570,6 +591,118 @@ namespace Kilim.Game
             if (_light && !lightBefore) ChainLight();
             if (slot < GameSession.TraySlots && S.Tray[slot] != null) _slots[slot].PopIn(0.12f);
             return true;
+        }
+
+        // -----------------------------------------------------------------
+        // Süre
+        // -----------------------------------------------------------------
+
+        private static string Clock(float sec)
+        {
+            int s = Mathf.Max(0, Mathf.CeilToInt(sec));
+            return $"{s / 60}:{s % 60:00}";
+        }
+
+        /// <summary>Müzik: her 10 bölümde makam/tempo değişir; usta bölümünde gergin parça, günlükte sakin ney.</summary>
+        public static string MusicFor(LevelData l, bool daily)
+        {
+            if (daily) return "music_game_2";
+            if (l.Boss) return "music_game_boss";
+            int band = (l.Id - 1) / 10;
+            return $"music_game_{band % 7}";
+        }
+
+        /// <summary>Süre ilk dokunuşta başlar (okuma/öğretici sırasında süre gitmez).</summary>
+        public void StartTimer()
+        {
+            if (!_timerOn || _timerStarted) return;
+            _timerStarted = true;
+            if (_timerBg != null) Juice.Squash(_timerBg.transform, 0.2f, 0.4f);
+        }
+
+        public override void Tick()
+        {
+            if (!_timerOn || !_timerStarted || _timeUpShown || _ending || S.State != SessionState.Playing || App.Nav.HasModal) return;
+            _timeLeft -= Time.unscaledDeltaTime;
+            int whole = Mathf.CeilToInt(Mathf.Max(0, _timeLeft));
+            if (whole != _lastWholeSec)
+            {
+                _lastWholeSec = whole;
+                if (_timerText != null) _timerText.text = Clock(_timeLeft);
+                if (_timerBg != null)
+                {
+                    float frac = _timeLeft / Mathf.Max(1, _timeTotal);
+                    _timerBg.color = whole <= 5 ? Theme.Primary : frac < 0.35f ? Theme.Hex("8E5A1E") : Theme.Ink;
+                    if (whole <= 5 && whole > 0)
+                    {
+                        Juice.Squash(_timerBg.transform, 0.16f, 0.35f);
+                        Audio.Play("click", 0.5f);
+                        Haptic.Tick();
+                    }
+                }
+            }
+            if (_timeLeft <= 0) OnTimeUp();
+        }
+
+        private void OnTimeUp()
+        {
+            _timeUpShown = true;
+            _timeLeft = 0;
+            Audio.Play("invalid");
+            Haptic.Medium();
+            Juice.Shake(16f, 0.4f);
+            PostFx.Flash(new Color(0.8f, 0.2f, 0.15f), 0.18f);
+            var app = App;
+            var cfg = app.Config;
+            var w = app.Meta.Wallet;
+            var card = app.Nav.Modal();
+            var ic = Ui.Label(card, "⏱", 110, Theme.Primary, TextAnchor.MiddleCenter, true, 130);
+            Fx.PopIn(ic.transform, 0.4f);
+            Ui.Label(card, "Süre doldu!", 60, Theme.Ink, TextAnchor.MiddleCenter, true);
+            int matched = Mathf.RoundToInt((float)S.PatternPercent * 100);
+            Ui.Label(card, $"Desen %{matched} tamam. Ek süre al ya da 1 can harcayıp yeniden dene.", 34, Theme.Muted);
+            void Extend()
+            {
+                app.Nav.Close(card);
+                _timeLeft = cfg.TimeExtendSeconds;
+                _lastWholeSec = -1;
+                _timeUpShown = false;
+                Fx.FloatText(_board, new Vector2(0, 120), $"+{cfg.TimeExtendSeconds} sn", Theme.Gold, 84);
+                Particles.Emit(Burst.Sparkle, _timerBg != null ? (RectTransform)_timerBg.transform : _board, Vector2.zero, 14, Theme.Gold, 1f);
+                Audio.Play("unlock", 0.7f);
+            }
+            if (_extendsAd == 0 && app.Ads.RewardedReady)
+            {
+                var ad = Ui.Button(card, $"+{cfg.TimeExtendSeconds} sn · Reklam izle", () => app.ShowRewarded("time_extend", () => { _extendsAd++; Extend(); }), Theme.Gold, Theme.Ink, 120, 40);
+                Fx.Shimmer(ad.targetGraphic, 2f, 0.6f);
+            }
+            if (cfg.TimeExtendCoins > 0)
+            {
+                bool ok = w.Coins >= cfg.TimeExtendCoins;
+                var cb = Ui.Button(card, $"+{cfg.TimeExtendSeconds} sn · ● {Fmt.N(cfg.TimeExtendCoins)}", () =>
+                {
+                    if (w.TrySpend(cfg.TimeExtendCoins)) { app.Save(); Extend(); }
+                    else CoinPacks.Show(app, cfg.TimeExtendCoins - w.Coins, null);
+                }, ok ? Theme.Primary : Theme.Neutral, ok ? Color.white : Theme.Ink, 120, 40);
+            }
+            bool inf = app.Meta.Lives.Unlimited;
+            Ui.Button(card, inf ? "Tekrar dene · ∞ can" : "1 can harca · Tekrar dene", () =>
+            {
+                app.Nav.Close(card);
+                _ending = true;
+                app.Meta.GiveUp(_run, timedOut: true);
+                app.Analytics.Track("level_timeout", ("level", L.Id), ("percent", matched), ("lives", app.Meta.Lives.Count));
+                app.Save();
+                app.StartLevel(L.Id);
+            }, Theme.Panel, Theme.Ink, 110, 36);
+            Ui.Button(card, "Ana menü", () =>
+            {
+                app.Nav.Close(card);
+                _ending = true;
+                app.Meta.GiveUp(_run, timedOut: true);
+                app.Save();
+                app.GoHome();
+            }, Theme.Neutral, Theme.Ink, 100, 32);
         }
 
         /// <summary>Komşusu dokunan düğümler çözülür: patlama, ışık, ses.</summary>
@@ -737,6 +870,7 @@ namespace Kilim.Game
 
         private void OnBoosterTap(Booster b)
         {
+            StartTimer();
             var w = App.Meta.Wallet;
             if (!w.IsUnlocked(b) && w.BoosterCount(b) == 0)
             {
@@ -1058,6 +1192,7 @@ namespace Kilim.Game
             if (p == null || !_game.IsPlaying || _game.SwapMode || _pointerId != int.MinValue) return; // ikinci parmak yok sayılır
             _pointerId = e.pointerId;
             _dragging = true;
+            _game.StartTimer();
             Render();
             _floating = Ui.Rect(App.I.Nav.Overlay, "Dragging");
             _floating.anchorMin = _floating.anchorMax = new Vector2(0, 0);

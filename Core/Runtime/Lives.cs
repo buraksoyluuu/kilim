@@ -48,8 +48,20 @@ namespace Kilim.Core
         }
 
         public int Count { get { Tick(); return _p.Lives; } }
-        public bool IsFull => Count >= Config.Max;
-        public bool CanPlay => Count > 0;
+        public bool IsFull => Count >= Config.Max || Unlimited;
+        public bool CanPlay => Unlimited || Count > 0;
+
+        /// <summary>Sınırsız can: Altın Yol (premium) sezonu boyunca ya da süreli hediye (alan tamamlama vb.).</summary>
+        public bool Unlimited => _p.GoldPass || _p.UnlimitedLivesUntilMs > Data.ToMs(Now);
+
+        public TimeSpan UnlimitedLeft => _p.UnlimitedLivesUntilMs > Data.ToMs(Now) ? Data.FromMs(_p.UnlimitedLivesUntilMs) - Now : TimeSpan.Zero;
+
+        /// <summary>Süreli sınırsız can verir (var olan süreye eklenir).</summary>
+        public void GrantUnlimited(TimeSpan span)
+        {
+            var start = _p.UnlimitedLivesUntilMs > Data.ToMs(Now) ? Data.FromMs(_p.UnlimitedLivesUntilMs) : Now;
+            _p.UnlimitedLivesUntilMs = Data.ToMs(start + span);
+        }
 
         /// <summary>Canların toplu dolmasına kalan süre (dolu ise sıfır).</summary>
         public TimeSpan FullIn
@@ -69,14 +81,15 @@ namespace Kilim.Core
         public bool TryConsume()
         {
             Tick();
+            if (Unlimited) return true;   // sınırsız canda harcanmaz
             if (_p.Lives <= 0) return false;
             if (_p.Lives >= Config.Max) _p.LivesSinceUtc = Now.Ticks; // yenilenme sayacı ilk eksilmede başlar
             _p.Lives--;
             return true;
         }
 
-        /// <summary>Kazanınca harcanan can iade edilir.</summary>
-        public void Refund() => Add(1);
+        /// <summary>Kazanınca harcanan can iade edilir (sınırsız canda zaten harcanmadı).</summary>
+        public void Refund() { if (!Unlimited) Add(1); }
 
         public void Add(int n)
         {

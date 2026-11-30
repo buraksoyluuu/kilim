@@ -102,6 +102,29 @@ namespace Kilim.Core.Tests
             for (int lvl = 2; lvl <= 5; lvl++) { q.CurrentLevel = lvl; Assert.Equal(InterstitialBlock.BeforeLevel, m.Ads.CanShowInterstitial(q, lvl - 1, false)); }
         }
 
+        [Test("LIFE-INF")]
+        public static void UnlimitedLivesAndTimeoutCostsLife()
+        {
+            var clock = NewClock();
+            var m = NewMeta(clock);
+            var p = m.Profile;
+            int before = m.Lives.Count;
+            m.Lives.GrantUnlimited(TimeSpan.FromMinutes(30));
+            Assert.True(m.Lives.Unlimited);
+            Assert.True(m.Lives.TryConsume());
+            Assert.Equal(before, m.Lives.Count, "sınırsız canda harcanmaz");
+            clock.Advance(TimeSpan.FromMinutes(31));
+            Assert.False(m.Lives.Unlimited);
+            p.GoldPass = true;
+            Assert.True(m.Lives.Unlimited, "Altın Yol = sınırsız can");
+            p.GoldPass = false;
+            // süre dolması öğrenme bölümünde de can götürür
+            var run = m.StartLevel(TestLevels.Legacy1);
+            int afterStart = m.Lives.Count;
+            m.GiveUp(run, timedOut: true);
+            Assert.Equal(afterStart, m.Lives.Count, "süre dolunca iade yok");
+        }
+
         [Test("ADS-09")]
         public static void TeenSameCadenceAndChildrenNever()
         {

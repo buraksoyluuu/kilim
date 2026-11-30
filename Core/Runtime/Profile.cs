@@ -54,6 +54,8 @@ namespace Kilim.Core
         public int InterstitialCount;
         /// <summary>Gösterilmiş son reklam kapısı (6, 9, 12…); aynı kapı bir daha gösterilmez.</summary>
         public int LastAdGate;
+        /// <summary>Süreli sınırsız can bitişi (UTC ms).</summary>
+        public long UnlimitedLivesUntilMs;
         public bool NoAdsOfferShown;
         public string RewardedDay = "";
         public int RewardedToday;
@@ -116,7 +118,7 @@ namespace Kilim.Core
                 { "easy", EasyMode }, { "lives", Lives }, { "livesSince", LivesSinceUtc }, { "intro", IntroSeen }, { "housesIntro", HousesIntroduced.Cast<object>().ToList() },
                 { "noAds", NoAds }, { "noAdsUntil", NoAdsUntilMs }, { "lastPurchase", LastPurchaseMs },
                 { "lastInter", LastInterstitialMs }, { "levelsSinceInter", LevelsSinceInterstitial },
-                { "interCount", InterstitialCount }, { "adGate", LastAdGate }, { "noAdsOfferShown", NoAdsOfferShown },
+                { "interCount", InterstitialCount }, { "adGate", LastAdGate }, { "livesInf", UnlimitedLivesUntilMs }, { "noAdsOfferShown", NoAdsOfferShown },
                 { "rewardedDay", RewardedDay }, { "rewardedToday", RewardedToday }, { "lastRewarded", LastRewardedMs },
                 { "firstSessionDone", FirstSessionDone },
                 { "owned", OwnedNonConsumables.Cast<object>().ToList() },
@@ -166,7 +168,7 @@ namespace Kilim.Core
                 EasyMode = Data.Bool(d, "easy"), Lives = Data.Int(d, "lives", 3), LivesSinceUtc = Data.Long(d, "livesSince"), IntroSeen = Data.Bool(d, "intro"),
                 NoAds = Data.Bool(d, "noAds"), NoAdsUntilMs = Data.Long(d, "noAdsUntil"),
                 LastPurchaseMs = Data.Long(d, "lastPurchase"), LastInterstitialMs = Data.Long(d, "lastInter"),
-                LevelsSinceInterstitial = Data.Int(d, "levelsSinceInter"), InterstitialCount = Data.Int(d, "interCount"), LastAdGate = Data.Int(d, "adGate"),
+                LevelsSinceInterstitial = Data.Int(d, "levelsSinceInter"), InterstitialCount = Data.Int(d, "interCount"), LastAdGate = Data.Int(d, "adGate"), UnlimitedLivesUntilMs = Data.Long(d, "livesInf"),
                 NoAdsOfferShown = Data.Bool(d, "noAdsOfferShown"),
                 RewardedDay = Data.Str(d, "rewardedDay", ""), RewardedToday = Data.Int(d, "rewardedToday"),
                 LastRewardedMs = Data.Long(d, "lastRewarded"), FirstSessionDone = Data.Bool(d, "firstSessionDone"),

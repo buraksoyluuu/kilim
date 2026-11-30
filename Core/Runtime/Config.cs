@@ -36,6 +36,15 @@ namespace Kilim.Core
         public int TeenMonthlySpendNoticeUsd = 100;
         /// <summary>Mağazada tanımlı olmayan ürün test mağazasına düşsün mü (yalnızca beta; yayında 0).</summary>
         public bool IapTestStore;
+        /// <summary>Bölüm süresi açık mı (uzak ayar: timer_on).</summary>
+        public bool TimerOn = true;
+        /// <summary>Tüm sürelere çarpan (uzak ayar: timer_mult; 1 = varsayılan).</summary>
+        public double TimerMult = 1.0;
+        /// <summary>Süre dolunca eklenen saniye ve coin bedeli.</summary>
+        public int TimeExtendSeconds = 15;
+        public int TimeExtendCoins = 200;
+        /// <summary>Alan tamamlayınca hediye sınırsız can (dakika).</summary>
+        public int AreaUnlimitedLivesMinutes = 30;
         /// <summary>Coinle ipucu: sıradaki doğru hamleyi gösterir.</summary>
         public int HintCoins = 100;
         /// <summary>Reklamlarda Google test birimleri (beta). Yayında 0.</summary>
@@ -91,6 +100,11 @@ namespace Kilim.Core
             InterEveryLevels = Math.Max(1, Data.Int(d, "inter_every", InterEveryLevels));
             InterGapSeconds = Math.Max(0, Data.Int(d, "inter_min_gap_s", InterGapSeconds));
             InterNoAfterPurchaseHours = Math.Max(0, Data.Int(d, "inter_after_purchase_h", InterNoAfterPurchaseHours));
+            TimerOn = Data.Int(d, "timer_on", TimerOn ? 1 : 0) == 1;
+            TimerMult = Math.Max(0.5, Math.Min(3.0, Data.Double(d, "timer_mult", TimerMult)));
+            TimeExtendSeconds = Math.Max(5, Data.Int(d, "time_extend_s", TimeExtendSeconds));
+            TimeExtendCoins = Math.Max(0, Data.Int(d, "time_extend_coins", TimeExtendCoins));
+            AreaUnlimitedLivesMinutes = Math.Max(0, Data.Int(d, "area_inf_lives_min", AreaUnlimitedLivesMinutes));
             InterTeenGapLevels = Data.Int(d, "inter_teen_gap_levels", InterTeenGapLevels);
             RewardedDailyCap = Data.Int(d, "rewarded_daily_cap", RewardedDailyCap);
             StarterPackLevel = Data.Int(d, "starter_pack_level", StarterPackLevel);

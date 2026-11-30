@@ -172,6 +172,75 @@ def music_game():
     return reverb(buf, 0.18)
 
 
+# ------------------------------------------------------------------ oyun içi varyasyonlar
+NIHAVEND_C = [60, 62, 63, 65, 67, 68, 71, 72, 74, 75, 77, 79]
+KURDI_E = [64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81, 83]
+HICAZKAR_C = [60, 61, 64, 65, 67, 68, 71, 72, 73, 76, 77, 79]
+SABA_D = [62, 63, 65, 66, 69, 70, 72, 74, 75, 77, 78, 81]
+
+USUL = {
+    # (vuruş ofseti 0..4, enstrüman, şiddet)
+    'duyek': [(0, 'dum', 1.0), (1, 'tek', 0.8), (1.5, 'tek', 0.5), (2, 'dum', 0.9), (3, 'tek', 0.8), (3.5, 'tek', 0.35)],
+    'sofyan': [(0, 'dum', 1.0), (2, 'tek', 0.8), (3, 'tek', 0.5)],
+    'ciftetelli': [(0, 'dum', 1.0), (0.75, 'tek', 0.5), (1.5, 'dum', 0.8), (2, 'tek', 0.8), (3, 'dum', 0.7), (3.5, 'tek', 0.6)],
+    'boss': [(0, 'dum', 1.0), (0.5, 'tek', 0.4), (1, 'tek', 0.8), (1.5, 'dum', 0.7), (2, 'dum', 0.9), (2.5, 'tek', 0.5), (3, 'tek', 0.9), (3.5, 'tek', 0.6)],
+}
+
+
+def music_variant(scale, bpm, usul, lead, seed, bars=16, drone_oct=-12, swing=0.0, kanun_orn=True):
+    """Aynı aile (bağlama/ney/kanun + darbuka + dem), farklı makam/tempo/usul/baş çalgı → benzer ton, farklı his."""
+    r = np.random.default_rng(seed)
+    spb = 60 / bpm
+    beats = bars * 4
+    L = beats * spb
+    buf = np.zeros(int(L * SR))
+    S = scale
+    place(buf, drone(hz(S[0] + drone_oct), L + 2, 0.42), 0, True)
+    place(buf, drone(hz(S[4] + drone_oct), L + 2, 0.16), 0, True)
+    for bar in range(bars):
+        for off, inst, v in USUL[usul]:
+            fn = dum if inst == 'dum' else tek
+            place(buf, fn(v * 0.5), (bar * 4 + off) * spb, True)
+    # ezgi: dereceler arası küçük adımlarla gezinen, 2 ölçüde kararla biten cümleler (seyir)
+    deg = 2
+    for bar in range(0, bars, 2):
+        notes = []
+        for k in range(8):
+            step = r.choice([-2, -1, -1, 1, 1, 2, 0])
+            deg = int(np.clip(deg + step, 0, 9))
+            notes.append(deg)
+        notes[-1] = 0 if (bar // 2) % 2 == 1 else 4   # karar / asma karar
+        octave = 0 if bar < bars // 2 else 12
+        for k, dg in enumerate(notes):
+            t = (bar * 4 + k * 0.5 + (swing if k % 2 else 0)) * spb
+            f = hz(S[dg] + octave)
+            if lead == 'ney':
+                place(buf, ney(f + 0.0, 0.48 * spb * 2, 0.75), t, True)
+            elif lead == 'kanun':
+                place(buf, kanun(f, 0.5, 0.5), t, True)
+            else:
+                place(buf, baglama(f, 0.8, 0.55), t, True)
+            if k % 4 == 3 and lead != 'ney':
+                place(buf, baglama(hz(S[dg] + octave - 12), 0.5, 0.22), t + 0.25 * spb, True)
+    if kanun_orn:
+        for bar in range(3, bars, 4):
+            for k, dg in enumerate((7, 6, 5, 4)):
+                place(buf, kanun(hz(S[dg] + 12), 0.6, 0.32), (bar * 4 + 2 + k * 0.25) * spb, True)
+    return reverb(buf, 0.2)
+
+
+GAME_TRACKS = [
+    ('music_game_0', HICAZ_D, 96, 'duyek', 'baglama', 101),      # 1–10
+    ('music_game_1', RAST_G, 100, 'sofyan', 'baglama', 202),     # 11–20
+    ('music_game_2', USSAK_A + [72, 74, 76, 77], 86, 'sofyan', 'ney', 303),  # 21–30 · günlük desen
+    ('music_game_3', HUSEYNI_A, 104, 'duyek', 'kanun', 404),     # 31–40
+    ('music_game_4', NIHAVEND_C, 100, 'ciftetelli', 'baglama', 505),  # 41–50
+    ('music_game_5', KURDI_E, 108, 'duyek', 'ney', 606),          # 51–60
+    ('music_game_6', HICAZKAR_C, 112, 'ciftetelli', 'kanun', 707),  # 61–70 (sonra döngü)
+    ('music_game_boss', SABA_D, 120, 'boss', 'baglama', 808),     # usta bölümleri
+]
+
+
 def win_stinger():
     L = 4.2
     buf = np.zeros(int(L * SR))
@@ -203,6 +272,8 @@ if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     save('music_menu', music_menu())
     save('music_game', music_game())
+    for name, sc, bpm, us, lead, seed in GAME_TRACKS:
+        save(name, music_variant(sc, bpm, us, lead, seed))
     save('win', win_stinger())
     save('fail', fail_stinger())
     print('ok')

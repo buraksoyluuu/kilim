@@ -176,10 +176,11 @@ namespace Kilim.Core
         /// Pes et onaylandı. Ardışık 3. kayıpta bölüm başına bir kez ücretsiz 1 Geri Al hediye edilir (Spec 3 §1).
         /// Dönen değer: hediye verildi mi.
         /// </summary>
-        public bool GiveUp(LevelRun run)
+        public bool GiveUp(LevelRun run, bool timedOut = false)
         {
             if (run.IsDaily) return false;
-            if (run.Level.Id <= Config.Lives.FreeUntilLevel || run.Level.Id == HintPolicy.GlyphFrom || run.Level.Id == HintPolicy.NoneFrom) Lives.Refund();   // öğrenme + mod geçiş bölümleri   // öğrenme döneminde kayıp can götürmez
+            // Süre dolması her bölümde 1 can götürür (öğrenme muafiyeti yalnızca elle pes etmede).
+            if (!timedOut && run.Level.Id <= Config.Lives.FreeUntilLevel || run.Level.Id == HintPolicy.GlyphFrom || run.Level.Id == HintPolicy.NoneFrom) Lives.Refund();   // öğrenme + mod geçiş bölümleri   // öğrenme döneminde kayıp can götürmez
             Profile.ConsecutiveFails++;
             if (Profile.ConsecutiveFails >= 3 && !Profile.FreeUndoGiftGiven.Contains(run.Level.Id)
                 && Wallet.IsUnlocked(Booster.Undo))

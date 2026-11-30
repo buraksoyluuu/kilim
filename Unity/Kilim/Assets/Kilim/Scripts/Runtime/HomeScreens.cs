@@ -548,7 +548,9 @@ namespace Kilim.Game
                 else if (areaDone)
                 {
                     Fx.Confetti(app.Nav.Overlay, new Vector2(0, 300), 50, 1f);
-                    app.Nav.Confirm($"{_house.Areas[_area]} tamamlandı!", $"Nine: \"{t.NineNote}\"", "Sıradaki alan", () => app.Nav.Show(new DecorScreen(_house, Mathf.Min(_area + 1, 4))), null, null);
+                    int mins = app.Config.AreaUnlimitedLivesMinutes;
+                    if (mins > 0) { app.Meta.Lives.GrantUnlimited(System.TimeSpan.FromMinutes(mins)); app.Save(); }
+                    app.Nav.Confirm($"{_house.Areas[_area]} tamamlandı!", (mins > 0 ? Loc.T($"Hediye: {mins} dakika sınırsız can ∞") + "\n" : "") + $"Nine: \"{t.NineNote}\"", "Sıradaki alan", () => app.Nav.Show(new DecorScreen(_house, Mathf.Min(_area + 1, 4))), null, null);
                 }
                 else
                 {
@@ -898,6 +900,14 @@ namespace Kilim.Game
             var l = app.Meta.Lives;
             int n = l.Count;
             bool full = n >= l.Config.Max;
+            if (l.Unlimited)
+            {
+                var left = l.UnlimitedLeft;
+                t.text = left > System.TimeSpan.Zero ? $"∞ {Clock(left)}" : "∞";
+                t.fontSize = left > System.TimeSpan.Zero ? 28 : 44;
+                t.resizeTextMaxSize = t.fontSize;
+                return;
+            }
             t.text = full ? $"{n}" : $"{n} · {Clock(l.NextIn)}";
             t.fontSize = full ? 40 : 28;
             t.resizeTextMaxSize = t.fontSize;
@@ -918,7 +928,14 @@ namespace Kilim.Game
                 Ui.Size(h.gameObject, 110, 110, 0);
                 Fx.PopIn(h.transform, 0.35f, 0.08f * i);
             }
-            bool empty = l.Count == 0;
+            bool empty = l.Count == 0 && !l.Unlimited;
+            if (l.Unlimited)
+            {
+                Ui.Label(card, "Sınırsız can ∞", 56, Theme.Primary, TextAnchor.MiddleCenter, true);
+                Ui.Label(card, app.Profile.GoldPass ? "Altın Yol üyeliğin boyunca can harcanmaz." : Loc.T($"Sınırsız can {Clock(l.UnlimitedLeft)} daha sürecek."), 34, Theme.Muted);
+                Ui.Button(card, thenPlay != null ? "Oyna" : "Tamam", () => { app.Nav.Close(card); thenPlay?.Invoke(); });
+                return;
+            }
             Ui.Label(card, empty ? "Canların bitti" : $"{l.Count} canın var", 56, Theme.Ink, TextAnchor.MiddleCenter, true);
             var timer = Ui.Label(card, "", 36, Theme.Muted);
             void Tick()
@@ -935,14 +952,53 @@ namespace Kilim.Game
                 var w = app.Meta.Wallet;
                 bool coinsOk = w.Coins >= l.Config.RefillCoins;
                 void Done() { app.Save(); app.Nav.Close(card); Audio.Play("unlock"); if (thenPlay != null) thenPlay(); else app.Nav.Toast("Canlar doldu!"); }
-                if (coinsOk)
-                    Ui.Button(card, $"Hepsini doldur · ● {Fmt.N(l.Config.RefillCoins)}", () => { if (l.TryRefillWithCoins(w)) Done(); }, Theme.Primary, Color.white, 120, 40);
-                Ui.Button(card, $"Hepsini doldur · {app.Iap.LocalizedPrice(Skus.Lives)}", () => app.Buy(Skus.Lives, "lives", Done),
-                    coinsOk ? Theme.Panel : Theme.Primary, coinsOk ? Theme.Ink : Color.white, 120, 40);
+                // 1) Reklam izle → +1 can (onaylı, kutlamalı)
                 if (app.Ads.RewardedReady)
-                    Ui.Button(card, "Reklam izle · +1 can", () => app.ShowRewarded("lives", () => { l.Add(1); Done(); }), Theme.Gold, Theme.Ink, 120, 38);
+                {
+                    var ad = Ui.Button(card, "Reklam izle · +1 can", () => app.ShowRewarded("lives", () =>
+                    {
+                        l.Add(1);
+                        app.Save();
+                        app.Nav.Close(card);
+                        Earned(app, thenPlay);
+                    }), Theme.Gold, Theme.Ink, 120, 40);
+                    Fx.Shimmer(ad.targetGraphic, 2.2f, 0.55f);
+                }
+                // 2) 5 can paketi (mağaza fiyatı; TR'de ₺)
+                Ui.Button(card, $"{l.Config.Max} can · {app.Iap.LocalizedPrice(Skus.Lives)}", () => app.Buy(Skus.Lives, "lives", Done), Theme.Primary, Color.white, 120, 40);
+                // 3) Coinle doldur
+                if (coinsOk)
+                    Ui.Button(card, $"Hepsini doldur · ● {Fmt.N(l.Config.RefillCoins)}", () => { if (l.TryRefillWithCoins(w)) Done(); }, Theme.Panel, Theme.Ink, 110, 36);
+                // 4) Premium: Altın Yol = sezon boyu sınırsız can
+                if (!app.Profile.GoldPass)
+                {
+                    var gp = Ui.Button(card, $"Altın Yol · sınırsız can · {app.Iap.LocalizedPrice(Skus.GoldPass)}", () => app.Buy(Skus.GoldPass, "lives_inf", () =>
+                    {
+                        app.Save();
+                        app.Nav.Close(card);
+                        app.Nav.Confirm("Sınırsız can açıldı!", "Altın Yol üyeliğin boyunca can harcanmaz; sezon ödüllerinin altın yolu da açıldı.", thenPlay != null ? "Oyna" : "Harika", () => thenPlay?.Invoke(), null, null);
+                        Juice.Impact(1f, new Color(1f, 0.92f, 0.7f));
+                        Fx.Confetti(app.Nav.Overlay, Vector2.zero, 60, 1f);
+                    }), Theme.Ink, Theme.Gold, 110, 32);
+                    Fx.Shimmer(gp.targetGraphic, 3f, 0.4f);
+                }
             }
             Ui.Button(card, "Tamam", () => app.Nav.Close(card), Theme.Neutral, Theme.Ink);
+        }
+
+        /// <summary>Reklamla can kazanıldı: kalp patlaması + onay ("Can aldın!").</summary>
+        private static void Earned(App app, System.Action thenPlay)
+        {
+            var card = app.Nav.Modal();
+            var heart = Ui.Icon(card, Art.Icon("heart"), 180, Theme.Primary);
+            Ui.Size(heart.gameObject, 180, 180, 0);
+            Fx.PopIn(heart.transform, 0.5f);
+            app.Delay(0.25f, () => { if (heart != null) { Particles.Emit(Burst.Stars, heart.rectTransform, Vector2.zero, 16, Theme.Primary, 1.2f); Juice.Impact(0.7f); } });
+            Audio.Play("unlock");
+            Haptic.Success();
+            Ui.Label(card, "Can kazandın!", 60, Theme.Ink, TextAnchor.MiddleCenter, true);
+            Ui.Label(card, Loc.T($"Şu an {app.Meta.Lives.Count} canın var."), 36, Theme.Muted);
+            Ui.Button(card, thenPlay != null ? "Oyna" : "Tamam", () => { app.Nav.Close(card); thenPlay?.Invoke(); });
         }
     }
 }

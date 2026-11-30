@@ -21,6 +21,28 @@ namespace Kilim.Core
     /// 40. bölüm sonrası derinlik (veri bölüm dosyalarına dokunmadan, bölüm numarasından türetilir):
     /// rütbe tablosu + düğüm karoların çözümü bozmayacak biçimde seçilmesi.
     /// </summary>
+    /// <summary>
+    /// Bölüm süresi: parça sayısı × parça başı saniye (zorluk aşamasına göre artar), usta bölümü ×1.25, her düğüm +3 sn,
+    /// kolay mod ×1.5; 5 saniyeye yuvarlanır, en az 10 sn. Örn. 1–2. bölüm 10 sn, 30. bölüm 45 sn.
+    /// Süre oyuncunun ilk dokunuşunda başlar; günlük desende süre yoktur.
+    /// </summary>
+    public static class LevelTimer
+    {
+        public static double PerPiece(int levelId) =>
+            levelId <= 5 ? 2.5 : levelId <= 15 ? 3.0 : levelId <= 30 ? 3.5 : levelId <= 60 ? 4.0 : levelId <= 100 ? 4.5 : 5.0;
+
+        public static int Seconds(LevelData level, int knots, bool easyMode, double mult = 1.0)
+        {
+            double t = level.Queue.Count * PerPiece(level.Id);
+            if (level.Boss) t *= 1.25;
+            t += knots * 3;
+            if (easyMode) t *= 1.5;
+            t *= mult;
+            int r = (int)(Math.Round(t / 5.0, MidpointRounding.ToEven) * 5);
+            return Math.Max(10, r);
+        }
+    }
+
     public static class Mechanics
     {
         public static readonly Rank[] Ranks =

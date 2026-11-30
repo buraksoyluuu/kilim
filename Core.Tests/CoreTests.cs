@@ -104,6 +104,21 @@ namespace Kilim.Core.Tests
             Assert.True(withKnots >= 100, $"40+ bölümlerin çoğunda düğüm olmalı ({withKnots})");
         }
 
+        [Test("TIME-01")]
+        public static void LevelTimes()
+        {
+            Assert.Equal(10, LevelTimer.Seconds(All[0], 0, false), "1. bölüm 10 sn");
+            Assert.Equal(10, LevelTimer.Seconds(All[1], 0, false), "2. bölüm 10 sn");
+            int t30 = LevelTimer.Seconds(All[29], 0, false);
+            Assert.True(t30 >= 35 && t30 <= 50, $"30. bölüm ~40 sn ({t30})");
+            Assert.True(LevelTimer.Seconds(All[0], 0, true) >= 15, "kolay mod daha uzun");
+            foreach (var l in All)
+            {
+                int s = LevelTimer.Seconds(l, Mechanics.KnotCount(l), false);
+                Assert.True(s >= 10 && s <= 180 && s % 5 == 0, $"bölüm {l.Id} süresi {s}");
+            }
+        }
+
         [Test("MECH-02")]
         public static void RankTable()
         {
