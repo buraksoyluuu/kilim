@@ -91,6 +91,13 @@ namespace Kilim.Core
                 ZenMode = isDaily,
                 AutoUndoOnStuck = !isDaily && (level.Id <= Config.Lives.FreeUntilLevel || Profile.EasyMode),
             };
+            // 40+ derinlik: düğümlü karolar (günlük desende yok; kolay mod düğümü 1'e indirir).
+            if (!isDaily)
+            {
+                int knots = Mechanics.KnotCount(level);
+                if (Profile.EasyMode) knots = Math.Min(knots, 1);
+                session.Board.SetKnots(Mechanics.SelectKnots(level, knots));
+            }
             return new LevelRun
             {
                 Level = level,

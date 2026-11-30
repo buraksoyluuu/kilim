@@ -17,6 +17,19 @@ namespace Kilim.Core
         public int PlayableCells { get; }
         public bool IsFull => FilledCount == PlayableCells;
 
+        private readonly HashSet<Cell> _knots = new HashSet<Cell>();
+        /// <summary>Hâlâ düğümlü (kilitli) karolar. Komşusuna parça konunca çözülür; çözülen düğüm geri bağlanmaz.</summary>
+        public IReadOnlyCollection<Cell> Knots => _knots;
+        /// <summary>Son yerleşimde çözülen düğümler (animasyon için).</summary>
+        public List<Cell> LastUnlocked { get; } = new List<Cell>();
+        public bool IsKnot(int r, int c) => _knots.Contains(new Cell(r, c));
+
+        public void SetKnots(IEnumerable<Cell> cells)
+        {
+            _knots.Clear();
+            foreach (var c in cells) if (_level.IsPlayable(c.Row, c.Col)) _knots.Add(c);
+        }
+
         public Board(LevelData level)
         {
             _level = level;
@@ -29,7 +42,7 @@ namespace Kilim.Core
         }
 
         public bool IsPlayable(int r, int c) => _level.IsPlayable(r, c);
-        public bool IsFree(int r, int c) => _level.IsPlayable(r, c) && _owner[r, c] == Empty;
+        public bool IsFree(int r, int c) => _level.IsPlayable(r, c) && _owner[r, c] == Empty && (_knots.Count == 0 || !_knots.Contains(new Cell(r, c)));
         public int OwnerAt(int r, int c) => _owner[r, c];
         public string ColorAt(int r, int c) => _color[r, c];
         public bool IsMatchAt(int r, int c) => _owner[r, c] != Empty && _level.Matches(r, c, _color[r, c]);
@@ -53,6 +66,13 @@ namespace Kilim.Core
                 FilledCount++;
                 if (_level.Matches(t.Row, t.Col, color)) MatchCount++;
                 cells.Add(t);
+            }
+            LastUnlocked.Clear();
+            if (_knots.Count > 0)
+            {
+                foreach (var t in cells)
+                    foreach (var n in Mechanics.Neighbors(t))
+                        if (_knots.Remove(n)) LastUnlocked.Add(n);
             }
             return cells;
         }

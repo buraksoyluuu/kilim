@@ -62,6 +62,8 @@ namespace Kilim.Core
         /// <summary>Tezgâh üstünde yazan "Kalan N": kuyruktaki + tezgâhtaki kuyruk parçaları.</summary>
         public int RemainingPieces => _pending.Count + _tray.Count(p => p != null && !p.IsSingleStitch);
         public int PlacementCount { get; private set; }
+        /// <summary>Art arda tam eşleşen (≥2 hücre) yerleşim sayısı; yarım eşleşme, Geri Al ya da Değiştir sıfırlar.</summary>
+        public int Chain { get; private set; }
         public int FailCount { get; private set; }
         public bool UsedSingleStitch { get; private set; }
 
@@ -146,6 +148,8 @@ namespace Kilim.Core
             _lastActionWasPlacement = true;
             PlacementCount++;
             if (piece.IsSingleStitch) UsedSingleStitch = true;
+            int matchedNow = Board.MatchCount - matchedBefore;
+            Chain = !piece.IsSingleStitch && cells.Count >= 2 && matchedNow == cells.Count ? Chain + 1 : 0;
 
             if (Board.IsFull) SetState(SessionState.Won);
             else EvaluateFail();
@@ -158,6 +162,7 @@ namespace Kilim.Core
         public bool Undo()
         {
             if (!CanUndo) return false;
+            Chain = 0;
             var m = _history.Pop();
             Board.Remove(m.Cells);
             if (m.Refill != null)
@@ -177,6 +182,7 @@ namespace Kilim.Core
         public bool Swap(int slot)
         {
             if (!CanSwap(slot)) return false;
+            Chain = 0;
             var p = _tray[slot];
             _pending.Add(p.QueueIndex);
             _tray[slot] = DrawNext();

@@ -47,6 +47,7 @@ namespace Kilim.Game
         public static Sprite Ribbon => Get("ribbon", 44);
         public static Sprite Medallion => Get("medallion");
         public static Sprite Gloss => Get("gloss", 30);
+        public static Sprite Knot => Get("knot");
 
         /// <summary>Arayüz simgesi (beyaz, çalışma anında renklendirilir): Resources/art/icon_{name}.png.</summary>
         public static Sprite Icon(string name) => Get("icon_" + name);

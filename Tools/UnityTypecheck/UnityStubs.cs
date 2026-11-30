@@ -231,6 +231,7 @@ namespace UnityEngine.UI
     {
         public string text; public Font font; public int fontSize; public TextAnchor alignment; public FontStyle fontStyle;
         public HorizontalWrapMode horizontalOverflow; public VerticalWrapMode verticalOverflow; public float lineSpacing;
+        public bool resizeTextForBestFit; public int resizeTextMinSize, resizeTextMaxSize;
     }
     public struct ColorBlock { public Color normalColor, highlightedColor, pressedColor, selectedColor, disabledColor; public float fadeDuration, colorMultiplier; }
     public class Selectable : UIBehaviour { public bool interactable; public Graphic targetGraphic; public ColorBlock colors; }
@@ -258,7 +259,8 @@ namespace UnityEngine.UI
     public sealed class ScrollRect : UIBehaviour
     {
         public enum MovementType { Unrestricted, Elastic, Clamped }
-        public bool horizontal, vertical; public float decelerationRate; public MovementType movementType; public RectTransform content, viewport;
+        public bool horizontal, vertical, inertia; public float decelerationRate, elasticity, scrollSensitivity; public ScrollRectEvent onValueChanged = new ScrollRectEvent();
+        public sealed class ScrollRectEvent { public void AddListener(System.Action<Vector2> a) { } } public MovementType movementType; public RectTransform content, viewport;
         public float verticalNormalizedPosition, horizontalNormalizedPosition;
     }
     public abstract class BaseMeshEffect : UIBehaviour { }

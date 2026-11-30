@@ -37,6 +37,9 @@ namespace Kilim.Game
         private float _traySize = 228;
         private readonly List<TraySlotView> _slots = new List<TraySlotView>();
         private Text _remaining, _percent, _star2, _star3;
+        private bool _light;                       // zincir ödülü: bir hamle boyunca desen tahtada aydınlık
+        private Rank _rank;
+        private HintLevel EffHint => _light && S.Chain > 0 ? HintLevel.Full : _hint;
         private System.Action<float> _bar;
         private RectTransform _boosterRow;
         private Text _hintText;
@@ -55,6 +58,7 @@ namespace Kilim.Game
             _boosters = new BoosterService(App.Meta.Wallet, App.Config.Economy);
             Audio.Track("music_game");
             _hint = HintPolicy.For(L.Id, App.Profile.EasyMode, _run.IsDaily);
+            _rank = Mechanics.RankOf(L.Id);
             S.StateChanged += OnState;
             S.AutoUndone += _ =>
             {
@@ -124,6 +128,7 @@ namespace Kilim.Game
             var mid = Ui.VStack(top, 8, 0, TextAnchor.MiddleCenter);
             Ui.Size(mid.gameObject, -1, 132, 1);
             string title = _run.IsDaily ? "Günün Deseni" : L.Boss ? $"Bölüm {L.Id} · Usta" : $"Bölüm {L.Id}";
+            if (!_run.IsDaily && _rank.Index > 0) title += $"  ·  {Loc.T(_rank.Name)}";
             Ui.Label(mid, title, 44, Theme.Ink, TextAnchor.MiddleCenter, true, 54);
 
             var barRow = Ui.HStack(mid, 12, 0, TextAnchor.MiddleCenter, 70);
@@ -312,13 +317,23 @@ namespace Kilim.Game
                         img.color = Theme.WithAlpha(Theme.Motif(_ghostColor), 0.5f);
                         Mark(g, "", Color.clear);
                         // İpucu yoksa sürüklerken eşleşme gösterilmez (desen kartından okunmalı).
-                        _outlines[r, c].enabled = _hint != HintLevel.None && L.Matches(r, c, _ghostColor);
+                        _outlines[r, c].enabled = EffHint != HintLevel.None && L.Matches(r, c, _ghostColor);
+                    }
+                    else if (S.Board.IsKnot(r, c))
+                    {
+                        // Düğümlü karo: koyu, altın düğüm işaretli; komşusuna parça konunca çözülür.
+                        if (Art.WeaveFlat != null) img.sprite = Art.WeaveFlat;
+                        _outlines[r, c].enabled = false;
+                        img.color = Color.Lerp(Theme.BoardBg, Theme.Motif(motif), EffHint == HintLevel.Full ? 0.35f : 0.12f);
+                        g.sprite = Art.Knot;
+                        g.color = Color.white;
+                        g.enabled = Art.Knot != null;
                     }
                     else
                     {
                         if (Art.WeaveFlat != null) img.sprite = Art.WeaveFlat;
                         _outlines[r, c].enabled = false;
-                        switch (_hint)
+                        switch (EffHint)
                         {
                             case HintLevel.Full:
                                 var mc = Theme.Motif(motif);
@@ -535,10 +550,43 @@ namespace Kilim.Game
             Haptic.Light();
             if (S.PlacementCount % 5 == 1)
                 App.Analytics.Track("piece_placed", ("level", L.Id), ("index", S.PlacementCount), ("rotated", rotated), ("motif_match_cells", res.MatchedCells));
+            bool lightBefore = _light;
+            _light = _rank.ChainLight && !_run.IsDaily && S.Chain > 0 && S.Chain % 3 == 0 && _hint != HintLevel.Full;
             Refresh();
             Celebrate(res, piece, starsBefore);
+            Unknot();
+            if (_light && !lightBefore) ChainLight();
             if (slot < GameSession.TraySlots && S.Tray[slot] != null) _slots[slot].PopIn(0.12f);
             return true;
+        }
+
+        /// <summary>Komşusu dokunan düğümler çözülür: patlama, ışık, ses.</summary>
+        private void Unknot()
+        {
+            var list = S.Board.LastUnlocked;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var c = list[i];
+                var at = CellCenter(c);
+                Fx.Pop(_cells[c.Row, c.Col].transform, 1.3f, 0.36f, 0.1f + i * 0.08f);
+                Fx.Flash(_board, at, _pitch * 2.4f, Theme.WithAlpha(Theme.Gold, 0.9f), 0.5f);
+                Fx.Sparkles(_board, at, 8, Theme.Gold, _pitch * 1.2f);
+            }
+            if (list.Count > 0)
+            {
+                Audio.Play("unlock", 0.7f);
+                Haptic.Medium();
+                Fx.FloatText(_board, CellCenter(list[0]) + new Vector2(0, 40), "Düğüm çözüldü!", Theme.Gold, 52);
+            }
+        }
+
+        /// <summary>Zincir ödülü: 3 tam eşleşme art arda → desen bir hamleliğine tahtada aydınlanır.</summary>
+        private void ChainLight()
+        {
+            Fx.Flash(_board, Vector2.zero, BoardSize * 1.2f, Theme.WithAlpha(Theme.Gold, 0.55f), 0.7f);
+            Fx.FloatText(_board, new Vector2(0, 80), $"Zincir ×{S.Chain} · Desen ışığı!", Theme.Gold, 64);
+            Audio.Play("star2", 0.8f);
+            Haptic.Medium();
         }
 
         private void Invalid(int slot)
@@ -895,6 +943,8 @@ namespace Kilim.Game
                         : "Yama: tek bir boş kareyi kapatır. Hiçbir parça sığmadığında kalan deliği yamala.";
                     NewThing($"Yeni: {BoosterName(kv.Key)}", $"{what}\n3 tane hediye!", Art.Icon(kv.Key == Booster.Undo ? "undo" : kv.Key == Booster.Swap ? "swap" : "stitch"));
                 }
+            if (Mechanics.IsRankStart(L.Id))
+                NewThing($"Yeni rütbe: {Loc.T(_rank.Name)}", string.IsNullOrEmpty(_rank.Intro) ? "Bu aşamada desenler büyüyor; daha az ipucuyla doku." : _rank.Intro, Art.Medallion ?? Art.Icon("pattern"));
             if (!App.Profile.EasyMode && L.Id == HintPolicy.GlyphFrom)
                 NewThing("Usta dokumacı", "Tahtada renkler soldu, motifler duruyor. Renkleri sağ üstteki desen kartından oku. Bu bölümde can harcanmaz!", Art.Icon("pattern"));
             if (!App.Profile.EasyMode && L.Id == HintPolicy.NoneFrom)

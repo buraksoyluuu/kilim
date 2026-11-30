@@ -208,6 +208,7 @@ namespace Kilim.Game
             pic.gameObject.AddComponent<RectMask2D>();
             // Ana ekranda kasvetli görünmesin: onarılmış hâl ağırlıklı (bakımsız katman en fazla %45 görünür).
             Area(pic, house, area, Mathf.Max(0.55f, Home.DoneInArea(p, house, area) / 4f));
+            Light(pic);
             var cap = Ui.HStack(frame.transform, 14, 0, TextAnchor.MiddleLeft);
             cap.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
             var crt = (RectTransform)cap;
@@ -230,6 +231,48 @@ namespace Kilim.Game
                 b.targetGraphic = frame;
                 frame.gameObject.AddComponent<PressFx>().Pressed = 0.97f;
                 b.onClick.AddListener(() => { Audio.Click(); tap(); });
+            }
+        }
+
+        /// <summary>
+        /// Sahne ışığı: sol üstten sıcak pencere ışığı, alttan ortam gölgesi ve kenar karartması — tüm mekânlarda aynı
+        /// ışık yönü (düz çizim hissini kırar, derinlik verir). Toz zerrecikleri ışık huzmesinde süzülür.
+        /// </summary>
+        public static void Light(RectTransform pic)
+        {
+            if (pic == null) return;
+            if (Art.Glow != null)
+            {
+                var sun = Ui.Icon(pic, Art.Glow, 0, new Color(1f, 0.86f, 0.55f, 0.42f));
+                var srt = sun.rectTransform;
+                srt.anchorMin = srt.anchorMax = new Vector2(0.18f, 0.92f);
+                srt.sizeDelta = new Vector2(900, 900);
+                Fx.Breathe(sun.transform, 0.05f, 4.5f);
+            }
+            if (Art.Vignette != null)
+            {
+                var vig = Ui.Icon(pic, Art.Vignette, 0, new Color(1, 1, 1, 0.55f));
+                vig.preserveAspect = false;
+                vig.rectTransform.Stretch();
+            }
+            for (int i = 0; i < 6 && Art.Glow != null; i++)
+            {
+                var mote = Ui.Icon(pic, Art.Glow, 0, new Color(1f, 0.93f, 0.75f, 0.5f));
+                var m = mote.rectTransform;
+                m.anchorMin = m.anchorMax = new Vector2(0.15f + 0.12f * i, 0.55f + 0.05f * (i % 3));
+                float sz = 14 + 5 * (i % 3);
+                m.sizeDelta = new Vector2(sz, sz);
+                float ph = i * 0.7f, dur = 5f + i * 0.9f;
+                void Drift()
+                {
+                    if (m == null) return;
+                    Fx.To(m, dur, Ease.Linear, k =>
+                    {
+                        m.anchoredPosition = new Vector2(Mathf.Sin((k + ph) * Mathf.PI * 2) * 24, Mathf.Lerp(-40, 60, k));
+                        var c = mote.color; c.a = 0.5f * Mathf.Sin(k * Mathf.PI); mote.color = c;
+                    }, Drift, 0, "mote");
+                }
+                Drift();
             }
         }
 
@@ -306,6 +349,9 @@ namespace Kilim.Game
             var pic = Ui.Rect(frame.transform, "Pic").Stretch(12, 12, 12, 12);
             pic.gameObject.AddComponent<RectMask2D>();
             var restoredLayer = HouseView.Area(pic, _house, _area, Home.DoneInArea(p, _house, _area) / 4f);
+            pic.localScale = new Vector3(1.06f, 1.06f, 1);
+            Fx.Scale(pic, 1.06f, 1f, 0.5f, Ease.OutCubic);
+            HouseView.Light(pic);
 
             // Görevler
             var list = Ui.Scroll(body, 14, 8);
@@ -330,12 +376,31 @@ namespace Kilim.Game
                 if (done && t.Styles != null)
                 {
                     var styles = Ui.HStack(card, 8, 0, TextAnchor.MiddleCenter, 84);
+                    var group = new System.Collections.Generic.List<(string style, Button btn)>();
                     foreach (var s in t.Styles)
                     {
                         var style = s;
                         bool sel = p.HomeStyles.TryGetValue(t.Id, out var cur) && cur == s;
-                        Ui.Button(styles, s, () => { Home.ChangeStyle(p, task, style); app.Save(); app.Nav.Show(new DecorScreen(_house, _area)); },
-                            sel ? Theme.Gold : Theme.Neutral, Theme.Ink, 84, 30);
+                        Button btn = null;
+                        btn = Ui.Button(styles, s, () =>
+                        {
+                            // Yerinde, gecikmesiz geçiş: ekran yeniden kurulmaz; seçili stil altınla parlar.
+                            if (p.HomeStyles.TryGetValue(task.Id, out var now) && now == style) { Fx.Pop(btn.transform, 1.06f, 0.2f); return; }
+                            Home.ChangeStyle(p, task, style);
+                            app.Save();
+                            foreach (var (st, b2) in group)
+                            {
+                                bool on = st == style;
+                                Fx.Tint(b2.targetGraphic, b2.targetGraphic.color, on ? Theme.Gold : Theme.Neutral, 0.18f);
+                            }
+                            Fx.Pop(btn.transform, 1.14f, 0.3f);
+                            Fx.Flash(frame.rectTransform, Vector2.zero, 700, Theme.WithAlpha(Theme.Gold, 0.45f), 0.5f);
+                            Fx.Sparkles(frame.rectTransform, Vector2.zero, 10, Theme.Gold, 260);
+                            Audio.Play("match", 0.7f);
+                            Haptic.Light();
+                        }, sel ? Theme.Gold : Theme.Neutral, Theme.Ink, 84, 30);
+                        group.Add((style, btn));
+                        if (sel) Fx.Shimmer(btn.targetGraphic, 3f, 0.4f);
                     }
                 }
                 else if (!done && task == next)
@@ -458,7 +523,10 @@ namespace Kilim.Game
             sr.horizontal = false;
             sr.vertical = true;
             sr.movementType = ScrollRect.MovementType.Elastic;
-            sr.decelerationRate = 0.12f;
+            sr.inertia = true;
+            sr.decelerationRate = 0.135f;
+            sr.elasticity = 0.12f;
+            sr.scrollSensitivity = 30f;
             var content = Ui.Rect(view, "MapContent");
             content.anchorMin = new Vector2(0, 1);
             content.anchorMax = new Vector2(1, 1);
@@ -485,7 +553,7 @@ namespace Kilim.Game
                 {
                     int r = (id - 1) / Levels.PerRegion + 1;
                     RegionBand(bands, r, y, Levels.PerRegion * Step + Milestone);
-                    MilestoneAt(nodes, r, y + Milestone * 0.45f, p.CurrentLevel > id - 1 || id == 1);
+                    MilestoneAt(nodes, r, id, y + Milestone * 0.45f, p.CurrentLevel > id - 1 || id == 1);
                     y += Milestone;
                 }
                 pos[id] = new Vector2(Mathf.Sin(id * 0.78f) * Amp, y);
@@ -516,6 +584,22 @@ namespace Kilim.Game
 
             float curY = p.CurrentLevel >= 1 && p.CurrentLevel <= count ? pos[p.CurrentLevel].y : height - Margin;
             App.StartCoroutine(ScrollTo(sr, view, height, curY));
+
+            // Aktif bölümden uzaklaşınca beliren "bölümüme dön" butonu
+            var back = Ui.Button(root, "◉  Bölüm " + p.CurrentLevel, () => App.StartCoroutine(ScrollTo(sr, view, height, curY)), Theme.Primary, Color.white, 96, 34, 300);
+            var brt = (RectTransform)back.transform;
+            brt.anchorMin = brt.anchorMax = brt.pivot = new Vector2(0.5f, 0);
+            brt.sizeDelta = new Vector2(300, 96);
+            brt.anchoredPosition = new Vector2(0, 60);
+            back.gameObject.SetActive(false);
+            sr.onValueChanged.AddListener(_ =>
+            {
+                if (back == null || view == null) return;
+                float viewH = view.rect.height;
+                float range = Mathf.Max(1, height - viewH);
+                float centerY = sr.verticalNormalizedPosition * range + viewH * 0.5f;
+                back.gameObject.SetActive(Mathf.Abs(centerY - curY) > viewH * 0.75f);
+            });
         }
 
         private static void RegionBand(Transform parent, int region, float y, float h)
@@ -529,21 +613,44 @@ namespace Kilim.Game
             rt.pivot = new Vector2(0.5f, 0);
             rt.sizeDelta = new Vector2(-48, h - 16);
             rt.anchoredPosition = new Vector2(0, y - Step * 0.4f);
+            string[] codes = { "K", "L", "S", "Z", "M" };
+            for (int i = 0; i < 4; i++)
+            {
+                var m = Ui.Icon(parent, Art.Motif(codes[(region + i) % codes.Length]), 90, Theme.WithAlpha(Theme.Motif(codes[(region + i) % codes.Length]), 0.22f));
+                var mrt = (RectTransform)m.transform;
+                mrt.anchorMin = mrt.anchorMax = new Vector2(i % 2 == 0 ? 0 : 1, 0);
+                mrt.sizeDelta = new Vector2(90, 90);
+                mrt.anchoredPosition = new Vector2(i % 2 == 0 ? 80 : -80, y + h * (0.22f + 0.22f * i));
+                mrt.localRotation = Quaternion.Euler(0, 0, 45);
+                Fx.Breathe(m.transform, 0.08f, 2.2f + i * 0.4f);
+            }
         }
 
-        private static void MilestoneAt(Transform parent, int region, float y, bool reached)
+        private static void MilestoneAt(Transform parent, int region, int firstLevel, float y, bool reached)
         {
+            bool rankGate = Mechanics.IsRankStart(firstLevel) || firstLevel == 1;
+            var rank = Mechanics.RankOf(firstLevel);
             var holder = Ui.Rect(parent, "Milestone");
             holder.anchorMin = holder.anchorMax = new Vector2(0.5f, 0);
             holder.pivot = new Vector2(0.5f, 0.5f);
             holder.sizeDelta = new Vector2(760, 200);
             holder.anchoredPosition = new Vector2(0, y);
-            var med = Ui.Icon(holder, Art.Medallion, 170, reached ? Color.white : new Color(0.62f, 0.6f, 0.58f, 1));
+            float ms = rankGate ? 210 : 170;
+            if (rankGate && reached)
+            {
+                var halo = Ui.Icon(holder, Art.Glow, ms * 2f, Theme.WithAlpha(Theme.Gold, 0.7f));
+                var hrt = (RectTransform)halo.transform;
+                hrt.anchorMin = hrt.anchorMax = new Vector2(0.5f, 0.5f);
+                hrt.sizeDelta = new Vector2(ms * 2f, ms * 2f);
+                hrt.anchoredPosition = new Vector2(0, 30);
+                Fx.Breathe(halo.transform, 0.1f, 2f);
+            }
+            var med = Ui.Icon(holder, Art.Medallion, ms, reached ? Color.white : new Color(0.62f, 0.6f, 0.58f, 1));
             var mrt = (RectTransform)med.transform;
             mrt.anchorMin = mrt.anchorMax = new Vector2(0.5f, 0.5f);
-            mrt.sizeDelta = new Vector2(170, 170);
+            mrt.sizeDelta = new Vector2(ms, ms);
             mrt.anchoredPosition = new Vector2(0, 30);
-            var rib = Ui.Box(holder, "Ribbon", reached ? Theme.Primary : Theme.Muted);
+            var rib = Ui.Box(holder, "Ribbon", !reached ? Theme.Muted : rankGate ? Theme.Hex("26385F") : Theme.Primary);
             if (Art.Ribbon != null) { rib.sprite = Art.Ribbon; rib.type = Image.Type.Sliced; rib.pixelsPerUnitMultiplier = 1.4f; }
             rib.raycastTarget = false;
             var rrt = (RectTransform)rib.transform;
@@ -552,7 +659,8 @@ namespace Kilim.Game
             rrt.anchoredPosition = new Vector2(0, -62);
             Ui.Soft(rib, 6);
             string name = RegionNames[(region - 1) % RegionNames.Length];
-            var t = Ui.Label(rib.transform, Loc.T($"Bölge {region}") + " · " + Loc.T(name), 34, Color.white, TextAnchor.MiddleCenter, true);
+            string text = rankGate ? Loc.T($"Rütbe: {rank.Name}") + " · " + Loc.T(name) : Loc.T($"Bölge {region}") + " · " + Loc.T(name);
+            var t = Ui.Label(rib.transform, text, 34, rankGate ? Theme.Gold : Color.white, TextAnchor.MiddleCenter, true);
             ((RectTransform)t.transform).Stretch(60, 0, 60, 6);
             if (reached) Fx.Breathe(med.transform, 0.02f, 2.4f);
         }
@@ -710,6 +818,7 @@ namespace Kilim.Game
             bool full = n >= l.Config.Max;
             t.text = full ? $"{n}" : $"{n} · {Clock(l.NextIn)}";
             t.fontSize = full ? 40 : 28;
+            t.resizeTextMaxSize = t.fontSize;
         }
 
         private static string Clock(System.TimeSpan s) =>

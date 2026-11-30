@@ -1,0 +1,110 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Kilim.Core
+{
+    /// <summary>Dokumacı rütbesi: bölüm numarasına göre aşama ve o aşamada açılan kurallar.</summary>
+    public sealed class Rank
+    {
+        public int Index;          // 0 Çaylak, 1 Kalfa, 2 Usta, 3 Üstat, 4 Pir
+        public string Name;
+        public int FromLevel;
+        /// <summary>Tahtadaki düğüm (kilitli) karo sayısı; komşusuna parça konunca çözülür.</summary>
+        public int Knots;
+        /// <summary>Zincir: art arda 3 tam eşleşmeli yerleşim, bir sonraki hamle için deseni tahtada aydınlatır.</summary>
+        public bool ChainLight;
+        public string Intro;
+    }
+
+    /// <summary>
+    /// 40. bölüm sonrası derinlik (veri bölüm dosyalarına dokunmadan, bölüm numarasından türetilir):
+    /// rütbe tablosu + düğüm karoların çözümü bozmayacak biçimde seçilmesi.
+    /// </summary>
+    public static class Mechanics
+    {
+        public static readonly Rank[] Ranks =
+        {
+            new Rank { Index = 0, Name = "Çaylak", FromLevel = 1,   Knots = 0, ChainLight = false, Intro = "" },
+            new Rank { Index = 1, Name = "Kalfa",  FromLevel = 21,  Knots = 0, ChainLight = false, Intro = "" },
+            new Rank { Index = 2, Name = "Usta",   FromLevel = 41,  Knots = 1, ChainLight = true,
+                       Intro = "Düğümlü karolar geldi: komşusuna parça koyunca çözülür. Art arda 3 tam eşleşme deseni bir hamleliğine aydınlatır." },
+            new Rank { Index = 3, Name = "Üstat",  FromLevel = 81,  Knots = 2, ChainLight = true,
+                       Intro = "Daha çok düğüm: hangi komşuyu önce dokuyacağını planla." },
+            new Rank { Index = 4, Name = "Pir",    FromLevel = 121, Knots = 3, ChainLight = true,
+                       Intro = "Pir dokumacı: düğümler çoğaldı, zinciri koru." },
+        };
+
+        public static Rank RankOf(int levelId)
+        {
+            var r = Ranks[0];
+            foreach (var k in Ranks) if (levelId >= k.FromLevel) r = k;
+            return r;
+        }
+
+        /// <summary>Bu bölümde bir rütbe ilk kez mi başlıyor (tanıtım gösterilir).</summary>
+        public static bool IsRankStart(int levelId) => Ranks.Any(r => r.FromLevel == levelId && r.Index > 0);
+
+        /// <summary>Bölüm için düğüm sayısı: rütbe + 61. bölümden sonra her 20 bölümde 1 artar, usta bölümünde +1; küçük tahtada en çok 1.</summary>
+        public static int KnotCount(LevelData level)
+        {
+            var rank = RankOf(level.Id);
+            if (rank.Knots == 0) return 0;
+            int n = rank.Knots + (level.Id >= 61 && level.Id < 81 ? 1 : 0) + (level.Boss ? 1 : 0);
+            if (level.Size <= 4) n = Math.Min(n, 1);
+            else if (level.Size == 5) n = Math.Min(n, 2);
+            return Math.Min(n, 4);
+        }
+
+        /// <summary>
+        /// Düğüm seçimi (deterministik): çözüm sırasında kendisinden ÖNCE bir komşusu dokunan hücreler adaydır —
+        /// böylece kayıtlı çözüm her zaman oynanabilir kalır. Düğümler birbirine komşu olmaz.
+        /// Çözüm verisi yoksa düğüm yok.
+        /// </summary>
+        public static List<Cell> SelectKnots(LevelData level, int count)
+        {
+            var picked = new List<Cell>();
+            if (count <= 0 || level.Solution == null || level.Solution.Count == 0) return picked;
+            var step = new Dictionary<Cell, int>();
+            for (int i = 0; i < level.Solution.Count; i++)
+                foreach (var c in level.Solution[i].Cells) step[c] = i;
+            var cand = new List<Cell>();
+            foreach (var kv in step)
+            {
+                var c = kv.Key;
+                if (kv.Value == 0) continue;
+                bool ok = false;
+                foreach (var n in Neighbors(c))
+                    if (step.TryGetValue(n, out int ns) && ns < kv.Value) { ok = true; break; }
+                if (ok) cand.Add(c);
+            }
+            // Bölüme göre karışık ama tekrarlanabilir sıra
+            cand.Sort((a, b) => Hash(level.Id, a).CompareTo(Hash(level.Id, b)));
+            foreach (var c in cand)
+            {
+                if (picked.Count >= count) break;
+                if (picked.Any(p => Math.Abs(p.Row - c.Row) + Math.Abs(p.Col - c.Col) <= 1)) continue;
+                picked.Add(c);
+            }
+            return picked;
+        }
+
+        public static IEnumerable<Cell> Neighbors(Cell c)
+        {
+            yield return new Cell(c.Row - 1, c.Col);
+            yield return new Cell(c.Row + 1, c.Col);
+            yield return new Cell(c.Row, c.Col - 1);
+            yield return new Cell(c.Row, c.Col + 1);
+        }
+
+        private static int Hash(int id, Cell c)
+        {
+            unchecked
+            {
+                int h = id * 73856093 ^ c.Row * 19349663 ^ c.Col * 83492791;
+                h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
+                return h;
+            }
+        }
+    }
+}

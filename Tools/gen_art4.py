@@ -257,3 +257,25 @@ def gloss(n=128, r=34):
 
 if __name__ == '__main__':
     gloss()
+
+
+def knot(n=128):
+    """Düğüm karo işareti: iki ilmeğin çaprazlandığı altın düğüm (renkli)."""
+    N = n * SS
+    img = Image.new('RGBA', (N, N), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    w = int(N * .11)
+    gold, dark = (234, 190, 96, 255), (120, 74, 30, 255)
+    for (box, col, ww) in [((int(N*.12), int(N*.22), int(N*.62), int(N*.78)), dark, w + int(N*.04)),
+                           ((int(N*.38), int(N*.22), int(N*.88), int(N*.78)), dark, w + int(N*.04)),
+                           ((int(N*.12), int(N*.22), int(N*.62), int(N*.78)), gold, w),
+                           ((int(N*.38), int(N*.22), int(N*.88), int(N*.78)), gold, w)]:
+        d.ellipse(box, outline=col, width=ww)
+    # üstten geçen bağ
+    d.line([(int(N*.5), int(N*.06)), (int(N*.5), int(N*.94))], fill=dark, width=w + int(N*.04))
+    d.line([(int(N*.5), int(N*.06)), (int(N*.5), int(N*.94))], fill=(255, 226, 150, 255), width=w)
+    save(img.filter(ImageFilter.GaussianBlur(N * .004)), 'knot', n)
+
+
+if __name__ == '__main__':
+    knot()

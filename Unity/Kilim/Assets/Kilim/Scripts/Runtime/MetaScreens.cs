@@ -210,7 +210,16 @@ namespace Kilim.Game
                 Ui.Badge(b.transform, "Al", Theme.Primary);
                 Fx.Shimmer(b.targetGraphic, 1.8f, 0.6f);
             }
-            else if (goldLocked || !reached)
+            else if (lvl == pass.Level(p) + 1)
+            {
+                // Sıradaki adım: altın çerçeve + "Sıradaki" etiketi (kazanılan/aktif/kilitli ayrımı)
+                var o = b.targetGraphic.gameObject.AddComponent<Outline>();
+                o.effectColor = Theme.Gold; o.effectDistance = new Vector2(5, -5);
+                var nb = Ui.Badge(b.transform, "Sıradaki", Theme.Ink);
+                nb.fontSize = 22;
+                ((RectTransform)nb.transform.parent).sizeDelta = new Vector2(140, 44);
+            }
+            if (!claimed && !can && (goldLocked || !reached))
             {
                 var lk = Ui.Icon(b.transform, Art.Lock, 40, Theme.WithAlpha(Theme.Ink, 0.55f));
                 var lrt = (RectTransform)lk.transform;

@@ -80,6 +80,40 @@ namespace Kilim.Core.Tests
             }
         }
 
+        [Test("MECH-01")]
+        public static void KnotLevelsStaySolvable()
+        {
+            int withKnots = 0;
+            foreach (var l in All)
+            {
+                int n = Mechanics.KnotCount(l);
+                var knots = Mechanics.SelectKnots(l, n);
+                if (l.Id <= 40) Assert.Equal(0, n, $"bölüm {l.Id} düğümsüz olmalı");
+                if (knots.Count == 0) continue;
+                withKnots++;
+                var s = new GameSession(l);
+                s.Board.SetKnots(knots);
+                foreach (var step in l.Solution)
+                {
+                    var r = PlaceCells(s, SlotOf(s, step.QueueIndex), step.Cells);
+                    Assert.True(r.Success, $"bölüm {l.Id} düğümle q{step.QueueIndex} yerleşmedi");
+                }
+                Assert.Equal(SessionState.Won, s.State, $"bölüm {l.Id}");
+                Assert.Equal(0, s.Board.Knots.Count, $"bölüm {l.Id} düğüm kaldı");
+            }
+            Assert.True(withKnots >= 100, $"40+ bölümlerin çoğunda düğüm olmalı ({withKnots})");
+        }
+
+        [Test("MECH-02")]
+        public static void RankTable()
+        {
+            Assert.Equal("Çaylak", Mechanics.RankOf(1).Name);
+            Assert.Equal("Kalfa", Mechanics.RankOf(40).Name);
+            Assert.Equal("Usta", Mechanics.RankOf(41).Name);
+            Assert.True(Mechanics.IsRankStart(41));
+            Assert.False(Mechanics.IsRankStart(42));
+        }
+
         [Test]
         public static void DoubleMotifCellAcceptsBothColors()
         {

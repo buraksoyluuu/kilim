@@ -153,7 +153,7 @@ namespace Kilim.Game
             t.verticalOverflow = VerticalWrapMode.Overflow;
             t.raycastTarget = false;
             // h > 0: sabit yükseklik; aksi halde Text kendi tercih edilen yüksekliğini verir (çok satırlı metin taşmaz).
-            if (h > 0) Size(rt.gameObject, -1, h);
+            if (h > 0) { Size(rt.gameObject, -1, h); Fit(t); }
             return t;
         }
 
@@ -179,6 +179,7 @@ namespace Kilim.Game
             img.gameObject.AddComponent<PressFx>();
             var label = Label(img.transform, text, fontSize, fg ?? Color.white, TextAnchor.MiddleCenter, true);
             ((RectTransform)label.transform).Stretch(16, 0, 16, 6);
+            Fit(label);
             btn.onClick.AddListener(() => { Audio.Click(); onClick?.Invoke(); });
             return btn;
         }
@@ -229,6 +230,7 @@ namespace Kilim.Game
             irt.anchoredPosition = new Vector2(10, 0);
             var t = Label(pill.transform, text, (int)(h * 0.46f), Theme.Ink, TextAnchor.MiddleCenter, true);
             ((RectTransform)t.transform).Stretch(h - 8, 0, 14, 0);
+            Fit(t, 0.55f);
             return t;
         }
 
@@ -244,6 +246,17 @@ namespace Kilim.Game
             b.raycastTarget = false;
             var t = Label(b.transform, text, 30, Color.white, TextAnchor.MiddleCenter, true);
             ((RectTransform)t.transform).Stretch();
+            return t;
+        }
+
+        /// <summary>Sabit kutudaki metin taşmasın: sığmazsa %65'e kadar küçülür (uzun çeviriler, dar ekranlar).</summary>
+        public static Text Fit(Text t, float min = 0.65f)
+        {
+            if (t == null) return t;
+            t.resizeTextForBestFit = true;
+            t.resizeTextMaxSize = t.fontSize;
+            t.resizeTextMinSize = Mathf.Max(14, Mathf.RoundToInt(t.fontSize * min));
+            t.verticalOverflow = VerticalWrapMode.Truncate;
             return t;
         }
 
