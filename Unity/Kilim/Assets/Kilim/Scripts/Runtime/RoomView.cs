@@ -1,0 +1,277 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Kilim.Core;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace Kilim.Game
+{
+    /// <summary>
+    /// 2.5D izometrik oda (kesit diorama). Katmanlar: bakımsız kabuk + onarılmış kabuk (onarım oranında belirir) +
+    /// görev başına eşya katmanı (Resources/rooms/{key}). Sıradaki görevin eşyası "hayalet" olarak görünür ve üstünde
+    /// dokunulabilir "!" işareti vardır. Görev yapılınca eşya animasyonla yerine iner, kamera ona yaklaşır.
+    /// </summary>
+    public sealed class RoomView
+    {
+        public sealed class ObjMeta { public float X, Y, W, H, Depth; public string Anim; public int Styles; }
+
+        public RectTransform Root;
+        private RectTransform _cam;
+        private RawImage _old, _new;
+        private readonly Dictionary<string, RawImage> _objs = new Dictionary<string, RawImage>();
+        private readonly Dictionary<string, ObjMeta> _meta = new Dictionary<string, ObjMeta>();
+        private readonly Dictionary<string, Graphic> _glows = new Dictionary<string, Graphic>();
+        private Button _hotspot;
+        private House _house;
+        private int _area;
+        private string _key;
+        private PlayerProfile _p;
+        private Action<HomeTask> _onTap;
+
+        private static readonly Dictionary<string, Texture2D> TexCache = new Dictionary<string, Texture2D>();
+
+        private static Texture2D Tex(string path)
+        {
+            if (TexCache.TryGetValue(path, out var t) && t != null) return t;
+            t = Resources.Load<Texture2D>(path);
+            TexCache[path] = t;
+            return t;
+        }
+
+        public static bool HasArt(House h, int area) =>
+            Resources.Load<TextAsset>($"rooms/{h.AreaArt[Mathf.Clamp(area, 0, h.AreaArt.Length - 1)]}/meta") != null;
+
+        public static Dictionary<string, ObjMeta> LoadMeta(string key)
+        {
+            var res = new Dictionary<string, ObjMeta>();
+            var ta = Resources.Load<TextAsset>($"rooms/{key}/meta");
+            if (ta == null) return res;
+            if (!(MiniJson.Parse(ta.text) is Dictionary<string, object> root) || !(root.TryGetValue("objects", out var o) && o is Dictionary<string, object> objs)) return res;
+            foreach (var kv in objs)
+            {
+                if (!(kv.Value is Dictionary<string, object> d)) continue;
+                res[kv.Key] = new ObjMeta
+                {
+                    X = F(d, "x"), Y = F(d, "y"), W = F(d, "w"), H = F(d, "h"), Depth = F(d, "depth"),
+                    Anim = d.TryGetValue("anim", out var a) ? a as string ?? "pop" : "pop",
+                    Styles = (int)F(d, "styles", 1),
+                };
+            }
+            return res;
+        }
+
+        private static float F(Dictionary<string, object> d, string k, float def = 0)
+        {
+            if (!d.TryGetValue(k, out var v) || v == null) return def;
+            try { return Convert.ToSingle(v, System.Globalization.CultureInfo.InvariantCulture); } catch { return def; }
+        }
+
+        /// <summary>
+        /// Oda sahnesi kurar (kare, ebeveynine sığar). interactive=false: önizleme (işaret yok). preview=true: tamamlanmış hâl.
+        /// </summary>
+        public static RoomView Create(Transform parent, House house, int area, PlayerProfile p, Action<HomeTask> onTap, bool interactive = true, bool preview = false)
+        {
+            var v = new RoomView { _house = house, _area = Mathf.Clamp(area, 0, house.AreaArt.Length - 1), _p = p, _onTap = onTap };
+            v._key = house.AreaArt[v._area];
+            foreach (var kv in LoadMeta(v._key)) v._meta[kv.Key] = kv.Value;
+
+            var holder = Ui.Rect(parent, "RoomHolder").Stretch();
+            var fit = holder.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            fit.aspectRatio = 1f;
+            v.Root = holder;
+            holder.gameObject.AddComponent<RectMask2D>();
+
+            v._cam = Ui.Rect(holder, "Camera").Stretch();
+            v._old = Layer(v._cam, $"rooms/{v._key}/base_old", "Old");
+            v._new = Layer(v._cam, $"rooms/{v._key}/base_new", "New");
+            int done = Home.DoneInArea(p, house, v._area);
+            v._new.color = new Color(1, 1, 1, preview ? 1f : RestoredAlpha(done));
+
+            var tasks = house.Tasks.Skip(v._area * 4).Take(4).ToList();
+            var next = Home.NextTask(p);
+            foreach (var t in tasks.OrderBy(t => v._meta.TryGetValue(t.Id, out var m) ? m.Depth : 0))
+            {
+                if (!v._meta.TryGetValue(t.Id, out var m)) continue;
+                var img = Ui.Rect(v._cam, "Obj:" + t.Id).gameObject.AddComponent<RawImage>();
+                img.raycastTarget = false;
+                var rt = img.rectTransform;
+                rt.anchorMin = new Vector2(m.X, m.Y);
+                rt.anchorMax = new Vector2(m.X + m.W, m.Y + m.H);
+                rt.offsetMin = rt.offsetMax = Vector2.zero;
+                rt.pivot = new Vector2(0.5f, 0.1f);
+                v._objs[t.Id] = img;
+                bool isDone = preview || p.HomeTasksDone.Contains(t.Id);
+                img.texture = Tex(v.ObjPath(t, v.StyleIndex(t)));
+                if (isDone) { img.color = Color.white; v.AddGlow(t); }
+                else if (interactive && t == next) v.Ghost(img);
+                else img.gameObject.SetActive(false);
+            }
+
+            if (interactive && next != null && tasks.Contains(next)) v.ShowHotspot(next);
+            var amb = Ambient.Add(holder, 1.1f);
+            if (amb != null) amb.transform.SetAsLastSibling();
+            // yavaş "nefes alan kamera": sahne canlı dursun
+            Fx.Breathe(v._cam, 0.008f, 6f);
+            return v;
+        }
+
+        private static RawImage Layer(Transform parent, string path, string name)
+        {
+            var img = Ui.Rect(parent, name).Stretch().gameObject.AddComponent<RawImage>();
+            img.texture = Tex(path);
+            img.raycastTarget = false;
+            if (img.texture == null) img.color = Theme.Sand;
+            return img;
+        }
+
+        public static float RestoredAlpha(int done) => done <= 0 ? 0f : Mathf.Min(1f, 0.35f + done * 0.1625f);
+
+        private string ObjPath(HomeTask t, int style)
+        {
+            var m = _meta.TryGetValue(t.Id, out var mm) ? mm : null;
+            return m != null && m.Styles > 1 ? $"rooms/{_key}/{t.Id}_{Mathf.Clamp(style, 0, m.Styles - 1)}" : $"rooms/{_key}/{t.Id}";
+        }
+
+        private int StyleIndex(HomeTask t)
+        {
+            if (t.Styles == null) return 0;
+            if (_p != null && _p.HomeStyles.TryGetValue(t.Id, out var s)) { int i = Array.IndexOf(t.Styles, s); return i < 0 ? 0 : i; }
+            return 0;
+        }
+
+        private void Ghost(RawImage img)
+        {
+            img.color = new Color(1, 1, 1, 0.3f);
+            Fx.Pulse(img, new Color(1, 1, 1, 0.18f), new Color(1, 1, 1, 0.42f), 1.6f);
+        }
+
+        private void AddGlow(HomeTask t)
+        {
+            if (!_meta.TryGetValue(t.Id, out var m) || m.Anim != "glow" || _glows.ContainsKey(t.Id) || Art.Glow == null) return;
+            var g = Ui.Icon(_cam, Art.Glow, 0, new Color(1f, 0.82f, 0.45f, 0.55f));
+            if (Mats.Additive != null) g.material = Mats.Additive;
+            var rt = g.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(m.X + m.W * 0.5f, m.Y + m.H * 0.45f);
+            rt.sizeDelta = new Vector2(320, 320);
+            Fx.Breathe(g.transform, 0.12f, 1.1f + UnityEngine.Random.value * 0.6f);
+            _glows[t.Id] = g;
+        }
+
+        private void ShowHotspot(HomeTask t)
+        {
+            if (!_meta.TryGetValue(t.Id, out var m)) return;
+            if (_hotspot != null) UnityEngine.Object.Destroy(_hotspot.gameObject);
+            var b = Ui.Button(_cam, "!", () => _onTap?.Invoke(t), Theme.Gold, Theme.Ink, 92, 56, 92);
+            var rt = (RectTransform)b.transform;
+            float ax = m.X + m.W * 0.5f, ay = Mathf.Min(0.94f, m.Y + m.H * 0.85f);
+            rt.anchorMin = rt.anchorMax = new Vector2(ax, ay);
+            rt.pivot = new Vector2(0.5f, 0f);
+            rt.sizeDelta = new Vector2(92, 92);
+            if (Art.MapNode != null) { var img = (Image)b.targetGraphic; img.sprite = Art.MapNode; img.type = Image.Type.Simple; }
+            Fx.Breathe(b.transform, 0.12f, 0.9f);
+            _hotspot = b;
+        }
+
+        public RectTransform ObjRect(string id) => _objs.TryGetValue(id, out var o) ? o.rectTransform : null;
+
+        /// <summary>Görev yapıldı: eşya animasyonla iner, kamera yaklaşır, renk yayılır, parçacık + vuruş.</summary>
+        public void Reveal(HomeTask t)
+        {
+            if (!_objs.TryGetValue(t.Id, out var img)) return;
+            if (_hotspot != null) { UnityEngine.Object.Destroy(_hotspot.gameObject); _hotspot = null; }
+            Fx.Kill(img);
+            img.gameObject.SetActive(true);
+            img.texture = Tex(ObjPath(t, StyleIndex(t)));
+            img.color = Color.white;
+            var rt = img.rectTransform;
+            string anim = _meta.TryGetValue(t.Id, out var m) ? m.Anim : "pop";
+            switch (anim)
+            {
+                case "drop":
+                    var to = rt.anchoredPosition;
+                    Fx.Move(rt, to + new Vector2(0, 260), to, 0.55f, Ease.OutBack, 0.25f);
+                    Juice.Squash(rt, 0.18f, 0.5f, 0.75f);
+                    break;
+                case "swing":
+                    Fx.To(rt, 1.1f, Ease.Linear, k => rt.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(k * Mathf.PI * 5) * 14f * (1 - k)), () => rt.localRotation = Quaternion.identity, 0.25f);
+                    Fx.PopIn(rt, 0.4f, 0.25f);
+                    break;
+                case "wall":
+                case "floor":
+                    rt.localScale = new Vector3(anim == "wall" ? 1f : 0.2f, anim == "wall" ? 0.05f : 0.2f, 1);
+                    Fx.To(rt, 0.55f, Ease.OutBack, k => rt.localScale = Vector3.Lerp(new Vector3(anim == "wall" ? 1f : 0.2f, anim == "wall" ? 0.05f : 0.2f, 1), Vector3.one, k), null, 0.25f);
+                    break;
+                case "glow":
+                    img.color = new Color(1, 1, 1, 0);
+                    Fx.To(img, 0.6f, Ease.OutQuad, k => img.color = new Color(1, 1, 1, k), null, 0.25f);
+                    Fx.PopIn(rt, 0.45f, 0.25f);
+                    break;
+                default:
+                    Fx.PopIn(rt, 0.45f, 0.25f);
+                    break;
+            }
+            // renk yayılması
+            int done = Home.DoneInArea(_p, _house, _area);
+            float from = _new.color.a, toA = RestoredAlpha(done);
+            Fx.To(_new, 1.2f, Ease.InOutSine, k => { if (_new != null) _new.color = new Color(1, 1, 1, Mathf.Lerp(from, toA, k)); }, null, 0.35f);
+            // kamera yaklaşması
+            Focus(t.Id, 1.22f, 1.6f);
+            App.I.Delay(0.75f, () =>
+            {
+                if (rt == null) return;
+                Particles.Emit(Burst.Dust, rt, new Vector2(0, -rt.rect.height * 0.35f), 7, null, 1.2f);
+                Particles.Emit(Burst.Sparkle, rt, Vector2.zero, 18, Theme.Gold, 1.6f);
+                Particles.Emit(Burst.Ring, rt, Vector2.zero, 1, Theme.Gold, 1.4f);
+                Juice.Impact(0.8f, new Color(1f, 0.95f, 0.82f));
+                AddGlow(t);
+            });
+        }
+
+        /// <summary>Kamerayı eşyaya yaklaştırır, hold saniye sonra geri döner.</summary>
+        public void Focus(string id, float zoom = 1.2f, float hold = 1.2f)
+        {
+            if (!_meta.TryGetValue(id, out var m) || _cam == null) return;
+            var size = Root.rect.size;
+            var c = new Vector2((m.X + m.W * 0.5f - 0.5f) * size.x, (m.Y + m.H * 0.5f - 0.5f) * size.y);
+            var target = -c * (zoom - 1f);
+            Fx.Kill(_cam);
+            Fx.To(_cam, 0.55f, Ease.OutCubic, k =>
+            {
+                float s = Mathf.Lerp(1f, zoom, k);
+                _cam.localScale = new Vector3(s, s, 1);
+                _cam.anchoredPosition = Vector2.Lerp(Vector2.zero, target, k);
+            }, () => Fx.To(_cam, 0.7f, Ease.InOutSine, k =>
+            {
+                float s = Mathf.Lerp(zoom, 1f, k);
+                _cam.localScale = new Vector3(s, s, 1);
+                _cam.anchoredPosition = Vector2.Lerp(target, Vector2.zero, k);
+            }, () => Fx.Breathe(_cam, 0.008f, 6f), hold, "cam"), 0, "cam");
+        }
+
+        /// <summary>Canlı stil önizleme: eşyanın dokusunu anında değiştirir.</summary>
+        public void PreviewStyle(HomeTask t, int index)
+        {
+            if (!_objs.TryGetValue(t.Id, out var img)) return;
+            img.texture = Tex(ObjPath(t, index));
+            Juice.Squash(img.rectTransform, 0.14f, 0.4f);
+            Particles.Emit(Burst.Sparkle, img.rectTransform, Vector2.zero, 10, Theme.Gold, 1.1f);
+        }
+    }
+
+    /// <summary>Sahnede yatay kaydırma ile alan değiştirme.</summary>
+    public sealed class SwipeArea : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+    {
+        public Action<int> OnSwipe;
+        private Vector2 _start;
+        public void OnBeginDrag(PointerEventData e) => _start = e.position;
+        public void OnDrag(PointerEventData e) { }
+        public void OnEndDrag(PointerEventData e)
+        {
+            var d = e.position - _start;
+            if (Mathf.Abs(d.x) > Screen.width * 0.12f && Mathf.Abs(d.x) > Mathf.Abs(d.y) * 1.3f) OnSwipe?.Invoke(d.x < 0 ? 1 : -1);
+        }
+    }
+}

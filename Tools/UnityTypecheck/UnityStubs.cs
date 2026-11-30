@@ -25,7 +25,7 @@ namespace UnityEngine
     public class Behaviour : Component { public bool enabled; }
     public sealed class CanvasGroup : Behaviour { public float alpha = 1; public bool interactable, blocksRaycasts; }
     public struct Quaternion { public static Quaternion Euler(float x, float y, float z) => default; public static Quaternion identity => default; }
-    public static class Random { public static float Range(float a, float b) => a; public static int Range(int a, int b) => a; }
+    public static class Random { public static float Range(float a, float b) => a; public static int Range(int a, int b) => a; public static float value => 0; }
     public class MonoBehaviour : Behaviour
     {
         public Coroutine StartCoroutine(IEnumerator r) => null;
@@ -81,6 +81,7 @@ namespace UnityEngine
     {
         public float x, y;
         public Vector2(float x, float y) { this.x = x; this.y = y; }
+        public static Vector2 operator -(Vector2 a) => a;
         public static bool operator ==(Vector2 a, Vector2 b) => true; public static bool operator !=(Vector2 a, Vector2 b) => false;
         public override bool Equals(object o) => false; public override int GetHashCode() => 0;
         public static implicit operator Vector3(Vector2 v) => default; public static implicit operator Vector2(Vector3 v) => default;
@@ -96,6 +97,7 @@ namespace UnityEngine
         public float x, y, z;
         public Vector3(float x, float y, float z) { this.x = x; this.y = y; this.z = z; }
         public static Vector3 zero => default;
+        public static Vector3 Lerp(Vector3 a, Vector3 b, float t) => a;
         public static Vector3 one => default;
     }
     public struct Color32 { public static implicit operator Color32(Color c) => default; }
@@ -264,6 +266,12 @@ namespace UnityEngine.UI
         public void SetVerticesDirty() { } protected virtual void OnPopulateMesh(VertexHelper vh) { }
     }
     public abstract class MaskableGraphic : Graphic { }
+    public sealed class RawImage : MaskableGraphic { public Texture texture; public Rect uvRect; }
+    public sealed class AspectRatioFitter : UIBehaviour
+    {
+        public enum AspectMode { None, WidthControlsHeight, HeightControlsWidth, FitInParent, EnvelopeParent }
+        public AspectMode aspectMode; public float aspectRatio;
+    }
     public struct UIVertex { public Vector3 position; public Color32 color; public Vector4 uv0; public static UIVertex simpleVert => default; }
     public sealed class VertexHelper
     {

@@ -1,0 +1,1273 @@
+"""Kilim · 2.5D izometrik odalar (Homescapes tarzı kesit diorama).
+
+Her alan için:
+  Resources/rooms/{key}/base_new.png  onarılmış kabuk (duvar/zemin/sabit dekor, ışık)
+  Resources/rooms/{key}/base_old.png  bakımsız kabuk (tozlu, örtülü, çatlak ama okunur)
+  Resources/rooms/{key}/{taskId}[_{i}].png  görev eşyası (kırpılmış; stil varyantı i)
+  Resources/rooms/{key}/meta.json  {objects: {taskId: {x,y,w,h,depth,anim}}}  (0..1 tuval koordinatı, y yukarı)
+
+İzometri: x sağ-aşağı, y sol-aşağı, z yukarı. Sağ duvar y=0 düzlemi, sol duvar x=0 düzlemi.
+Çalıştır: python3 Tools/gen_rooms3d.py  (rsvg-convert gerekir)
+"""
+import os, io, json, math, random, subprocess
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, '..', 'Unity', 'Kilim', 'Assets', 'Kilim', 'Resources', 'rooms')
+CW = CH = 1024          # tuval
+RENDER = 1024           # çıktı çözünürlüğü
+N = 10.0                # oda ızgarası
+WALL = 6.0
+S = 56.0                # birim → piksel
+CX, Y0 = 512.0, 404.0   # arka köşe (0,0,0)
+COS, SIN = 0.8660254, 0.5
+
+K, L, SAF, Z, M, CR = '#B23A2E', '#26385F', '#D9A23A', '#6B7A2E', '#6E3A5E', '#F6EFE3'
+
+
+def P(x, y, z=0.0):
+    return (CX + (x - y) * COS * S, Y0 + (x + y) * SIN * S - z * S)
+
+
+def pts(*ps):
+    return ' '.join(f'{a:.1f},{b:.1f}' for a, b in ps)
+
+
+def shade(hexc, k):
+    if not hexc.startswith('#'):
+        return hexc
+    hexc = hexc.lstrip('#')
+    if len(hexc) == 3:
+        hexc = ''.join(ch * 2 for ch in hexc)
+    r, g, b = int(hexc[0:2], 16), int(hexc[2:4], 16), int(hexc[4:6], 16)
+    if k >= 1:
+        r, g, b = [int(c + (255 - c) * (k - 1)) for c in (r, g, b)]
+    else:
+        r, g, b = [int(c * k) for c in (r, g, b)]
+    return '#%02x%02x%02x' % tuple(max(0, min(255, c)) for c in (r, g, b))
+
+
+def mix(a, b, t):
+    a, b = a.lstrip('#'), b.lstrip('#')
+    ca = [int(a[i:i + 2], 16) for i in (0, 2, 4)]
+    cb = [int(b[i:i + 2], 16) for i in (0, 2, 4)]
+    return '#%02x%02x%02x' % tuple(int(x + (y - x) * t) for x, y in zip(ca, cb))
+
+
+class Ctx:
+    """Bir katmanın SVG içeriği + desen tanımları. old=True: soluk/eskimiş palet."""
+
+    def __init__(self, old=False):
+        self.old = old
+        self.defs = []
+        self.body = []
+        self.n = 0
+
+    def c(self, hexc):
+        """Eskimiş hâlde renk soldurma (yine okunur)."""
+        if not self.old or not isinstance(hexc, str) or not hexc.startswith('#'):
+            return hexc
+        h = hexc.lstrip('#')
+        if len(h) == 3:
+            h = ''.join(ch * 2 for ch in h)
+        r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+        l = 0.3 * r + 0.59 * g + 0.11 * b
+        r, g, b = [int(x * 0.45 + l * 0.55) for x in (r, g, b)]
+        r, g, b = int(r * 0.92 + 14), int(g * 0.88 + 10), int(b * 0.8 + 4)
+        return '#%02x%02x%02x' % tuple(max(0, min(255, v)) for v in (r, g, b))
+
+    def add(self, s):
+        self.body.append(s)
+
+    def uid(self, p='p'):
+        self.n += 1
+        return f'{p}{self.n}'
+
+    # ---------- desenler (düzlem koordinatında, 1 birim = 1 ızgara) ----------
+    def pattern(self, kind, plane, origin, scale=1.0, cols=None):
+        """plane: 'floor'(x,y) | 'L'(y,z on x=const) | 'R'(x,z on y=const). origin: (x,y,z) dünyada."""
+        ox, oy = P(*origin)
+        u = scale
+        if plane == 'floor':
+            m = (COS * S * u, SIN * S * u, -COS * S * u, SIN * S * u, ox, oy)
+        elif plane == 'L':
+            m = (-COS * S * u, SIN * S * u, 0, -S * u, ox, oy)
+        else:
+            m = (COS * S * u, SIN * S * u, 0, -S * u, ox, oy)
+        pid = self.uid('pat')
+        cols = [self.c(x) for x in (cols or [K, SAF, L, CR])]
+        a, b, cc, d = cols[0], cols[1], cols[2], cols[3]
+        if kind == 'kilim':
+            inner = (f'<rect width="1" height="1" fill="{a}"/><path d="M.5 .08 L.92 .5 L.5 .92 L.08 .5Z" fill="{b}"/>'
+                     f'<path d="M.5 .26 L.74 .5 L.5 .74 L.26 .5Z" fill="{cc}"/><path d="M.5 .42 L.58 .5 L.5 .58 L.42 .5Z" fill="{d}"/>'
+                     f'<path d="M0 0 L.12 0 L0 .12Z M1 0 L.88 0 L1 .12Z M0 1 L.12 1 L0 .88Z M1 1 L.88 1 L1 .88Z" fill="{d}"/>')
+        elif kind == 'stripes':
+            inner = (f'<rect width="1" height="1" fill="{a}"/><rect y=".2" width="1" height=".12" fill="{b}"/>'
+                     f'<rect y=".55" width="1" height=".2" fill="{cc}"/><rect y=".82" width="1" height=".06" fill="{d}"/>')
+        elif kind == 'planks':
+            inner = (f'<rect width="1" height="1" fill="{a}"/><rect width="1" height=".03" fill="{b}"/>'
+                     f'<rect y=".5" width="1" height=".03" fill="{b}"/><rect x=".35" width=".02" height=".5" fill="{b}"/>'
+                     f'<rect x=".8" y=".5" width=".02" height=".5" fill="{b}"/><rect y=".08" width="1" height=".14" fill="{cc}" opacity=".25"/>')
+        elif kind == 'tiles':
+            inner = (f'<rect width="1" height="1" fill="{a}"/><rect x=".04" y=".04" width=".92" height=".92" rx=".1" fill="{b}"/>'
+                     f'<path d="M.5 .3 L.7 .5 L.5 .7 L.3 .5Z" fill="{cc}" opacity=".28"/>')
+        elif kind == 'stone':
+            inner = (f'<rect width="1" height="1" fill="{b}"/><rect x=".03" y=".03" width=".55" height=".44" rx=".08" fill="{a}"/>'
+                     f'<rect x=".62" y=".03" width=".35" height=".44" rx=".08" fill="{cc}"/><rect x=".03" y=".52" width=".3" height=".45" rx=".08" fill="{cc}"/>'
+                     f'<rect x=".37" y=".52" width=".6" height=".45" rx=".08" fill="{a}"/>')
+        elif kind == 'brick':
+            inner = (f'<rect width="1" height="1" fill="{b}"/><rect x=".02" y=".03" width=".46" height=".44" fill="{a}"/><rect x=".52" y=".03" width=".46" height=".44" fill="{cc}"/>'
+                     f'<rect x="-.23" y=".53" width=".46" height=".44" fill="{cc}"/><rect x=".27" y=".53" width=".46" height=".44" fill="{a}"/><rect x=".77" y=".53" width=".46" height=".44" fill="{cc}"/>')
+        elif kind == 'grass':
+            inner = (f'<rect width="1" height="1" fill="{a}"/><path d="M.1 .3 l.03 -.12 l.03 .12 M.6 .7 l.03 -.14 l.03 .14 M.4 .15 l.02 -.1 l.02 .1 M.8 .35 l.03 -.12 l.03 .12" stroke="{b}" stroke-width=".03" fill="none"/>'
+                     f'<circle cx=".25" cy=".75" r=".05" fill="{cc}" opacity=".5"/><circle cx=".75" cy=".15" r=".04" fill="{cc}" opacity=".4"/>')
+        elif kind == 'plaster':
+            inner = (f'<rect width="1" height="1" fill="{a}"/><rect x="0" y=".48" width="1" height=".02" fill="{cc}" opacity=".18"/>'
+                     f'<rect x=".1" y=".1" width=".35" height=".25" rx=".1" fill="{b}" opacity=".07"/>'
+                     f'<rect x=".55" y=".62" width=".4" height=".22" rx=".1" fill="{b}" opacity=".06"/>')
+        else:  # earth
+            inner = (f'<rect width="1" height="1" fill="{a}"/><circle cx=".3" cy=".3" r=".08" fill="{b}" opacity=".5"/>'
+                     f'<circle cx=".7" cy=".6" r=".06" fill="{b}" opacity=".4"/><circle cx=".5" cy=".85" r=".05" fill="{cc}" opacity=".4"/>')
+        self.defs.append(f'<pattern id="{pid}" width="1" height="1" patternUnits="userSpaceOnUse" '
+                         f'patternTransform="matrix({" ".join(f"{v:.3f}" for v in m)})">{inner}</pattern>')
+        return f'url(#{pid})'
+
+    # ---------- ilkel şekiller ----------
+    def poly(self, ps, fill, extra=''):
+        self.add(f'<polygon points="{pts(*ps)}" fill="{fill}" {extra}/>')
+
+    def floor_rect(self, x, y, w, d, fill, z=0.0, extra=''):
+        self.poly([P(x, y, z), P(x + w, y, z), P(x + w, y + d, z), P(x, y + d, z)], fill, extra)
+
+    def wallL_rect(self, y, z, w, h, fill, x=0.0, extra=''):
+        """Sol duvar (x sabit) üzerinde y..y+w, z..z+h."""
+        self.poly([P(x, y, z), P(x, y + w, z), P(x, y + w, z + h), P(x, y, z + h)], fill, extra)
+
+    def wallR_rect(self, x, z, w, h, fill, y=0.0, extra=''):
+        self.poly([P(x, y, z), P(x + w, y, z), P(x + w, y, z + h), P(x, y, z + h)], fill, extra)
+
+    def box(self, x, y, z, w, d, h, col, top=None, left=None, right=None, pat_top=None, pat_front=None, edge=True):
+        col = self.c(col)
+        t = top or shade(col, 1.18)
+        lf = left or shade(col, 0.96)
+        rt = right or shade(col, 0.74)
+        # sol ön yüz (y = y+d), sağ ön yüz (x = x+w), üst
+        self.poly([P(x, y + d, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x, y + d, z + h)], lf)
+        if pat_front:
+            self.poly([P(x, y + d, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x, y + d, z + h)], pat_front, 'opacity=".9"')
+        self.poly([P(x + w, y, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x + w, y, z + h)], rt)
+        self.poly([P(x, y, z + h), P(x + w, y, z + h), P(x + w, y + d, z + h), P(x, y + d, z + h)], t)
+        if pat_top:
+            self.poly([P(x, y, z + h), P(x + w, y, z + h), P(x + w, y + d, z + h), P(x, y + d, z + h)], pat_top, 'opacity=".95"')
+        if edge:
+            a, b, cc = P(x, y + d, z + h), P(x + w, y + d, z + h), P(x + w, y, z + h)
+            self.add(f'<polyline points="{pts(a, b, cc)}" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/>')
+
+    def cyl(self, x, y, z, r, h, col, top=None, rim=None):
+        col = self.c(col)
+        cx, cy = P(x, y, z)
+        _, ty = P(x, y, z + h)
+        rx, ry = r * S * 1.0, r * S * 0.5
+        gid = self.uid('g')
+        self.defs.append(f'<linearGradient id="{gid}" x1="0" x2="1"><stop offset="0" stop-color="{shade(col, 1.1)}"/>'
+                         f'<stop offset=".45" stop-color="{col}"/><stop offset="1" stop-color="{shade(col, 0.62)}"/></linearGradient>')
+        self.add(f'<path d="M{cx - rx:.1f} {ty:.1f} L{cx - rx:.1f} {cy:.1f} A{rx:.1f} {ry:.1f} 0 0 0 {cx + rx:.1f} {cy:.1f} '
+                 f'L{cx + rx:.1f} {ty:.1f}Z" fill="url(#{gid})"/>')
+        self.add(f'<ellipse cx="{cx:.1f}" cy="{ty:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" fill="{self.c(top) if top else shade(col, 1.2)}"/>')
+        if rim:
+            self.add(f'<ellipse cx="{cx:.1f}" cy="{ty:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" fill="none" stroke="{self.c(rim)}" stroke-width="4"/>')
+
+    def shadow(self, x, y, rx, ry=None, op=0.28):
+        cx, cy = P(x, y, 0)
+        self.add(f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{rx * S:.1f}" ry="{(ry or rx * 0.5) * S:.1f}" fill="#2a1408" '
+                 f'opacity="{op}" filter="url(#blur8)"/>')
+
+    def ell(self, x, y, z, rx, ry, col, extra=''):
+        cx, cy = P(x, y, z)
+        self.add(f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{rx * S:.1f}" ry="{ry * S:.1f}" fill="{self.c(col)}" {extra}/>')
+
+    def bush(self, x, y, z, r, col, flowers=None, seed=1):
+        rnd = random.Random(seed)
+        self.shadow(x, y, r * 0.9)
+        for i in range(9):
+            a = i / 9 * math.pi * 2
+            dx, dz = math.cos(a) * r * 0.45, math.sin(a) * r * 0.35 + r * 0.6
+            self.ell(x + dx * 0.6, y - dx * 0.6, z + dz, r * 0.48, r * 0.42, shade(col, 0.85 + rnd.random() * 0.3))
+        self.ell(x, y, z + r * 0.75, r * 0.55, r * 0.45, shade(col, 1.12))
+        if flowers:
+            for i in range(10):
+                a = rnd.random() * math.pi * 2
+                dx = math.cos(a) * r * 0.5
+                self.ell(x + dx * 0.6, y - dx * 0.6, z + r * 0.5 + rnd.random() * r * 0.6, 0.09, 0.09, flowers)
+
+    def tree(self, x, y, h, col, seed=3, trunk='#6B4426'):
+        self.shadow(x, y, 1.6, 0.8, 0.3)
+        self.cyl(x, y, 0, 0.22, h * 0.55, trunk)
+        rnd = random.Random(seed)
+        for i in range(14):
+            a = rnd.random() * math.pi * 2
+            rr = rnd.random() * 1.0
+            dx, dz = math.cos(a) * rr, math.sin(a) * rr * 0.7
+            self.ell(x + dx * 0.7, y - dx * 0.7, h * 0.78 + dz, 0.75, 0.62, shade(col, 0.78 + rnd.random() * 0.4))
+        self.ell(x - 0.2, y + 0.2, h * 0.95, 0.6, 0.45, shade(col, 1.2))
+
+    def text(self, x, y, z, s, size, col, anchor='middle'):
+        cx, cy = P(x, y, z)
+        self.add(f'<text x="{cx:.1f}" y="{cy:.1f}" font-family="DejaVu Sans" font-weight="bold" font-size="{size}" '
+                 f'fill="{self.c(col)}" text-anchor="{anchor}">{s}</text>')
+
+    def svg(self):
+        defs = ('<defs><filter id="blur8" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>'
+                '<filter id="blur3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>'
+                '<filter id="blur20" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>'
+                + ''.join(self.defs) + '</defs>')
+        return f'<svg xmlns="http://www.w3.org/2000/svg" width="{CW}" height="{CH}" viewBox="0 0 {CW} {CH}">{defs}{"".join(self.body)}</svg>'
+
+
+def render(ctx):
+    p = subprocess.run(['rsvg-convert', '-w', str(RENDER), '-h', str(RENDER)], input=ctx.svg().encode(), capture_output=True, check=True)
+    return Image.open(io.BytesIO(p.stdout)).convert('RGBA')
+
+
+# =====================================================================================
+# Oda kabukları
+# =====================================================================================
+
+def shell_indoor(cx, wall='#EED9B6', wall2='#E3C99E', floor=('planks', '#B8804C', '#7A4E2C', '#D9A56E'), trim='#8E5C34',
+                 window=True, door=False, beams=True, niche=False, rug=None):
+    o = cx.old
+    # zemin
+    fk = floor[0]
+    cx.floor_rect(0, 0, N, N, cx.c(floor[1]))
+    cx.floor_rect(0, 0, N, N, cx.pattern(fk, 'floor', (0, 0, 0), 1.0 if fk != 'planks' else 1.25, [floor[1], floor[2], floor[3], '#ffffff']))
+    # duvarlar (sol açık, sağ biraz koyu)
+    cx.wallL_rect(0, 0, N, WALL, cx.c(wall))
+    cx.wallL_rect(0, 0, N, WALL, cx.pattern('plaster', 'L', (0, 0, 0), 2.0, [wall, '#ffffff', '#d6b98c', '#fff']))
+    cx.wallR_rect(0, 0, N, WALL, cx.c(wall2))
+    cx.wallR_rect(0, 0, N, WALL, cx.pattern('plaster', 'R', (0, 0, 0), 2.0, [wall2, '#ffffff', '#c9a878', '#fff']))
+    # duvar dibi süpürgelik + üst kilim bordür
+    cx.wallL_rect(0, 0, N, 0.35, cx.c(trim))
+    cx.wallR_rect(0, 0, N, 0.35, cx.c(shade(trim, 0.85)))
+    if not o:
+        cx.wallL_rect(0, WALL - 0.55, N, 0.4, cx.pattern('kilim', 'L', (0, 0, WALL - 0.55), 0.4))
+        cx.wallR_rect(0, WALL - 0.55, N, 0.4, cx.pattern('kilim', 'R', (0, 0, WALL - 0.55), 0.4))
+    # duvar kalınlığı (üst kenar)
+    cx.poly([P(0, 0, WALL), P(N, 0, WALL), P(N, -0.35, WALL), P(-0.35, -0.35, WALL), P(-0.35, N, WALL), P(0, N, WALL)], cx.c(shade(trim, 0.9)))
+    if beams:
+        for i in range(1, 5):
+            xx = i * N / 5
+            cx.wallR_rect(xx - 0.12, WALL - 0.2, 0.24, 0.2, cx.c(trim))
+    if niche:
+        cx.wallR_rect(6.4, 2.6, 1.6, 2.2, cx.c(shade(wall2, 0.78)))
+        cx.wallR_rect(6.5, 2.7, 1.4, 1.9, cx.c(shade(wall2, 0.68)))
+    if window:
+        # sol duvarda pencere boşluğu + gökyüzü
+        cx.wallL_rect(2.6, 2.4, 2.8, 2.6, cx.c('#6E4A2C'))
+        cx.wallL_rect(2.75, 2.55, 2.5, 2.3, '#a9cbe0' if not o else '#9aa3a6')
+        cx.wallL_rect(2.75, 2.55, 2.5, 0.9, '#9dbf5e' if not o else '#8f957d')
+        cx.wallL_rect(3.98, 2.55, 0.06, 2.3, cx.c('#6E4A2C'))
+        cx.wallL_rect(2.75, 3.7, 2.5, 0.06, cx.c('#6E4A2C'))
+        # içeri düşen ışık
+        if not o:
+            a, b = P(0, 2.75, 4.85), P(0, 5.25, 4.85)
+            c2, d2 = P(4.5, 7.6, 0), P(4.5, 4.3, 0)
+            cx.add(f'<polygon points="{pts(a, b, c2, d2)}" fill="#FFF3C8" opacity=".22" filter="url(#blur20)"/>')
+        else:
+            # tahta çakılmış
+            for k in range(3):
+                cx.wallL_rect(2.6, 2.9 + k * 0.7, 2.8, 0.22, '#7a6650')
+    if door:
+        cx.wallR_rect(1.2, 0.35, 1.8, 3.6, cx.c('#7C4E2A'))
+        cx.wallR_rect(1.3, 0.35, 1.6, 3.45, cx.c('#9A6538'))
+    if rug and not o:
+        x, y, w, d = rug
+        cx.floor_rect(x, y, w, d, cx.pattern('kilim', 'floor', (x, y, 0), 1.0))
+    decor_indoor(cx)
+    if o:
+        dirt(cx)
+
+
+def shell_outdoor(cx, ground=('grass', '#8DB255', '#5E8A36', '#C9D98A'), back='hills', edge='#7A5534', fence=False,
+                  backwall=None, path=None):
+    """Havada süzülen diorama adası: zemin + kalın toprak kenar + arka plan (tepe/duvar)."""
+    o = cx.old
+    # arka plan: gök ve tepeler (sağ/sol arka kenarlar boyunca yükselen)
+    # gök kutusu yok: tepeler doğrudan sıcak arka zemine oturur (diorama adası)
+    if back == 'hills':
+        for i, (h, col) in enumerate([(3.6, '#9DC27A'), (2.4, '#7FA85A')]):
+            colc = cx.c(col)
+            cx.add(f'<path d="M{P(0, 0, 0)[0]:.1f} {P(0, 0, 0)[1]:.1f} '
+                   + ' '.join(f'L{P(t, 0, h * (0.6 + 0.4 * math.sin(t * 0.9 + i)))[0]:.1f} {P(t, 0, h * (0.6 + 0.4 * math.sin(t * 0.9 + i)))[1]:.1f}' for t in [k * 0.5 for k in range(21)])
+                   + f' L{P(N, 0, 0)[0]:.1f} {P(N, 0, 0)[1]:.1f}Z" fill="{colc}"/>')
+            cx.add(f'<path d="M{P(0, 0, 0)[0]:.1f} {P(0, 0, 0)[1]:.1f} '
+                   + ' '.join(f'L{P(0, t, h * (0.6 + 0.4 * math.sin(t * 0.8 + i + 2)))[0]:.1f} {P(0, t, h * (0.6 + 0.4 * math.sin(t * 0.8 + i + 2)))[1]:.1f}' for t in [k * 0.5 for k in range(21)])
+                   + f' L{P(0, N, 0)[0]:.1f} {P(0, N, 0)[1]:.1f}Z" fill="{shade(colc, 0.94)}"/>')
+    if backwall:
+        col, kind = backwall
+        cx.wallR_rect(0, 0, N, 3.2, cx.c(col))
+        cx.wallR_rect(0, 0, N, 3.2, cx.pattern(kind, 'R', (0, 0, 0), 0.8, [col, shade(col, 0.75), shade(col, 1.12), '#fff']))
+        cx.wallL_rect(0, 0, N, 3.2, cx.c(shade(col, 1.06)))
+        cx.wallL_rect(0, 0, N, 3.2, cx.pattern(kind, 'L', (0, 0, 0), 0.8, [shade(col, 1.06), shade(col, 0.78), shade(col, 1.15), '#fff']))
+        cx.poly([P(0, 0, 3.2), P(N, 0, 3.2), P(N, -0.3, 3.4), P(-0.3, -0.3, 3.4), P(-0.3, N, 3.4), P(0, N, 3.2)], cx.c(shade(col, 0.7)))
+    # ada kenarı (toprak kalınlığı, ön iki yüz)
+    dz = 1.3
+    cx.poly([P(0, N, 0), P(N, N, 0), P(N, N, -dz), P(0, N, -dz)], cx.c(edge))
+    cx.poly([P(N, 0, 0), P(N, N, 0), P(N, N, -dz), P(N, 0, -dz)], cx.c(shade(edge, 0.72)))
+    for k in range(6):
+        t = k * 1.7 + 0.5
+        cx.ell(t, N, -dz * 0.45, 0.35, 0.14, shade(edge, 0.8))
+        cx.ell(N, t, -dz * 0.6, 0.3, 0.12, shade(edge, 0.62))
+    # zemin
+    cx.floor_rect(0, 0, N, N, cx.c(ground[1]))
+    cx.floor_rect(0, 0, N, N, cx.pattern(ground[0], 'floor', (0, 0, 0), 1.0, [ground[1], ground[2], ground[3], '#fff']))
+    if path:
+        x, y, w, d, col = path
+        cx.floor_rect(x, y, w, d, cx.c(col))
+        cx.floor_rect(x, y, w, d, cx.pattern('earth', 'floor', (x, y, 0), 0.7, [col, shade(col, 0.8), shade(col, 1.1), '#fff']))
+    if fence:
+        for t in [k * 1.0 + 0.5 for k in range(10)]:
+            cx.box(t - 0.06, 0.05, 0, 0.12, 0.12, 1.4, '#8A5A32', edge=False)
+            cx.box(0.05, t - 0.06, 0, 0.12, 0.12, 1.4, '#8A5A32', edge=False)
+        cx.wallR_rect(0, 1.0, N, 0.12, cx.c('#9C6A3E'), y=0.1)
+        cx.wallL_rect(0, 1.0, N, 0.12, cx.c('#9C6A3E'), x=0.1)
+    decor_outdoor(cx)
+    if o:
+        dirt(cx, outdoor=True)
+
+
+def decor_indoor(cx, seed=1, lamp_xy=(5.0, 5.0)):
+    """Sabit dekor: duvar tabakları, niş testileri, köşe minder, tavan kirişi, asılı lamba ışığı (görevden bağımsız)."""
+    rnd = random.Random(seed)
+    o = cx.old
+    for i in range(3):
+        y = 6.6 + i * 0.9
+        cx.ell(0.04, y, 4.6, 0.32, 0.32, '#E8DCC6' if not o else '#bdb5a8')
+        cx.ell(0.04, y, 4.6, 0.22, 0.22, ['#2F6FA8', K, Z][i] if not o else '#a09a90')
+    # köşe minder ve kilim yolluk
+    cx.box(8.6, 8.4, 0, 1.2, 1.2, 0.35, '#7A1F2B' if not o else '#8a8278')
+    cx.box(8.7, 8.5, 0.35, 1.0, 1.0, 0.25, '#D9A23A' if not o else '#9a9286')
+    if not o:
+        cx.floor_rect(0.6, 7.6, 1.4, 2.2, cx.pattern('stripes', 'floor', (0.6, 7.6, 0), 0.5, [L, K, SAF, CR]), z=0.01)
+    # yerde testi + saksı
+    cx.shadow(9.2, 1.0, 0.45)
+    cx.cyl(9.2, 1.0, 0, 0.32, 0.9, '#B8693A', top='#8a4a24')
+    cx.cyl(9.2, 1.0, 0.9, 0.16, 0.25, '#B8693A')
+    if not o:
+        cx.shadow(9.3, 2.4, 0.5)
+        cx.cyl(9.3, 2.4, 0, 0.34, 0.5, '#C4693A', top='#5a3a22')
+        cx.bush(9.3, 2.4, 0.35, 0.5, '#4F7E2E', seed=seed + 50)
+
+
+def decor_outdoor(cx, seed=2):
+    rnd = random.Random(seed)
+    o = cx.old
+    for i in range(7):
+        x, y = rnd.uniform(0.5, 9.5), rnd.uniform(8.6, 9.6) if i % 2 else rnd.uniform(0.5, 9.5)
+        if i % 2 == 0:
+            x = rnd.uniform(8.8, 9.6)
+        cx.ell(x, y, 0.12, rnd.uniform(0.25, 0.45), rnd.uniform(0.14, 0.22), '#A8A090' if not o else '#9a968c')
+    for i in range(4):
+        x, y = [(0.7, 9.2), (9.3, 0.7), (9.2, 9.2), (0.8, 4.5)][i]
+        cx.bush(x, y, 0, 0.55 + 0.1 * (i % 2), '#5E8A36' if not o else '#7d8270', flowers=(SAF if i % 2 else '#F7F3E8') if not o else None, seed=seed + i)
+    # uzakta selvi/ağaçlar (arka kenarlar)
+    for t in (2.0, 5.5, 8.5):
+        cx.tree(t, 0.4, 3.0, '#5E8A36' if not o else '#8a8e80', seed=int(t * 10))
+
+
+def dirt(cx, outdoor=False, seed=5):
+    """Bakımsız hâl: toz lekeleri, örümcek ağı, döküntü, çatlaklar (eşyalar örtülü değil, ama okunur)."""
+    rnd = random.Random(seed)
+    for i in range(14):
+        x, y = rnd.uniform(0.8, N - 0.8), rnd.uniform(0.8, N - 0.8)
+        cx.ell(x, y, 0, rnd.uniform(0.3, 0.9), rnd.uniform(0.15, 0.4), '#7d6f5f', 'opacity=".35"')
+    for i in range(10):
+        x, y = rnd.uniform(1, N - 1), rnd.uniform(1, N - 1)
+        cx.box(x, y, 0, rnd.uniform(0.15, 0.4), rnd.uniform(0.1, 0.3), rnd.uniform(0.05, 0.15), '#8a7a66', edge=False)
+    if not outdoor:
+        # çatlaklar
+        for wall in ('L', 'R'):
+            x0 = rnd.uniform(1.5, 8)
+            ps = [(x0, 5.5)]
+            for k in range(5):
+                ps.append((ps[-1][0] + rnd.uniform(-0.35, 0.35), ps[-1][1] - rnd.uniform(0.5, 0.9)))
+            q = [P(0, a, b) if wall == 'L' else P(a, 0, b) for a, b in ps]
+            cx.add(f'<polyline points="{pts(*q)}" fill="none" stroke="#5a4636" stroke-width="3" opacity=".7"/>')
+        # köşe örümcek ağı
+        c0 = P(0, 0, WALL)
+        for k in range(5):
+            a = math.radians(200 + k * 25)
+            cx.add(f'<line x1="{c0[0]}" y1="{c0[1]}" x2="{c0[0] + math.cos(a) * 130:.1f}" y2="{c0[1] - math.sin(a) * 130:.1f}" stroke="#eee" stroke-width="1.5" opacity=".7"/>')
+        for r in (40, 75, 110):
+            cx.add(f'<path d="M{c0[0] - r:.1f} {c0[1] + r * 0.2:.1f} Q{c0[0]:.1f} {c0[1] + r * 0.9:.1f} {c0[0] + r:.1f} {c0[1] + r * 0.2:.1f}" fill="none" stroke="#eee" stroke-width="1.2" opacity=".6"/>')
+    # toz huzmesi (soğuk)
+    cx.add(f'<rect width="{CW}" height="{CH}" fill="#b8b0a0" opacity=".10"/>')
+
+
+# =====================================================================================
+# Eşyalar (görev başına). f(cx, s): s = stil indeksi (yoksa 0)
+# =====================================================================================
+
+def window_frame(cx, s):
+    # çini çerçeve: pencere etrafında mavi-beyaz çini
+    for k in range(9):
+        t = 2.45 + k * 0.36
+        col = ['#2F6FA8', '#ffffff', '#2F6FA8'][k % 3]
+        cx.wallL_rect(t, 5.0, 0.34, 0.3, cx.c(col), x=0.02)
+        cx.wallL_rect(t, 2.1, 0.34, 0.3, cx.c(col), x=0.02)
+    for k in range(8):
+        z = 2.4 + k * 0.34
+        col = ['#2F6FA8', '#ffffff'][k % 2]
+        cx.wallL_rect(2.45, z, 0.18, 0.32, cx.c(col), x=0.02)
+        cx.wallL_rect(5.42, z, 0.18, 0.32, cx.c(col), x=0.02)
+    cx.box(0.05, 2.4, 2.1, 0.55, 3.2, 0.14, '#E8DCC6')
+
+
+def curtain(cx, s):
+    cols = [(K, SAF, L), ('#7A1F2B', '#D9A23A', '#3B1E2A'), (L, '#C9A23A', K)][s]
+    for side, y in ((0, 2.35), (1, 4.75)):
+        for k in range(5):
+            yy = y + k * 0.18
+            cx.wallL_rect(yy, 2.2, 0.2, 3.05, shade(cols[0], 0.85 + 0.25 * (k % 2)), x=0.12)
+        cx.wallL_rect(y, 2.2, 0.9, 3.05, cx.pattern('stripes', 'L', (0.13, y, 2.2), 0.5, [cols[0], cols[1], cols[2], CR]), x=0.13)
+    cx.box(0.08, 2.1, 5.3, 0.12, 3.8, 0.12, '#6B4426')
+    cx.ell(0.1, 2.1, 5.36, 0.12, 0.1, SAF)
+    cx.ell(0.1, 5.9, 5.36, 0.12, 0.1, SAF)
+
+
+def sedir_cushions(cx, s):
+    for i, col in enumerate([K, L, SAF, Z]):
+        x = 2.2 + i * 1.5
+        cx.box(x, 0.45, 1.25, 1.1, 0.45, 1.0, col, pat_front=cx.pattern('kilim', 'L', (x, 0.9, 1.25), 0.5, [col, SAF, L, CR]))
+        cx.ell(x + 0.55, 0.9, 1.75, 0.18, 0.12, CR)
+
+
+def chest(cx, s):
+    x, y = 6.6, 6.4
+    cx.shadow(x + 1.0, y + 0.7, 1.5)
+    cx.box(x, y, 0, 2.0, 1.3, 1.1, '#8A5530', pat_front=cx.pattern('stripes', 'L', (x, y + 1.3, 0.3), 0.5, ['#8A5530', SAF, '#5E3519', '#E8C37A']))
+    cx.box(x - 0.05, y - 0.05, 1.1, 2.1, 1.4, 0.32, '#6E4220')
+    for t in (0.35, 1.6):
+        cx.wallR_rect(x + t, 0.2, 0.12, 1.2, cx.c(SAF), y=y + 1.31)
+    cx.ell(x + 1.0, y + 1.31, 0.75, 0.12, 0.12, SAF)
+
+
+def ocak_clean(cx, s):
+    # taş ocak (sağ duvar) + ateş
+    cx.box(3.2, 0.05, 0, 2.6, 1.2, 3.3, '#CFC2AE', pat_front=cx.pattern('stone', 'L', (3.2, 1.25, 0), 0.6, ['#D8CCB8', '#9c8d78', '#C4B49C', '#fff']))
+    cx.box(3.0, 0.0, 3.3, 3.0, 1.5, 0.35, '#B7A68C')
+    cx.wallR_rect(3.75, 0.25, 1.5, 1.5, '#3a2416', y=1.26)
+    fire(cx, 4.5, 1.0, 0.3)
+
+
+def fire(cx, x, y, z, k=1.0):
+    cx.ell(x, y, z + 0.25 * k, 0.55 * k, 0.5 * k, '#FFB347', 'opacity=".55" filter="url(#blur8)"')
+    for i, (dx, h, col) in enumerate([(-0.2, 0.7, '#E85D2C'), (0.15, 0.85, '#F28C28'), (0.0, 0.55, '#FFD166')]):
+        bx, by = P(x + dx, y - dx, z)
+        w = 0.22 * S * k
+        cx.add(f'<path d="M{bx - w:.1f} {by:.1f} Q{bx - w * 0.6:.1f} {by - h * S * k * 0.7:.1f} {bx:.1f} {by - h * S * k:.1f} '
+               f'Q{bx + w * 0.6:.1f} {by - h * S * k * 0.7:.1f} {bx + w:.1f} {by:.1f}Z" fill="{col}"/>')
+
+
+def copper_pots(cx, s):
+    cx.wallL_rect(1.0, 4.6, 7.8, 0.12, cx.c('#6B4426'), x=0.05)
+    for i in range(6):
+        y = 1.4 + i * 1.25
+        r = 0.42 + 0.08 * (i % 3)
+        cx.wallL_rect(y + 0.38, 4.0, 0.05, 0.62, cx.c('#444'), x=0.06)
+        cx.cyl(0.45, y + 0.4, 3.4 - r, r, 0.55, '#C46E3A', top='#E6A066')
+
+
+def sofra(cx, s):
+    pat = ['kilim', 'stripes', 'plaster'][s]
+    cols = [[CR, K, Z, SAF], [K, SAF, CR, L], ['#EDE3CF', '#d8ccb5', '#f6f0e2', '#fff']][s]
+    x, y = 5.0, 5.0
+    cx.shadow(x, y, 2.0)
+    cx.cyl(x, y, 0, 1.8, 0.55, '#8A5530', top=cols[0])
+    cx.ell(x, y, 0.56, 1.6, 0.78, cols[0])
+    cx.ell(x, y, 0.57, 1.35, 0.64, cols[1], 'opacity=".55"')
+    for i, col in enumerate(['#ffffff', '#E8C37A', K, '#ffffff']):
+        a = i * math.pi / 2 + 0.5
+        cx.cyl(x + math.cos(a) * 0.8, y + math.sin(a) * 0.8, 0.57, 0.22, 0.12, col)
+
+
+def kiler(cx, s):
+    for k in range(3):
+        z = 1.0 + k * 1.2
+        cx.box(0.05, 6.3, z, 0.7, 3.2, 0.12, '#8A5530')
+        for j in range(4):
+            col = [SAF, K, '#E8DCC6', Z][(j + k) % 4]
+            cx.cyl(0.4, 6.75 + j * 0.75, z + 0.12, 0.25, 0.6, col, top='#C9B08A')
+
+
+def courtyard_stones(cx, s):
+    cx.floor_rect(1.5, 1.5, 7.5, 7.5, cx.pattern('stone', 'floor', (1.5, 1.5, 0), 0.9, ['#D8CBB6', '#9C8D78', '#C9BBA3', '#fff']))
+
+
+def fountain(cx, s):
+    cx.box(4.0, 0.2, 0, 2.6, 0.9, 2.6, '#D8CBB6', pat_front=cx.pattern('stone', 'L', (4.0, 1.1, 0), 0.6, ['#E3D7C3', '#a89880', '#d2c4ab', '#fff']))
+    cx.box(3.8, 0.2, 0, 3.0, 1.9, 0.55, '#C9BBA3')
+    cx.floor_rect(3.95, 1.15, 2.7, 0.85, '#6FB6D6', z=0.56)
+    a, b = P(5.3, 1.1, 1.9), P(5.3, 1.6, 0.56)
+    cx.add(f'<path d="M{a[0]:.1f} {a[1]:.1f} Q{a[0] + 6:.1f} {(a[1] + b[1]) / 2:.1f} {b[0]:.1f} {b[1]:.1f}" stroke="#BEE6F5" stroke-width="7" fill="none"/>')
+    cx.box(5.15, 1.05, 1.8, 0.3, 0.3, 0.12, '#B8873A')
+
+
+def pergola(cx, s):
+    for (x, y) in ((1.2, 5.2), (1.2, 8.6), (4.6, 5.2), (4.6, 8.6)):
+        cx.box(x, y, 0, 0.24, 0.24, 3.6, '#7C4E2A')
+    cx.box(1.1, 5.1, 3.6, 3.8, 3.8, 0.15, '#8A5A32')
+    rnd = random.Random(9)
+    for i in range(26):
+        x, y = rnd.uniform(1.2, 4.8), rnd.uniform(5.2, 8.8)
+        cx.ell(x, y, 3.85, 0.45, 0.25, shade('#6E9A3A', 0.8 + rnd.random() * 0.4))
+    for i in range(6):
+        x, y = rnd.uniform(1.5, 4.5), rnd.uniform(5.5, 8.5)
+        cx.ell(x, y, 3.45, 0.14, 0.22, '#6E3A5E')
+
+
+def geraniums(cx, s):
+    col = [K, '#E77FA6', '#F4F1EA'][s]
+    for i, (x, y) in enumerate(((7.2, 1.0), (8.2, 1.0), (9.0, 1.8), (9.0, 2.9))):
+        cx.shadow(x, y, 0.5)
+        cx.cyl(x, y, 0, 0.36, 0.55, '#C4693A', top='#5a3a22')
+        cx.bush(x, y, 0.4, 0.55, '#4F7E2E', flowers=col, seed=i + 2)
+
+
+def loom(cx, s):
+    x, y = 2.0, 2.0
+    cx.shadow(x + 2.2, y + 1.0, 2.6)
+    for (dx, dy) in ((0, 0), (4.2, 0), (0, 1.6), (4.2, 1.6)):
+        cx.box(x + dx, y + dy, 0, 0.25, 0.25, 4.0, '#7C4E2A')
+    cx.box(x, y, 3.8, 4.45, 0.25, 0.25, '#8A5A32')
+    cx.box(x, y + 1.6, 1.0, 4.45, 0.25, 0.22, '#8A5A32')
+    # dokunan kilim (dikey)
+    pts_ = [P(x + 0.4, y + 0.12, 3.75), P(x + 4.0, y + 0.12, 3.75), P(x + 4.0, y + 0.12, 1.6), P(x + 0.4, y + 0.12, 1.6)]
+    cx.poly(pts_, cx.pattern('kilim', 'R', (x + 0.4, y + 0.12, 1.6), 0.72))
+    for k in range(18):
+        t = x + 0.4 + k * 0.2
+        a, b = P(t, y + 0.12, 1.6), P(t, y + 0.12, 0.6)
+        cx.add(f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}" stroke="#f3e6cc" stroke-width="2"/>')
+
+
+def yarn(cx, s):
+    cx.wallL_rect(1.2, 4.2, 6.0, 0.1, cx.c('#6B4426'), x=0.05)
+    for i, col in enumerate([K, SAF, L, Z, M, K, SAF]):
+        y = 1.5 + i * 0.85
+        cx.wallL_rect(y, 2.9, 0.5, 1.25, cx.c(col), x=0.08)
+        cx.wallL_rect(y + 0.05, 3.0, 0.4, 1.1, cx.pattern('stripes', 'L', (0.09, y, 2.9), 0.25, [col, shade(col, 1.25), shade(col, 0.75), '#fff']), x=0.09)
+
+
+def wall_kilim(cx, s, x0=2.0, w=6.0):
+    cols = [[K, SAF, L, CR], ['#7A1F2B', '#E8C37A', '#2F5E3A', CR], [L, K, SAF, CR]][s]
+    cx.wallR_rect(x0, 1.6, w, 3.6, cx.pattern('kilim', 'R', (x0, 0.02, 1.6), 1.2, cols), y=0.02)
+    cx.wallR_rect(x0, 5.1, w, 0.15, cx.c('#6B4426'), y=0.03)
+    for k in range(int(w / 0.25)):
+        t = x0 + k * 0.25
+        a, b = P(t, 0.02, 1.6), P(t, 0.02, 1.35)
+        cx.add(f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}" stroke="{cx.c(CR)}" stroke-width="3"/>')
+
+
+def lamp(cx, s, x=6.5, y=6.5, z=4.2):
+    top = P(x, y, WALL)
+    b = P(x, y, z + 0.9)
+    cx.add(f'<line x1="{top[0]:.1f}" y1="{top[1] - 200:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}" stroke="#3a2a1a" stroke-width="3"/>')
+    cx.ell(x, y, z + 0.3, 2.2, 1.6, '#FFD98A', 'opacity=".35" filter="url(#blur20)"')
+    cx.cyl(x, y, z, 0.38, 0.8, '#B8873A', top='#E6C06A')
+    cx.ell(x, y, z + 0.4, 0.26, 0.3, '#FFE9A8')
+
+
+def gate(cx, s):
+    col = ['#2F6FA8', '#3E7A44', '#9A6538'][s]
+    cx.box(6.2, 0.05, 0, 0.35, 0.35, 3.0, '#B7A68C')
+    cx.box(9.0, 0.05, 0, 0.35, 0.35, 3.0, '#B7A68C')
+    cx.wallR_rect(6.55, 0.2, 2.45, 2.5, cx.c(col), y=0.2)
+    for k in range(6):
+        cx.wallR_rect(6.65 + k * 0.4, 0.3, 0.06, 2.3, cx.c(shade(col, 0.75)), y=0.21)
+    cx.wallR_rect(6.55, 2.5, 2.45, 0.15, cx.c(shade(col, 0.7)), y=0.21)
+
+
+def walnut(cx, s):
+    for k in range(10):
+        a = k / 10 * math.pi * 2
+        cx.box(5 + math.cos(a) * 1.4 - 0.2, 4 + math.sin(a) * 1.4 - 0.2, 0, 0.4, 0.4, 0.3, '#C9BBA3', edge=False)
+    cx.floor_rect(4.2, 3.2, 1.6, 1.6, cx.c('#6B4A2A'))
+    cx.tree(5, 4, 4.8, '#4F7E2E', seed=11)
+
+
+def well(cx, s):
+    x, y = 2.5, 6.8
+    cx.shadow(x, y, 1.3)
+    cx.cyl(x, y, 0, 1.0, 1.2, '#BFB09A', top='#3a5f78', rim='#d6c8b0')
+    for dx in (-0.85, 0.85):
+        cx.box(x + dx - 0.1, y - dx - 0.1, 1.2, 0.2, 0.2, 1.6, '#7C4E2A')
+    cx.box(x - 1.1, y - 0.3, 2.8, 2.2, 0.6, 0.12, '#8A5A32')
+    cx.poly([P(x - 1.2, y - 0.5, 2.9), P(x + 1.2, y - 0.5, 2.9), P(x + 1.2, y, 3.6), P(x - 1.2, y, 3.6)], cx.c('#9C3A2A'))
+    cx.poly([P(x - 1.2, y + 0.5, 2.9), P(x + 1.2, y + 0.5, 2.9), P(x + 1.2, y, 3.6), P(x - 1.2, y, 3.6)], cx.c('#B8473A'))
+
+
+def garden_sedir(cx, s, x=6.0, y=6.5):
+    cx.shadow(x + 1.5, y + 0.6, 2.0)
+    cx.box(x, y, 0, 3.2, 1.2, 0.7, '#8A5A32')
+    cx.box(x, y, 0.7, 3.2, 1.2, 0.25, K, pat_top=cx.pattern('kilim', 'floor', (x, y, 0.95), 0.6))
+    for i in range(3):
+        cx.box(x + 0.2 + i * 1.0, y + 0.05, 0.95, 0.8, 0.35, 0.7, [L, SAF, Z][i])
+
+
+# ---- Bağ evi ----
+def path_clear(cx, s):
+    cx.floor_rect(3.6, 0, 2.6, N, cx.c('#D9C29A'))
+    cx.floor_rect(3.6, 0, 2.6, N, cx.pattern('earth', 'floor', (3.6, 0, 0), 0.6, ['#D9C29A', '#B9A27A', '#E8D6B2', '#fff']))
+    for k in range(10):
+        cx.box(3.45, k + 0.1, 0, 0.18, 0.8, 0.15, '#BFB09A', edge=False)
+        cx.box(6.2, k + 0.1, 0, 0.18, 0.8, 0.15, '#BFB09A', edge=False)
+
+
+def stone_wall(cx, s):
+    cx.box(0.2, 0.2, 0, 0.7, 9.6, 1.4, '#C9BBA3', pat_front=None,
+           top='#D8CBB6', right=cx.pattern('stone', 'L', (0.9, 0.2, 0), 0.5, ['#D8CCB8', '#8f806b', '#C4B49C', '#fff']))
+
+
+def vineyard_gate(cx, s):
+    col = ['#8A5A32', '#3a3a3a', '#B8955E'][s]
+    for y in (3.3, 6.5):
+        cx.box(3.5, y, 0, 0.3, 0.3, 2.8, '#7C4E2A')
+    if s == 2:
+        cx.wallL_rect(3.6, 0.3, 2.9, 2.0, cx.pattern('stripes', 'L', (3.6, 3.6, 0.3), 0.25, ['#B8955E', '#8a6a3a', '#d4b27a', '#fff']), x=3.65)
+    else:
+        cx.wallL_rect(3.6, 0.3, 2.9, 2.0, cx.c(col), x=3.65)
+        for k in range(7):
+            cx.wallL_rect(3.7 + k * 0.4, 0.4, 0.06, 1.8, cx.c(shade(col, 0.7 if s == 0 else 1.6)), x=3.66)
+    cx.box(3.4, 3.2, 2.8, 0.5, 3.7, 0.2, '#6B4426')
+
+
+def poplars(cx, s):
+    for i, (x, y) in enumerate(((1.5, 8.5), (8.5, 1.2), (8.6, 4.0), (1.4, 5.0))):
+        cx.shadow(x, y, 0.9)
+        cx.cyl(x, y, 0, 0.12, 1.2, '#6B4426')
+        for k in range(6):
+            cx.ell(x, y, 1.6 + k * 0.75, 0.55 - k * 0.06, 0.7, shade('#4F7E2E', 0.85 + 0.06 * k))
+
+
+def vine_rows(cx, s):
+    for row in range(3):
+        y = 2.5 + row * 2.6
+        for k in range(5):
+            x = 1.6 + k * 1.6
+            cx.cyl(x, y, 0, 0.08, 1.2, '#6B4426')
+            cx.bush(x, y, 0.9, 0.55, '#5E8A36', flowers='#6E3A5E', seed=row * 7 + k)
+
+
+def stakes(cx, s):
+    for row in range(3):
+        y = 2.5 + row * 2.6
+        a, b = P(1.2, y, 1.6), P(8.6, y, 1.6)
+        cx.add(f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}" stroke="#d8c8a6" stroke-width="2.5"/>')
+        for k in range(6):
+            cx.box(1.2 + k * 1.48, y - 0.05, 0, 0.1, 0.1, 1.8, '#9A6538', edge=False)
+
+
+def grape_baskets(cx, s):
+    for i, (x, y) in enumerate(((7.5, 8.6), (8.6, 7.4), (6.4, 8.8))):
+        cx.shadow(x, y, 0.7)
+        cx.cyl(x, y, 0, 0.55, 0.6, '#B8955E', top='#6E3A5E')
+        for k in range(5):
+            cx.ell(x + (k - 2) * 0.12, y - (k - 2) * 0.12, 0.75, 0.16, 0.14, '#7A3E6A')
+
+
+def scarecrow(cx, s):
+    x, y = 5.0, 4.2
+    cx.shadow(x, y, 0.8)
+    cx.box(x - 0.05, y - 0.05, 0, 0.1, 0.1, 2.8, '#7C4E2A')
+    cx.box(x - 1.0, y - 0.05, 2.0, 2.0, 0.1, 0.1, '#7C4E2A')
+    cx.box(x - 0.45, y - 0.25, 1.2, 0.9, 0.5, 1.1, K, pat_front=cx.pattern('stripes', 'L', (x - 0.45, y + 0.25, 1.2), 0.3, [K, SAF, L, CR]))
+    cx.ell(x, y, 2.75, 0.32, 0.32, '#E8C79A')
+    if s == 0:
+        cx.ell(x, y, 3.05, 0.6, 0.12, '#C9A23A'); cx.ell(x, y, 3.15, 0.3, 0.2, '#C9A23A')
+    elif s == 1:
+        cx.cyl(x, y, 2.95, 0.25, 0.35, K, top=K)
+    else:
+        cx.ell(x, y, 2.95, 0.4, 0.25, '#2F6FA8')
+
+
+def trough(cx, s):
+    x, y = 2.0, 2.0
+    cx.shadow(x + 1.5, y + 0.8, 2.0)
+    cx.box(x, y, 0, 3.2, 1.6, 0.9, '#8A5A32')
+    cx.floor_rect(x + 0.15, y + 0.15, 2.9, 1.3, '#6E3A5E', z=0.88)
+
+
+def cauldrons(cx, s):
+    for i, (x, y) in enumerate(((7.0, 2.2), (7.0, 4.4))):
+        cx.cyl(x, y, 0.6, 0.85, 0.9, '#C46E3A', top='#4a2a1a', rim='#E6A066')
+        cx.box(x - 0.7, y - 0.7, 0, 1.4, 1.4, 0.6, '#9C8D78')
+
+
+def pekmez_fire(cx, s):
+    fire(cx, 7.0, 2.2, 0.6, 0.9)
+    fire(cx, 7.0, 4.4, 0.6, 0.9)
+    cx.ell(7.0, 3.3, 0.6, 2.4, 1.6, '#FFB347', 'opacity=".25" filter="url(#blur20)"')
+
+
+def jars(cx, s):
+    for i in range(5):
+        x, y = 2.0 + i * 1.05, 8.4
+        cx.shadow(x, y, 0.55)
+        cx.cyl(x, y, 0, 0.45, 1.2, '#B8693A', top='#8a4a24')
+        cx.cyl(x, y, 1.2, 0.25, 0.2, '#B8693A')
+
+
+def seki_platform(cx, s):
+    cx.box(1.0, 1.0, 0, 6.5, 4.0, 0.9, '#E8D2AE', pat_front=cx.pattern('plaster', 'L', (1, 5, 0), 1.0, ['#E8D2AE', '#fff', '#cdb58a', '#fff']))
+
+
+def minders(cx, s):
+    pat = [('kilim', [K, SAF, L, CR]), ('stripes', [L, K, SAF, CR]), ('kilim', [Z, CR, K, SAF])][s]
+    for i in range(3):
+        x = 1.3 + i * 2.1
+        cx.box(x, 1.3, 0.9, 1.8, 1.4, 0.3, pat[1][0], pat_top=cx.pattern(pat[0], 'floor', (x, 1.3, 1.2), 0.7, pat[1]))
+        cx.box(x + 0.1, 1.15, 1.2, 1.6, 0.4, 0.9, pat[1][2])
+
+
+def shade_canopy(cx, s):
+    for (x, y) in ((1.0, 1.0), (7.3, 1.0), (1.0, 4.8), (7.3, 4.8)):
+        cx.box(x, y, 0.9, 0.18, 0.18, 3.2, '#7C4E2A')
+    cx.floor_rect(0.8, 0.8, 6.9, 4.4, cx.pattern('stripes', 'floor', (0.8, 0.8, 4.1), 0.8, [CR, K, SAF, L]), z=4.1)
+    cx.floor_rect(0.8, 0.8, 6.9, 4.4, '#000000', z=4.1, extra='opacity=".08"')
+
+
+def samovar(cx, s):
+    x, y = 6.0, 3.0
+    cx.cyl(x, y, 1.2, 0.45, 1.1, '#C9A23A', top='#E6C06A')
+    cx.cyl(x, y, 2.3, 0.2, 0.35, '#B8873A')
+    cx.cyl(x, y, 2.65, 0.28, 0.35, '#E8DCC6', top='#B23A2E')
+    cx.ell(x, y, 3.3, 0.5, 0.6, '#ffffff', 'opacity=".35" filter="url(#blur8)"')
+
+
+def barn_door(cx, s, x0=3.0):
+    cx.wallR_rect(x0, 0, 3.0, 3.6, cx.c('#4a2e1a'), y=0.02)
+    for i in range(2):
+        cx.wallR_rect(x0 + 0.1 + i * 1.45, 0.1, 1.35, 3.3, cx.c('#9A6538'), y=0.04)
+        a, b = P(x0 + 0.1 + i * 1.45, 0.05, 0.2), P(x0 + 1.45 + i * 1.45, 0.05, 3.3)
+        cx.add(f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}" stroke="{cx.c("#6B4426")}" stroke-width="9"/>')
+
+
+def sacks(cx, s):
+    for i, (x, y, z) in enumerate(((1.6, 7.0, 0), (2.6, 7.4, 0), (1.9, 7.6, 0.9), (3.6, 7.0, 0))):
+        cx.shadow(x, y, 0.6)
+        cx.cyl(x, y, z, 0.5, 0.95, '#D8C39A', top='#C4AD84')
+        cx.ell(x, y, z + 0.95, 0.2, 0.15, '#8a7350')
+
+
+def barn_roof(cx, s):
+    for k in range(6):
+        t = 0.5 + k * 1.7
+        a, b = P(t, 0, WALL), P(t, N, WALL)
+        cx.add(f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}" stroke="{cx.c("#6B4426")}" stroke-width="14" opacity=".85"/>')
+    cx.wallR_rect(0, WALL - 0.5, N, 0.5, cx.c('#7C4E2A'), y=0.05)
+    cx.wallL_rect(0, WALL - 0.5, N, 0.5, cx.c('#8A5A32'), x=0.05)
+
+
+def nazarlik(cx, s):
+    col = ['#2F6FA8', K, '#2F9BC0'][s]
+    for i, (y, z) in enumerate(((6.5, 3.8), (7.5, 3.4), (8.5, 3.8))):
+        cx.ell(0.06, y, z, 0.38, 0.38, col)
+        cx.ell(0.06, y, z, 0.26, 0.26, '#ffffff')
+        cx.ell(0.06, y, z, 0.15, 0.15, '#5EB6E0' if s != 1 else SAF)
+        cx.ell(0.06, y, z, 0.07, 0.07, '#111')
+
+
+# ---- Yayla ----
+def tent(cx, s):
+    x, y, w, d = 1.5, 1.5, 5.5, 4.5
+    cx.shadow(x + w / 2, y + d / 2, 3.5, 1.8)
+    for (px, py) in ((x, y), (x + w, y), (x, y + d), (x + w, y + d)):
+        cx.box(px - 0.08, py - 0.08, 0, 0.16, 0.16, 2.4, '#5a3a22')
+    cx.poly([P(x, y + d, 2.4), P(x + w, y + d, 2.4), P(x + w, y + d / 2, 3.6), P(x, y + d / 2, 3.6)], cx.c('#3a302a'))
+    cx.poly([P(x + w, y, 2.4), P(x + w, y + d, 2.4), P(x + w, y + d / 2, 3.6)], cx.c('#2a221e'))
+    cx.poly([P(x, y + d, 2.4), P(x + w, y + d, 2.4), P(x + w, y + d, 0.6), P(x, y + d, 0.6)], cx.pattern('stripes', 'L', (x, y + d, 0.6), 0.9, ['#3a302a', '#5a4a3a', '#2a221e', '#fff']), 'opacity=".9"')
+
+
+def felts(cx, s):
+    col = [K, L, '#D8C39A'][s]
+    for i in range(3):
+        x = 2.0 + i * 1.6
+        cx.floor_rect(x, 6.6, 1.4, 2.4, cx.c(col), z=0.03)
+        cx.floor_rect(x + 0.2, 6.8, 1.0, 2.0, cx.pattern('kilim', 'floor', (x + 0.2, 6.8, 0.04), 0.5, [col, SAF, CR, L]), z=0.04)
+
+
+def tent_kilim(cx, s):
+    x, y = 2.3, 5.95
+    cx.poly([P(x, y, 2.3), P(x + 3.8, y, 2.3), P(x + 3.8, y, 0.7), P(x, y, 0.7)], cx.pattern('kilim', 'R', (x, y, 0.7), 0.8))
+
+
+def cradle(cx, s):
+    x, y = 6.2, 3.8
+    top = P(x, y, 3.4)
+    for dx in (-0.5, 0.5):
+        b = P(x + dx, y - dx, 2.0)
+        cx.add(f'<line x1="{top[0]:.1f}" y1="{top[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}" stroke="#5a3a22" stroke-width="3"/>')
+    cx.box(x - 0.6, y - 0.4, 1.5, 1.2, 0.8, 0.5, '#B8955E', pat_front=cx.pattern('kilim', 'L', (x - 0.6, y + 0.4, 1.5), 0.5))
+
+
+def ahir_door(cx, s):
+    barn_door(cx, s, x0=3.2)
+
+
+def feeders(cx, s):
+    for i in range(3):
+        x = 1.5 + i * 2.6
+        cx.box(x, 1.0, 0, 2.0, 0.9, 0.8, '#8A5A32')
+        for k in range(8):
+            cx.ell(x + 0.2 + k * 0.22, 1.45, 0.85, 0.2, 0.08, '#E0C46A')
+
+
+def hay(cx, s):
+    x, y = 2.0, 7.0
+    cx.shadow(x + 1, y, 1.8)
+    for k in range(3):
+        cx.box(x + k * 0.1, y - k * 0.1, k * 0.8, 2.4 - k * 0.3, 1.6 - k * 0.2, 0.8, '#D9B85A')
+    rnd = random.Random(4)
+    for k in range(30):
+        a, b = P(x + rnd.uniform(0, 2.4), y + 1.6, rnd.uniform(0, 2.3)), None
+        cx.add(f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{a[0] + rnd.uniform(-8, 8):.1f}" y2="{a[1] + 10:.1f}" stroke="#b8963c" stroke-width="2"/>')
+
+
+def sheep(cx, s):
+    bell = ['#C9A23A', '#C46E3A', '#777777'][s]
+    for i, (x, y) in enumerate(((6.5, 6.0), (7.8, 7.4), (6.0, 8.0))):
+        cx.shadow(x, y, 0.9)
+        for k in range(4):
+            cx.box(x - 0.4 + (k % 2) * 0.6, y - 0.2 + (k // 2) * 0.4, 0, 0.1, 0.1, 0.5, '#333', edge=False)
+        cx.ell(x, y, 0.95, 0.75, 0.48, '#F3EEE4')
+        for k in range(5):
+            cx.ell(x + (k - 2) * 0.22, y - (k - 2) * 0.22, 1.2, 0.3, 0.25, '#FAF6EE')
+        cx.ell(x + 0.6, y - 0.6, 1.05, 0.25, 0.22, '#3a3330')
+        cx.ell(x + 0.5, y - 0.5, 0.7, 0.1, 0.12, bell)
+
+
+def hearth_stones(cx, s):
+    x, y = 5.0, 5.0
+    for k in range(12):
+        a = k / 12 * math.pi * 2
+        cx.box(x + math.cos(a) * 1.2 - 0.2, y + math.sin(a) * 1.2 - 0.2, 0, 0.45, 0.45, 0.45, '#9C8D78', edge=False)
+    fire(cx, x, y, 0.1, 1.1)
+
+
+def sac(cx, s):
+    x, y = 5.0, 5.0
+    cx.ell(x, y, 0.7, 1.2, 0.55, '#2a2a2a')
+    cx.ell(x, y, 0.78, 0.9, 0.38, '#4a4a4a')
+    cx.ell(x, y, 0.82, 0.5, 0.2, '#E8C79A')
+
+
+def churn(cx, s):
+    x, y = 7.8, 3.0
+    for dx in (-0.7, 0.7):
+        cx.box(x + dx - 0.06, y - 0.06, 0, 0.12, 0.12, 2.4, '#7C4E2A')
+    cx.box(x - 0.7, y - 0.06, 2.3, 1.4, 0.12, 0.12, '#7C4E2A')
+    cx.cyl(x, y, 1.1, 0.4, 1.1, '#B8955E', top='#8a6a3a')
+
+
+def kazan(cx, s):
+    x, y = 2.8, 7.2
+    cx.box(x - 0.8, y - 0.8, 0, 1.6, 1.6, 0.5, '#9C8D78')
+    fire(cx, x, y, 0.3, 0.6)
+    cx.cyl(x, y, 0.6, 0.7, 0.8, '#C46E3A', top='#E8E2D6', rim='#E6A066')
+    for k in range(3):
+        cx.ell(x + 0.1 * k, y, 1.8 + k * 0.5, 0.4, 0.45, '#ffffff', 'opacity=".35" filter="url(#blur8)"')
+
+
+def fences(cx, s):
+    for t in [k * 0.95 + 0.4 for k in range(10)]:
+        cx.box(t - 0.06, 9.6, 0, 0.12, 0.12, 1.2, '#8A5A32', edge=False)
+        cx.box(9.6, t - 0.06, 0, 0.12, 0.12, 1.2, '#8A5A32', edge=False)
+    cx.wallR_rect(0, 0.8, N, 0.1, cx.c('#9C6A3E'), y=9.62)
+    cx.wallL_rect(0, 0.8, N, 0.1, cx.c('#9C6A3E'), x=9.62)
+
+
+def wildflowers(cx, s):
+    col = [K, '#F7F3E8', '#9C7BC9'][s]
+    rnd = random.Random(7 + s)
+    for k in range(40):
+        x, y = rnd.uniform(1, 9), rnd.uniform(5.5, 9)
+        a = P(x, y, 0)
+        cx.add(f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{a[0]:.1f}" y2="{a[1] - 14:.1f}" stroke="#4F7E2E" stroke-width="2"/>')
+        cx.ell(x, y, 0.28, 0.12, 0.1, col)
+        if s == 1:
+            cx.ell(x, y, 0.28, 0.04, 0.04, SAF)
+
+
+def swing(cx, s):
+    x, y = 3.0, 3.0
+    cx.tree(x, y, 5.2, '#5E8A36', seed=21)
+    for dy in (1.0, 1.8):
+        a, b = P(x + 0.4, y + dy, 3.7), P(x + 0.4, y + dy, 1.0)
+        cx.add(f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}" stroke="#d8c8a6" stroke-width="3"/>')
+    cx.box(x + 0.1, y + 0.9, 0.95, 0.6, 1.0, 0.12, '#8A5A32')
+
+
+def flag(cx, s):
+    x, y = 8.0, 2.0
+    cx.cyl(x, y, 0, 0.08, 5.0, '#d8d0c0')
+    a = P(x, y, 5.0)
+    cx.add(f'<path d="M{a[0]:.1f} {a[1]:.1f} q40 -10 80 6 q-4 26 0 46 q-40 -14 -80 -6Z" fill="{cx.c("#E30A17")}"/>')
+    cx.add(f'<circle cx="{a[0] + 32:.1f}" cy="{a[1] + 20:.1f}" r="11" fill="#fff"/><circle cx="{a[0] + 36:.1f}" cy="{a[1] + 20:.1f}" r="9" fill="{cx.c("#E30A17")}"/>')
+
+
+def spring(cx, s):
+    cx.box(0.2, 1.5, 0, 1.5, 2.5, 1.8, '#9C8D78', pat_front=cx.pattern('stone', 'L', (0.2, 4.0, 0), 0.6, ['#B8A88E', '#7f705b', '#a8987e', '#fff']))
+    pts_ = [P(1.7, 2.4, 0.05), P(9.8, 5.4, 0.05), P(9.8, 6.8, 0.05), P(1.7, 3.4, 0.05)]
+    cx.poly(pts_, '#79BEDC')
+    cx.poly(pts_, '#ffffff', 'opacity=".25"')
+    a, b = P(1.7, 2.9, 1.2), P(2.3, 2.9, 0.05)
+    cx.add(f'<path d="M{a[0]:.1f} {a[1]:.1f} Q{a[0] + 10:.1f} {(a[1] + b[1]) / 2:.1f} {b[0]:.1f} {b[1]:.1f}" stroke="#CFEFFA" stroke-width="8" fill="none"/>')
+
+
+def yalak(cx, s):
+    x, y = 3.5, 6.5
+    cx.shadow(x + 1.4, y + 0.6, 1.8)
+    cx.box(x, y, 0, 2.8, 1.1, 0.8, '#BFB09A')
+    cx.floor_rect(x + 0.15, y + 0.15, 2.5, 0.8, '#79BEDC', z=0.78)
+
+
+def stone_bridge(cx, s):
+    x, y = 6.5, 3.6
+    cx.box(x, y, 0, 1.6, 3.6, 0.5, '#C9BBA3', pat_top=cx.pattern('stone', 'floor', (x, y, 0.5), 0.6, ['#D8CBB6', '#9C8D78', '#C9BBA3', '#fff']))
+    cx.box(x, y, 0.5, 0.18, 3.6, 0.45, '#B7A68C')
+    cx.box(x + 1.42, y, 0.5, 0.18, 3.6, 0.45, '#B7A68C')
+
+
+def wish_tree(cx, s):
+    col = [K, '#F7F3E8', Z][s]
+    x, y = 2.5, 8.0
+    cx.tree(x, y, 4.2, '#5E8A36', seed=31)
+    rnd = random.Random(s + 3)
+    for k in range(12):
+        z = rnd.uniform(2.2, 3.6)
+        dx = rnd.uniform(-0.9, 0.9)
+        a = P(x + dx, y - dx, z)
+        cx.add(f'<path d="M{a[0]:.1f} {a[1]:.1f} l3 18 l-6 6" stroke="{cx.c(col)}" stroke-width="5" fill="none"/>')
+
+
+# ---- Konak ----
+def swept(cx, s):
+    cx.floor_rect(0.5, 0.5, 9, 9, cx.pattern('tiles', 'floor', (0.5, 0.5, 0), 1.0, ['#C9B79A', '#EADFCB', '#B23A2E', '#fff']))
+
+
+def stairs(cx, s):
+    for k in range(7):
+        cx.box(0.3, 6.0 - k * 0.6, k * 0.5, 2.2, 0.6 + k * 0.6, 0.5, '#9A6538')
+    cx.box(2.4, 2.4, 0, 0.12, 0.12, 4.2, '#6B4426')
+
+
+def columns(cx, s):
+    col = ['#F3EEE4', '#C9572E', '#4E7FB5'][s]
+    for (x, y) in ((4.0, 4.0), (7.5, 4.0), (4.0, 7.5)):
+        cx.shadow(x, y, 0.6)
+        cx.box(x - 0.35, y - 0.35, 0, 0.7, 0.7, 0.3, '#B7A68C')
+        cx.cyl(x, y, 0.3, 0.26, 4.6, col)
+        cx.box(x - 0.4, y - 0.4, 4.9, 0.8, 0.8, 0.25, '#B7A68C')
+
+
+def bird_cage(cx, s):
+    x, y = 7.5, 7.5
+    top = P(x, y, 5.2)
+    b = P(x, y, 4.0)
+    cx.add(f'<line x1="{top[0]:.1f}" y1="{top[1] - 150:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}" stroke="#3a2a1a" stroke-width="3"/>')
+    cx.ell(x, y, 3.3, 0.6, 0.8, '#C9A23A', 'fill-opacity=".15" stroke="#C9A23A" stroke-width="4"')
+    for k in range(5):
+        a = P(x + (k - 2) * 0.22, y - (k - 2) * 0.22, 3.9)
+        c = P(x + (k - 2) * 0.22, y - (k - 2) * 0.22, 2.6)
+        cx.add(f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{c[0]:.1f}" y2="{c[1]:.1f}" stroke="#C9A23A" stroke-width="2"/>')
+    cx.ell(x, y, 3.1, 0.18, 0.14, '#F2C230')
+
+
+def ceiling_rosette(cx, s):
+    cx.wallR_rect(3.5, 4.2, 3.0, 1.6, cx.c('#E8DCC6'), y=0.02)
+    for k in range(6):
+        cx.wallR_rect(3.6 + k * 0.48, 4.3, 0.4, 1.4, cx.pattern('kilim', 'R', (3.6 + k * 0.48, 0.03, 4.3), 0.4, [CR, '#C9A23A', '#2F6FA8', '#fff']), y=0.03)
+
+
+def yukluk(cx, s):
+    cx.box(0.05, 1.0, 0, 1.0, 4.0, 4.6, '#8A5530')
+    for k in range(3):
+        cx.wallL_rect(1.15 + k * 1.3, 0.3, 1.1, 4.0, cx.c('#A86F40'), x=1.06)
+        cx.wallL_rect(1.3 + k * 1.3, 0.6, 0.8, 1.6, cx.c('#8A5530'), x=1.07)
+        cx.wallL_rect(1.3 + k * 1.3, 2.5, 0.8, 1.6, cx.c('#8A5530'), x=1.07)
+
+
+def big_carpet(cx, s):
+    cols = [[K, '#1F3A5F', SAF, CR], ['#7A1F2B', SAF, '#2F5E3A', CR], [M, SAF, K, CR]][s]
+    cx.floor_rect(2.2, 2.4, 6.0, 5.4, cx.c(cols[0]))
+    cx.floor_rect(2.5, 2.7, 5.4, 4.8, cx.pattern('kilim', 'floor', (2.5, 2.7, 0.01), 1.2, cols), z=0.01)
+
+
+def hood(cx, s):
+    cx.box(6.5, 0.05, 0, 2.2, 1.0, 2.8, '#CFC2AE')
+    cx.wallR_rect(7.1, 0.3, 1.0, 1.3, '#2a1a10', y=1.06)
+    fire(cx, 7.6, 0.8, 0.3, 0.7)
+    cx.poly([P(6.3, 0.05, 2.8), P(8.9, 0.05, 2.8), P(8.9, 1.3, 2.8), P(6.3, 1.3, 2.8)], cx.c('#C46E3A'))
+    cx.poly([P(6.3, 1.3, 2.8), P(8.9, 1.3, 2.8), P(8.2, 0.6, 4.6), P(7.0, 0.6, 4.6)], cx.c('#D98A50'))
+    cx.poly([P(8.9, 0.05, 2.8), P(8.9, 1.3, 2.8), P(8.2, 0.6, 4.6), P(8.2, 0.05, 4.6)], cx.c('#A85A2A'))
+
+
+def sedirs(cx, s):
+    cx.box(0.1, 1.5, 0, 1.4, 7.5, 0.7, '#8A5530')
+    cx.box(0.1, 1.5, 0.7, 1.4, 7.5, 0.3, '#7A1F2B', pat_top=cx.pattern('kilim', 'floor', (0.1, 1.5, 1.0), 0.7, ['#7A1F2B', SAF, L, CR]))
+    cx.box(1.5, 0.1, 0, 7.5, 1.4, 0.7, '#8A5530')
+    cx.box(1.5, 0.1, 0.7, 7.5, 1.4, 0.3, '#7A1F2B', pat_top=cx.pattern('kilim', 'floor', (1.5, 0.1, 1.0), 0.7, ['#7A1F2B', SAF, L, CR]))
+
+
+def lamps(cx, s):
+    lamp(cx, 0, 4.0, 4.0, 3.8)
+    lamp(cx, 0, 7.0, 6.0, 3.8)
+
+
+def coffee_set(cx, s):
+    x, y = 5.5, 5.5
+    cx.shadow(x, y, 1.3)
+    cx.cyl(x, y, 0, 0.12, 0.7, '#6B4426')
+    cx.cyl(x, y, 0.7, 1.1, 0.12, '#C9A23A', top='#E6C06A')
+    for k in range(4):
+        a = k * math.pi / 2 + 0.4
+        px, py = x + math.cos(a) * 0.6, y + math.sin(a) * 0.6
+        if s == 0:
+            cx.cyl(px, py, 0.82, 0.14, 0.2, '#F7F3E8', top='#5a3418')
+        elif s == 1:
+            cx.cyl(px, py, 0.82, 0.16, 0.24, '#C9A23A', top='#F7F3E8')
+        else:
+            cx.cyl(px, py, 0.82, 0.13, 0.22, '#C46E3A', top='#3a2010')
+    if s == 2:
+        cx.cyl(x, y, 0.82, 0.22, 0.4, '#C46E3A', top='#3a2010')
+
+
+def wall_rug(cx, s):
+    wall_kilim(cx, 1, x0=2.5, w=5.0)
+
+
+def knocker(cx, s):
+    cx.ell(5.0, 0.03, 1.9, 0.22, 0.22, SAF, 'fill-opacity="0" stroke="#C9A23A" stroke-width="6"')
+    cx.ell(5.0, 0.03, 2.1, 0.08, 0.08, SAF)
+
+
+def arched_door(cx, s):
+    x0 = 3.6
+    cx.wallR_rect(x0 - 0.3, 0, 3.4, 3.6, cx.c('#C9BBA3'), y=0.02)
+    cx.wallR_rect(x0, 0, 2.8, 3.2, cx.c('#6E4220'), y=0.03)
+    for k in range(2):
+        cx.wallR_rect(x0 + 0.1 + k * 1.35, 0.1, 1.25, 3.0, cx.c('#8A5530'), y=0.04)
+    a, b, c = P(x0, 0.03, 3.2), P(x0 + 1.4, 0.03, 4.2), P(x0 + 2.8, 0.03, 3.2)
+    cx.add(f'<path d="M{a[0]:.1f} {a[1]:.1f} Q{b[0]:.1f} {b[1] - 40:.1f} {c[0]:.1f} {c[1]:.1f}Z" fill="{cx.c("#6E4220")}"/>')
+
+
+def sign(cx, s):
+    txt = ['KİLİM EVİ', 'DOKUMA', "NİNE'NİN"][s]
+    cx.wallR_rect(3.3, 4.4, 3.4, 0.9, cx.c('#2F4A6B'), y=0.04)
+    cx.wallR_rect(3.4, 4.5, 3.2, 0.7, cx.c('#3A5E86'), y=0.05)
+    a = P(5.0, 0.05, 4.72)
+    cx.add(f'<text x="{a[0]:.1f}" y="{a[1]:.1f}" font-family="DejaVu Sans" font-weight="bold" font-size="26" fill="#F3D27A" '
+           f'text-anchor="middle" transform="skewY(30) translate(0 {-a[0] * 0.577:.1f})">{txt}</text>')
+
+
+def lanterns(cx, s):
+    for x in (3.0, 7.0):
+        cx.ell(x, 0.4, 3.1, 1.1, 0.9, '#FFD98A', 'opacity=".45" filter="url(#blur20)"')
+        cx.cyl(x, 0.4, 2.7, 0.22, 0.6, '#3a3a3a', top='#2a2a2a')
+        cx.ell(x, 0.4, 3.0, 0.14, 0.2, '#FFE9A8')
+
+
+def pool_clean(cx, s):
+    x, y = 3.0, 3.0
+    cx.box(x, y, 0, 4.5, 4.5, 0.6, '#D8CBB6')
+    cx.floor_rect(x + 0.3, y + 0.3, 3.9, 3.9, '#5FB0D6', z=0.6)
+    cx.floor_rect(x + 0.3, y + 0.3, 3.9, 3.9, cx.pattern('tiles', 'floor', (x + 0.3, y + 0.3, 0.6), 0.65, ['#5FB0D6', '#7CC6E4', '#ffffff', '#fff']), z=0.6, extra='opacity=".35"')
+
+
+def jet(cx, s):
+    x, y = 5.25, 5.25
+    cx.cyl(x, y, 0.6, 0.25, 0.5, '#C9BBA3')
+    a = P(x, y, 1.1)
+    for k in range(5):
+        dx = (k - 2) * 14
+        cx.add(f'<path d="M{a[0]:.1f} {a[1]:.1f} Q{a[0] + dx:.1f} {a[1] - 120:.1f} {a[0] + dx * 2.2:.1f} {a[1] + 10:.1f}" stroke="#D6F2FC" stroke-width="5" fill="none" opacity=".9"/>')
+
+
+def roses(cx, s):
+    col = [K, '#E77FA6', '#F2C230'][s]
+    for i, (x, y) in enumerate(((1.2, 8.5), (2.6, 9.0), (8.8, 1.2), (9.0, 2.6))):
+        cx.bush(x, y, 0, 0.7, '#3E6B2A', flowers=col, seed=40 + i)
+
+
+def kilim_expo(cx, s):
+    for i, (x, y) in enumerate(((8.5, 6.0), (8.5, 8.2))):
+        for dy in (0, 1.6):
+            cx.box(x, y + dy - 0.05, 0, 0.1, 0.1, 2.6, '#6B4426', edge=False)
+        cx.poly([P(x + 0.05, y, 2.5), P(x + 0.05, y + 1.6, 2.5), P(x + 0.05, y + 1.6, 0.6), P(x + 0.05, y, 0.6)],
+                cx.pattern('kilim', 'L', (x + 0.05, y, 0.6), 0.55, [[K, SAF, L, CR], [L, K, SAF, CR]][i]))
+
+
+# =====================================================================================
+# Alan tanımları
+# =====================================================================================
+
+def S_in(**kw):
+    return lambda cx: shell_indoor(cx, **kw)
+
+
+def S_out(**kw):
+    return lambda cx: shell_outdoor(cx, **kw)
+
+
+AREAS = {
+    'oda': (S_in(rug=(3.2, 3.6, 3.6, 2.8)), {
+        'r1-oda-1': (window_frame, 'wall'), 'r1-oda-2': (curtain, 'wall'), 'r1-oda-3': (sedir_cushions, 'pop'), 'r1-oda-4': (chest, 'drop')},
+        # sabit sedir (görev yastık koyar)
+        lambda cx: (cx.box(1.8, 0.2, 0, 6.6, 1.2, 0.7, '#8A5530'), cx.box(1.8, 0.2, 0.7, 6.6, 1.2, 0.55, '#E8D2AE'))),
+    'mutfak': (S_in(floor=('tiles', '#C9B79A', '#EADFCB', '#B23A2E'), niche=True), {
+        'r1-mut-1': (ocak_clean, 'glow'), 'r1-mut-2': (copper_pots, 'swing'), 'r1-mut-3': (sofra, 'drop'), 'r1-mut-4': (kiler, 'pop')}, None),
+    'avlu': (S_out(ground=('earth', '#C9B48A', '#A8916A', '#DCCCA6'), back='hills', backwall=('#E3D2B4', 'brick')), {
+        'r1-avl-1': (courtyard_stones, 'floor'), 'r1-avl-2': (fountain, 'glow'), 'r1-avl-3': (pergola, 'drop'), 'r1-avl-4': (geraniums, 'pop')}, None),
+    'tezgah': (S_in(floor=('planks', '#A8703F', '#6E4628', '#C99460'), rug=(5.5, 5.5, 3.2, 3.0)), {
+        'r1-tez-1': (loom, 'drop'), 'r1-tez-2': (yarn, 'swing'), 'r1-tez-3': (wall_kilim, 'wall'), 'r1-tez-4': (lamp, 'glow')}, None),
+    'bahce': (S_out(fence=True), {
+        'r1-bah-1': (gate, 'wall'), 'r1-bah-2': (walnut, 'pop'), 'r1-bah-3': (well, 'drop'), 'r1-bah-4': (garden_sedir, 'drop')}, None),
+    'yol': (S_out(back='hills'), {
+        'r2-yol-1': (path_clear, 'floor'), 'r2-yol-2': (stone_wall, 'drop'), 'r2-yol-3': (vineyard_gate, 'wall'), 'r2-yol-4': (poplars, 'pop')}, None),
+    'bag': (S_out(ground=('earth', '#B49A5E', '#8F7744', '#C9B27A'), back='hills'), {
+        'r2-bag-1': (vine_rows, 'pop'), 'r2-bag-2': (stakes, 'drop'), 'r2-bag-3': (grape_baskets, 'drop'), 'r2-bag-4': (scarecrow, 'pop')}, None),
+    'pekmez': (S_in(floor=('stone', '#C9BBA3', '#9C8D78', '#D8CBB6'), wall='#E3CFA8', wall2='#D6BE92', window=True), {
+        'r2-pek-1': (trough, 'drop'), 'r2-pek-2': (cauldrons, 'drop'), 'r2-pek-3': (pekmez_fire, 'glow'), 'r2-pek-4': (jars, 'pop')}, None),
+    'seki': (S_out(back='hills', backwall=('#EAD8B8', 'plaster')), {
+        'r2-sek-1': (seki_platform, 'drop'), 'r2-sek-2': (minders, 'pop'), 'r2-sek-3': (shade_canopy, 'drop'), 'r2-sek-4': (samovar, 'glow')}, None),
+    'ambar': (S_in(floor=('planks', '#9A6A3E', '#5E3E22', '#B8834E'), wall='#C9A878', wall2='#B8966A', window=False, beams=False), {
+        'r2-amb-1': (barn_door, 'wall'), 'r2-amb-2': (sacks, 'drop'), 'r2-amb-3': (barn_roof, 'drop'), 'r2-amb-4': (nazarlik, 'swing')}, None),
+    'oba': (S_out(ground=('grass', '#7FAE4E', '#4F7E2E', '#B9D27A'), back='hills'), {
+        'r3-oba-1': (tent, 'drop'), 'r3-oba-2': (felts, 'floor'), 'r3-oba-3': (tent_kilim, 'wall'), 'r3-oba-4': (cradle, 'swing')}, None),
+    'ahir': (S_in(floor=('earth', '#A88A5E', '#7F6640', '#C2A574'), wall='#C2A47A', wall2='#AE9068', window=False, beams=True), {
+        'r3-ahi-1': (ahir_door, 'wall'), 'r3-ahi-2': (feeders, 'drop'), 'r3-ahi-3': (hay, 'drop'), 'r3-ahi-4': (sheep, 'pop')}, None),
+    'ocak': (S_out(ground=('grass', '#86B055', '#5A8636', '#C2D88A'), back='hills'), {
+        'r3-oca-1': (hearth_stones, 'glow'), 'r3-oca-2': (sac, 'drop'), 'r3-oca-3': (churn, 'drop'), 'r3-oca-4': (kazan, 'glow')}, None),
+    'cayir': (S_out(ground=('grass', '#8DBB58', '#5E8A36', '#D2E08A'), back='hills'), {
+        'r3-cay-1': (fences, 'drop'), 'r3-cay-2': (wildflowers, 'pop'), 'r3-cay-3': (swing, 'swing'), 'r3-cay-4': (flag, 'swing')}, None),
+    'kaynak': (S_out(ground=('grass', '#7FAE4E', '#4F7E2E', '#B9D27A'), back='hills'), {
+        'r3-kay-1': (spring, 'floor'), 'r3-kay-2': (yalak, 'drop'), 'r3-kay-3': (stone_bridge, 'drop'), 'r3-kay-4': (wish_tree, 'swing')}, None),
+    'hayat': (S_in(floor=('tiles', '#B9A78A', '#D9CCB4', '#8E5C34'), wall='#F1E4CC', wall2='#E4D3B4'), {
+        'r4-hay-1': (swept, 'floor'), 'r4-hay-2': (stairs, 'drop'), 'r4-hay-3': (columns, 'drop'), 'r4-hay-4': (bird_cage, 'swing')}, None),
+    'basoda': (S_in(floor=('planks', '#A8703F', '#6E4628', '#C99460'), wall='#F3E6CF', wall2='#E6D2B0', niche=False), {
+        'r4-bas-1': (ceiling_rosette, 'wall'), 'r4-bas-2': (yukluk, 'drop'), 'r4-bas-3': (big_carpet, 'floor'), 'r4-bas-4': (hood, 'glow')}, None),
+    'selamlik': (S_in(floor=('planks', '#9A6238', '#5E3A20', '#B8804C'), wall='#EFE0C4', wall2='#E0CCA8', window=True), {
+        'r4-sel-1': (sedirs, 'drop'), 'r4-sel-2': (lamps, 'glow'), 'r4-sel-3': (coffee_set, 'pop'), 'r4-sel-4': (wall_rug, 'wall')}, None),
+    'kapi': (S_out(ground=('stone', '#C9BBA3', '#9C8D78', '#D8CBB6'), back='hills', backwall=('#E6D6BA', 'stone')), {
+        'r4-kap-1': (knocker, 'pop'), 'r4-kap-2': (arched_door, 'wall'), 'r4-kap-3': (sign, 'swing'), 'r4-kap-4': (lanterns, 'glow')}, None),
+    'havuz': (S_out(ground=('grass', '#8DBB58', '#5E8A36', '#D2E08A'), back='hills', backwall=('#E6D6BA', 'brick')), {
+        'r4-hav-1': (pool_clean, 'drop'), 'r4-hav-2': (jet, 'glow'), 'r4-hav-3': (roses, 'pop'), 'r4-hav-4': (kilim_expo, 'drop')}, None),
+}
+
+# Stil sayısı (Home.cs ile aynı sıra)
+STYLES = {'r1-oda-2': 3, 'r1-mut-3': 3, 'r1-avl-4': 3, 'r1-tez-3': 3, 'r1-bah-1': 3, 'r2-yol-3': 3, 'r2-bag-4': 3,
+          'r2-sek-2': 3, 'r2-amb-4': 3, 'r3-oba-2': 3, 'r3-ahi-4': 3, 'r3-cay-2': 3, 'r3-kay-4': 3, 'r4-hay-3': 3,
+          'r4-bas-3': 3, 'r4-sel-3': 3, 'r4-kap-3': 3, 'r4-hav-3': 3}
+
+
+# =====================================================================================
+# Işık / malzeme son işlemi
+# =====================================================================================
+
+def grade(img, old, indoor):
+    w, h = img.size
+    rgb = img.convert('RGB')
+    a = img.split()[3]
+    # sıcak anahtar ışık (sol üst) + yumuşak AO (alt köşeler)
+    key = Image.new('L', (w, h), 0)
+    ImageDraw.Draw(key).ellipse([-w * 0.3, -h * 0.25, w * 0.75, h * 0.8], fill=255)
+    key = key.filter(ImageFilter.GaussianBlur(160))
+    warm = (255, 214, 150) if not old else (210, 205, 195)
+    rgb = Image.composite(ImageChops.screen(rgb, Image.new('RGB', (w, h), tuple(int(c * 0.28) for c in warm))), rgb, key)
+    # bloom
+    hi = rgb.convert('L').point(lambda v: 0 if v < 220 else (v - 220) * 7)
+    glow = Image.composite(rgb, Image.new('RGB', (w, h)), hi).filter(ImageFilter.GaussianBlur(10))
+    rgb = ImageChops.screen(rgb, ImageEnhance.Brightness(glow).enhance(0.5))
+    if old:
+        rgb = ImageEnhance.Color(rgb).enhance(0.75)
+        rgb = ImageEnhance.Brightness(rgb).enhance(0.96)
+    else:
+        rgb = ImageEnhance.Color(rgb).enhance(1.08)
+    rgb = ImageEnhance.Contrast(rgb).enhance(1.05)
+    rnd = Image.effect_noise((w, h), 14).point(lambda v: 128 + (v - 128) // 4)
+    rgb = ImageChops.overlay(rgb, Image.merge('RGB', [rnd] * 3))
+    out = rgb.convert('RGBA')
+    out.putalpha(a)
+    return out
+
+
+def backdrop(old):
+    w = h = RENDER
+    g = Image.new('RGB', (w, h))
+    top, bot = ((250, 238, 214), (232, 206, 166)) if not old else ((226, 222, 214), (200, 194, 184))
+    for y in range(h):
+        t = y / h
+        g.paste(tuple(int(a + (b - a) * t) for a, b in zip(top, bot)), (0, y, w, y + 1))
+    glow = Image.new('L', (w, h), 0)
+    ImageDraw.Draw(glow).ellipse([w * 0.1, h * 0.05, w * 0.9, h * 0.75], fill=90)
+    glow = glow.filter(ImageFilter.GaussianBlur(120))
+    g = Image.composite(Image.new('RGB', (w, h), (255, 248, 230)), g, glow)
+    return g.convert('RGBA')
+
+
+def ao_layer(img):
+    """Eşya katmanı için temas gölgesi: alfadan türetilmiş yumuşak koyu hale (zemine oturma hissi)."""
+    a = img.split()[3]
+    sh = a.filter(ImageFilter.GaussianBlur(10)).point(lambda v: int(v * 0.35))
+    shadow = Image.new('RGBA', img.size, (40, 20, 8, 0))
+    shadow.putalpha(sh)
+    base = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    base.alpha_composite(shadow, (6, 10))
+    base.alpha_composite(img)
+    return base
+
+
+def build(key):
+    shell, tasks, fixed = AREAS[key]
+    d = os.path.join(OUT, key)
+    os.makedirs(d, exist_ok=True)
+    indoor = True
+    meta = {'objects': {}}
+    for old in (False, True):
+        cx = Ctx(old=old)
+        shell(cx)
+        if fixed:
+            fixed(cx)
+        indoor = 'wallL' in ''.join(cx.body) or True
+        img = grade(render(cx), old, True)
+        bg = backdrop(old)
+        bg.alpha_composite(img)
+        img = bg
+        img.convert('RGB').save(os.path.join(d, f'base_{"old" if old else "new"}.jpg'), quality=88, optimize=True)
+    for tid, (fn, anim) in tasks.items():
+        variants = STYLES.get(tid, 1)
+        box = None
+        for si in range(variants):
+            cx = Ctx(old=False)
+            fn(cx, si)
+            img = render(cx)
+            bb = img.split()[3].getbbox() or (0, 0, 1, 1)
+            pad = 14
+            bb = (max(0, bb[0] - pad), max(0, bb[1] - pad), min(RENDER, bb[2] + pad), min(RENDER, bb[3] + pad))
+            box = box or bb
+            img = ao_layer(grade(img, False, True))
+            img.crop(box).save(os.path.join(d, f'{tid}{"_" + str(si) if variants > 1 else ""}.png'), optimize=True)
+        x0, y0, x1, y1 = box
+        meta['objects'][tid] = {
+            'x': x0 / RENDER, 'y': 1 - y1 / RENDER, 'w': (x1 - x0) / RENDER, 'h': (y1 - y0) / RENDER,
+            'depth': (y1 / RENDER), 'anim': anim, 'styles': variants,
+        }
+    with open(os.path.join(d, 'meta.json'), 'w') as f:
+        json.dump(meta, f, indent=1)
+    print('ok', key)
+
+
+if __name__ == '__main__':
+    import sys
+    keys = sys.argv[1:] or list(AREAS.keys())
+    for k in keys:
+        build(k)

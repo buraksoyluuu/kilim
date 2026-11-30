@@ -207,9 +207,17 @@ namespace Kilim.Game
             else Ui.Size(frame.gameObject, -1, 520);
             var pic = Ui.Rect(frame.transform, "Pic").Stretch(14, 14, 14, 96);
             pic.gameObject.AddComponent<RectMask2D>();
-            // Ana ekranda kasvetli görünmesin: onarılmış hâl ağırlıklı (bakımsız katman en fazla %45 görünür).
-            Area(pic, house, area, Mathf.Max(0.55f, Home.DoneInArea(p, house, area) / 4f));
-            Light(pic);
+            if (RoomView.HasArt(house, area))
+            {
+                var rv = RoomView.Create(pic, house, area, p, null, interactive: false);
+                rv.Root.GetComponent<AspectRatioFitter>().aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            }
+            else
+            {
+                // Ana ekranda kasvetli görünmesin: onarılmış hâl ağırlıklı (bakımsız katman en fazla %45 görünür).
+                Area(pic, house, area, Mathf.Max(0.55f, Home.DoneInArea(p, house, area) / 4f));
+                Light(pic);
+            }
             var cap = Ui.HStack(frame.transform, 14, 0, TextAnchor.MiddleLeft);
             cap.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
             var crt = (RectTransform)cap;
@@ -301,8 +309,11 @@ namespace Kilim.Game
     {
         private House _house;
         private int _area;
+        private string _select;          // alt kartta seçili görev (stil önizleme / odak)
+        private RoomView _room;
+        private RectTransform _strip, _card, _sceneHolder;
 
-        public DecorScreen(House house = null, int area = -1) { _house = house; _area = area; }
+        public DecorScreen(House house = null, int area = -1, string select = null) { _house = house; _area = area; _select = select; }
 
         public override void Build(RectTransform root)
         {
@@ -316,110 +327,56 @@ namespace Kilim.Game
             var header = Ui.Header(v, _house.Name, app.GoHome);
             Ui.IlmekPill(header, app);
 
-            var body = Ui.VStack(v, 16, 24);
+            var body = Ui.VStack(v, 12, 18);
             Ui.Size(body.gameObject, -1, -1, -1, 1);
 
             // Mekân seçici (açılmış olanlar)
             var unlocked = Home.Houses.Where(h => Home.IsUnlocked(p, h)).ToList();
             if (unlocked.Count > 1)
             {
-                var hs = Ui.HStack(body, 12, 0, TextAnchor.MiddleCenter, 86);
+                var hs = Ui.HStack(body, 10, 0, TextAnchor.MiddleCenter, 72);
                 foreach (var h in unlocked)
                 {
                     var hh = h;
                     Ui.Button(hs, Home.IsComplete(p, h) ? $"{h.Name} ✓" : h.Name, () => app.Nav.Show(new DecorScreen(hh)),
-                        h == _house ? Theme.Gold : Theme.Panel, Theme.Ink, 86, 28);
+                        h == _house ? Theme.Gold : Theme.Panel, Theme.Ink, 72, 26);
                 }
             }
 
-            // Alan sekmeleri
-            var tabs = Ui.HStack(body, 10, 0, TextAnchor.MiddleCenter, 96);
-            for (int i = 0; i < _house.Areas.Length; i++)
+            // Oda şeridi: küçük canlı oda resimleri + ilerleme
+            _strip = Ui.HStack(body, 10, 0, TextAnchor.MiddleCenter, 150, "RoomStrip");
+            BuildStrip();
+
+            // Sahne: büyük 2.5D oda (kaydırınca oda değişir)
+            _sceneHolder = Ui.Rect(body, "Scene");
+            Ui.Size(_sceneHolder.gameObject, -1, 560, -1, 1);
+            var frame = _sceneHolder.gameObject.AddComponent<Image>();
+            frame.color = Theme.WithAlpha(Theme.Cream, 0.0f);
+            frame.raycastTarget = true;
+            var swipe = _sceneHolder.gameObject.AddComponent<SwipeArea>();
+            swipe.OnSwipe = dir =>
             {
-                int idx = i;
-                int done = Home.DoneInArea(p, _house, i);
-                Ui.Button(tabs, $"{_house.Areas[i]}\n{done}/4{(done == 4 ? " ✓" : "")}", () => app.Nav.Show(new DecorScreen(_house, idx)),
-                    i == _area ? Theme.Primary : Theme.Panel, i == _area ? Color.white : Theme.Ink, 96, 24);
-            }
+                int to = Mathf.Clamp(_area + dir, 0, _house.Areas.Length - 1);
+                if (to != _area) { Audio.Click(); app.Nav.Show(new DecorScreen(_house, to)); }
+            };
+            if (RoomView.HasArt(_house, _area)) _room = RoomView.Create(_sceneHolder, _house, _area, p, t => SelectTask(t, true));
+            else HouseView.Area(Ui.Rect(_sceneHolder, "Pic").Stretch(), _house, _area, Home.DoneInArea(p, _house, _area) / 4f);
+            // oda adı rozeti
+            var tag = Ui.Box(_sceneHolder, "AreaTag", Theme.WithAlpha(Theme.Ink, 0.78f));
+            Ui.Round(tag, 1f, Art.Pill);
+            tag.raycastTarget = false;
+            var trt = (RectTransform)tag.transform;
+            trt.anchorMin = trt.anchorMax = trt.pivot = new Vector2(0.5f, 1f);
+            trt.sizeDelta = new Vector2(420, 64);
+            trt.anchoredPosition = new Vector2(0, -6);
+            int doneHere = Home.DoneInArea(p, _house, _area);
+            var tt = Ui.Label(tag.transform, $"{_house.Areas[_area]} · {doneHere}/4", 32, Color.white, TextAnchor.MiddleCenter, true);
+            ((RectTransform)tt.transform).Stretch(0, 0, 0, 2);
 
-            // Görsel
-            var frame = Ui.Box(body, "Frame", Theme.Panel);
-            Ui.Round(frame, 1.2f);
-            Ui.Soft(frame, 10);
-            Ui.Size(frame.gameObject, -1, 520);
-            var pic = Ui.Rect(frame.transform, "Pic").Stretch(12, 12, 12, 12);
-            pic.gameObject.AddComponent<RectMask2D>();
-            var restoredLayer = HouseView.Area(pic, _house, _area, Home.DoneInArea(p, _house, _area) / 4f);
-            pic.localScale = new Vector3(1.06f, 1.06f, 1);
-            Fx.Scale(pic, 1.06f, 1f, 0.5f, Ease.OutCubic);
-            HouseView.Light(pic);
-
-            // Görevler
-            var list = Ui.Scroll(body, 14, 8);
-            var tasks = _house.Tasks.Skip(_area * 4).Take(4).ToList();
-            foreach (var t in tasks)
-            {
-                var task = t;
-                bool done = p.HomeTasksDone.Contains(t.Id);
-                var card = Ui.Card(list, 8, 24, done ? Theme.Cream : Theme.Panel);
-                var row = Ui.HStack(card, 14, 0, TextAnchor.MiddleLeft, 80);
-                row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
-                var title = Ui.Label(row, t.Title, 36, done ? Theme.Muted : Theme.Ink, TextAnchor.MiddleLeft, true);
-                Ui.Size(title.gameObject, -1, 80, 1);
-                if (done) { Ui.Label(row, "✓", 52, Theme.Ok, TextAnchor.MiddleCenter, true); }
-                else
-                {
-                    Ui.Icon(row, Art.Ilmek, 52);
-                    var c = Ui.Label(row, Home.CostOf(t).ToString(), 40, Theme.Ink, TextAnchor.MiddleLeft, true);
-                    Ui.Size(c.gameObject, 50, 80, 0);
-                }
-
-                if (done && t.Styles != null)
-                {
-                    var styles = Ui.HStack(card, 8, 0, TextAnchor.MiddleCenter, 84);
-                    var group = new System.Collections.Generic.List<(string style, Button btn)>();
-                    foreach (var s in t.Styles)
-                    {
-                        var style = s;
-                        bool sel = p.HomeStyles.TryGetValue(t.Id, out var cur) && cur == s;
-                        Button btn = null;
-                        btn = Ui.Button(styles, s, () =>
-                        {
-                            // Yerinde, gecikmesiz geçiş: ekran yeniden kurulmaz; seçili stil altınla parlar.
-                            if (p.HomeStyles.TryGetValue(task.Id, out var now) && now == style) { Fx.Pop(btn.transform, 1.06f, 0.2f); return; }
-                            Home.ChangeStyle(p, task, style);
-                            app.Save();
-                            foreach (var (st, b2) in group)
-                            {
-                                bool on = st == style;
-                                Fx.Tint(b2.targetGraphic, b2.targetGraphic.color, on ? Theme.Gold : Theme.Neutral, 0.18f);
-                            }
-                            Juice.Squash(btn.transform, 0.18f, 0.4f);
-                            Fx.Flash(frame.rectTransform, Vector2.zero, 700, Theme.WithAlpha(Theme.Gold, 0.45f), 0.5f);
-                            Fx.Sparkles(frame.rectTransform, Vector2.zero, 10, Theme.Gold, 260);
-                            Audio.Play("match", 0.7f);
-                            Haptic.Light();
-                        }, sel ? Theme.Gold : Theme.Neutral, Theme.Ink, 84, 30);
-                        group.Add((style, btn));
-                        if (sel) Fx.Shimmer(btn.targetGraphic, 3f, 0.4f);
-                    }
-                }
-                else if (!done && task == next)
-                {
-                    if (Home.CanDo(p, task))
-                    {
-                        var b = Ui.Button(card, "Yap", () => DoTask(task, restoredLayer), Theme.Primary, Color.white, 104, 40);
-                        Fx.Breathe(b.transform, 0.03f, 1.4f);
-                    }
-                    else
-                    {
-                        var r2 = Ui.HStack(card, 12, 0, TextAnchor.MiddleCenter, 100);
-                        Ui.Label(r2, $"{Home.CostOf(task) - p.Wallet.Ilmek} ilmek daha", 32, Theme.Muted);
-                        Ui.Button(r2, "Oyna ▶", () => app.StartLevel(p.CurrentLevel), Theme.Primary, Color.white, 100, 38);
-                    }
-                }
-                else if (!done) Ui.Label(card, "Sırada bekliyor", 28, Theme.Muted, TextAnchor.MiddleLeft);
-            }
+            // Alt kart: seçili görev / sıradaki iş / stil önizleme
+            _card = Ui.Card(body, 10, 22, Theme.Cream);
+            Ui.Size(_card.gameObject, -1, 300);
+            BuildCard();
 
             if (!p.HousesIntroduced.Contains(_house.Id) && Home.IsUnlocked(p, _house))
             {
@@ -429,57 +386,176 @@ namespace Kilim.Game
             }
         }
 
+        private void BuildStrip()
+        {
+            var app = App;
+            var p = app.Profile;
+            Ui.Clear(_strip);
+            for (int i = 0; i < _house.Areas.Length; i++)
+            {
+                int idx = i;
+                int done = Home.DoneInArea(p, _house, i);
+                bool sel = i == _area;
+                var b = Ui.Button(_strip, "", () => { if (idx != _area) app.Nav.Show(new DecorScreen(_house, idx)); }, sel ? Theme.Gold : Theme.Panel, Theme.Ink, 150, 20);
+                var thumb = Ui.Rect(b.transform, "Thumb").Stretch(6, 6, 6, 40);
+                thumb.gameObject.AddComponent<RectMask2D>();
+                string key = _house.AreaArt[i];
+                var tex = Resources.Load<Texture2D>($"rooms/{key}/base_{(done > 0 ? "new" : "old")}");
+                if (tex != null)
+                {
+                    var ri = Ui.Rect(thumb, "Img").gameObject.AddComponent<RawImage>();
+                    ri.texture = tex;
+                    ri.raycastTarget = false;
+                    ri.uvRect = new Rect(0.08f, 0.06f, 0.84f, 0.84f);
+                    var aspect = ri.gameObject.AddComponent<AspectRatioFitter>();
+                    aspect.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+                    aspect.aspectRatio = 1f;
+                }
+                var lbl = Ui.Label(b.transform, done == 4 ? "✓" : $"{done}/4", 24, done == 4 ? Theme.Ok : Theme.Ink, TextAnchor.MiddleCenter, true);
+                var lrt = (RectTransform)lbl.transform;
+                lrt.anchorMin = new Vector2(0, 0); lrt.anchorMax = new Vector2(1, 0);
+                lrt.pivot = new Vector2(0.5f, 0); lrt.sizeDelta = new Vector2(0, 38); lrt.anchoredPosition = new Vector2(0, 4);
+                bool hasNext = Home.NextTask(p) is HomeTask nt && nt.House == _house.Id && nt.Area == _house.Areas[i];
+                if (hasNext && Home.CanDo(p, Home.NextTask(p))) Ui.Badge(b.transform, "!", Theme.Primary);
+                if (sel) Fx.Pop(b.transform, 1.06f, 0.3f);
+            }
+        }
+
+        private void SelectTask(HomeTask t, bool focus)
+        {
+            _select = t.Id;
+            BuildCard();
+            if (focus) _room?.Focus(t.Id, 1.18f, 1.0f);
+            Haptic.Light();
+        }
+
+        private void BuildCard()
+        {
+            var app = App;
+            var p = app.Profile;
+            Ui.Clear(_card);
+            var tasks = _house.Tasks.Skip(_area * 4).Take(4).ToList();
+            var next = Home.NextTask(p);
+            HomeTask focus = tasks.FirstOrDefault(t => t.Id == _select) ?? (tasks.Contains(next) ? next : tasks.LastOrDefault(t => p.HomeTasksDone.Contains(t.Id) && t.Styles != null) ?? tasks.Last());
+
+            // görev çipleri
+            var chips = Ui.HStack(_card, 10, 0, TextAnchor.MiddleCenter, 70);
+            foreach (var t in tasks)
+            {
+                var task = t;
+                bool done = p.HomeTasksDone.Contains(t.Id);
+                bool isNext = t == next;
+                string mark = done ? "✓" : isNext ? "●" : "·";
+                var bg = t == focus ? Theme.Gold : done ? Theme.WithAlpha(Theme.Ok, 0.2f) : isNext ? Theme.Panel : Theme.WithAlpha(Theme.Neutral, 0.7f);
+                Ui.Button(chips, mark, () => SelectTask(task, done || isNext), bg, done ? Theme.Ok : Theme.Ink, 70, 34);
+            }
+
+            bool fDone = p.HomeTasksDone.Contains(focus.Id);
+            var row = Ui.HStack(_card, 12, 0, TextAnchor.MiddleLeft, 70);
+            row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+            var title = Ui.Label(row, focus.Title, 38, fDone ? Theme.Muted : Theme.Ink, TextAnchor.MiddleLeft, true);
+            Ui.Size(title.gameObject, -1, 70, 1);
+            if (fDone) Ui.Label(row, "✓", 52, Theme.Ok, TextAnchor.MiddleCenter, true);
+            else
+            {
+                var ic = Ui.Icon(row, Art.Ilmek, 52);
+                Ui.Size(ic.gameObject, 52, 52, 0);
+                var c = Ui.Label(row, Home.CostOf(focus).ToString(), 42, Theme.Ink, TextAnchor.MiddleLeft, true);
+                Ui.Size(c.gameObject, 56, 70, 0);
+            }
+
+            if (fDone && focus.Styles != null)
+            {
+                // canlı stil önizlemesi: dokununca eşya anında değişir
+                var styles = Ui.HStack(_card, 8, 0, TextAnchor.MiddleCenter, 84);
+                var group = new System.Collections.Generic.List<(int idx, Button btn)>();
+                for (int i = 0; i < focus.Styles.Length; i++)
+                {
+                    int si = i;
+                    string style = focus.Styles[i];
+                    bool sel = p.HomeStyles.TryGetValue(focus.Id, out var cur) && cur == style;
+                    Button btn = null;
+                    btn = Ui.Button(styles, style, () =>
+                    {
+                        if (p.HomeStyles.TryGetValue(focus.Id, out var now) && now == style) { Fx.Pop(btn.transform, 1.06f, 0.2f); return; }
+                        Home.ChangeStyle(p, focus, style);
+                        app.Save();
+                        foreach (var (gi, gb) in group) Fx.Tint(gb.targetGraphic, gb.targetGraphic.color, gi == si ? Theme.Gold : Theme.Neutral, 0.18f);
+                        Juice.Squash(btn.transform, 0.18f, 0.4f);
+                        _room?.PreviewStyle(focus, si);
+                        Audio.Play("match", 0.7f);
+                        Haptic.Light();
+                    }, sel ? Theme.Gold : Theme.Neutral, Theme.Ink, 84, 30);
+                    group.Add((si, btn));
+                }
+            }
+            else if (!fDone && focus == next)
+            {
+                if (Home.CanDo(p, focus))
+                {
+                    var b = Ui.Button(_card, "Yap", () => DoTask(focus), Theme.Primary, Color.white, 104, 44);
+                    Fx.Breathe(b.transform, 0.03f, 1.4f);
+                }
+                else
+                {
+                    var r2 = Ui.HStack(_card, 12, 0, TextAnchor.MiddleCenter, 100);
+                    Ui.Label(r2, $"{Home.CostOf(focus) - p.Wallet.Ilmek} ilmek daha", 32, Theme.Muted);
+                    Ui.Button(r2, "Oyna ▶", () => app.StartLevel(p.CurrentLevel), Theme.Primary, Color.white, 100, 38);
+                }
+            }
+            else if (!fDone) Ui.Label(_card, "Sırada bekliyor", 30, Theme.Muted, TextAnchor.MiddleCenter, false, 60);
+            else Ui.Label(_card, $"Nine: \"{focus.NineNote}\"", 30, Theme.Muted, TextAnchor.MiddleCenter, false, 70);
+        }
+
         private void Intro(House h)
         {
             var card = App.Nav.Modal();
             var pic = Ui.Rect(card, "Pic");
-            Ui.Size(pic.gameObject, -1, 420);
-            pic.gameObject.AddComponent<RectMask2D>();
-            HouseView.Area(pic, h, 0, 1f);
+            Ui.Size(pic.gameObject, -1, 520);
+            if (RoomView.HasArt(h, 0)) RoomView.Create(pic, h, 0, App.Profile, null, interactive: false, preview: true);
+            else { pic.gameObject.AddComponent<RectMask2D>(); HouseView.Area(pic, h, 0, 1f); }
             Ui.Label(card, h.Name, 60, Theme.Primary, TextAnchor.MiddleCenter, true);
             HomeScreen.NineSays(card, h.Intro, 140);
             Ui.Button(card, "Başlayalım", () => App.Nav.Close(card));
             Audio.Play("unlock");
         }
 
-        private void DoTask(HomeTask t, Image restoredLayer)
+        private void DoTask(HomeTask t)
         {
             var app = App;
-            void Finish(string style)
+            var p = app.Profile;
+            if (!Home.Do(p, t, null)) return;
+            app.Analytics.Track("task_done", ("house", t.House), ("area", t.Area), ("task", t.Id), ("style", p.HomeStyles.TryGetValue(t.Id, out var st) ? st : ""));
+            app.Save();
+            Audio.Play("unlock");
+            Haptic.Medium();
+            _room?.Reveal(t);
+            _select = t.Id;
+            BuildCard();
+            BuildStrip();
+            bool areaDone = Home.DoneInArea(p, _house, _area) == 4;
+            bool houseDone = Home.IsComplete(p, _house);
+            app.Delay(1.9f, () =>
             {
-                var p = app.Profile;
-                if (!Home.Do(p, t, style)) return;
-                app.Analytics.Track("task_done", ("house", t.House), ("area", t.Area), ("task", t.Id), ("style", style ?? ""));
-                app.Save();
-                Audio.Play("unlock");
-                Haptic.Medium();
-                Juice.Impact(0.9f, new Color(1f, 0.95f, 0.8f));
-                if (restoredLayer != null) Particles.Emit(Burst.Sparkle, restoredLayer.rectTransform, Vector2.zero, 26, Theme.Gold, 2f);
-                float from = restoredLayer != null ? restoredLayer.color.a : 0;
-                float to = Home.DoneInArea(p, _house, _area) / 4f;
-                Fx.To(restoredLayer, 1.1f, Ease.InOutSine, k => { if (restoredLayer != null) restoredLayer.color = new Color(1, 1, 1, Mathf.Lerp(from, to, k)); });
-                Fx.Confetti(app.Nav.Overlay, new Vector2(0, 500), 34, 0.8f);
-                bool areaDone = Home.DoneInArea(p, _house, _area) == 4;
-                bool houseDone = Home.IsComplete(p, _house);
-                app.Delay(1.2f, () =>
+                if (houseDone)
                 {
-                    app.Nav.Show(new DecorScreen(_house, _area));
-                    if (houseDone)
-                    {
-                        int i = Home.Houses.IndexOf(_house);
-                        var nextHouse = i + 1 < Home.Houses.Count ? Home.Houses[i + 1] : null;
-                        app.Nav.Confirm($"{_house.Name} tamamlandı!", nextHouse != null ? $"Sırada: {nextHouse.Name}" : "Bütün evleri onardın. Nine seninle gurur duyuyor!",
-                            nextHouse != null ? "Hadi gidelim" : "Harika", () => { if (nextHouse != null) app.Nav.Show(new DecorScreen(nextHouse)); }, null, null);
-                        Fx.Confetti(app.Nav.Overlay, new Vector2(0, 200), 80, 1.2f);
-                    }
-                    else if (areaDone)
-                        app.Nav.Confirm($"{_house.Areas[_area]} tamamlandı!", $"Nine: \"{t.NineNote}\"", "Sıradaki alan", () => app.Nav.Show(new DecorScreen(_house, Mathf.Min(_area + 1, 4))), null, null);
-                    else
-                        app.Nav.Toast($"Nine: \"{t.NineNote}\"", 3f);
-                });
-            }
-            if (t.Styles == null) { Finish(null); return; }
-            app.Nav.Choice("Stil seç", "Sonra ücretsiz değiştirebilirsin.", t.Styles.Select(s => (s, (Action)(() => Finish(s)))).ToArray());
+                    int i = Home.Houses.IndexOf(_house);
+                    var nextHouse = i + 1 < Home.Houses.Count ? Home.Houses[i + 1] : null;
+                    app.Nav.Confirm($"{_house.Name} tamamlandı!", nextHouse != null ? $"Sırada: {nextHouse.Name}" : "Bütün evleri onardın. Nine seninle gurur duyuyor!",
+                        nextHouse != null ? "Hadi gidelim" : "Harika", () => { if (nextHouse != null) app.Nav.Show(new DecorScreen(nextHouse)); }, null, null);
+                    Fx.Confetti(app.Nav.Overlay, new Vector2(0, 200), 80, 1.2f);
+                }
+                else if (areaDone)
+                {
+                    Fx.Confetti(app.Nav.Overlay, new Vector2(0, 300), 50, 1f);
+                    app.Nav.Confirm($"{_house.Areas[_area]} tamamlandı!", $"Nine: \"{t.NineNote}\"", "Sıradaki alan", () => app.Nav.Show(new DecorScreen(_house, Mathf.Min(_area + 1, 4))), null, null);
+                }
+                else
+                {
+                    app.Nav.Toast($"Nine: \"{t.NineNote}\"", 3f);
+                    if (t.Styles != null) app.Nav.Toast("Stilini aşağıdan seç: dokununca hemen değişir.", 2.6f);
+                }
+            });
         }
 
         public override bool OnBack() { App.GoHome(); return true; }
