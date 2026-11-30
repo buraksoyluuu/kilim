@@ -37,6 +37,8 @@ namespace Kilim.Core.Tests
     {
         public static int Main(string[] args)
         {
+            if (args.Length > 0 && args[0] == "pack") return PackTool.Run(args.Skip(1).ToArray());   // dotnet run --project Core.Tests -- pack <sürüm>
+
             string filter = args.Length > 0 ? args[0] : null;
             var tests = typeof(Program).Assembly.GetTypes()
                 .SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static))

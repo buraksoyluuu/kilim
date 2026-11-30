@@ -220,13 +220,13 @@ namespace UnityEngine
 
 namespace UnityEngine.Networking
 {
-    public class DownloadHandler : IDisposable { public string text => ""; public void Dispose() { } }
+    public class DownloadHandler : IDisposable { public string text => ""; public byte[] data => null; public void Dispose() { } }
     public sealed class DownloadHandlerBuffer : DownloadHandler { }
     public class UploadHandler : IDisposable { public void Dispose() { } }
     public sealed class UploadHandlerRaw : UploadHandler { public UploadHandlerRaw(byte[] b) { } }
     public sealed class UnityWebRequestAsyncOperation : UnityEngine.CustomYieldInstruction { public override bool keepWaiting => false; }
     public sealed class UnityWebRequest : IDisposable
-    {
+    { public static UnityWebRequest Get(string url) => null;
         public enum Result { InProgress, Success, ConnectionError, ProtocolError, DataProcessingError }
         public UnityWebRequest(string url, string method) { }
         public DownloadHandler downloadHandler; public UploadHandler uploadHandler; public int timeout;

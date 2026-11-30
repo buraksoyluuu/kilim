@@ -13,6 +13,8 @@ export interface Env {
   APPLE_ISSUER_ID?: string;
   GOOGLE_SERVICE_ACCOUNT?: string;
   RTDN_TOKEN?: string;
+  /** Statik dosyalar (public/): haftalık bölüm paketleri. */
+  ASSETS?: { fetch(req: Request | string): Promise<Response> };
 }
 
 export interface Verified { valid: boolean; sku?: string; txId?: string; reason?: string }

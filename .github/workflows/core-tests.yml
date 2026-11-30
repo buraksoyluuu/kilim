@@ -23,6 +23,8 @@ jobs:
           python-version: '3.12'
       - name: Bölüm verisi çözücüyle doğrulanır
         run: python Tools/validate_levels.py Data/levels/region*.json
+      - name: Haftalık paketler çözücüyle doğrulanır
+        run: python Tools/validate_levels.py Backend/worker/public/levels/pack/*.json
       - name: Zorluk dalgası (tier deseni ve sıralama)
         run: python Tools/tier_levels.py --check
       - name: Çeviri tablosu (çift anahtar açılışı çökertir)

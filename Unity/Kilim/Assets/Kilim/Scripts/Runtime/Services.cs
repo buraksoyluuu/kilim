@@ -259,9 +259,42 @@ namespace Kilim.Game
         public LevelData Get(int id)
         {
             int region = (id - 1) / PerRegion + 1;
-            return _regions.TryGetValue(region, out var list) ? list.Find(l => l.Id == id) : null;
+            if (id <= Count) return _regions.TryGetValue(region, out var list) ? list.Find(l => l.Id == id) : null;
+            return GetExtended(id);
         }
 
         public IReadOnlyList<LevelData> Region(int r) => _regions.TryGetValue(r, out var l) ? l : new List<LevelData>();
+
+        // ---------- Haftalık paketler + sonsuz mod ----------
+        private readonly Dictionary<int, LevelData> _extra = new Dictionary<int, LevelData>();
+        private readonly Dictionary<int, LevelData> _endless = new Dictionary<int, LevelData>();
+        public int EmbeddedCount => Count;
+        public int PackVersion { get; private set; }
+        /// <summary>Gömülü + paket bölüm sayısı (sonsuz mod hariç).</summary>
+        public int KnownCount => Count + _extra.Count;
+        public bool EndlessOn = true;
+        public int EndlessBudgetMs = 2000;
+        public Action<int, long> OnEndlessGenerated;
+
+        /// <summary>Doğrulanmış paketi ekler (gömülü bölümlerin üstüne yazmaz).</summary>
+        public void AddPack(int version, List<LevelData> levels)
+        {
+            foreach (var l in levels) if (l.Id > Count) _extra[l.Id] = l;
+            PackVersion = Math.Max(PackVersion, version);
+        }
+
+        /// <summary>Haritada gösterilecek bölüm sayısı: bilinenler; sonsuz modda oyuncunun 10 ilerisi.</summary>
+        public int MapCount(int currentLevel) => EndlessOn ? Math.Max(KnownCount, currentLevel + 10) : KnownCount;
+
+        private LevelData GetExtended(int id)
+        {
+            if (_extra.TryGetValue(id, out var p)) return p;
+            if (!EndlessOn || id <= KnownCount) return null;
+            if (_endless.TryGetValue(id, out var e)) return e;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            e = LevelGenerator.Endless(id, EndlessBudgetMs);
+            if (e != null) { _endless[id] = e; OnEndlessGenerated?.Invoke(id, sw.ElapsedMilliseconds); }
+            return e;
+        }
     }
 }

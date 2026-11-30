@@ -42,11 +42,13 @@ namespace Kilim.Game
         {
             if (!Configured) yield break;
             yield return EnsureToken();
-            if (_idToken == null) yield break;
+            if (_idToken == null) { _app.StartCoroutine(SyncPacks()); yield break; }   // kimlik yoksa da paketler denenir
 
             yield return Call("GET", "/time", null, r => { _app.Clock.Sync(Data.FromMs(Data.Long(r, "now"))); Online = true; });
-            if (!Online) yield break;
+            if (!Online) { _app.StartCoroutine(SyncPacks()); yield break; }
             yield return Call("GET", "/config", null, r => _app.Config.Apply(MiniJson.Serialize(r)));
+            _app.ApplyLevelConfig();
+            _app.StartCoroutine(SyncPacks());
             yield return Call("GET", "/save", null, r =>
             {
                 var cloud = Data.Str(r, "save");
@@ -55,6 +57,78 @@ namespace Kilim.Game
                 if (cp != null && cp.MaxLevelReached > _app.Profile.MaxLevelReached) _app.ReplaceProfile(PlayerProfile.Merge(_app.Profile, cp));
             });
             yield return SyncRefunds();
+        }
+
+        // ------------------------------------------------------------ haftalık bölüm paketleri
+
+        private static string PackDir => System.IO.Path.Combine(Application.persistentDataPath, "packs");
+
+        /// <summary>Cihazdaki paketleri yükler (her biri yeniden sha256 ile doğrulanır; bozuksa silinir).</summary>
+        public void LoadCachedPacks()
+        {
+            try
+            {
+                if (!System.IO.Directory.Exists(PackDir)) return;
+                foreach (var mf in System.IO.Directory.GetFiles(PackDir, "manifest_*.json"))
+                {
+                    var m = LevelPacks.ParseManifest(System.IO.File.ReadAllText(mf));
+                    var body = System.IO.Path.Combine(PackDir, $"pack_{m?.Version}.json");
+                    var list = m != null && System.IO.File.Exists(body) ? LevelPacks.VerifyAndParse(m, System.IO.File.ReadAllBytes(body)) : null;
+                    if (list == null) { System.IO.File.Delete(mf); if (System.IO.File.Exists(body)) System.IO.File.Delete(body); continue; }
+                    _app.Levels.AddPack(m.Version, list);
+                }
+            }
+            catch (Exception e) { Debug.LogWarning("[Kilim][Packs] önbellek: " + e.Message); }
+        }
+
+        /// <summary>Manifesti kontrol eder; yeni sürüm varsa indirir, doğrular, cihazda saklar. Ağ yok/hash hatalı → gömülü bölümlerle devam.</summary>
+        private bool _packSync;
+
+        public IEnumerator SyncPacks()
+        {
+            if (_packSync || string.IsNullOrEmpty(_base) || !_app.Config.PacksOn) yield break;
+            _packSync = true;
+            try { yield return SyncPacksInner(); } finally { _packSync = false; }
+        }
+
+        private IEnumerator SyncPacksInner()
+        {
+            string manifestText = null;
+            using (var req = UnityWebRequest.Get(_base + "/levels/manifest"))
+            {
+                req.timeout = 10;
+                yield return req.SendWebRequest();
+                if (req.result != UnityWebRequest.Result.Success) yield break;   // sessizce gömülülerle devam
+                manifestText = req.downloadHandler.text;
+            }
+            var m = LevelPacks.ParseManifest(manifestText);
+            if (m == null || m.Version <= _app.Levels.PackVersion || string.IsNullOrEmpty(m.Url)) yield break;
+            using (var req = UnityWebRequest.Get(_base + m.Url))
+            {
+                req.timeout = 30;
+                yield return req.SendWebRequest();
+                if (req.result != UnityWebRequest.Result.Success)
+                {
+                    _app.Analytics.Track("pack_failed", ("version", m.Version), ("reason", "network"));
+                    yield break;
+                }
+                var bytes = req.downloadHandler.data;
+                var list = LevelPacks.VerifyAndParse(m, bytes);
+                if (list == null)
+                {
+                    _app.Analytics.Track("pack_failed", ("version", m.Version), ("reason", "hash"));
+                    yield break;
+                }
+                try
+                {
+                    System.IO.Directory.CreateDirectory(PackDir);
+                    System.IO.File.WriteAllBytes(System.IO.Path.Combine(PackDir, $"pack_{m.Version}.json"), bytes);
+                    System.IO.File.WriteAllText(System.IO.Path.Combine(PackDir, $"manifest_{m.Version}.json"), manifestText);
+                }
+                catch (Exception e) { Debug.LogWarning("[Kilim][Packs] yazılamadı: " + e.Message); }
+                _app.Levels.AddPack(m.Version, list);
+                _app.Analytics.Track("pack_downloaded", ("version", m.Version), ("first", m.FirstId), ("count", m.Count));
+            }
         }
 
         /// <summary>Yakalanmamış hata raporu (kişisel veri yok). Çevrimdışıysa sessizce düşer.</summary>

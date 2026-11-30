@@ -158,6 +158,37 @@ namespace Kilim.Core.Tests
             Assert.Equal(0, cfg.TierBonusPct(LevelTier.Boss), "kapatılabilir");
         }
 
+        [Test("PACK-01")]
+        public static void GeneratorDeterministicSolvableAndWave()
+        {
+            for (int id = 161; id <= 260; id++)
+            {
+                var a = LevelGenerator.Endless(id, 2000);
+                Assert.True(a != null, $"bölüm {id} üretildi");
+                Assert.True(LevelGenerator.Verify(a), $"bölüm {id} çözülür");
+                Assert.Equal(LevelGenerator.TierFor(id), a.Tier, $"bölüm {id} dalga");
+                var b = LevelGenerator.Endless(id, 2000);
+                Assert.Equal(MiniJson.Serialize(LevelPacks.ToJson(a)), MiniJson.Serialize(LevelPacks.ToJson(b)), $"bölüm {id} deterministik");
+            }
+        }
+
+        [Test("PACK-02")]
+        public static void PackHashVerificationAndFallback()
+        {
+            var levels = Enumerable.Range(161, 5).Select(i => LevelGenerator.Endless(i)).ToList();
+            var json = MiniJson.Serialize(levels.Select(l => (object)LevelPacks.ToJson(l)).ToList());
+            var bytes = System.Text.Encoding.UTF8.GetBytes(json);
+            var m = new LevelPacks.Manifest { Version = 1, FirstId = 161, Count = 5, Sha256 = LevelPacks.Sha256Hex(bytes) };
+            var ok = LevelPacks.VerifyAndParse(m, bytes);
+            Assert.True(ok != null && ok.Count == 5 && ok[0].Id == 161, "geçerli paket");
+            var bad = (byte[])bytes.Clone(); bad[bad.Length / 2] ^= 1;
+            Assert.True(LevelPacks.VerifyAndParse(m, bad) == null, "bozuk paket reddedilir");
+            Assert.True(LevelPacks.VerifyAndParse(new LevelPacks.Manifest { Version = 1, FirstId = 161, Count = 4, Sha256 = m.Sha256 }, bytes) == null, "sayı uyuşmazlığı");
+            Assert.True(LevelPacks.VerifyAndParse(m, new byte[0]) == null, "boş");
+            var mj = LevelPacks.ParseManifest("{\"version\":3,\"firstId\":211,\"count\":50,\"sha256\":\"ab\",\"url\":\"/levels/pack/3\"}");
+            Assert.Equal(3, mj.Version); Assert.Equal(211, mj.FirstId); Assert.Equal("/levels/pack/3", mj.Url);
+        }
+
         [Test("MECH-02")]
         public static void RankTable()
         {

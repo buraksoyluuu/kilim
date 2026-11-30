@@ -70,6 +70,9 @@ namespace Kilim.Game
 #endif
             Iap.Initialize(OnDeferredPurchase);
             Backend = new Backend(this);
+            ApplyLevelConfig();
+            Backend.LoadCachedPacks();
+            Levels.OnEndlessGenerated = (id, ms) => Analytics.Track("endless_level_generated", ("level", id), ("ms", (int)ms));
         }
 
         private void Start()
@@ -334,6 +337,13 @@ namespace Kilim.Game
                 return true;
             }
             return false;
+        }
+
+        /// <summary>Uzak ayardaki paket/sonsuz mod ayarlarını bölüm kaydına uygular.</summary>
+        public void ApplyLevelConfig()
+        {
+            Levels.EndlessOn = Config.EndlessOn;
+            Levels.EndlessBudgetMs = Config.EndlessBudgetMs;
         }
 
         /// <summary>Bölümden vazgeçme/kayıp: can kuralı + level_end olayı tek yerden.</summary>

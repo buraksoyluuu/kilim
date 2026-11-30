@@ -63,6 +63,11 @@ namespace Kilim.Core
         /// <summary>Aynı bölümde N kayıp → ücretsiz ipucu / kolay mod önerisi. Uzak ayar: churn_offer_on, churn_fail_threshold.</summary>
         public bool ChurnOfferOn = true;
         public int ChurnFailThreshold = 3;
+
+        // ---------- Haftalık paket + sonsuz mod (PR3) ----------
+        /// <summary>Paket indirme, sonsuz mod, "Yeni bölümler" rozeti. Uzak ayar: packs_on, endless_on, new_levels_badge_on, endless_budget_ms.</summary>
+        public bool PacksOn = true, EndlessOn = true, NewLevelsBadgeOn = true;
+        public int EndlessBudgetMs = 2000;
         public int StarterPackLevel = 8;
         public int StarterPackHours = 48;
         public int NoAdsOfferAfterInterstitials = 3;
@@ -174,6 +179,10 @@ namespace Kilim.Core
             TierBoosterOfferOn = Data.Int(d, "tier_booster_offer_on", TierBoosterOfferOn ? 1 : 0) == 1;
             ChurnOfferOn = Data.Int(d, "churn_offer_on", ChurnOfferOn ? 1 : 0) == 1;
             ChurnFailThreshold = Math.Max(1, Data.Int(d, "churn_fail_threshold", ChurnFailThreshold));
+            PacksOn = Data.Int(d, "packs_on", PacksOn ? 1 : 0) == 1;
+            EndlessOn = Data.Int(d, "endless_on", EndlessOn ? 1 : 0) == 1;
+            NewLevelsBadgeOn = Data.Int(d, "new_levels_badge_on", NewLevelsBadgeOn ? 1 : 0) == 1;
+            EndlessBudgetMs = Math.Max(200, Math.Min(10000, Data.Int(d, "endless_budget_ms", EndlessBudgetMs)));
             DailyGiftCoins = Math.Max(0, Data.Int(d, "daily_gift_coins", DailyGiftCoins));
             WeeklyChestOn = Data.Int(d, "weekly_chest_on", WeeklyChestOn ? 1 : 0) == 1;
             WeeklyChestCoins = Math.Max(0, Data.Int(d, "weekly_chest_coins", WeeklyChestCoins));

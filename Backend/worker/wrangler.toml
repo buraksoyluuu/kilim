@@ -2,6 +2,11 @@ name = "kilim-api"
 main = "src/index.ts"
 compatibility_date = "2024-11-01"
 
+# Haftalık bölüm paketleri (Core.Tests -- pack <sürüm> üretir): /levels/manifest, /levels/pack/{v}
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "kilim"
