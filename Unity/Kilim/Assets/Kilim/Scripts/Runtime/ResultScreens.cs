@@ -301,7 +301,7 @@ namespace Kilim.Game
 
             // 3) Her zaman: yeniden başla ve ana menü (etik kural: eşit boy, her durumda görünür).
             if (early)
-                Ui.Button(card, "Tekrar dene", () => { Close(); app.GiveUp(run, "fail"); app.Save(); app.StartLevel(run.Level.Id); }, Theme.Primary, Color.white, 130, 46);
+                Ui.Button(card, app.Config.RestartCostsLife && !app.Meta.Lives.Unlimited ? "Tekrar dene · 1 can" : "Tekrar dene", () => { Close(); app.GiveUp(run, "fail"); app.Save(); app.StartLevel(run.Level.Id); }, Theme.Primary, Color.white, 130, 46);
             var exits = Ui.HStack(card, 16, 0, TextAnchor.MiddleCenter, 120);
             if (!early) Ui.Button(exits, "Yeniden başla", () => { Close(); GiveUpConfirm(run, game, restart: true); }, Theme.Neutral, Theme.Ink, 120, 38);
             Ui.Button(exits, "Ana menü", () => { Close(); GiveUpConfirm(run, game, restart: false); }, Theme.Neutral, Theme.Ink, 120, 38);
@@ -318,7 +318,7 @@ namespace Kilim.Game
         {
             var app = App.I;
             bool gift = app.Meta.WillGiftUndoOnGiveUp(run);
-            app.Nav.Confirm(restart ? "Bölümü yeniden başlat?" : "Ana menüye dön?", gift ? "Zor bir bölüm! Sana 1 Geri Al hediye ediyoruz." : "Bu denemedeki ilerleme kaybolur.",
+            app.Nav.Confirm(restart ? "Bölümü yeniden başlat?" : "Ana menüye dön?", (gift ? "Zor bir bölüm! Sana 1 Geri Al hediye ediyoruz. " : "Bu denemedeki ilerleme kaybolur. ") + (app.Config.RestartCostsLife && !app.Meta.Lives.Unlimited ? "1 can harcanır." : ""),
                 restart ? "Yeniden başlat" : "Ana menü", () =>
                 {
                     app.GiveUp(run, restart ? "restart" : "quit");

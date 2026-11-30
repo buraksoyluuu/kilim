@@ -612,8 +612,15 @@ namespace Kilim.Core.Tests
             var m = NewMeta();
             var clock = (ManualClock)m.Clock;
             Assert.Equal(5, m.Lives.Count);
+            m.GiveUp(m.StartLevel(Region1[0]), timedOut: true);
+            Assert.Equal(5, m.Lives.Count, "ilk 10 bölümde süre dolması can götürmez");
             m.GiveUp(m.StartLevel(Region1[0]));
-            Assert.Equal(5, m.Lives.Count, "ilk 10 bölümde kayıp can götürmez");
+            Assert.Equal(4, m.Lives.Count, "yeniden başlatma 1 can götürür");
+            m.Config.Apply("{\"restart_costs_life\": 0}");
+            m.GiveUp(m.StartLevel(Region1[0]));
+            Assert.Equal(4, m.Lives.Count, "uzak ayarla kapatılabilir");
+            m.Config.Apply("{\"restart_costs_life\": 1}");
+            m.Lives.Refill();
             var run = m.StartLevel(Region1[11]);
             Assert.Equal(4, m.Lives.Count, "başlarken 1 can");
             m.GiveUp(run);

@@ -205,7 +205,9 @@ namespace Kilim.Core
         {
             if (run.IsDaily) return false;
             // Öğrenme dönemi (FreeUntilLevel) ve mod geçiş bölümlerinde kaybetmek — süre dolması dahil — can götürmez.
-            if (run.Level.Id <= Config.Lives.FreeUntilLevel || run.Level.Id == HintPolicy.GlyphFrom || run.Level.Id == HintPolicy.NoneFrom) Lives.Refund();
+            // Yeniden başlatma / kayıp 1 can götürür (uzak ayar restart_costs_life). Öğrenme dönemi muafiyeti yalnızca süre dolmasında.
+            bool learning = run.Level.Id <= Config.Lives.FreeUntilLevel || run.Level.Id == HintPolicy.GlyphFrom || run.Level.Id == HintPolicy.NoneFrom;
+            if (learning && (timedOut || !Config.RestartCostsLife)) Lives.Refund();
             Profile.ConsecutiveFails++;
             Profile.FailsByLevel[run.Level.Id] = (Profile.FailsByLevel.TryGetValue(run.Level.Id, out var f) ? f : 0) + 1;
             if (Profile.ConsecutiveFails >= 3 && !Profile.FreeUndoGiftGiven.Contains(run.Level.Id)

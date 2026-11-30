@@ -1249,7 +1249,7 @@ namespace Kilim.Game
             App.Nav.Choice("Duraklatıldı", _run.IsDaily ? "Günün deseni kaydedilmez, istediğin zaman yeniden başlayabilirsin." : null, new (string, System.Action)[]
             {
                 ("Devam", null),
-                ("Yeniden başlat", () =>
+                (_run.IsDaily || !App.Config.RestartCostsLife || App.Meta.Lives.Unlimited ? "Yeniden başlat" : "Yeniden başlat · 1 can", () =>
                 {
                     if (_run.IsDaily) App.StartDaily();
                     else { App.GiveUp(_run, "restart"); App.Save(); App.StartLevel(L.Id); }

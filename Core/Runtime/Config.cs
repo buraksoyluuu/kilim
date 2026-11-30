@@ -50,6 +50,8 @@ namespace Kilim.Core
         // ---------- Zorluk dalgası (PR2) ----------
         /// <summary>Tier sistemi aç/kapa (kapalıysa rozet, bonus, teklif yok). Uzak ayar: tier_on.</summary>
         public bool TierOn = true;
+        /// <summary>Bölümü yeniden başlatmak / kaybetmek öğrenme bölümlerinde de 1 can götürür. Uzak ayar: restart_costs_life.</summary>
+        public bool RestartCostsLife = true;
         /// <summary>Zor/zorlu bölüm coin bonusu (%). Uzak ayar: tier_coin_bonus_hard, tier_coin_bonus_boss.</summary>
         public int TierCoinBonusHard = 50, TierCoinBonusBoss = 50;
         /// <summary>Tier başına süre çarpanı (canlı ayar). Uzak ayar: tier_timer_mult_easy/normal/hard/boss.</summary>
@@ -178,6 +180,7 @@ namespace Kilim.Core
             RewardedHideUnloaded = Data.Int(d, "rv_hide_unloaded", RewardedHideUnloaded ? 1 : 0) == 1;
             RewardedHintsPerLevel = Math.Max(0, Data.Int(d, "rv_hint_per_level", RewardedHintsPerLevel));
             TierOn = Data.Int(d, "tier_on", TierOn ? 1 : 0) == 1;
+            RestartCostsLife = Data.Int(d, "restart_costs_life", RestartCostsLife ? 1 : 0) == 1;
             TierCoinBonusHard = Math.Max(0, Data.Int(d, "tier_coin_bonus_hard", TierCoinBonusHard));
             TierCoinBonusBoss = Math.Max(0, Data.Int(d, "tier_coin_bonus_boss", TierCoinBonusBoss));
             foreach (LevelTier t in Enum.GetValues(typeof(LevelTier)))
