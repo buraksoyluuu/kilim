@@ -39,7 +39,7 @@ namespace UnityEngine
         public object Current => null; public bool MoveNext() => keepWaiting; public void Reset() { }
     }
     public sealed class GameObject : Object
-    {
+    { public bool activeInHierarchy => true;
         public GameObject(string name, params Type[] components) { }
         public Transform transform => null;
         public T AddComponent<T>() where T : Component => default;
@@ -63,7 +63,7 @@ namespace UnityEngine
         public IEnumerator GetEnumerator() => null;
     }
     public sealed class RectTransform : Transform
-    {
+    { public void GetWorldCorners(Vector3[] c) { }
         public Vector2 anchorMin, anchorMax, offsetMin, offsetMax, sizeDelta, anchoredPosition, pivot;
         public Rect rect => default;
     }
@@ -78,7 +78,7 @@ namespace UnityEngine
         public override int GetHashCode() => 0;
     }
     public struct Vector2
-    {
+    { public static Vector2 operator /(Vector2 a, float d) => a;
         public float x, y;
         public Vector2(float x, float y) { this.x = x; this.y = y; }
         public static Vector2 operator -(Vector2 a) => a;
@@ -129,7 +129,8 @@ namespace UnityEngine
     }
     public enum SystemLanguage { Turkish, English, Unknown }
     public struct Vector4 { public Vector4(float x, float y, float z, float w) { } public static implicit operator Vector4(Vector2 v) => default; }
-    public class Texture : Object { public int width => 0; public int height => 0; }
+    public enum TextureWrapMode { Repeat, Clamp, Mirror, MirrorOnce }
+    public class Texture : Object { public int width => 0; public int height => 0; public TextureWrapMode wrapMode { get; set; } }
     public sealed class Texture2D : Texture { public static Texture2D blackTexture => null; public static Texture2D whiteTexture => null; }
     public enum SpriteMeshType { FullRect, Tight }
     public sealed class Sprite : Object
@@ -204,7 +205,7 @@ namespace UnityEngine
     [AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
     public sealed class RequireComponent : Attribute { public RequireComponent(System.Type t) { } }
     public static class RectTransformUtility
-    {
+    { public static Vector2 WorldToScreenPoint(Camera c, Vector3 p) => default;
         public static bool ScreenPointToLocalPointInRectangle(RectTransform r, Vector2 p, Camera c, out Vector2 local) { local = default; return true; }
     }
     public enum TextAnchor { UpperLeft, UpperCenter, UpperRight, MiddleLeft, MiddleCenter, MiddleRight, LowerLeft, LowerCenter, LowerRight }

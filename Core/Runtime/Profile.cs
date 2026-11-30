@@ -98,6 +98,8 @@ namespace Kilim.Core
 
         // Ev meta
         public readonly HashSet<string> HomeTasksDone = new HashSet<string>();
+        /// <summary>Gösterilmiş ilk açılış rehberi turları (her biri bir kez).</summary>
+        public readonly HashSet<string> CoachSeen = new HashSet<string>();
         public readonly Dictionary<string, string> HomeStyles = new Dictionary<string, string>();
         public readonly HashSet<string> Cosmetics = new HashSet<string>();
 
@@ -139,6 +141,7 @@ namespace Kilim.Core
                 { "passFree", PassClaimedFree.Cast<object>().ToList() },
                 { "passGold", PassClaimedGold.Cast<object>().ToList() },
                 { "homeDone", HomeTasksDone.Cast<object>().ToList() },
+                { "coach", CoachSeen.Cast<object>().ToList() },
                 { "homeStyles", HomeStyles.ToDictionary(k => k.Key, k => (object)k.Value) },
                 { "cosmetics", Cosmetics.Cast<object>().ToList() },
             };
@@ -196,6 +199,7 @@ namespace Kilim.Core
             AddStrs(p.DailyStamps, Data.List(d, "dailyStamps"));
             AddStrs(p.StreakBadges, Data.List(d, "badges"));
             AddStrs(p.HomeTasksDone, Data.List(d, "homeDone"));
+            AddStrs(p.CoachSeen, Data.List(d, "coach"));
             AddStrs(p.Cosmetics, Data.List(d, "cosmetics"));
             AddStrs(p.HousesIntroduced, Data.List(d, "housesIntro"));
             return p;

@@ -108,6 +108,52 @@ namespace Kilim.Game
             _starsShown = CurrentStars();
             IntroBoard();
             ShowIntroHints();
+            App.Delay(0.9f, () => CoachTours(root));
+        }
+
+        private static RectTransform FindRt(Transform t, string name)
+        {
+            if (t == null) return null;
+            if (t.name == name) return (RectTransform)t;
+            for (int i = 0; i < t.childCount; i++) { var r = FindRt(t.GetChild(i), name); if (r != null) return r; }
+            return null;
+        }
+
+        /// <summary>İlk açılış rehberi: oyun ekranı öğeleri (bir kez), süre ilk geldiğinde sayaç, güçlendiriciler açılınca alt sıra.</summary>
+        private void CoachTours(RectTransform root)
+        {
+            if (this == null || root == null || _run.IsDaily) return;
+            if (S.State != SessionState.Playing || _ending) return;
+            if (App.Nav.HasModal) { App.Delay(1f, () => CoachTours(root)); return; }
+            var steps = new System.Collections.Generic.List<Coach.Step>();
+            if (!Coach.Seen(App, "game_basic"))
+            {
+                steps.Add(new Coach.Step(FindRt(root, "PatternCard"), "Hedef desen", "Dokumak istediğin desen burada. Dokununca büyür."));
+                steps.Add(new Coach.Step(FindRt(root, "BarHolder"), "İlerleme ve yıldızlar", "Desene uyan her kare çubuğu doldurur. İşaretlere ulaşınca 2★ ve 3★ kazanırsın."));
+                steps.Add(new Coach.Step(_trayRow, "Parçaların", "Parçayı tahtaya sürükle. Dokunursan döner. Aynı renkli izin üstüne koy."));
+                steps.Add(new Coach.Step(_boosterRow, "Yardımcılar", "İpucu doğru parçayı ve yerini gösterir. Geri Al, Değiştir ve Yama ilerleyen bölümlerde açılır."));
+                steps.Add(new Coach.Step(FindRt(root, "Pause"), "Durdur", "Oyunu durdurur; ayarlar ve ana menü buradan."));
+                Coach.Run(App, "game_basic", steps);
+                return;
+            }
+            if (_timerOn && _timerBg != null && !Coach.Seen(App, "game_timer"))
+            {
+                steps.Add(new Coach.Step((RectTransform)_timerBg.transform, "Süre", "İlk dokunuşunda başlar. Süre biterse ek süre alabilir ya da yeniden deneyebilirsin."));
+                Coach.Run(App, "game_timer", steps);
+                return;
+            }
+            if (_boosterRow != null && _boosterRow.childCount > 1 && !Coach.Seen(App, "game_boosters"))
+            {
+                for (int i = 0; i < _boosterRow.childCount - 1; i++)
+                {
+                    var b = (RectTransform)_boosterRow.GetChild(i);
+                    steps.Add(new Coach.Step(b, i == 0 ? "Güçlendiriciler" : "Güçlendirici", i == 0
+                        ? "Geri Al son hamleyi geri alır. Yeşil rozet kalan hakkın; hak bitince fiyatı görünür, sorulmadan coin harcanmaz."
+                        : "Değiştir parçayı sıranın sonuna yollar; Yama tek boş kareyi kapatır."));
+                    if (i >= 1) break;
+                }
+                Coach.Run(App, "game_boosters", steps);
+            }
         }
 
         public override void OnClose()
@@ -133,6 +179,7 @@ namespace Kilim.Game
             Ui.Round(topBg, 1.2f);
             Ui.Soft(topBg, 8);
             var pause = Ui.Button(top, "", Pause, Theme.Panel, Theme.Ink, 112, 40, 112);
+            pause.name = "Pause";
             Ui.Icon(pause.transform, Art.Icon("pause"), 52, Theme.Ink);
             if (_timerOn)
             {
@@ -492,7 +539,12 @@ namespace Kilim.Game
             if (!IsPlaying || App.Nav.HasModal) return;
             var cost = App.Config.HintCoins;
             if (HintPolicy.NextMove(L, S) == null) { App.Nav.Toast("Önce bir hamleyi geri al, sonra ipucu iste."); return; }
-            if (App.Meta.Wallet.Coins < cost) { App.Nav.Toast($"İpucu için {cost} coin gerekli."); return; }
+            if (App.Meta.Wallet.Coins < cost)
+            {
+                App.Nav.Toast(Loc.T($"İpucu için {cost} coin gerekli."), 1.8f);
+                CoinPacks.Show(App, cost - App.Meta.Wallet.Coins, Refresh);
+                return;
+            }
             var mv = App.Meta.BuyHint(_run);
             if (mv == null) return;
             App.Analytics.Track("hint_bought", ("level", L.Id), ("coins", cost));
@@ -666,7 +718,7 @@ namespace Kilim.Game
             }
             _stuck = 0;
             GuideTick();
-            if (!_timerOn || !_timerStarted || _timeUpShown || _ending || S.State != SessionState.Playing || App.Nav.HasModal) return;
+            if (!_timerOn || !_timerStarted || _timeUpShown || _ending || S.State != SessionState.Playing || App.Nav.HasModal || Coach.Active) return;
             _timeLeft -= Time.unscaledDeltaTime;
             int whole = Mathf.CeilToInt(Mathf.Max(0, _timeLeft));
             if (whole != _lastWholeSec)
@@ -930,7 +982,14 @@ namespace Kilim.Game
                 return;
             }
             if (w.BoosterCount(b) > 0) Ui.Badge(btn.transform, w.BoosterCount(b).ToString(), Theme.Ok);
-            else Ui.Badge(btn.transform, $"●{cfg.BoosterPrice[b]}", Theme.Ink);   // açık zeminde okunur
+            else
+            {
+                // Hak bitti: fiyat net okunsun (dar rozette "●150" taşıp silik görünüyordu).
+                var pb = Ui.Badge(btn.transform, $"● {cfg.BoosterPrice[b]}", Theme.Gold);
+                pb.color = Theme.Ink;
+                Ui.Fit(pb, 0.6f);
+                ((RectTransform)pb.transform.parent).sizeDelta = new Vector2(118, 52);
+            }
             bool applicable = active || _boosters.IsApplicable(S, b, FirstOccupiedSlot()) || b == Booster.Swap && S.RemainingInQueue > 0;
             bool live = S.State == SessionState.Playing || S.State == SessionState.Failed && _swapMode;
             Ui.SetEnabled(btn, applicable && live);
@@ -960,7 +1019,23 @@ namespace Kilim.Game
                 return;
             }
             if (!IsPlaying) return;
+            if (w.BoosterCount(b) == 0) { ConfirmBuyBooster(b, () => UseBooster(b, -1)); return; }
             UseBooster(b, -1);
+        }
+
+        /// <summary>Hak yokken güçlendiriciye dokunmak sessizce coin harcamasın: önce sor, coin yetmezse mağazaya yönlendir.</summary>
+        private void ConfirmBuyBooster(Booster b, System.Action use)
+        {
+            int price = App.Config.Economy.BoosterPrice[b];
+            var w = App.Meta.Wallet;
+            if (w.Coins < price)
+            {
+                App.Nav.Toast(Loc.T($"{BoosterName(b)} hakkın bitti. Coin al, hemen kullan."), 2.2f);
+                CoinPacks.Show(App, price - w.Coins, Refresh);
+                return;
+            }
+            App.Nav.Confirm(Loc.T($"{BoosterName(b)} hakkın bitti"), Loc.T($"● {price} coin ile kullanılsın mı? (Coinin: {w.Coins})"),
+                Loc.T($"Kullan · ● {price}"), use, "Vazgeç", null);
         }
 
         private void EnterSwapMode()
@@ -1199,7 +1274,7 @@ namespace Kilim.Game
         /// <summary>Rehberli bölümde oyuncu 5 sn (2. bölümden sonra 8 sn) bir şey yapmazsa sıradaki doğru hamle parlar.</summary>
         private void GuideTick()
         {
-            if (!Guided || _guideShowing || !IsPlaying) { _idle = 0; return; }
+            if (!Guided || _guideShowing || !IsPlaying || Coach.Active) { _idle = 0; return; }
             _idle += Time.unscaledDeltaTime;
             if (_idle >= (L.Id <= 2 ? 5f : 8f)) { _idle = 0; ShowGuide(-1); }
         }
@@ -1296,7 +1371,7 @@ namespace Kilim.Game
                 App.Save();
                 RankCeremony();
             }
-            if (_timerOn && L.Id == App.Config.TimerFromLevel)
+            if (_timerOn && L.Id == App.Config.TimerFromLevel && Mechanics.RankOf(L.Id).FromLevel != L.Id)
                 NewThing("Süreli bölümler başladı", "Artık her bölümün bir süresi var. Süre ilk dokunuşunda başlar; süre biterse ek süre alabilirsin.", Art.Icon("pattern"));
             if (!App.Profile.EasyMode && L.Id == HintPolicy.GlyphFrom)
                 NewThing("Usta dokumacı", "Tahtada renkler soldu, motifler duruyor. Renkleri sağ üstteki desen kartından oku. Bu bölümde can harcanmaz!", Art.Icon("pattern"));
@@ -1317,9 +1392,10 @@ namespace Kilim.Game
             chain.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
             foreach (var r in Mechanics.Ranks)
             {
+                if (r.Index < _rank.Index - 1 || r.Index > _rank.Index + 1) continue;
                 bool done = r.Index <= _rank.Index;
                 var pill = Ui.Box(chain, "Rank", done ? (r.Index == _rank.Index ? Theme.Primary : Theme.Gold) : Theme.Hex("E6DAC4"), 0, 56);
-                Ui.Size(pill.gameObject, 150, 56, 0);
+                Ui.Size(pill.gameObject, 220, 56, 0);
                 Ui.Round(pill, 1.2f);
                 var t = Ui.Label(pill.transform, Loc.T(r.Name), 26, done ? Color.white : Theme.Muted, TextAnchor.MiddleCenter, true, 56);
                 ((RectTransform)t.transform).Stretch();

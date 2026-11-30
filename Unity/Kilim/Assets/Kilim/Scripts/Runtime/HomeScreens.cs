@@ -93,6 +93,30 @@ namespace Kilim.Game
             NavTile(bottom, "home", "Ev", () => app.Nav.Show(new DecorScreen()), canTask);
             NavTile(bottom, "shop", "Mağaza", () => app.Nav.Show(new ShopScreen()), false);
             Tick();
+
+            // İlk açılış rehberi (bir kez): ekrandaki her bölüm ne işe yarar
+            var houseRt = v.childCount > 0 ? FindByName(v, "HouseCard") : null;
+            app.Delay(0.7f, () =>
+            {
+                if (app.Nav.Current != this || app.Nav.HasModal) return;
+                RectTransform C(Transform t, int i) => t != null && t.childCount > i ? (RectTransform)t.GetChild(i) : null;
+                Coach.Run(app, "home_basic", new System.Collections.Generic.List<Coach.Step>
+                {
+                    new Coach.Step(C(top, 0), "Canların", "Her bölüm 1 can. Kazanınca can geri gelir; her can 30 dakikada dolar."),
+                    new Coach.Step(C(top, 1), "Coin", "İpucu ve güçlendirici için. Bölüm kazanarak toplarsın."),
+                    new Coach.Step(C(top, 2), "İlmek", "Evi onarmak için harcanır. Her kazandığın bölüm ilmek verir."),
+                    new Coach.Step(row, "Etkinlikler", "Günlük desen, haftalık yarış, sezon ödülleri ve kumbara."),
+                    new Coach.Step(houseRt, "Nine'nin evi", "İlmeklerle odaları onar. Dokununca ev ekranı açılır."),
+                    new Coach.Step(bottom, "Harita · Ev · Mağaza", "Harita: tüm bölümler ve rütben. Ev: onarım. Mağaza: coin ve paketler."),
+                }, () => { });
+            });
+        }
+
+        private static RectTransform FindByName(Transform t, string name)
+        {
+            if (t.name == name) return (RectTransform)t;
+            for (int i = 0; i < t.childCount; i++) { var r = FindByName(t.GetChild(i), name); if (r != null) return r; }
+            return null;
         }
 
         public static void NineSays(Transform parent, string note, float h = 150)
@@ -686,7 +710,24 @@ namespace Kilim.Game
 
         private static void RegionBand(Transform parent, int region, float y, float h)
         {
-            var band = Ui.Box(parent, "Band", region % 2 == 0 ? Theme.WithAlpha(Theme.Sand, 0.55f) : Theme.WithAlpha(Theme.Cream, 0.5f));
+            // Mat kilim zemin (bölge renk ailesi; döşenir). Kaynak: Tools/gen_map_bg.py
+            var tex = Resources.Load<Texture2D>($"art/map_kilim_{(region - 1) % 5}");
+            if (tex != null)
+            {
+                tex.wrapMode = TextureWrapMode.Repeat;
+                var kb = Ui.Rect(parent, "KilimBg").gameObject.AddComponent<RawImage>();
+                kb.texture = tex;
+                kb.raycastTarget = false;
+                kb.color = new Color(1, 1, 1, 0.85f);
+                var krt = kb.rectTransform;
+                krt.anchorMin = new Vector2(0, 0);
+                krt.anchorMax = new Vector2(1, 0);
+                krt.pivot = new Vector2(0.5f, 0);
+                krt.sizeDelta = new Vector2(0, h);
+                krt.anchoredPosition = new Vector2(0, y - Step * 0.4f - 8);
+                kb.uvRect = new Rect(0, 0, 1080f / 460f, h / 460f);
+            }
+            var band = Ui.Box(parent, "Band", region % 2 == 0 ? Theme.WithAlpha(Theme.Sand, 0.22f) : Theme.WithAlpha(Theme.Cream, 0.18f));
             band.raycastTarget = false;
             Ui.Round(band, 0.8f);
             var rt = (RectTransform)band.transform;
@@ -829,7 +870,7 @@ namespace Kilim.Game
                 trt.anchorMin = trt.anchorMax = new Vector2(0.5f, 0);
                 trt.sizeDelta = new Vector2(120, 40);
                 trt.anchoredPosition = new Vector2(0, -4);
-                var tt = Ui.Label(tag.transform, "Usta", 24, Theme.Gold, TextAnchor.MiddleCenter, true);
+                var tt = Ui.Label(tag.transform, "Zorlu", 24, Theme.Gold, TextAnchor.MiddleCenter, true);   // rütbe "Usta" ile karışmasın
                 ((RectTransform)tt.transform).Stretch();
             }
 

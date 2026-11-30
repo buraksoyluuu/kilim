@@ -45,16 +45,18 @@ namespace Kilim.Core
 
     public static class Mechanics
     {
+        /// <summary>Rütbe merdiveni (Çaylak → Efsane). Mekanik eşikleri: düğüm 41'de (Usta), 81'de 2, 121'de 3.</summary>
         public static readonly Rank[] Ranks =
         {
-            new Rank { Index = 0, Name = "Çaylak", FromLevel = 1,   Knots = 0, ChainLight = false, Intro = "" },
-            new Rank { Index = 1, Name = "Kalfa",  FromLevel = 21,  Knots = 0, ChainLight = false, Intro = "" },
-            new Rank { Index = 2, Name = "Usta",   FromLevel = 41,  Knots = 1, ChainLight = true,
+            new Rank { Index = 0, Name = "Çaylak",   FromLevel = 1,   Knots = 0, ChainLight = false, Intro = "" },
+            new Rank { Index = 1, Name = "Çırak",    FromLevel = 11,  Knots = 0, ChainLight = false, Intro = "Süreli bölümler başlıyor. Süre ilk dokunuşta başlar." },
+            new Rank { Index = 2, Name = "Kalfa",    FromLevel = 21,  Knots = 0, ChainLight = false, Intro = "Desenler büyüyor; tahtada daha az ipucu var." },
+            new Rank { Index = 3, Name = "Usta",     FromLevel = 41,  Knots = 1, ChainLight = true,
                        Intro = "Düğümlü karolar geldi: komşusuna parça koyunca çözülür. Art arda 3 tam eşleşme deseni bir hamleliğine aydınlatır." },
-            new Rank { Index = 3, Name = "Üstat",  FromLevel = 81,  Knots = 2, ChainLight = true,
-                       Intro = "Daha çok düğüm: hangi komşuyu önce dokuyacağını planla." },
-            new Rank { Index = 4, Name = "Pir",    FromLevel = 121, Knots = 3, ChainLight = true,
-                       Intro = "Pir dokumacı: düğümler çoğaldı, zinciri koru." },
+            new Rank { Index = 4, Name = "Baş Usta", FromLevel = 61,  Knots = 1, ChainLight = true,  Intro = "Düğümler sıklaşıyor; zinciri korumaya çalış." },
+            new Rank { Index = 5, Name = "Üstat",    FromLevel = 81,  Knots = 2, ChainLight = true,  Intro = "Daha çok düğüm: hangi komşuyu önce dokuyacağını planla." },
+            new Rank { Index = 6, Name = "Pir",      FromLevel = 121, Knots = 3, ChainLight = true,  Intro = "Pir dokumacı: düğümler çoğaldı, zinciri koru." },
+            new Rank { Index = 7, Name = "Efsane",   FromLevel = 151, Knots = 3, ChainLight = true,  Intro = "Köyün efsane dokumacısısın. Son desenler en zorları." },
         };
 
         public static Rank RankOf(int levelId)
