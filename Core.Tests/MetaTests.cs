@@ -18,9 +18,57 @@ namespace Kilim.Core.Tests
         private static LevelRun WinLevel(Meta m, LevelData l)
         {
             var run = m.StartLevel(l);
-            foreach (var step in l.Solution) PlaceCells(run.Session, SlotOf(run.Session, step.QueueIndex), step.Cells);
+            foreach (var step in run.Level.Solution) PlaceCells(run.Session, SlotOf(run.Session, step.QueueIndex), step.Cells);
             Assert.Equal(SessionState.Won, run.Session.State);
             return run;
+        }
+
+        [Test("VAR-01")]
+        public static void LevelVariantsStaySolvableAndDiffer()
+        {
+            var m = NewMeta();
+            foreach (var l in Region1)
+                for (int v = 1; v <= 9; v++)
+                {
+                    var x = l.Variant(v);
+                    Assert.Equal(0, x.Validate().Count, $"bölüm {l.Id} varyant {v} geçerli");
+                    var s = new GameSession(x);
+                    foreach (var step in x.Solution) PlaceCells(s, SlotOf(s, step.QueueIndex), step.Cells);
+                    Assert.Equal(SessionState.Won, s.State, $"bölüm {l.Id} varyant {v} çözülür");
+                    bool differs = false;
+                    for (int r = 0; r < l.Size && !differs; r++)
+                        for (int c = 0; c < l.Size && !differs; c++) differs = x.Motif[r, c] != l.Motif[r, c];
+                    if (l.Size > 3 && l.Queue.Select(q => q.Color).Distinct().Count() > 1) Assert.True(differs, $"bölüm {l.Id} varyant {v} farklı görünür");
+                }
+            // ikinci denemede varyant gelir
+            var first = m.StartLevel(Region1[3]);
+            var second = m.StartLevel(Region1[3]);
+            Assert.True(!ReferenceEquals(first.Level, second.Level), "tekrar denemede yeni düzen");
+        }
+
+        [Test("PATH-01")]
+        public static void RewindReturnsToSolutionPath()
+        {
+            var l = Region1[5];
+            var s = new GameSession(l);
+            // ilk adımı çözüme uygun, ikincisini bilerek yanlış yere koy
+            var st = l.Solution[0];
+            PlaceCells(s, SlotOf(s, st.QueueIndex), st.Cells);
+            Assert.True(s.IsOnSolutionPath());
+            bool placedWrong = false;
+            for (int i = 0; i < GameSession.TraySlots && !placedWrong; i++)
+                for (int r = 0; r < l.Size && !placedWrong; r++)
+                    for (int c = 0; c < l.Size && !placedWrong; c++)
+                        if (s.CanPlace(i, new Cell(r, c)))
+                        {
+                            s.Place(i, new Cell(r, c));
+                            placedWrong = !s.IsOnSolutionPath();
+                            if (!placedWrong) s.Undo();
+                        }
+            Assert.True(placedWrong, "sapma oluşturuldu");
+            Assert.True(s.RewindToSolutionPath() >= 1);
+            Assert.True(s.IsOnSolutionPath());
+            Assert.True(HintPolicy.NextMove(l, s) != null, "yol gösterilebilir");
         }
 
         [Test("WIN-08")]

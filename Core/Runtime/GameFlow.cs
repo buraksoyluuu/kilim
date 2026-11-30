@@ -85,6 +85,9 @@ namespace Kilim.Core
                 Lives.TryConsume(); // can kontrolü uygulama katmanında (CanPlay); burada harcanır
                 Profile.Attempts[level.Id] = Profile.AttemptsOf(level.Id) + 1;
                 Wallet.UnlockBoostersUpTo(level.Id, Config.Economy);
+                // Tekrar denemede ezber bozulsun: aynı bölüm, farklı yön ve renk düzeni (çözülebilirlik korunur).
+                int attempt = Profile.AttemptsOf(level.Id);
+                if (attempt > 1) level = level.Variant(attempt - 1);
             }
             var session = new GameSession(level)
             {

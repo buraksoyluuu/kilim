@@ -71,10 +71,13 @@ namespace Kilim.Game
             S.StateChanged += OnState;
             S.AutoUndone += _ =>
             {
+                // Tek hamle geri almak yetmeyebilir (oyuncu aynı çıkmaza döner): çözüm yoluna kadar geri sar ve yolu göster.
+                int extra = _run.IsDaily ? 0 : S.RewindToSolutionPath();
                 App.Nav.Toast(_run.IsDaily ? "Tezgâh doldu, son parça geri alındı."
-                                           : "Tezgâh tıkandı, son parçayı geri aldık. Parçaya dokunup döndürmeyi dene!");
+                                           : extra > 0 ? Loc.T($"Tahta tıkandı; {extra + 1} hamleyi geri aldık. Parlayan hamleyi yap.")
+                                                       : "Tezgâh tıkandı, son parçayı geri aldık. Parlayan hamleyi yap.", 3f);
                 Refresh();
-                ShowRotateCoach(force: true);
+                if (!_run.IsDaily) App.Delay(0.3f, () => { if (this != null) ShowNextMoveGhost(4f); });
             };
 
             Ambient.Add(root, 1.2f);
@@ -547,15 +550,17 @@ namespace Kilim.Game
             StartTimer();
             if (!IsPlaying || App.Nav.HasModal) return;
             var cost = App.Config.HintCoins;
-            if (HintPolicy.NextMove(L, S) == null) { App.Nav.Toast("Önce bir hamleyi geri al, sonra ipucu iste."); return; }
             if (App.Meta.Wallet.Coins < cost)
             {
                 App.Nav.Toast(Loc.T($"İpucu için {cost} coin gerekli."), 1.8f);
                 CoinPacks.Show(App, cost - App.Meta.Wallet.Coins, Refresh);
                 return;
             }
+            // Yanlış yoldaysa ipucu önce hatalı hamleleri geri alır (aksi hâlde ipucu verilemez ve oyuncu kilitlenir).
+            int rewound = S.RewindToSolutionPath();
+            if (rewound > 0) { Refresh(); App.Nav.Toast(Loc.T($"Yanlış giden {rewound} hamle geri alındı."), 2.2f); }
             var mv = App.Meta.BuyHint(_run);
-            if (mv == null) return;
+            if (mv == null) { App.Nav.Toast("Şu an ipucu verilemiyor."); return; }
             App.Analytics.Track("hint_bought", ("level", L.Id), ("coins", cost));
             App.Save();
             var piece = S.Tray[mv.Slot];
@@ -839,6 +844,32 @@ namespace Kilim.Game
             if (matched >= 70) return "Az kaldı! Büyük parçaları önce köşelere yerleştir, küçükleri sona sakla.";
             if (matched >= 40) return "Parçayı koymadan önce dokunup döndür; desendeki rengi karonun rengiyle eşle.";
             return "Önce kenar ve köşeleri doldur; ortası küçük parçalarla kolayca kapanır.";
+        }
+
+        /// <summary>Sıradaki doğru hamleyi (ücretsiz) bir süre parlat.</summary>
+        private void ShowNextMoveGhost(float seconds)
+        {
+            var mv = HintPolicy.NextMove(L, S);
+            if (mv == null || S.Tray[mv.Slot] == null) return;
+            _ghost.Clear();
+            _ghostColor = S.Tray[mv.Slot].Color;
+            foreach (var c in mv.Cells) _ghost.Add(c);
+            RefreshBoard();
+            _slots[mv.Slot].PopIn();
+            App.Delay(seconds, () => { if (this == null) return; _ghost.Clear(); RefreshBoard(); });
+        }
+
+        /// <summary>Kayıp kartından "Yol göster": hatalı hamleleri geri sarar, sıradaki doğru hamleyi gösterir (coin karşılığı).</summary>
+        public bool RewindAndGuide()
+        {
+            int cost = App.Config.HintCoins;
+            if (!App.Meta.Wallet.TrySpend(cost)) { CoinPacks.Show(App, cost - App.Meta.Wallet.Coins, Refresh); return false; }
+            S.RewindToSolutionPath();
+            App.Save();
+            App.Analytics.Track("rewind_guide", ("level", L.Id), ("coins", cost));
+            Refresh();
+            ShowNextMoveGhost(4f);
+            return true;
         }
 
         /// <summary>Komşusu dokunan düğümler çözülür: patlama, ışık, ses.</summary>

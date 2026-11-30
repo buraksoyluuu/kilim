@@ -157,6 +157,37 @@ namespace Kilim.Core
             return new PlaceResult(true, cells, Board.MatchCount - matchedBefore);
         }
 
+        /// <summary>
+        /// Oyuncu kayıtlı çözüm yolunda mı: yaptığı her yerleşim, çözümde o parçanın gittiği hücrelerle birebir aynı.
+        /// Yoldaysa bölüm kesin bitirilebilir; değilse tıkanma riski var.
+        /// </summary>
+        public bool IsOnSolutionPath()
+        {
+            if (_level.Solution == null || _level.Solution.Count == 0) return true;
+            foreach (var m in _history)
+            {
+                if (m.Piece == null || m.Piece.IsSingleStitch) return false;
+                bool ok = false;
+                foreach (var st in _level.Solution)
+                {
+                    if (st.QueueIndex != m.Piece.QueueIndex || st.Cells.Count != m.Cells.Count) continue;
+                    var set = new HashSet<Cell>(st.Cells);
+                    ok = m.Cells.All(set.Contains);
+                    if (ok) break;
+                }
+                if (!ok) return false;
+            }
+            return true;
+        }
+
+        /// <summary>Çözüm yoluna dönene kadar geri alır (ücretsiz kurtarma / ipucu öncesi). Kaç hamle geri alındığını döner.</summary>
+        public int RewindToSolutionPath()
+        {
+            int n = 0;
+            while (!IsOnSolutionPath() && _history.Count > 0 && Undo()) n++;
+            return n;
+        }
+
         /// <summary>Geri Al (Spec 1 §5): son yerleşimi geri alır; parça eski yuvasına, kuyruk eski haline döner.
         /// Yalnızca son eylem yerleştirme ise kullanılabilir (Değiştir/Tek İlmek sonrası pasif).</summary>
         public bool Undo()

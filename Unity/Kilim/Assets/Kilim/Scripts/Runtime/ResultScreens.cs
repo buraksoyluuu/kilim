@@ -245,6 +245,14 @@ namespace Kilim.Game
             }
             catch (Exception e) { Debug.LogWarning(e); }
 
+            // 1b) Yol göster: çözüm yolundan sapan hamleleri geri sarar ve doğru hamleyi gösterir (kilitlenmeye her zaman çıkış).
+            if (!s.IsOnSolutionPath())
+            {
+                int hc = app.Config.HintCoins;
+                Ui.Button(card, Loc.T($"Yol göster · ● {hc}"), () => { if (game.RewindAndGuide()) { Close(); game.Resume(); } }, Theme.Gold, Theme.Ink, 120, 40);
+                Ui.Label(card, "Hatalı hamleler geri alınır, doğru hamle parlar.", 28, Theme.Muted);
+            }
+
             // 2) Devam paketi (merdiven): +2 Tek İlmek ve +1 Değiştir. İlk 10 bölümde ücretli devam gösterilmez.
             bool early = run.Level.Id <= 10;
             if (!early)

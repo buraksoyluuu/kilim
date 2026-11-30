@@ -2,12 +2,12 @@
 from PIL import Image, ImageDraw, ImageFilter
 import sys, random
 out = sys.argv[1]
-PAL = [  # zemin, desen1, desen2, çizgi (mat, toprak tonları)
-    ((236,222,200),(214,170,150),(196,186,150),(180,140,120)),  # kırmızımsı
-    ((228,224,212),(170,176,196),(206,190,160),(150,156,176)),  # lacivertimsi
-    ((238,226,196),(222,196,140),(200,170,150),(190,160,110)),  # safran
-    ((228,226,204),(184,190,150),(214,186,160),(160,166,128)),  # zeytin
-    ((232,220,214),(196,166,186),(210,192,160),(170,140,160)),  # mürdüm
+PAL = [  # zemin, desen1, desen2, çizgi — canlı ama mat (doğal boya tonları)
+    ((214,92,70),(244,196,98),(122,40,34),(92,30,26)),     # kök boya kırmızısı
+    ((52,74,122),(232,186,96),(176,64,52),(30,44,78)),     # çivit laciverti
+    ((222,160,58),(160,52,44),(64,84,128),(120,70,30)),    # safran
+    ((104,124,70),(236,196,110),(170,62,48),(60,74,40)),   # zeytin
+    ((122,62,102),(238,192,110),(70,104,120),(78,36,66)),  # mürdüm
 ]
 S = 512
 def stepped_diamond(d, cx, cy, r, step, fill, outline):
@@ -51,6 +51,6 @@ for idx, (bg, a, b, ln) in enumerate(PAL):
                 px[x, y] = (max(0, r+k), max(0, g+k), max(0, bb+k))
     im = im.filter(ImageFilter.GaussianBlur(0.6))
     # mat: zemine doğru %35 yıkama
-    im = Image.blend(im, Image.new('RGB', (S, S), bg), 0.35)
+    im = Image.blend(im, Image.new('RGB', (S, S), (244,234,214)), 0.38)   # hafif mat
     im.save(f"{out}/map_kilim_{idx}.png", optimize=True)
 print("ok")

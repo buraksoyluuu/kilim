@@ -72,8 +72,14 @@ namespace Kilim.Game
             var size = new Vector2(Mathf.Abs(max.x - min.x), Mathf.Abs(max.y - min.y));
 
             // Parlak çerçeve (hedefin üstünde, hafif nabız)
-            var ring = Ui.Box(dim.transform, "Ring", new Color(1f, 0.85f, 0.45f, 0.28f));
+            var ring = Ui.Box(dim.transform, "Ring", new Color(1f, 0.9f, 0.6f, 0.22f));
             Ui.Round(ring, 1.2f);
+            var ol = ring.gameObject.AddComponent<Outline>();
+            ol.effectColor = new Color(1f, 0.78f, 0.2f, 1f);
+            ol.effectDistance = new Vector2(6, -6);
+            var ol2 = ring.gameObject.AddComponent<Outline>();
+            ol2.effectColor = new Color(1f, 0.78f, 0.2f, 1f);
+            ol2.effectDistance = new Vector2(-6, 6);
             ring.raycastTarget = false;
             var rrt = (RectTransform)ring.transform;
             rrt.anchorMin = rrt.anchorMax = new Vector2(0.5f, 0.5f);

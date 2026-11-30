@@ -585,8 +585,8 @@ namespace Kilim.Game
                 }
                 else
                 {
-                    app.Nav.Toast($"Nine: \"{t.NineNote}\"", 3f);
-                    if (t.Styles != null) app.Nav.Toast("Stilini aşağıdan seç: dokununca hemen değişir.", 2.6f);
+                    // Nine'nin sözü kartta yazıyor; adımların üstüne binen toast yerine sahnede balon
+                    if (_room != null) Fx.FloatText(_sceneHolder, new Vector2(0, 120), $"Nine: \"{t.NineNote}\"", Theme.Ink, 34);
                 }
             });
         }
@@ -631,6 +631,9 @@ namespace Kilim.Game
             var view = Ui.Rect(v, "MapView");
             Ui.Size(view.gameObject, -1, -1, 1, 1);
             view.gameObject.AddComponent<RectMask2D>();
+            // Boş alandan da kaydırılabilsin (görünmez dokunma yüzeyi; yoksa yalnızca düğümlerden tutuluyordu)
+            var hit = view.gameObject.AddComponent<Image>();
+            hit.color = new Color(0, 0, 0, 0);
             var sr = view.gameObject.AddComponent<ScrollRect>();
             sr.horizontal = false;
             sr.vertical = true;
@@ -725,14 +728,14 @@ namespace Kilim.Game
                 var kb = Ui.Rect(parent, "KilimBg").gameObject.AddComponent<RawImage>();
                 kb.texture = tex;
                 kb.raycastTarget = false;
-                kb.color = new Color(1, 1, 1, 0.85f);
+                kb.color = Color.white;
                 var krt = kb.rectTransform;
                 krt.anchorMin = new Vector2(0, 0);
                 krt.anchorMax = new Vector2(1, 0);
                 krt.pivot = new Vector2(0.5f, 0);
                 krt.sizeDelta = new Vector2(0, h);
                 krt.anchoredPosition = new Vector2(0, y - Step * 0.4f - 8);
-                kb.uvRect = new Rect(0, 0, 1080f / 460f, h / 460f);
+                kb.uvRect = new Rect(0, 0, 1080f / 380f, h / 380f);
             }
             var band = Ui.Box(parent, "Band", region % 2 == 0 ? Theme.WithAlpha(Theme.Sand, 0.22f) : Theme.WithAlpha(Theme.Cream, 0.18f));
             band.raycastTarget = false;
@@ -834,7 +837,8 @@ namespace Kilim.Game
             btn.onClick.AddListener(() =>
             {
                 Audio.Click();
-                if (open) { Particles.Emit(Burst.Sparkle, holder, Vector2.zero, 10, Theme.Gold, 0.9f); app.StartLevel(id); }
+                if (current) { Particles.Emit(Burst.Sparkle, holder, Vector2.zero, 10, Theme.Gold, 0.9f); app.StartLevel(id); }
+                else if (open) LevelPopup(id, stars);
                 else { app.Nav.Toast($"Önce Bölüm {app.Profile.CurrentLevel}'i bitir."); Fx.Shake(holder, 10, 0.25f); }
             });
 
@@ -860,7 +864,10 @@ namespace Kilim.Game
                 // Üç yıldız yayı: kazanılan altın, eksik soluk
                 for (int i = 0; i < 3; i++)
                 {
-                    var st = Ui.Icon(holder, Art.Star, 46, i < stars ? Color.white : new Color(0.55f, 0.5f, 0.45f, 0.55f));
+                    var st = Ui.Icon(holder, Art.Star, 46, i < stars ? Theme.Hex("FFC23A") : Theme.Hex("B8A88E"));
+                    var so = st.gameObject.AddComponent<Outline>();
+                    so.effectColor = new Color(0.35f, 0.18f, 0.08f, 0.9f);
+                    so.effectDistance = new Vector2(2.5f, -2.5f);
                     var stt = (RectTransform)st.transform;
                     stt.anchorMin = stt.anchorMax = new Vector2(0.5f, 1);
                     stt.sizeDelta = new Vector2(i == 1 ? 50 : 42, i == 1 ? 50 : 42);
@@ -890,6 +897,7 @@ namespace Kilim.Game
                 prt.sizeDelta = new Vector2(120, 120);
                 prt.anchoredPosition = new Vector2(at.x > 0 ? -150 : 150, 10);
                 Fx.Breathe(pin.transform, 0.05f, 1.6f);
+                NineBubble(holder, prt, id);
                 var play = Ui.Box(holder, "PlayTag", Theme.Ok);
                 Ui.Round(play, 1f, Art.Pill);
                 play.raycastTarget = false;
@@ -905,6 +913,68 @@ namespace Kilim.Game
             }
             else if (won) Mats.ApplyShine(img);
             return holder;
+        }
+
+        private static readonly string[] NineLines =
+        {
+            "Hadi kuzum, Bölüm {0} seni bekliyor!",
+            "Bir desen daha dokuyalım mı?",
+            "Ellerine sağlık, çok güzel gidiyorsun!",
+            "Bu desende 3 yıldız senin elinde!",
+            "Evin onarımı ilmeklerine bakıyor, hadi!",
+            "Tezgâh hazır, ipler hazır. Başlayalım!",
+        };
+
+        /// <summary>Haritada Nine konuşur: oyuna teşvik eden, sırayla değişen balon. Balona ya da Nine'ye dokununca oyun başlar.</summary>
+        private void NineBubble(RectTransform holder, RectTransform pin, int id)
+        {
+            var app = App;
+            var bubble = Ui.Box(holder, "NineBubble", Theme.Cream);
+            Ui.Round(bubble, 1.4f);
+            Ui.Soft(bubble, 6);
+            var brt = (RectTransform)bubble.transform;
+            bool left = pin.anchoredPosition.x < 0;
+            brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 1);
+            brt.pivot = new Vector2(left ? 1f : 0f, 0f);
+            brt.sizeDelta = new Vector2(380, 110);
+            brt.anchoredPosition = new Vector2(pin.anchoredPosition.x + (left ? 40 : -40), 80);
+            var t = Ui.Label(bubble.transform, "", 30, Theme.Ink, TextAnchor.MiddleCenter, true);
+            ((RectTransform)t.transform).Stretch(16, 8, 16, 8);
+            Ui.Fit(t, 0.7f);
+            var btn = bubble.gameObject.AddComponent<Button>();
+            btn.targetGraphic = bubble;
+            btn.onClick.AddListener(() => { Audio.Click(); app.StartLevel(id); });
+            var pbtn = pin.gameObject.AddComponent<Button>();
+            pbtn.onClick.AddListener(() => { Audio.Click(); Fx.Pop(pin, 1.2f); app.StartLevel(id); });
+            int i = UnityEngine.Random.Range(0, NineLines.Length);
+            void Next()
+            {
+                if (t == null) return;
+                t.text = Loc.T(string.Format(NineLines[i % NineLines.Length], id));
+                Fx.PopIn(brt, 0.3f);
+                i++;
+                app.Delay(4.5f, Next);
+            }
+            Next();
+        }
+
+        /// <summary>Bitmiş bölüme dokununca: yıldızları göster, yeniden oynat.</summary>
+        private void LevelPopup(int id, int stars)
+        {
+            var app = App;
+            var card = app.Nav.Modal(dimTapCloses: true);
+            Ui.Label(card, Loc.T($"Bölüm {id}"), 56, Theme.Ink, TextAnchor.MiddleCenter, true);
+            var row = Ui.HStack(card, 10, 0, TextAnchor.MiddleCenter, 90);
+            row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+            for (int k = 0; k < 3; k++)
+            {
+                var st = Ui.Icon(row, Art.Star, 80, k < stars ? Theme.Hex("FFC23A") : Theme.Hex("D8CBB4"));
+                Ui.Size(st.gameObject, 80, 80, 0);
+                Fx.PopIn(st.transform, 0.3f, 0.08f * k);
+            }
+            Ui.Label(card, stars >= 3 ? "Kusursuz! İstersen yeniden oyna." : Loc.T($"En iyi: {stars} yıldız. 3★ için yeniden dene!"), 34, Theme.Muted);
+            Ui.Button(card, "Yeniden oyna", () => { app.Nav.Close(card); app.StartLevel(id); }, Theme.Primary, Color.white, 120, 42);
+            Ui.Button(card, "Kapat", () => app.Nav.Close(card), Theme.Neutral, Theme.Ink, 100, 34);
         }
 
         private static IEnumerator ScrollTo(ScrollRect sr, RectTransform view, float height, float targetY)

@@ -65,6 +65,49 @@ namespace Kilim.Core
             return m.IndexOf('|') >= 0 && m.Split('|').Contains(color);
         }
 
+        /// <summary>
+        /// Ezber bozucu varyant: aynı bölüm (zorluk, parça sayısı, çözülebilirlik aynı) farklı görünür. Tahta 8 simetriden
+        /// biriyle döndürülür/aynalanır, renkler kendi aralarında yer değiştirir; parçalar ve kayıtlı çözüm aynı dönüşümle
+        /// taşınır, yani bölüm her zaman çözülebilir kalır. variant = 0 → özgün bölüm.
+        /// </summary>
+        public LevelData Variant(int variant)
+        {
+            if (variant <= 0) return this;
+            int t = 1 + (variant - 1) % 7;          // 1..7: özdeşlik hariç simetriler
+            int n = Size;
+            Cell Map(Cell c)
+            {
+                int r = c.Row, k = c.Col;
+                if ((t & 4) != 0) k = n - 1 - k;     // aynala
+                for (int i = 0; i < (t & 3); i++) { int nr = k; k = n - 1 - r; r = nr; }   // 90° döndür
+                return new Cell(r, k);
+            }
+            // renk permütasyonu: bölümde geçen renkler döngüsel kaydırılır
+            var colors = Queue.Select(q => q.Color).Where(c => !string.IsNullOrEmpty(c)).Distinct().OrderBy(c => c).ToList();
+            var cmap = new Dictionary<string, string>();
+            int shift = colors.Count > 1 ? 1 + (variant / 7) % (colors.Count - 1) : 0;
+            for (int i = 0; i < colors.Count; i++) cmap[colors[i]] = colors[(i + shift) % colors.Count];
+            string Col(string c) => string.IsNullOrEmpty(c) ? c : string.Join("|", c.Split('|').Select(x => cmap.TryGetValue(x, out var y) ? y : x));
+
+            var blocked = new bool[n, n];
+            var motif = new string[n, n];
+            for (int r = 0; r < n; r++)
+                for (int c = 0; c < n; c++)
+                {
+                    var m = Map(new Cell(r, c));
+                    blocked[m.Row, m.Col] = Blocked[r, c];
+                    motif[m.Row, m.Col] = Col(Motif[r, c]);
+                }
+            var queue = Queue.Select(q => new PieceDef(Shape.From(q.Shape.Cells.Select(Map)), Col(q.Color))).ToList();
+            var sol = Solution?.Select(st => new SolutionStep(st.QueueIndex, st.Cells.Select(Map).ToList())).ToList();
+            return new LevelData
+            {
+                Id = Id, Region = Region, Size = Size, Boss = Boss, Tutorial = Tutorial, PlayerWinRate = PlayerWinRate,
+                PerfectPossible = PerfectPossible, Star2Cells = Star2Cells, Star3Cells = Star3Cells,
+                Blocked = blocked, Motif = motif, Queue = queue, Solution = sol,
+            };
+        }
+
         /// <summary>Bölüm verisinin iç tutarlılığını kontrol eder; hata listesi döner (boş = geçerli).</summary>
         public List<string> Validate()
         {
