@@ -283,19 +283,43 @@ namespace Kilim.Game
         /// <summary>Ödüllü reklam: kural kontrolü + SDK. onEarned yalnızca ödül kazanılınca.</summary>
         public void ShowRewarded(string placement, Action onEarned, Action onNotEarned = null)
         {
-            if (!Meta.Ads.CanShowRewarded(Profile) || !Ads.RewardedReady)
+            int level = Profile.CurrentLevel;
+            if (!Meta.Ads.CanShowRewarded(Profile, placement) || !Ads.RewardedReady)
             {
-                Nav.Toast("Şu an reklam yok, birazdan tekrar dene.");
+                Analytics.Track("rv_failed", ("placement", placement), ("level", level), ("reason", Ads.RewardedReady ? "policy" : "not_loaded"));
+                if (!Config.RewardedHideUnloaded) Nav.Toast("Şu an reklam yok, birazdan tekrar dene.");
                 onNotEarned?.Invoke();
                 return;
             }
+            Analytics.Track("rv_started", ("placement", placement), ("level", level));
             Ads.ShowRewarded(placement, earned =>
             {
-                Analytics.Track("ad_rewarded", ("placement", placement), ("result", earned ? "earned" : "closed"));
-                if (earned) { onEarned?.Invoke(); }
-                else { Nav.Toast("Reklam tamamlanmadı, ödül verilmedi."); onNotEarned?.Invoke(); }
+                if (earned)
+                {
+                    Meta.Ads.OnRewardedEarned(Profile, placement);   // genel + yer başı sayaç, sıradaki zorunlu reklam atlanır
+                    Analytics.Track("rv_completed", ("placement", placement), ("level", level));
+                    onEarned?.Invoke();
+                }
+                else
+                {
+                    Analytics.Track("rv_failed", ("placement", placement), ("level", level), ("reason", "closed"));
+                    Nav.Toast("Reklam tamamlanmadı, ödül verilmedi.");
+                    onNotEarned?.Invoke();
+                }
                 Save();
             });
+        }
+
+        /// <summary>Ödüllü reklam bu yerde kurallara göre sunulabilir mi (sınır, bekleme, aç/kapa). NoAds'ı etkilemez.</summary>
+        public bool RewardedAllowed(string placement) => Meta.Ads.CanShowRewarded(Profile, placement);
+
+        /// <summary>Düğme gösterilsin mi: kurallar uygun ve (reklam hazır ya da "hazırlanıyor" gösterimi açık). Gösterilince rv_offer_shown.</summary>
+        public bool RewardedOffer(string placement)
+        {
+            if (!RewardedAllowed(placement)) return false;
+            if (Config.RewardedHideUnloaded && !Ads.RewardedReady) return false;
+            Analytics.Track("rv_offer_shown", ("placement", placement), ("level", Profile.CurrentLevel));
+            return true;
         }
 
         /// <summary>Kazandın ekranından çıkış (sonraki bölüm, tekrar, ana menü); kural uygunsa önce tam ekran reklam (UAT ADS-01..09).</summary>
@@ -304,6 +328,12 @@ namespace Kilim.Game
             var next = then;
             then = () => { next?.Invoke(); MaybeAskNotifications(); };
             var block = Meta.Ads.CanShowInterstitial(Profile, levelWon, cameFromFail: false);
+            if (block == InterstitialBlock.AfterRewarded)
+            {
+                Meta.Ads.OnInterstitialSkipped(Profile);
+                Analytics.Track("ad_interstitial", ("placement", "win_exit"), ("result", "skipped_after_rewarded"), ("gate", Meta.Ads.GateFor(Profile.CurrentLevel)));
+                Save();
+            }
             if (block != InterstitialBlock.None) { then?.Invoke(); return; }
             Ads.ShowInterstitial("win_exit", shown =>
             {

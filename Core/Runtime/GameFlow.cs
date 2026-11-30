@@ -58,6 +58,7 @@ namespace Kilim.Core
         public AdPolicy Ads { get; }
         public StarterOffer Starter { get; }
         public DailyPattern Daily { get; }
+        public WeeklyChest Weekly { get; }
         public Race Race { get; }
         public SeasonPass Pass { get; }
         public Lives Lives { get; }
@@ -71,6 +72,7 @@ namespace Kilim.Core
             Ads = new AdPolicy(config, clock);
             Starter = new StarterOffer(config, clock);
             Daily = new DailyPattern(config, clock);
+            Weekly = new WeeklyChest(config, clock);
             Race = new Race(config, clock);
             Pass = new SeasonPass(clock);
             Pass.Roll(profile);
@@ -146,7 +148,7 @@ namespace Kilim.Core
                 Pass.OnLevelWon(Profile);
                 Starter.OnLevelWon(Profile, run.Level.Id);
                 Ads.OnLevelCompleted(Profile);
-                r.CanDoubleCoins = run.Level.Id >= Config.WinDoubleFromLevel && Ads.CanShowRewarded(Profile);
+                r.CanDoubleCoins = run.Level.Id >= Config.WinDoubleFromLevel && Ads.CanShowRewarded(Profile, RvPlacement.WinDouble);
                 if (run.Level.Id >= Profile.CurrentLevel)
                 {
                     Profile.CurrentLevel = run.Level.Id + 1;
@@ -171,7 +173,7 @@ namespace Kilim.Core
             if (r == null || r.Doubled || !r.CanDoubleCoins) return false;
             r.Doubled = true;
             Wallet.AddCoins(r.Coins);
-            Ads.OnRewardedEarned(Profile);
+            // Ödüllü reklam sayımı reklamı gösteren katmanda (App.ShowRewarded) tek yerden yapılır.
             return true;
         }
 

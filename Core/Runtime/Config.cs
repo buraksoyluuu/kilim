@@ -25,6 +25,25 @@ namespace Kilim.Core
         public int InterNoAfterPurchaseHours = 0;
         public int RewardedDailyCap = 20;
         public int RewardedGapSeconds = 30;
+        /// <summary>Yer başı günlük ödüllü reklam sınırı (0 = yalnızca genel sınır). Uzak ayar: rv_cap_&lt;yer&gt;.</summary>
+        public readonly Dictionary<string, int> RewardedPlacementCap = new Dictionary<string, int>
+        {
+            { RvPlacement.DailyGift, 1 }, { RvPlacement.WinDouble, 0 }, { RvPlacement.Hint, 0 }, { RvPlacement.Lives, 5 },
+            { RvPlacement.WeeklyChest, 1 }, { RvPlacement.TimeExtend, 0 }, { RvPlacement.Continue, 0 },
+        };
+        /// <summary>Yer bazında aç/kapa (uzak ayar: rv_on_&lt;yer&gt; = 0/1).</summary>
+        public readonly Dictionary<string, bool> RewardedPlacementOn = new Dictionary<string, bool>();
+        /// <summary>Ödüllü reklam izlendiyse sıradaki zorunlu reklam kapısı atlanır (uzak ayar: rv_skip_next_inter).</summary>
+        public bool RewardedSkipsNextInterstitial = true;
+        /// <summary>Reklam yüklenmediyse ödüllü düğme gizlensin mi (0 = "hazırlanıyor" göster). Uzak ayar: rv_hide_unloaded.</summary>
+        public bool RewardedHideUnloaded = true;
+        /// <summary>Bölüm başına reklamla ücretsiz ipucu hakkı (uzak ayar: rv_hint_per_level).</summary>
+        public int RewardedHintsPerLevel = 1;
+        /// <summary>Günlük hediye (sandık) coin'i; reklamla ×2 (uzak ayar: daily_gift_coins).</summary>
+        public int DailyGiftCoins = 50;
+        /// <summary>Haftalık sandık: aç/kapa ve coin (uzak ayar: weekly_chest_on, weekly_chest_coins); reklamla ×2.</summary>
+        public bool WeeklyChestOn = true;
+        public int WeeklyChestCoins = 300;
         public int StarterPackLevel = 8;
         public int StarterPackHours = 48;
         public int NoAdsOfferAfterInterstitials = 3;
@@ -113,10 +132,35 @@ namespace Kilim.Core
             AreaUnlimitedLivesMinutes = Math.Max(0, Data.Int(d, "area_inf_lives_min", AreaUnlimitedLivesMinutes));
             InterTeenGapLevels = Data.Int(d, "inter_teen_gap_levels", InterTeenGapLevels);
             RewardedDailyCap = Data.Int(d, "rewarded_daily_cap", RewardedDailyCap);
+            RewardedGapSeconds = Math.Max(0, Data.Int(d, "rewarded_gap_s", RewardedGapSeconds));
+            foreach (var k in RvPlacement.All)
+            {
+                RewardedPlacementCap[k] = Math.Max(0, Data.Int(d, "rv_cap_" + k, RewardedPlacementCap.TryGetValue(k, out var c) ? c : 0));
+                if (d.ContainsKey("rv_on_" + k)) RewardedPlacementOn[k] = Data.Int(d, "rv_on_" + k, 1) == 1;
+            }
+            RewardedSkipsNextInterstitial = Data.Int(d, "rv_skip_next_inter", RewardedSkipsNextInterstitial ? 1 : 0) == 1;
+            RewardedHideUnloaded = Data.Int(d, "rv_hide_unloaded", RewardedHideUnloaded ? 1 : 0) == 1;
+            RewardedHintsPerLevel = Math.Max(0, Data.Int(d, "rv_hint_per_level", RewardedHintsPerLevel));
+            DailyGiftCoins = Math.Max(0, Data.Int(d, "daily_gift_coins", DailyGiftCoins));
+            WeeklyChestOn = Data.Int(d, "weekly_chest_on", WeeklyChestOn ? 1 : 0) == 1;
+            WeeklyChestCoins = Math.Max(0, Data.Int(d, "weekly_chest_coins", WeeklyChestCoins));
             StarterPackLevel = Data.Int(d, "starter_pack_level", StarterPackLevel);
             RaceEnabled = Data.Bool(d, "race_enabled", RaceEnabled);
             SeasonId = Data.Str(d, "season_id", SeasonId);
         }
+    }
+
+    /// <summary>Ödüllü reklam yerleri (analitik ve sınır anahtarları).</summary>
+    public static class RvPlacement
+    {
+        public const string DailyGift = "daily_gift";
+        public const string WinDouble = "win_double";
+        public const string Hint = "hint";
+        public const string Lives = "lives";
+        public const string WeeklyChest = "weekly_chest";
+        public const string TimeExtend = "time_extend";
+        public const string Continue = "continue";
+        public static readonly string[] All = { DailyGift, WinDouble, Hint, Lives, WeeklyChest, TimeExtend, Continue };
     }
 
     /// <summary>Mağaza ürünleri (Spec 2 §3). Fiyatlar mağazadan yerel para birimiyle gelir; buradaki USD yedek gösterimdir.</summary>

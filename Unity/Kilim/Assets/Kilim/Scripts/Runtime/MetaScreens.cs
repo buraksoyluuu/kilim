@@ -289,16 +289,34 @@ namespace Kilim.Game
             if (d.ChestAvailable(p))
             {
                 var chest = Ui.HStack(body, 16, 0, TextAnchor.MiddleCenter, 120);
-                Ui.Button(chest, "Günlük sandık: 50", () => { d.OpenChest(p, false); app.Save(); app.Nav.Show(new DailyScreen()); }, Theme.Panel, Theme.Ink, 120, 36);
-                Ui.Button(chest, "Reklam izle · ×2", () => app.ShowRewarded("daily_chest", () =>
-                {
-                    d.OpenChest(p, true);
-                    app.Meta.Ads.OnRewardedEarned(p);
-                    app.Save();
-                    app.Nav.Show(new DailyScreen());
-                }), Theme.Gold, Theme.Ink, 120, 36);
+                int gift = app.Config.DailyGiftCoins;
+                Ui.Button(chest, Loc.T($"Günlük hediye: ● {gift}"), () => { d.OpenChest(p, false); app.Save(); app.Nav.Show(new DailyScreen()); }, Theme.Panel, Theme.Ink, 120, 36);
+                if (app.RewardedOffer(RvPlacement.DailyGift))
+                    Ui.Button(chest, Loc.T($"Reklam izle · ● {gift * 2}"), () => app.ShowRewarded(RvPlacement.DailyGift, () =>
+                    {
+                        d.OpenChest(p, true);
+                        app.Save();
+                        app.Nav.Show(new DailyScreen());
+                    }), Theme.Gold, Theme.Ink, 120, 36);
             }
             else Ui.Label(body, "Sandık yarın yine burada.", 32, Theme.Muted);
+
+            // Haftalık sandık (haftada bir; reklamla ×2)
+            var wk = app.Meta.Weekly;
+            if (wk.Available(p))
+            {
+                int wc = app.Config.WeeklyChestCoins;
+                Ui.Label(body, "Haftalık sandık hazır!", 40, Theme.Primary, TextAnchor.MiddleCenter, true);
+                var wrow = Ui.HStack(body, 16, 0, TextAnchor.MiddleCenter, 120);
+                Ui.Button(wrow, Loc.T($"Aç: ● {wc}"), () => { wk.Open(p, false); app.Save(); app.Nav.Show(new DailyScreen()); }, Theme.Panel, Theme.Ink, 120, 36);
+                if (app.RewardedOffer(RvPlacement.WeeklyChest))
+                    Ui.Button(wrow, Loc.T($"Reklam izle · ● {wc * 2}"), () => app.ShowRewarded(RvPlacement.WeeklyChest, () =>
+                    {
+                        wk.Open(p, true);
+                        app.Save();
+                        app.Nav.Show(new DailyScreen());
+                    }), Theme.Gold, Theme.Ink, 120, 36);
+            }
         }
 
         public override bool OnBack() { App.GoHome(); return true; }

@@ -545,23 +545,50 @@ namespace Kilim.Game
         }
 
         /// <summary>Coinle ipucu: doğru parçayı ve yerini 3 sn gösterir.</summary>
+        private int _rvHints;
+
         private void OnHintTap()
         {
             StartTimer();
             if (!IsPlaying || App.Nav.HasModal) return;
             var cost = App.Config.HintCoins;
+            // Bölüm başına reklamla ücretsiz ek ipucu (uzak ayar rv_hint_per_level); seçim oyuncuda.
+            if (!_run.IsDaily && _rvHints < App.Config.RewardedHintsPerLevel && App.RewardedOffer(RvPlacement.Hint))
+            {
+                bool rich = App.Meta.Wallet.Coins >= cost;
+                App.Nav.Choice("İpucu", "Doğru parçayı ve yerini gösterir.", new (string, System.Action)[]
+                {
+                    ("Reklam izle · ücretsiz", () => App.ShowRewarded(RvPlacement.Hint, () => { _rvHints++; GiveHint(paid: false); })),
+                    (rich ? Loc.T($"● {cost} ile al") : Loc.T($"Coin al · ● {cost}"), () => PaidHint(cost)),
+                    ("Vazgeç", null),
+                });
+                return;
+            }
+            PaidHint(cost);
+        }
+
+        private void PaidHint(int cost)
+        {
             if (App.Meta.Wallet.Coins < cost)
             {
                 App.Nav.Toast(Loc.T($"İpucu için {cost} coin gerekli."), 1.8f);
                 CoinPacks.Show(App, cost - App.Meta.Wallet.Coins, Refresh);
                 return;
             }
-            // Yanlış yoldaysa ipucu önce hatalı hamleleri geri alır (aksi hâlde ipucu verilemez ve oyuncu kilitlenir).
+            GiveHint(paid: true);
+        }
+
+        /// <summary>İpucu: yanlış yoldaysa önce hatalı hamleleri geri alır, sonra doğru parçayı/yeri 3 sn gösterir.</summary>
+        private void GiveHint(bool paid)
+        {
+            if (this == null || S.State != SessionState.Playing) return;
             int rewound = S.RewindToSolutionPath();
             if (rewound > 0) { Refresh(); App.Nav.Toast(Loc.T($"Yanlış giden {rewound} hamle geri alındı."), 2.2f); }
-            var mv = App.Meta.BuyHint(_run);
+            NextMove mv;
+            if (paid) mv = App.Meta.BuyHint(_run);
+            else mv = HintPolicy.NextMove(L, S);
             if (mv == null) { App.Nav.Toast("Şu an ipucu verilemiyor."); return; }
-            App.Analytics.Track("hint_bought", ("level", L.Id), ("coins", cost));
+            App.Analytics.Track("hint_bought", ("level", L.Id), ("coins", paid ? App.Config.HintCoins : 0), ("source", paid ? "coin" : "rewarded"));
             App.Save();
             var piece = S.Tray[mv.Slot];
             _ghost.Clear();
@@ -788,13 +815,13 @@ namespace Kilim.Game
                 Particles.Emit(Burst.Sparkle, _timerBg != null ? (RectTransform)_timerBg.transform : _board, Vector2.zero, 14, Theme.Gold, 1f);
                 Audio.Play("unlock", 0.7f);
             }
-            if (_extendsAd == 0 && app.Meta.Ads.CanShowRewarded(app.Profile))
+            if (_extendsAd == 0 && app.RewardedOffer(RvPlacement.TimeExtend))
             {
                 Button ad = null;
                 ad = Ui.Button(card, $"+{cfg.TimeExtendSeconds} sn · Reklam izle", () =>
                 {
                     if (!app.Ads.RewardedReady) { app.Nav.Toast("Reklam hazırlanıyor, birkaç saniye sonra tekrar dene."); return; }
-                    app.ShowRewarded("time_extend", () => { _extendsAd++; Extend(); });
+                    app.ShowRewarded(RvPlacement.TimeExtend, () => { _extendsAd++; Extend(); });
                 }, Theme.Gold, Theme.Ink, 120, 40);
                 Fx.Shimmer(ad.targetGraphic, 2f, 0.6f);
                 var adText = ad.GetComponentInChildren<Text>();

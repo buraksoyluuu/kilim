@@ -5,6 +5,36 @@ using System.Linq;
 namespace Kilim.Core
 {
     /// <summary>Günün Deseni (Spec 2 §4): herkese aynı, kayıpsız (zen), 3★'da 100 coin + damga, 7 gün seri = rozet.</summary>
+    /// <summary>Haftalık sandık: ISO haftasında bir kez; reklamla ×2. Coin ve aç/kapa uzak ayardan.</summary>
+    public sealed class WeeklyChest
+    {
+        private readonly GameConfig _cfg;
+        private readonly IClock _clock;
+        public WeeklyChest(GameConfig cfg, IClock clock) { _cfg = cfg; _clock = clock; }
+
+        public string Week
+        {
+            get
+            {
+                var d = _clock.LocalDate();
+                var cal = System.Globalization.CultureInfo.InvariantCulture.Calendar;
+                int w = cal.GetWeekOfYear(d, System.Globalization.CalendarWeekRule.FirstFourDayWeek, DayOfWeek.Monday);
+                return $"{d:yyyy}-W{w:00}";
+            }
+        }
+
+        public bool Available(PlayerProfile p) => _cfg.WeeklyChestOn && p.WeeklyChestWeek != Week;
+
+        public int Open(PlayerProfile p, bool doubled)
+        {
+            if (!Available(p)) return 0;
+            p.WeeklyChestWeek = Week;
+            int coins = _cfg.WeeklyChestCoins * (doubled ? 2 : 1);
+            p.Wallet.AddCoins(coins);
+            return coins;
+        }
+    }
+
     public sealed class DailyPattern
     {
         private readonly GameConfig _cfg;
@@ -50,7 +80,7 @@ namespace Kilim.Core
         {
             if (!ChestAvailable(p)) return 0;
             p.DailyChestDay = Today;
-            int coins = doubled ? 100 : 50;
+            int coins = _cfg.DailyGiftCoins * (doubled ? 2 : 1);
             p.Wallet.AddCoins(coins);
             return coins;
         }

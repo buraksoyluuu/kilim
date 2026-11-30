@@ -1084,13 +1084,13 @@ namespace Kilim.Game
                 bool coinsOk = w.Coins >= l.Config.RefillCoins;
                 void Done() { app.Save(); app.Nav.Close(card); Audio.Play("unlock"); if (thenPlay != null) thenPlay(); else app.Nav.Toast("Canlar doldu!"); }
                 // 1) Reklam izle → +1 can (onaylı, kutlamalı). Her zaman görünür: reklam yüklenene kadar "hazırlanıyor".
-                if (app.Meta.Ads.CanShowRewarded(app.Profile))
+                if (app.RewardedOffer(RvPlacement.Lives))
                 {
                     Button ad = null;
                     ad = Ui.Button(card, "Reklam izle · +1 can", () =>
                     {
                         if (!app.Ads.RewardedReady) { app.Nav.Toast("Reklam hazırlanıyor, birkaç saniye sonra tekrar dene."); return; }
-                        app.ShowRewarded("lives", () =>
+                        app.ShowRewarded(RvPlacement.Lives, () =>
                         {
                             l.Add(1);
                             app.Save();
@@ -1110,7 +1110,7 @@ namespace Kilim.Game
                     }
                     AdState();
                 }
-                else Ui.Label(card, "Bugünkü reklam hakların doldu.", 30, Theme.Muted);
+                else if (!app.RewardedAllowed(RvPlacement.Lives)) Ui.Label(card, "Bugünkü reklam hakların doldu.", 30, Theme.Muted);
                 // 2) 7 gün sınırsız can: düşük eşikli premium (Altın Yol'dan önce)
                 Ui.Button(card, $"7 gün sınırsız can · {app.Iap.LocalizedPrice(Skus.Lives7)}", () => app.Buy(Skus.Lives7, "lives_7d", () =>
                 {

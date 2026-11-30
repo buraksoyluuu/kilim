@@ -63,3 +63,32 @@ dotnet run --project Core.Tests                               # 56 test, UAT ID'
 dotnet build Tools/UnityTypecheck/Kilim.UnityTypecheck.csproj  # Unity katmanı tip kontrolü
 python Tools/validate_levels.py Data/levels/region1.json       # bölümler çözülebilir + 3★ mümkün
 ```
+
+## 7. PR1 · Ödüllü reklam noktaları
+
+### Yeni uzak ayarlar (Actions › Set config)
+| Anahtar | Varsayılan | Açıklama |
+|---|---|---|
+| `rewarded_daily_cap` | 20 | Günlük toplam ödüllü reklam |
+| `rewarded_gap_s` | 30 | İki ödüllü reklam arası bekleme (sn) |
+| `rv_cap_<yer>` | daily_gift 1, lives 5, weekly_chest 1, diğerleri 0 (=sınırsız) | Yer başı günlük sınır |
+| `rv_on_<yer>` | 1 | Yeri aç/kapa (0 = düğme hiç çıkmaz) |
+| `rv_skip_next_inter` | 1 | Ödüllü izlenince sıradaki zorunlu reklam kapısı atlanır |
+| `rv_hide_unloaded` | 1 | Reklam yüklenmediyse düğme gizlenir |
+| `rv_hint_per_level` | 1 | Bölüm başına reklamla ücretsiz ipucu |
+| `daily_gift_coins` | 50 | Günlük hediye (reklamla ×2) |
+| `weekly_chest_on` / `weekly_chest_coins` | 1 / 300 | Haftalık sandık (reklamla ×2) |
+
+Yerler: `daily_gift`, `win_double`, `hint`, `lives`, `weekly_chest`, `time_extend`, `continue`.
+Değişmeyen kurallar: 1–5 zorunlu reklam yok, sonra 3 bölümde bir; kayıptan sonra asla; devam merdiveni 900/1.900/2.900 (ilki reklamla); ödüllü sonrası 180 sn zorunlu reklam yok (`inter_after_rewarded_s`) — "sıradaki atlanır" kuralıyla birlikte çalışır.
+
+### Test adımları
+1. Günlük › günlük hediye: "Reklam izle · ● 100" bir kez çıkar; izledikten sonra yarına kadar çıkmaz.
+2. Günlük › haftalık sandık: haftada bir; reklamla ×2. `weekly_chest_on=0` → bölüm görünmez.
+3. Bölüm içi İpucu: ilk dokunuşta "Reklam izle · ücretsiz / ● 100 ile al" seçimi; reklamlı ipucu bölüm başına 1.
+4. Kazandın › coin ×2, Canlar › +1 can, Süre doldu › +15 sn: reklam yüklü değilse düğme hiç görünmez.
+5. Ödüllü reklam izle → bölümü kazan → reklam kapısı (6, 9, 12…) gelse de zorunlu reklam çıkmaz; bir sonraki kapı normal.
+6. NoAds satın alınmış hesapta ödüllü düğmeler görünmeye devam eder.
+7. Analitikte `rv_offer_shown`, `rv_started`, `rv_completed`, `rv_failed` olayları `{placement, level}` ile gelir.
+
+Birim testler: RV-01 (yer sınırı, bekleme, aç/kapa, gün dönümü, NoAds), RV-02 (sıradaki kapıyı atlama, kayıptan sonra asla, bayrak), RV-03 (haftalık sandık, uzak ayar).

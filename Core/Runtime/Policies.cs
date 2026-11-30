@@ -4,7 +4,7 @@ namespace Kilim.Core
 {
     public enum InterstitialBlock
     {
-        None, NoAds, FirstSession, BeforeLevel, AfterFail, RecentPurchase, LevelGap, TimeGap, Tutorial, Blocked,
+        None, NoAds, FirstSession, BeforeLevel, AfterFail, RecentPurchase, LevelGap, TimeGap, Tutorial, Blocked, AfterRewarded,
     }
 
     /// <summary>Reklam kuralları (Spec 2 §3, Spec 3 §3). Saf karar; SDK çağrısı Unity katmanında.</summary>
@@ -43,6 +43,8 @@ namespace Kilim.Core
             if (_cfg.InterNoAfterPurchaseHours > 0 && p.LastPurchaseMs > 0 &&
                 _clock.UtcNow - Data.FromMs(p.LastPurchaseMs) < TimeSpan.FromHours(_cfg.InterNoAfterPurchaseHours))
                 return InterstitialBlock.RecentPurchase;
+            // Ödüllü reklam izlendiyse bu kapı atlanır (OnInterstitialSkipped kapıyı kapatır).
+            if (_cfg.RewardedSkipsNextInterstitial && p.SkipNextInterstitial) return InterstitialBlock.AfterRewarded;
             // Gönüllü reklam izleyen oyuncuya hemen ardından zorunlu reklam gösterme (kapı açık kalır, sonra gösterilir).
             if (_cfg.InterAfterRewardedSeconds > 0 && p.LastRewardedMs > 0 &&
                 _clock.UtcNow - Data.FromMs(p.LastRewardedMs) < TimeSpan.FromSeconds(_cfg.InterAfterRewardedSeconds))
@@ -64,17 +66,30 @@ namespace Kilim.Core
             p.InterstitialCount++;
         }
 
+        /// <summary>Kapı ödüllü reklam nedeniyle atlandı: kapı tüketilir, bayrak iner (bir sonraki kapı normal işler).</summary>
+        public void OnInterstitialSkipped(PlayerProfile p)
+        {
+            p.SkipNextInterstitial = false;
+            p.LastAdGate = Math.Max(p.LastAdGate, GateFor(p.CurrentLevel));
+        }
+
         /// <summary>3. tam ekran reklamdan sonra reklamsız paket bir kez önerilir.</summary>
         public bool ShouldOfferNoAds(PlayerProfile p) =>
             !p.NoAds && !p.NoAdsOfferShown && p.InterstitialCount >= _cfg.NoAdsOfferAfterInterstitials;
 
         // ---------- Ödüllü ----------
 
-        public bool CanShowRewarded(PlayerProfile p)
+        public bool CanShowRewarded(PlayerProfile p, string placement = null)
         {
             if (p.Age == AgeBand.Blocked || p.Age == AgeBand.Unknown) return false;
             RollRewardedDay(p);
             if (p.RewardedToday >= _cfg.RewardedDailyCap) return false;
+            if (placement != null)
+            {
+                if (_cfg.RewardedPlacementOn.TryGetValue(placement, out var on) && !on) return false;
+                if (_cfg.RewardedPlacementCap.TryGetValue(placement, out var cap) && cap > 0
+                    && p.RewardedByPlacement.TryGetValue(placement, out var used) && used >= cap) return false;
+            }
             if (p.LastRewardedMs > 0 &&
                 _clock.UtcNow - Data.FromMs(p.LastRewardedMs) < TimeSpan.FromSeconds(_cfg.RewardedGapSeconds))
                 return false;
@@ -82,17 +97,19 @@ namespace Kilim.Core
         }
 
         /// <summary>Yalnızca SDK "ödül kazanıldı" dediğinde çağrılır (UAT ADS-12).</summary>
-        public void OnRewardedEarned(PlayerProfile p)
+        public void OnRewardedEarned(PlayerProfile p, string placement = null)
         {
             RollRewardedDay(p);
             p.RewardedToday++;
             p.LastRewardedMs = Data.ToMs(_clock.UtcNow);
+            if (placement != null) p.RewardedByPlacement[placement] = (p.RewardedByPlacement.TryGetValue(placement, out var n) ? n : 0) + 1;
+            if (_cfg.RewardedSkipsNextInterstitial) p.SkipNextInterstitial = true;
         }
 
         private void RollRewardedDay(PlayerProfile p)
         {
             var day = _clock.LocalDate().ToString("yyyy-MM-dd");
-            if (p.RewardedDay != day) { p.RewardedDay = day; p.RewardedToday = 0; }
+            if (p.RewardedDay != day) { p.RewardedDay = day; p.RewardedToday = 0; p.RewardedByPlacement.Clear(); }
         }
 
         /// <summary>Genç profilinde kişiselleştirilmiş reklam yok (tag_for_under_age_of_consent).</summary>

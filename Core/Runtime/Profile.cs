@@ -64,6 +64,12 @@ namespace Kilim.Core
         public string RewardedDay = "";
         public int RewardedToday;
         public long LastRewardedMs;
+        /// <summary>Bugün yer başına izlenen ödüllü reklam (RewardedDay ile sıfırlanır).</summary>
+        public readonly Dictionary<string, int> RewardedByPlacement = new Dictionary<string, int>();
+        /// <summary>Ödüllü reklam izlendi: sıradaki zorunlu reklam kapısı atlanacak.</summary>
+        public bool SkipNextInterstitial;
+        /// <summary>Haftalık sandığın açıldığı hafta (yyyy-Www).</summary>
+        public string WeeklyChestWeek = "";
         public bool FirstSessionDone;
         public readonly HashSet<string> OwnedNonConsumables = new HashSet<string>();
         public readonly HashSet<string> ProcessedTransactions = new HashSet<string>();
@@ -125,7 +131,7 @@ namespace Kilim.Core
                 { "noAds", NoAds }, { "noAdsUntil", NoAdsUntilMs }, { "lastPurchase", LastPurchaseMs },
                 { "lastInter", LastInterstitialMs }, { "levelsSinceInter", LevelsSinceInterstitial },
                 { "interCount", InterstitialCount }, { "adGate", LastAdGate }, { "livesInf", UnlimitedLivesUntilMs }, { "livesGift", LivesGiftGiven }, { "rankSeen", RankSeen }, { "noAdsOfferShown", NoAdsOfferShown },
-                { "rewardedDay", RewardedDay }, { "rewardedToday", RewardedToday }, { "lastRewarded", LastRewardedMs },
+                { "rewardedDay", RewardedDay }, { "rewardedToday", RewardedToday }, { "lastRewarded", LastRewardedMs }, { "rvByPlace", RewardedByPlacement.ToDictionary(k => k.Key, k => (object)k.Value) }, { "skipNextInter", SkipNextInterstitial }, { "weeklyChest", WeeklyChestWeek },
                 { "firstSessionDone", FirstSessionDone },
                 { "owned", OwnedNonConsumables.Cast<object>().ToList() },
                 { "tx", ProcessedTransactions.Cast<object>().ToList() },
@@ -178,7 +184,7 @@ namespace Kilim.Core
                 LevelsSinceInterstitial = Data.Int(d, "levelsSinceInter"), InterstitialCount = Data.Int(d, "interCount"), LastAdGate = Data.Int(d, "adGate"), UnlimitedLivesUntilMs = Data.Long(d, "livesInf"), LivesGiftGiven = Data.Bool(d, "livesGift", false), RankSeen = Data.Int(d, "rankSeen"),
                 NoAdsOfferShown = Data.Bool(d, "noAdsOfferShown"),
                 RewardedDay = Data.Str(d, "rewardedDay", ""), RewardedToday = Data.Int(d, "rewardedToday"),
-                LastRewardedMs = Data.Long(d, "lastRewarded"), FirstSessionDone = Data.Bool(d, "firstSessionDone"),
+                LastRewardedMs = Data.Long(d, "lastRewarded"), SkipNextInterstitial = Data.Bool(d, "skipNextInter"), WeeklyChestWeek = Data.Str(d, "weeklyChest", ""), FirstSessionDone = Data.Bool(d, "firstSessionDone"),
                 SpendMonth = Data.Str(d, "spendMonth", ""), SpendMonthUsdCents = Data.Int(d, "spendCents"),
                 StarterOfferStartMs = Data.Long(d, "starterStart"), StarterBought = Data.Bool(d, "starterBought"),
                 DailyStreak = Data.Int(d, "dailyStreak"), LastDailyDay = Data.Str(d, "lastDaily", ""),
@@ -200,6 +206,8 @@ namespace Kilim.Core
             AddStrs(p.StreakBadges, Data.List(d, "badges"));
             AddStrs(p.HomeTasksDone, Data.List(d, "homeDone"));
             AddStrs(p.CoachSeen, Data.List(d, "coach"));
+            var rvp = Data.Dict(d, "rvByPlace");
+            if (rvp != null) foreach (var kv in rvp) p.RewardedByPlacement[kv.Key] = Data.Int(rvp, kv.Key);
             AddStrs(p.Cosmetics, Data.List(d, "cosmetics"));
             AddStrs(p.HousesIntroduced, Data.List(d, "housesIntro"));
             return p;
