@@ -11,13 +11,19 @@ sys.path.insert(0, os.path.dirname(__file__))
 from kilim_solver import build, player_rollouts, TRAY
 
 PATTERN = ['easy', 'easy', 'easy', 'normal', 'hard', 'easy', 'easy', 'normal', 'hard', 'boss']
-RANK = {'easy': 0, 'normal': 1, 'hard': 2, 'boss': 3}
+RANK = {'easy': 0, 'normal': 1, 'hard': 2, 'boss': 3, 'extreme': 4, 'ultra': 5}
 NO_HARD_UNTIL = 15
 # Uzak ayardaki hedeflerle aynı (tier_win_min_/max_); rapor için.
-TARGET = {'easy': (0.90, 1.00), 'normal': (0.75, 0.85), 'hard': (0.50, 0.65), 'boss': (0.40, 0.55)}
+TARGET = {'easy': (0.90, 1.00), 'normal': (0.75, 0.85), 'hard': (0.50, 0.65), 'boss': (0.40, 0.55),
+          'extreme': (0.25, 0.40), 'ultra': (0.10, 0.25)}
 
 
 def tier_for(level_id):
+    # LevelData.TierForId ile aynı: 25, 45, 65… ekstra; 50'nin katları ultra
+    if level_id >= 50 and level_id % 50 == 0:
+        return 'ultra'
+    if level_id >= 25 and level_id % 20 == 5:
+        return 'extreme'
     t = PATTERN[(level_id - 1) % 10]
     if level_id <= NO_HARD_UNTIL and t in ('hard', 'boss'):
         t = 'normal'
@@ -94,15 +100,15 @@ def main():
         for l in region:
             t = tier_for(l['id'])
             l['tier'] = t
-            l['boss'] = t == 'boss'
+            l['boss'] = t in ('boss', 'ultra')
             by[t].append(l['_score'])
             l.pop('_score', None)
             assert l['id'] > NO_HARD_UNTIL or t in ('easy', 'normal')
     means = {t: sum(v) / len(v) for t, v in by.items() if v}
     print(f"{len(all_lv)} bölüm etiketlendi. Tier başına ortalama zorluk skoru (artan olmalı):")
-    for t in ('easy', 'normal', 'hard', 'boss'):
+    for t in ('easy', 'normal', 'hard', 'boss', 'extreme', 'ultra'):
         print(f"  {t:<6} n={len(by[t]):>3}  skor={means.get(t, 0):.3f}  hedef ilk deneme {TARGET[t][0]:.0%}-{TARGET[t][1]:.0%}")
-    ordered = [means[t] for t in ('easy', 'normal', 'hard', 'boss') if t in means]
+    ordered = [means[t] for t in ('easy', 'normal', 'hard') if t in means]   # boss/ekstra/ultra blok içinde en zorlar (ayrı kontrol)
     assert ordered == sorted(ordered), "tier skorları artan değil"
     if check:
         return

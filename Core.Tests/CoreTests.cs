@@ -89,7 +89,7 @@ namespace Kilim.Core.Tests
             {
                 int n = Mechanics.KnotCount(l);
                 var knots = Mechanics.SelectKnots(l, n);
-                if (l.Id <= 40) Assert.Equal(0, n, $"bölüm {l.Id} düğümsüz olmalı");
+                if (l.Id <= 40 && l.Tier != LevelTier.Extreme && l.Tier != LevelTier.Ultra) Assert.Equal(0, n, $"bölüm {l.Id} düğümsüz olmalı");
                 if (knots.Count == 0) continue;
                 withKnots++;
                 var s = new GameSession(l);
@@ -123,14 +123,15 @@ namespace Kilim.Core.Tests
         [Test("TIER-01")]
         public static void TierWavePattern()
         {
-            string[] pat = { "easy", "easy", "easy", "normal", "hard", "easy", "easy", "normal", "hard", "boss" };
             foreach (var l in All)
             {
-                var want = pat[(l.Id - 1) % 10];
-                if (l.Id <= 15 && (want == "hard" || want == "boss")) want = "normal";
-                Assert.Equal(want, LevelData.TierName(l.Tier), $"bölüm {l.Id} tier");
-                Assert.Equal(l.Tier == LevelTier.Boss, l.Boss, $"bölüm {l.Id} boss bayrağı");
+                Assert.Equal(LevelData.TierName(LevelData.TierForId(l.Id)), LevelData.TierName(l.Tier), $"bölüm {l.Id} tier");
+                Assert.Equal(l.Tier == LevelTier.Boss || l.Tier == LevelTier.Ultra, l.Boss, $"bölüm {l.Id} boss bayrağı");
             }
+            Assert.Equal(LevelTier.Extreme, LevelData.TierForId(25));
+            Assert.Equal(LevelTier.Ultra, LevelData.TierForId(100));
+            Assert.Equal(LevelTier.Boss, LevelData.TierForId(30));
+            Assert.Equal(LevelTier.Normal, LevelData.TierForId(10), "1–15 zor yok");
             Assert.True(All.Take(15).All(l => !l.IsHardTier), "1–15'te zor yok");
             // varyant tier'ı korur
             Assert.Equal(All[19].Tier, All[19].Variant(3).Tier);

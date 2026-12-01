@@ -82,6 +82,9 @@ namespace Kilim.Game
             rt.anchorMax = Vector2.one;
             rt.offsetMin = new Vector2(l, b);
             rt.offsetMax = new Vector2(-r, -t);
+            // Sabit kutuya gerilen yazı taşmasın: sığmazsa %60'a kadar küçülür (genel sığma düzeltmesi)
+            var txt = rt.GetComponent<Text>();
+            if (txt != null && !txt.resizeTextForBestFit) Fit(txt, 0.6f);
             return rt;
         }
 

@@ -322,6 +322,6 @@ namespace UnityEngine.UI
         public float verticalNormalizedPosition, horizontalNormalizedPosition;
     }
     public abstract class BaseMeshEffect : UIBehaviour { }
-    public class Shadow : BaseMeshEffect { public Color effectColor; public Vector2 effectDistance; }
+    public class Shadow : BaseMeshEffect { public bool useGraphicAlpha { get; set; } public Color effectColor; public Vector2 effectDistance; }
     public sealed class Outline : Shadow { }
 }

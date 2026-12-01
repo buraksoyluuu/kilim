@@ -240,11 +240,18 @@ namespace Kilim.Game
             Ui.Label(card, "Oyun ilerlemen ve satın alımların cihazında ve bulut kaydında saklanır.", 36, Theme.Muted, TextAnchor.MiddleLeft, false, 110);
             Ui.Label(card, "İsteğe bağlı", 40, Theme.Ink, TextAnchor.MiddleLeft, true);
             Ui.Label(card, "Oyunu geliştirmek için anonim kullanım verisi (analitik).", 36, Theme.Muted, TextAnchor.MiddleLeft, false, 110);
-            Toggle(card, "Analitiğe izin ver", false, on => _analytics = on);
             Ui.Button(v, "KVKK aydınlatma metnini oku", () => KvkkText(App), Theme.Neutral, Theme.Ink);
             Ui.Spacer(v);
             Ui.Label(v, "Hiçbir seçim oyunu kısıtlamaz.", 34, Theme.Muted);
-            Ui.Button(v, "Devam", Submit);
+            // Belirgin onay (KVKK/GDPR: önceden işaretli değil; seçim açıkça oyuncunun). 18 yaş altında analitik kapalı kalır.
+            bool minor = App.Profile.Age != AgeBand.Adult;
+            if (!minor)
+            {
+                var accept = Ui.Button(v, "Kabul et ve devam et", () => { _analytics = true; Submit(); }, Theme.Primary, Color.white, 130, 44);
+                Fx.Shimmer(accept.targetGraphic, 2.6f, 0.5f);
+                Ui.Button(v, "Yalnızca gerekli olanlar", () => { _analytics = false; Submit(); }, Theme.Panel, Theme.Ink, 96, 32);
+            }
+            else Ui.Button(v, "Devam", () => { _analytics = false; Submit(); });
         }
 
         public static void KvkkText(App app)

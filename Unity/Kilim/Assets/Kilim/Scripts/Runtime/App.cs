@@ -299,11 +299,17 @@ namespace Kilim.Game
             }
             if (cfg.TierOn && level.IsHardTier && (cfg.TierBadgeOn || cfg.TierBoosterOfferOn))
             {
-                bool boss = level.Tier == LevelTier.Boss;
+                bool boss = level.Tier == LevelTier.Boss, extreme = level.Tier == LevelTier.Extreme, ultra = level.Tier == LevelTier.Ultra;
                 var card = Nav.Modal();
-                var rib = Ui.Box(card, "HardRibbon", boss ? Theme.Ink : Theme.Primary, -1, 92);
+                var rib = Ui.Box(card, "HardRibbon", ultra ? Theme.Hex("1A1010") : extreme ? Theme.Hex("6A2C7A") : boss ? Theme.Ink : Theme.Primary, -1, 92);
                 Ui.Round(rib, 1f, Art.Pill);
-                var rt = Ui.Label(rib.transform, boss ? "ZORLU BÖLÜM" : "ZOR BÖLÜM", 52, boss ? Theme.Gold : Color.white, TextAnchor.MiddleCenter, true);
+                var rt = Ui.Label(rib.transform, ultra ? "ULTRA ZOR BÖLÜM" : extreme ? "EKSTRA ZOR BÖLÜM" : boss ? "ZORLU BÖLÜM" : "ZOR BÖLÜM", 52,
+                                  ultra ? Theme.Hex("FF5A4A") : boss || extreme ? Theme.Gold : Color.white, TextAnchor.MiddleCenter, true);
+                if (ultra || extreme)
+                {
+                    Ui.Label(card, ultra ? "Büyük tahta, 5 renk, çok düğüm, kısa süre. Gerçek ustalar için." : "Daha büyük tahta, daha çok renk ve düğüm, daha kısa süre.", 32, Theme.Muted);
+                    Juice.Shake(10f, 0.3f);
+                }
                 ((RectTransform)rt.transform).Stretch();
                 Fx.PopIn(rib.transform, 0.4f);
                 int pct = cfg.TierBonusPct(level.Tier);

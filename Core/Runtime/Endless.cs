@@ -16,31 +16,25 @@ namespace Kilim.Core
     public static class LevelGenerator
     {
         private static readonly string[] Palette = { "K", "L", "S", "Z", "M" };
-        private static readonly string[] Pattern = { "easy", "easy", "easy", "normal", "hard", "easy", "easy", "normal", "hard", "boss" };
 
-        public static LevelTier TierFor(int id)
-        {
-            var t = LevelData.ParseTier(Pattern[(id - 1) % 10], false);
-            if (id <= 15 && (t == LevelTier.Hard || t == LevelTier.Boss)) t = LevelTier.Normal;
-            return t;
-        }
+        public static LevelTier TierFor(int id) => LevelData.TierForId(id);
 
         /// <summary>Tek deneme: üretemezse null.</summary>
         public static LevelData TryGenerate(int id, int seed)
         {
             var rng = new Random(unchecked(id * 7919 + seed * 104729));
             var tier = TierFor(id);
-            int size = tier == LevelTier.Boss ? 8 : tier == LevelTier.Hard ? 7 : rng.Next(6, 8);
+            int size = tier == LevelTier.Ultra ? 9 : tier == LevelTier.Extreme || tier == LevelTier.Boss ? 8 : tier == LevelTier.Hard ? 7 : rng.Next(6, 8);
             var blocked = new bool[size, size];
             // köşeler kapalı (kilim çerçevesi); tek boyda bazen merkez de
             blocked[0, 0] = blocked[0, size - 1] = blocked[size - 1, 0] = blocked[size - 1, size - 1] = true;
             if (size % 2 == 1 && rng.Next(3) == 0) blocked[size / 2, size / 2] = true;
 
-            int ncol = tier == LevelTier.Easy ? 2 : tier == LevelTier.Normal ? 3 : rng.Next(3, 5);
+            int ncol = tier == LevelTier.Easy ? 2 : tier == LevelTier.Normal ? 3 : tier == LevelTier.Ultra ? 5 : tier == LevelTier.Extreme ? rng.Next(4, 6) : rng.Next(3, 5);
             var colors = Palette.OrderBy(_ => rng.Next()).Take(ncol).ToArray();
             int kind = rng.Next(3);
             double c0 = (size - 1) / 2.0;
-            int band = rng.Next(1, 3);
+            int band = tier == LevelTier.Ultra || tier == LevelTier.Extreme ? 1 : rng.Next(1, 3);   // ince halkalar: daha çok renk sınırı
             var motif = new string[size, size];
             for (int r = 0; r < size; r++)
                 for (int c = 0; c < size; c++)
@@ -53,7 +47,7 @@ namespace Kilim.Core
                 }
 
             // renk bölgelerini parçalara böl
-            int maxPiece = tier == LevelTier.Easy ? 4 : 5;
+            int maxPiece = tier == LevelTier.Easy ? 4 : tier == LevelTier.Ultra || tier == LevelTier.Extreme ? 6 : 5;
             var owner = new int[size, size];
             for (int r = 0; r < size; r++) for (int c = 0; c < size; c++) owner[r, c] = -1;
             var pieces = new List<List<Cell>>();
@@ -101,15 +95,17 @@ namespace Kilim.Core
             // Böylece en üstteki boş hücreyi kapatan parça hep tezgâhta (4) olur — ezber değil, okuma gerektirir.
             pieces = pieces.Where(p => p.Count > 0)
                 .OrderBy(p => p.Min(c => c.Row * size + c.Col)).ToList();
-            for (int i = 0; i + 1 < pieces.Count; i++)
-                if (rng.Next(2) == 0) { var t = pieces[i]; pieces[i] = pieces[i + 1]; pieces[i + 1] = t; i++; }
+            // Ekstra/ultra: 2 adımlık karıştırma (tezgâh 4 olduğundan çözülebilirlik korunur) — sıra daha az tahmin edilir
+            int win = tier == LevelTier.Ultra || tier == LevelTier.Extreme ? 2 : 1;
+            for (int i = 0; i + win < pieces.Count; i++)
+                if (rng.Next(2) == 0) { var t = pieces[i]; pieces[i] = pieces[i + win]; pieces[i + win] = t; i += win; }
 
             var queue = pieces.Select(p => new PieceDef(Shape.From(p), motif[p[0].Row, p[0].Col])).ToList();
             var sol = pieces.Select((p, i) => new SolutionStep(i, p.ToList())).ToList();
             var level = new LevelData
             {
                 Id = id, Region = (id - 1) / 20 + 1, Size = size, Blocked = blocked, Motif = motif, Queue = queue, Solution = sol,
-                Tier = tier, Boss = tier == LevelTier.Boss, PerfectPossible = true,
+                Tier = tier, Boss = tier == LevelTier.Boss || tier == LevelTier.Ultra, PerfectPossible = true,
             };
             level.Star3Cells = level.PlayableCells;
             level.Star2Cells = (int)Math.Ceiling(level.PlayableCells * 0.6);

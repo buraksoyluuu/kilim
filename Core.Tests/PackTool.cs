@@ -11,6 +11,15 @@ public static class PackTool
 {
     public static int Run(string[] args)
     {
+        // "hard <çıktı.json> id..." : gömülü ekstra/ultra bölümleri üretici ile yeniden üret (8×8 / 9×9, çok renk, düğüm)
+        if (args.Length > 1 && args[0] == "hard")
+        {
+            var ids = args.Skip(2).Select(int.Parse).ToList();
+            var list = ids.Select(id => (object)LevelPacks.ToJson(LevelGenerator.Endless(id, 10000))).ToList();
+            File.WriteAllText(args[1], MiniJson.Serialize(list));
+            Console.WriteLine($"{ids.Count} zor bölüm üretildi");
+            return 0;
+        }
         int v = args.Length > 0 ? int.Parse(args[0]) : 1;
         int per = args.Length > 1 ? int.Parse(args[1]) : 50;
         int embedded = args.Length > 2 ? int.Parse(args[2]) : 160;

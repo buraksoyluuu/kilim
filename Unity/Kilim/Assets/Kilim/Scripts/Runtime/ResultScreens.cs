@@ -30,7 +30,7 @@ namespace Kilim.Game
             string title = record ? "Yeni rekor!" : _r.Stars == 3 ? "Muhteşem!" : _r.Stars == 2 ? "Çok güzel!" : "Tamamlandı!";
             var t = Ui.Label(v, title, 96, Theme.Primary, TextAnchor.MiddleCenter, true, 130);
             Fx.PopIn(t.transform, 0.5f);
-            Ui.Label(v, _r.IsDaily ? "Günün Deseni" : $"Bölüm {L.Id}{(L.Boss ? " · Usta" : "")}", 40, Theme.Muted, TextAnchor.MiddleCenter, true, 56);
+            Ui.Label(v, _r.IsDaily ? "Günün Deseni" : $"Bölüm {L.Id}{(L.Boss ? " · Zorlu" : "")}", 40, Theme.Muted, TextAnchor.MiddleCenter, true, 56);
 
             // Yıldızlar: ortadaki biraz büyük ve yukarıda (klasik podyum).
             var stars = Ui.HStack(v, 18, 0, TextAnchor.MiddleCenter, 230);

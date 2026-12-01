@@ -73,8 +73,9 @@ namespace Kilim.Core
         public static int KnotCount(LevelData level)
         {
             var rank = RankOf(level.Id);
-            if (rank.Knots == 0) return 0;
-            int n = rank.Knots + (level.Id >= 61 && level.Id < 81 ? 1 : 0) + (level.Boss ? 1 : 0);
+            if (rank.Knots == 0 && level.Tier != LevelTier.Extreme && level.Tier != LevelTier.Ultra) return 0;
+            int n = rank.Knots + (level.Id >= 61 && level.Id < 81 ? 1 : 0) + (level.Boss ? 1 : 0)
+                  + (level.Tier == LevelTier.Ultra ? 2 : level.Tier == LevelTier.Extreme ? 1 : 0);   // ekstra/ultra: daha çok düğüm
             if (level.Size <= 4) n = Math.Min(n, 1);
             else if (level.Size == 5) n = Math.Min(n, 2);
             return Math.Min(n, 4);

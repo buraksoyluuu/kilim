@@ -47,7 +47,7 @@ namespace Kilim.Game
             var st = steps[i];
             var overlay = app.Nav.Overlay;
 
-            var dim = Ui.Box(overlay, "Coach", new Color(0.12f, 0.08f, 0.05f, 0.62f));
+            var dim = Ui.Box(overlay, "Coach", new Color(0, 0, 0, 0.001f));   // dokunuşu tutar; karartma deliklidir (aşağıda)
             var drt = (RectTransform)dim.transform;
             drt.Stretch();
             var le = dim.GetComponent<LayoutElement>() ?? dim.gameObject.AddComponent<LayoutElement>();
@@ -71,15 +71,39 @@ namespace Kilim.Game
             var center = (min + max) / 2;
             var size = new Vector2(Mathf.Abs(max.x - min.x), Mathf.Abs(max.y - min.y));
 
+            // Delikli karartma: hedef parlak kalır, çevresi kararır (4 dikdörtgen)
+            var shade = new Color(0.12f, 0.08f, 0.05f, 0.66f);
+            float pad = 16f;
+            var hMin = min - new Vector2(pad, pad);
+            var hMax = max + new Vector2(pad, pad);
+            var full = drt.rect;
+            void Shade(float x0, float y0, float x1, float y1)
+            {
+                if (x1 <= x0 || y1 <= y0) return;
+                var r = Ui.Box(dim.transform, "Shade", shade);
+                r.raycastTarget = false;
+                var rr = (RectTransform)r.transform;
+                rr.anchorMin = rr.anchorMax = new Vector2(0.5f, 0.5f);
+                rr.pivot = new Vector2(0, 0);
+                rr.sizeDelta = new Vector2(x1 - x0, y1 - y0);
+                rr.anchoredPosition = new Vector2(x0, y0);
+            }
+            Shade(full.xMin, hMax.y, full.xMax, full.yMax);   // üst
+            Shade(full.xMin, full.yMin, full.xMax, hMin.y);   // alt
+            Shade(full.xMin, hMin.y, hMin.x, hMax.y);         // sol
+            Shade(hMax.x, hMin.y, full.xMax, hMax.y);         // sağ
+
             // Parlak çerçeve (hedefin üstünde, hafif nabız)
-            var ring = Ui.Box(dim.transform, "Ring", new Color(1f, 0.9f, 0.6f, 0.22f));
+            var ring = Ui.Box(dim.transform, "Ring", new Color(1f, 0.9f, 0.6f, 0.0f));
             Ui.Round(ring, 1.2f);
             var ol = ring.gameObject.AddComponent<Outline>();
             ol.effectColor = new Color(1f, 0.78f, 0.2f, 1f);
             ol.effectDistance = new Vector2(6, -6);
+            ol.useGraphicAlpha = false;
             var ol2 = ring.gameObject.AddComponent<Outline>();
             ol2.effectColor = new Color(1f, 0.78f, 0.2f, 1f);
             ol2.effectDistance = new Vector2(-6, 6);
+            ol2.useGraphicAlpha = false;
             ring.raycastTarget = false;
             var rrt = (RectTransform)ring.transform;
             rrt.anchorMin = rrt.anchorMax = new Vector2(0.5f, 0.5f);

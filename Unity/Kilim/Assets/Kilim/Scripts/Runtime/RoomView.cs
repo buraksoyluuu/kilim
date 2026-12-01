@@ -139,7 +139,8 @@ namespace Kilim.Game
             return img;
         }
 
-        public static float RestoredAlpha(int done) => done <= 0 ? 0f : Mathf.Min(1f, 0.35f + done * 0.1625f);
+        // Yıpranmış ama renkli: başlangıçta da yeni hâlden %28 sızar (ağır gri sis iç karartıyordu)
+        public static float RestoredAlpha(int done) => done <= 0 ? 0.28f : Mathf.Min(1f, 0.42f + done * 0.145f);
 
         private string ObjPath(HomeTask t, int style)
         {
@@ -150,7 +151,7 @@ namespace Kilim.Game
         private int StyleIndex(HomeTask t) => _p == null ? 0 : Decor.SelectedIndex(_p, t);
 
         /// <summary>Varyant görseli yoksa (tek çizim) varyantlar renk tonuyla ayrışır: Klasik / Doğal / Renkli.</summary>
-        private static readonly Color[] Tints = { Color.white, new Color(0.96f, 0.86f, 0.70f), new Color(1f, 0.76f, 0.80f) };
+        private static readonly Color[] Tints = { Color.white, new Color(0.80f, 0.92f, 0.64f), new Color(1f, 0.62f, 0.72f) };   // Klasik / Doğal (yeşil) / Renkli (gül) — belirgin ayrışsın
 
         private Color TintFor(HomeTask t, int idx)
         {

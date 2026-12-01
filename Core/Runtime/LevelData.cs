@@ -19,7 +19,7 @@ namespace Kilim.Core
     }
 
     /// <summary>Zorluk dalgası sınıfı (Tools/tier_levels.py yazar).</summary>
-    public enum LevelTier { Easy, Normal, Hard, Boss }
+    public enum LevelTier { Easy, Normal, Hard, Boss, Extreme, Ultra }
 
     /// <summary>Bölüm verisi. Şema: Spec 1 §6.</summary>
     public sealed class LevelData
@@ -33,7 +33,7 @@ namespace Kilim.Core
         public bool Boss { get; set; }
         public bool Tutorial { get; set; }
         public LevelTier Tier { get; set; } = LevelTier.Normal;
-        public bool IsHardTier => Tier == LevelTier.Hard || Tier == LevelTier.Boss;
+        public bool IsHardTier => Tier == LevelTier.Hard || Tier == LevelTier.Boss || Tier == LevelTier.Extreme || Tier == LevelTier.Ultra;
         public double PlayerWinRate { get; set; }
         public bool PerfectPossible { get; set; }
         /// <summary>2★ için gereken eşleşen hücre sayısı (stars.2).</summary>
@@ -78,11 +78,28 @@ namespace Kilim.Core
                 case "normal": return LevelTier.Normal;
                 case "hard": return LevelTier.Hard;
                 case "boss": return LevelTier.Boss;
+                case "extreme": return LevelTier.Extreme;
+                case "ultra": return LevelTier.Ultra;
                 default: return boss ? LevelTier.Boss : LevelTier.Normal;
             }
         }
 
         public static string TierName(LevelTier t) => t.ToString().ToLowerInvariant();
+
+        private static readonly string[] Wave = { "easy", "easy", "easy", "normal", "hard", "easy", "easy", "normal", "hard", "boss" };
+
+        /// <summary>
+        /// Dalga deseni (10'luk blok: E E E N H E E N H B); 1–15'te zor yok. Üstüne: her 20'nin 5'i (25, 45, 65…) EKSTRA ZOR,
+        /// her 50'nin katı (50, 100, 150…) ULTRA ZOR. Tools/tier_levels.py ile aynı kural.
+        /// </summary>
+        public static LevelTier TierForId(int id)
+        {
+            if (id >= 50 && id % 50 == 0) return LevelTier.Ultra;
+            if (id >= 25 && id % 20 == 5) return LevelTier.Extreme;
+            var t = ParseTier(Wave[(id - 1) % 10], false);
+            if (id <= 15 && (t == LevelTier.Hard || t == LevelTier.Boss)) t = LevelTier.Normal;
+            return t;
+        }
 
         /// <summary>
         /// Ezber bozucu varyant: aynı bölüm (zorluk, parça sayısı, çözülebilirlik aynı) farklı görünür. Tahta 8 simetriden

@@ -71,13 +71,9 @@ namespace Kilim.Game
             S.StateChanged += OnState;
             S.AutoUndone += _ =>
             {
-                // Tek hamle geri almak yetmeyebilir (oyuncu aynı çıkmaza döner): çözüm yoluna kadar geri sar ve yolu göster.
-                int extra = _run.IsDaily ? 0 : S.RewindToSolutionPath();
-                App.Nav.Toast(_run.IsDaily ? "Tezgâh doldu, son parça geri alındı."
-                                           : extra > 0 ? Loc.T($"Tahta tıkandı; {extra + 1} hamleyi geri aldık. Parlayan hamleyi yap.")
-                                                       : "Tezgâh tıkandı, son parçayı geri aldık. Parlayan hamleyi yap.", 3f);
                 Refresh();
-                if (!_run.IsDaily) App.Delay(0.3f, () => { if (this != null) ShowNextMoveGhost(4f); });
+                if (_run.IsDaily) { App.Nav.Toast("Tezgâh doldu, son parça geri alındı."); return; }
+                StuckDecision();
             };
 
             Ambient.Add(root, 1.2f);
@@ -85,6 +81,7 @@ namespace Kilim.Game
             BuildTop(v);
             _hintText = Ui.Label(v, "", 36, Theme.Ink, TextAnchor.MiddleCenter, false, 64);
             BuildBoard(v);
+            Ui.Spacer(v);   // boşluk tahta ile tezgâh arasında: tezgâh ve yardımcılar başparmak bölgesinde, altta boş alan kalmaz
             var remRow = Ui.Rect(v, "RemainingRow");
             Ui.Size(remRow.gameObject, -1, 50);
             var remPill = Ui.Box(remRow, "RemainingPill", Theme.Cream);
@@ -125,7 +122,8 @@ namespace Kilim.Game
             _trayRow = Ui.HStack(v, 14, 0, TextAnchor.MiddleCenter, _traySize + 8, "Tray");
             _bonusRow = Ui.HStack(v, 14, 0, TextAnchor.MiddleCenter, 120, "Bonus");
             _boosterRow = Ui.HStack(v, 16, 0, TextAnchor.MiddleCenter, 160, "Boosters");
-            Ui.Spacer(v);
+            var bottomPad = Ui.Rect(v, "BottomPad");
+            Ui.Size(bottomPad.gameObject, -1, 60);
 
             BuildTray();
             App.Delay(0.8f, () => ShowRotateCoach());
@@ -134,6 +132,7 @@ namespace Kilim.Game
             _starsShown = CurrentStars();
             IntroBoard();
             ShowIntroHints();
+            _rootRt = root;
             App.Delay(0.9f, () => CoachTours(root));
         }
 
@@ -152,14 +151,18 @@ namespace Kilim.Game
             if (S.State != SessionState.Playing || _ending) return;
             if (App.Nav.HasModal) { App.Delay(1f, () => CoachTours(root)); return; }
             var steps = new System.Collections.Generic.List<Coach.Step>();
-            if (!Coach.Seen(App, "game_basic"))
+            // Zamanında rehber: ilk bölümde önce yalnızca tezgâh (sürüklemeden önce); hedef ve ilerleme ilk yerleşimden
+            // sonra (CoachAfterPlace); yardımcılar 3. bölümde. "Durdur" anlatılmaz. Eski "game_basic" görenler atlanır.
+            if (!Coach.Seen(App, "game_basic") && !Coach.Seen(App, "game_tray"))
             {
-                steps.Add(new Coach.Step(FindRt(root, "PatternCard"), "Hedef desen", "Dokumak istediğin desen burada. Dokununca büyür."));
-                steps.Add(new Coach.Step(FindRt(root, "BarHolder"), "İlerleme ve yıldızlar", "Desene uyan her kare çubuğu doldurur. İşaretlere ulaşınca 2★ ve 3★ kazanırsın."));
                 steps.Add(new Coach.Step(_trayRow, "Parçaların", "Parçayı tahtaya sürükle. Dokunursan döner. Aynı renkli izin üstüne koy."));
-                steps.Add(new Coach.Step(_boosterRow, "Yardımcılar", "İpucu doğru parçayı ve yerini gösterir. Geri Al, Değiştir ve Yama ilerleyen bölümlerde açılır."));
-                steps.Add(new Coach.Step(FindRt(root, "Pause"), "Durdur", "Oyunu durdurur; ayarlar ve ana menü buradan."));
-                Coach.Run(App, "game_basic", steps);
+                Coach.Run(App, "game_tray", steps);
+                return;
+            }
+            if (L.Id >= 3 && !Coach.Seen(App, "game_basic") && !Coach.Seen(App, "game_hint") && _boosterRow != null)
+            {
+                steps.Add(new Coach.Step((RectTransform)_boosterRow.GetChild(_boosterRow.childCount - 1), "İpucu", "Takılırsan doğru parçayı ve yerini gösterir."));
+                Coach.Run(App, "game_hint", steps);
                 return;
             }
             if (_timerOn && _timerBg != null && !Coach.Seen(App, "game_timer"))
@@ -221,6 +224,8 @@ namespace Kilim.Game
             var mid = Ui.VStack(top, 8, 0, TextAnchor.MiddleCenter);
             Ui.Size(mid.gameObject, -1, 132, 1);
             string title = _run.IsDaily ? "Günün Deseni"
+                : App.Config.TierOn && App.Config.TierBadgeOn && L.Tier == LevelTier.Ultra ? $"Bölüm {L.Id} · Ultra Zor"
+                : App.Config.TierOn && App.Config.TierBadgeOn && L.Tier == LevelTier.Extreme ? $"Bölüm {L.Id} · Ekstra Zor"
                 : App.Config.TierOn && App.Config.TierBadgeOn && L.Tier == LevelTier.Boss ? $"Bölüm {L.Id} · Zorlu"
                 : App.Config.TierOn && App.Config.TierBadgeOn && L.Tier == LevelTier.Hard ? $"Bölüm {L.Id} · Zor"
                 : $"Bölüm {L.Id}";
@@ -703,7 +708,20 @@ namespace Kilim.Game
             if (_light && !lightBefore) ChainLight();
             if (slot < GameSession.TraySlots && S.Tray[slot] != null) _slots[slot].PopIn(0.12f);
             GuardDeadEnd();
+            if (S.PlacementCount == 1) App.Delay(0.8f, CoachAfterPlace);
             return true;
+        }
+
+        /// <summary>İlk yerleşimden sonra: hedef desen ve ilerleme (bir kez).</summary>
+        private void CoachAfterPlace()
+        {
+            if (this == null || _run.IsDaily || Coach.Seen(App, "game_basic") || Coach.Seen(App, "game_goal") || App.Nav.HasModal) return;
+            var root = _rootRt;
+            Coach.Run(App, "game_goal", new System.Collections.Generic.List<Coach.Step>
+            {
+                new Coach.Step(FindRt(root, "PatternCard"), "Hedef desen", "Dokumak istediğin desen burada. Dokununca büyür."),
+                new Coach.Step(FindRt(root, "BarHolder"), "İlerleme ve yıldızlar", "Desene uyan her kare çubuğu doldurur. İşaretlere ulaşınca 2★ ve 3★ kazanırsın."),
+            });
         }
 
         /// <summary>Rehberli bölümde son hamle kalan parçaların hiçbirine renge uyan yer bırakmadıysa geri al ve doğru yeri göster.</summary>
@@ -759,6 +777,7 @@ namespace Kilim.Game
         }
 
         private float _stuck;
+        private RectTransform _rootRt;
         private Text _livesText;
         private int _livesShown = -1;
         private float _livesTick;
@@ -908,6 +927,28 @@ namespace Kilim.Game
             return "Önce kenar ve köşeleri doldur; ortası küçük parçalarla kolayca kapanır.";
         }
 
+        /// <summary>
+        /// Tezgâh tıkandı: sessiz geri sarma yerine oyuncu karar verir. Son hamle zaten geri alındı (ücretsiz).
+        /// Seçenekler: devam / yol göster (coin, hatalı hamleleri geri sarar) / yeniden başla (1 can — açıkça yazılır).
+        /// </summary>
+        private void StuckDecision()
+        {
+            var app = App;
+            int cost = app.Config.HintCoins;
+            bool lifeCost = app.Config.RestartCostsLife && !app.Meta.Lives.Unlimited;
+            var opts = new System.Collections.Generic.List<(string, System.Action)>
+            {
+                ("Devam et", () => { ShowNextMoveGhost(3f); }),
+            };
+            if (!S.IsOnSolutionPath()) opts.Add((Loc.T($"Yol göster · ● {cost}"), () => { RewindAndGuide(); }));
+            opts.Add((lifeCost ? "Yeniden başla · ❤ 1 can" : "Yeniden başla", () => { app.GiveUp(_run, "restart"); app.Save(); app.StartLevel(L.Id); }));
+            app.Nav.Choice("Tezgâh tıkandı", lifeCost
+                ? Loc.T($"Son hamleyi geri aldık. İlerlemen: %{MatchedPercent()}. Yeniden başlarsan 1 can gider (şu an {app.Meta.Lives.Count}).")
+                : Loc.T($"Son hamleyi geri aldık. İlerlemen: %{MatchedPercent()}."), opts.ToArray());
+        }
+
+        private int MatchedPercent() => Mathf.RoundToInt((float)S.PatternPercent * 100);
+
         /// <summary>Sıradaki doğru hamleyi (ücretsiz) bir süre parlat.</summary>
         private void ShowNextMoveGhost(float seconds)
         {
@@ -987,17 +1028,15 @@ namespace Kilim.Game
             bool full = !piece.IsSingleStitch && res.MatchedCells == res.Cells.Count;
             _streak = full ? _streak + 1 : 0;
             var center = CellCenter(res.Cells[res.Cells.Count / 2]);
-            Fx.Flash(_board, center, _pitch * 3.2f, Theme.WithAlpha(Color.Lerp(Theme.Motif(piece.Color), Color.white, 0.6f), 0.8f), 0.45f);
+            Fx.Flash(_board, center, _pitch * 2.6f, Theme.WithAlpha(Color.Lerp(Theme.Motif(piece.Color), Color.white, 0.6f), 0.4f), 0.35f);
             Particles.Emit(Burst.Dust, _board, center, 5, null, _pitch / 140f);
             if (full) Juice.Impact(0.35f);
             else Juice.Shake(4f, 0.16f);
-            if (res.MatchedCells > 0)
-            {
-                Fx.Sparkles(_board, center, 6 + res.MatchedCells * 2, null, _pitch * 1.6f);
-                Fx.FloatText(_board, center, $"+{res.MatchedCells}", Theme.Gold, 58);
-                Fx.Confetti(_board, center, 10 + res.MatchedCells * 3, 0.45f);
-            }
-            if (_streak >= 2)
+            // Ödül gürültüsü azaltıldı: tek yerleşimde yalnızca küçük ışıltı; konfeti 3'lü seride, yazı kazanma anında yok
+            bool won = S.State == SessionState.Won;
+            if (res.MatchedCells > 0) Fx.Sparkles(_board, center, 4 + res.MatchedCells, null, _pitch * 1.2f);
+            if (_streak >= 3 && !won) Fx.Confetti(_board, center, 18, 0.5f);
+            if (_streak >= 2 && !won)
             {
                 Fx.FloatText(_board, new Vector2(0, 60), Praise[Mathf.Min(_streak - 2, Praise.Length - 1)], Theme.Primary, 96);
                 Audio.Play("star1", 0.7f);
@@ -1562,13 +1601,24 @@ namespace Kilim.Game
             // Yerleşim yuvayı daralttıysa gerçek genişlik esas: parça asla yuvadan taşmaz.
             float w = ((RectTransform)transform).rect.width;
             float size = w > 1 ? Mathf.Min(_size, w) : _size;
-            float cell = Mathf.Min((size - 28) / Mathf.Max(p.Shape.Width, p.Shape.Height), size / 3.4f);
+            // Parça yuvanın ~%75'ini doldursun (küçük parçalar okunmuyordu)
+            float cell = Mathf.Min((size - 24) / Mathf.Max(p.Shape.Width, p.Shape.Height), size / 2.5f);
+            _renderedW = w;
             PieceRenderer.Draw(_content, p.Shape, p.Color, cell, cell * 0.08f);
             if (_last != null && !ReferenceEquals(_last, p)) PopIn(); // yeni gelen parça
             _last = p;
         }
 
         public void PopIn(float delay = 0) => Fx.PopIn(_content, 0.34f, delay);
+
+        private float _renderedW = -1;
+
+        // Yerleşim hesaplanmadan çizilen parça küçük kalıyordu: yuva genişliği değişince yeniden çiz.
+        private void OnRectTransformDimensionsChange()
+        {
+            float w = ((RectTransform)transform).rect.width;
+            if (_content != null && !_dragging && Mathf.Abs(w - _renderedW) > 4f) Render();
+        }
 
         public void Spin()
         {
