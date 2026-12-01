@@ -50,15 +50,19 @@ namespace Kilim.Game
 
             if (m.Starter.IsVisible(p))
             {
-                var offer = Ui.HStack(v, 16, 20, TextAnchor.MiddleLeft, 130);
+                var offer = Ui.HStack(v, 16, 20, TextAnchor.MiddleLeft, 150);
                 offer.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
                 var obg = offer.gameObject.AddComponent<Image>();
                 obg.color = Theme.WithAlpha(Theme.Gold, 0.3f);
                 Ui.Round(obg, 1.2f);
-                var txt = Ui.VStack(offer, 0, 0, TextAnchor.MiddleLeft);
-                Ui.Size(txt.gameObject, -1, 100, 1);
-                Ui.Label(txt, "Başlangıç paketi · 2.000 coin + 3'er güçlendirici", 30, Theme.Ink, TextAnchor.MiddleLeft, true);
-                _starterTimer = Ui.Label(txt, "", 28, Theme.Muted, TextAnchor.MiddleLeft);
+                // Başlık ve süre ayrı satırlarda, sığmazsa küçülür (üst üste binme düzeltmesi)
+                var txt = Ui.VStack(offer, 4, 0, TextAnchor.MiddleLeft);
+                Ui.Size(txt.gameObject, -1, 110, 1);
+                var t1 = Ui.Label(txt, "Başlangıç paketi", 32, Theme.Ink, TextAnchor.MiddleLeft, true, 40);
+                Ui.Fit(t1, 0.7f);
+                var t2 = Ui.Label(txt, "2.000 coin + 3'er güçlendirici", 26, Theme.Ink, TextAnchor.MiddleLeft, false, 32);
+                Ui.Fit(t2, 0.7f);
+                _starterTimer = Ui.Label(txt, "", 24, Theme.Primary, TextAnchor.MiddleLeft, false, 30);
                 Ui.Button(offer, app.Iap.LocalizedPrice(Skus.Starter), () => app.Buy(Skus.Starter, "home", () => app.GoHome()), Theme.Primary, Color.white, 96, 34, 220);
             }
 

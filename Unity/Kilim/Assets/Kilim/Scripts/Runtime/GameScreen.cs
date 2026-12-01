@@ -104,6 +104,20 @@ namespace Kilim.Game
             cpr.sizeDelta = new Vector2(210, 58);
             cpr.anchoredPosition = new Vector2(-24, 0);
             coinT.fontSize = 30;
+            // Can: soldaki eş pill (coin sağda) — kayıp/kazançta sayı değişimi oyun içinde görünür
+            if (!_run.IsDaily)
+            {
+                _livesText = Ui.Pill(remRow, Art.Icon("heart"), "", 210, 58);
+                var lpr = (RectTransform)_livesText.transform.parent;
+                foreach (var i in lpr.GetComponentsInChildren<Image>()) if (i.sprite == Art.Icon("heart")) i.color = Theme.Primary;
+                var lle = lpr.GetComponent<LayoutElement>() ?? lpr.gameObject.AddComponent<LayoutElement>();
+                lle.ignoreLayout = true;
+                lpr.anchorMin = lpr.anchorMax = lpr.pivot = new Vector2(0f, 0.5f);
+                lpr.sizeDelta = new Vector2(210, 58);
+                lpr.anchoredPosition = new Vector2(24, 0);
+                _livesShown = -1;
+                UpdateLives();
+            }
             // Uzun telefonlar (iPhone 1170×2532 → ~2340 birim): fazla yükseklik tezgâha gider, parçalar irileşir.
             float extra = Mathf.Clamp(1080f * Screen.height / Mathf.Max(1, Screen.width) - 2000f, 0, 420);
             // 4 yuva + 3 boşluk ekran genişliğine (1080) sığmalı; uzun telefonda yükseklik kazancı genişliği aşmasın.
@@ -745,6 +759,22 @@ namespace Kilim.Game
         }
 
         private float _stuck;
+        private Text _livesText;
+        private int _livesShown = -1;
+        private float _livesTick;
+
+        /// <summary>Oyun içi can göstergesi: sayı değişince zıplar; doluysa sayı, değilse sayı · sayaç, sınırsızsa ∞.</summary>
+        private void UpdateLives()
+        {
+            if (_livesText == null) return;
+            var l = App.Meta.Lives;
+            int n = l.Unlimited ? -2 : l.Count;
+            LivesModal.PillText(_livesText, App);
+            _livesText.fontSize = Mathf.Min(_livesText.fontSize, 28);
+            _livesText.resizeTextMaxSize = _livesText.fontSize;
+            if (_livesShown >= 0 && n != _livesShown) Fx.Pop(_livesText.transform.parent, n < _livesShown ? 1.25f : 1.12f);
+            _livesShown = n;
+        }
 
         public override void Tick()
         {
@@ -761,6 +791,8 @@ namespace Kilim.Game
                 return;
             }
             _stuck = 0;
+            _livesTick += Time.unscaledDeltaTime;
+            if (_livesTick >= 1f) { _livesTick = 0; UpdateLives(); }
             GuideTick();
             if (!_timerOn || !_timerStarted || _timeUpShown || _ending || S.State != SessionState.Playing || App.Nav.HasModal || Coach.Active) return;
             _timeLeft -= Time.unscaledDeltaTime;

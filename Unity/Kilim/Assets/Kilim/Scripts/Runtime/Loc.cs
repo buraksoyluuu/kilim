@@ -213,6 +213,8 @@ namespace Kilim.Game
             { "{0} bitince açılır.", "Unlocks after {0}." },
             { "Nine", "Grandma" },
             { "+1 · {0}/4", "+1 · {0}/4" },
+            { "Başlangıç paketi", "Starter pack" },
+            { "2.000 coin + 3'er güçlendirici", "2,000 coins + 3 of each booster" },
             { "Canlar {0} sonra dolar", "Lives refill in {0}" }, { "Hepsini doldur · ● {0}", "Refill all · ● {0}" },
             { "Hepsini doldur · {0}", "Refill all · {0}" }, { "Reklam izle · +1 can", "Watch ad · +1 life" },
             { "Kalan {0} parça", "{0} pieces left" }, { "Parça kalmadı", "No pieces left" }, { "Desen kartı", "Pattern card" },
