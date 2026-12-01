@@ -778,46 +778,41 @@ namespace Kilim.Game
             int totalStars = 0;
             int known = app.Levels.KnownCount;
             for (int i = 1; i <= known; i++) totalStars += w.BestStars(i);
-            var sumRow = Ui.Rect(v, "Summary");
-            Ui.Size(sumRow.gameObject, -1, 76);
-            var sum = Ui.Box(sumRow, "StarPill", Theme.Ink);
-            Ui.Round(sum, 1f, Art.Pill);
-            var srt = (RectTransform)sum.transform;
-            srt.anchorMin = srt.anchorMax = srt.pivot = new Vector2(0.5f, 0.5f);
-            srt.sizeDelta = new Vector2(380, 64);
-            // Bölge yıldızı: "★ 15/630" yerine bulunduğun bölgenin hedefi (moral bozucu payda yok)
+            // Özet satırı: sezon rozeti | bölge yıldızı | (varsa) yeni bölümler — yatay düzen, hiçbiri üst üste binmez
+            // (eskiden üçü de mutlak konumluydu; dar ekranda "Yeni bölümler!" yıldız şeridinin üstüne biniyordu)
+            var sumRow = Ui.HStack(v, 12, 0, TextAnchor.MiddleCenter, 84, "Summary");
+            var hg = sumRow.GetComponent<HorizontalLayoutGroup>();
+            hg.childForceExpandWidth = false;
+            hg.padding = new RectOffset(20, 20, 10, 10);
+            var sumBg = sumRow.gameObject.AddComponent<Image>();
+            sumBg.color = Theme.Bg;          // kayan düğümler satırın altından geçerken içerik karışmasın
+            sumBg.raycastTarget = false;
             int curRegion = (Mathf.Max(1, p.CurrentLevel) - 1) / Levels.PerRegion + 1;
             int rFirst = (curRegion - 1) * Levels.PerRegion + 1, rStars = 0;
             for (int i = rFirst; i < rFirst + Levels.PerRegion; i++) rStars += w.BestStars(i);
-            srt.sizeDelta = new Vector2(520, 64);
-            var sl = Ui.Label(sum.transform, $"{Loc.T(RegionNames[(curRegion - 1) % RegionNames.Length])}  ★ {rStars}/{Levels.PerRegion * 3}", 34, Theme.Gold, TextAnchor.MiddleCenter, true);
-            // Sezon rozeti: haritada hangi sezonda olduğun görünür (dokununca sezon kartı)
+            // Sezon rozeti (dokununca sezon kartı)
             var th = app.Meta.Pass.Theme;
             var sb = Ui.Button(sumRow, $"{th.Flag} {th.Name} · {Fmt.Span(app.Meta.Pass.Remaining)}".Trim(), () => app.Nav.Show(new PassScreen()), Theme.Hex(th.Color), Color.white, 60, 26);
-            var sbr = (RectTransform)sb.transform;
-            var sble = sb.GetComponent<LayoutElement>() ?? sb.gameObject.AddComponent<LayoutElement>();
-            sble.ignoreLayout = true;
-            sbr.anchorMin = sbr.anchorMax = sbr.pivot = new Vector2(0f, 0.5f);
-            sbr.sizeDelta = new Vector2(250, 56);
-            sbr.anchoredPosition = new Vector2(20, 0);
-            srt.anchoredPosition = new Vector2(110, 0);
-            srt.sizeDelta = new Vector2(460, 64);
+            Ui.Size(sb.gameObject, 230, 60, 0);
+            // Bölge yıldızı: bulunduğun bölgenin hedefi
+            var sum = Ui.Box(sumRow, "StarPill", Theme.Ink);
+            Ui.Round(sum, 1f, Art.Pill);
+            Ui.Size(sum.gameObject, -1, 64, 1);
+            var sl = Ui.Label(sum.transform, $"{Loc.T(RegionNames[(curRegion - 1) % RegionNames.Length])}  ★ {rStars}/{Levels.PerRegion * 3}", 32, Theme.Gold, TextAnchor.MiddleCenter, true);
+            ((RectTransform)sl.transform).Stretch(14, 0, 14, 2);
+            Ui.Fit(sl, 0.6f);
             // "Yeni bölümler" rozeti: indirilen paket henüz görülmediyse (haritayı açınca görüldü sayılır)
             if (app.Config.NewLevelsBadgeOn && app.Levels.PackVersion > p.SeenPackVersion)
             {
                 var nb = Ui.Box(sumRow, "NewLevels", Theme.Primary);
                 Ui.Round(nb, 1f, Art.Pill);
-                var nrt = (RectTransform)nb.transform;
-                nrt.anchorMin = nrt.anchorMax = nrt.pivot = new Vector2(1f, 0.5f);
-                nrt.sizeDelta = new Vector2(250, 56);
-                nrt.anchoredPosition = new Vector2(-24, 0);
-                var nl = Ui.Label(nb.transform, "Yeni bölümler!", 28, Color.white, TextAnchor.MiddleCenter, true);
+                Ui.Size(nb.gameObject, 190, 60, 0);
+                var nl = Ui.Label(nb.transform, "Yeni!", 30, Color.white, TextAnchor.MiddleCenter, true);
                 ((RectTransform)nl.transform).Stretch();
-                Fx.Breathe(nrt, 0.06f, 1.2f);
+                Fx.Breathe((RectTransform)nb.transform, 0.06f, 1.2f);
                 p.SeenPackVersion = app.Levels.PackVersion;
                 app.Save();
             }
-            ((RectTransform)sl.transform).Stretch(0, 0, 0, 2);
 
             // Kaydırma alanı (kendi içeriği; düğümler mutlak konumlu)
             var view = Ui.Rect(v, "MapView");
@@ -1161,6 +1156,8 @@ namespace Kilim.Game
                 ((RectTransform)pt.transform).Stretch(0, 0, 0, 3);
                 Fx.Breathe(holder, 0.05f, 1.2f);
                 Mats.ApplyShine(img);
+                // Güncel düğüm (Nine, balon, "Oyna") sonraki düğümlerin ÜSTÜNDE çizilsin: balonu 8. düğüm örtüyordu
+                App.Delay(0f, () => { if (holder != null) holder.SetAsLastSibling(); });
             }
             else if (won) Mats.ApplyShine(img);
             return holder;
@@ -1180,9 +1177,12 @@ namespace Kilim.Game
         private void NineBubble(RectTransform holder, RectTransform pin, int id)
         {
             var app = App;
-            var bubble = Ui.Box(holder, "NineBubble", Theme.Cream);
+            var bubble = Ui.Box(holder, "NineBubble", Color.white);
             Ui.Round(bubble, 1.4f);
-            Ui.Soft(bubble, 6);
+            Ui.Soft(bubble, 8);
+            var bo = bubble.gameObject.AddComponent<Outline>();   // krem zeminde kayboluyordu: belirgin kenar
+            bo.effectColor = Theme.WithAlpha(Theme.Gold, 0.9f);
+            bo.effectDistance = new Vector2(3, -3);
             var brt = (RectTransform)bubble.transform;
             bool left = pin.anchoredPosition.x < 0;
             brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 1);
