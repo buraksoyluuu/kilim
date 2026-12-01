@@ -310,52 +310,17 @@ namespace Kilim.Game
                 });
                 return true;
             }
-            if (cfg.TierOn && level.IsHardTier && (cfg.TierBadgeOn || cfg.TierBoosterOfferOn))
-            {
-                bool boss = level.Tier == LevelTier.Boss, extreme = level.Tier == LevelTier.Extreme, ultra = level.Tier == LevelTier.Ultra;
-                var card = Nav.Modal();
-                var rib = Ui.Box(card, "HardRibbon", ultra ? Theme.Hex("1A1010") : extreme ? Theme.Hex("6A2C7A") : boss ? Theme.Ink : Theme.Primary, -1, 92);
-                Ui.Round(rib, 1f, Art.Pill);
-                var rt = Ui.Label(rib.transform, ultra ? "ULTRA ZOR BÖLÜM" : extreme ? "EKSTRA ZOR BÖLÜM" : boss ? "ZORLU BÖLÜM" : "ZOR BÖLÜM", 52,
-                                  ultra ? Theme.Hex("FF5A4A") : boss || extreme ? Theme.Gold : Color.white, TextAnchor.MiddleCenter, true);
-                if (ultra || extreme)
-                {
-                    Ui.Label(card, ultra ? "Büyük tahta, 5 renk, çok düğüm, kısa süre. Gerçek ustalar için." : "Daha büyük tahta, daha çok renk ve düğüm, daha kısa süre.", 32, Theme.Muted);
-                    Juice.Shake(10f, 0.3f);
-                }
-                ((RectTransform)rt.transform).Stretch();
-                Fx.PopIn(rib.transform, 0.4f);
-                int pct = cfg.TierBonusPct(level.Tier);
-                Ui.Label(card, Loc.T($"Bölüm {level.Id} · kazanırsan +%{pct} coin"), 38, Theme.Ink, TextAnchor.MiddleCenter, true);
-                if (cfg.TierBoosterOfferOn)
-                {
-                    Ui.Label(card, "Güçlendiricini hazırla:", 32, Theme.Muted);
-                    var row = Ui.HStack(card, 12, 0, TextAnchor.MiddleCenter, 120);
-                    var w = Meta.Wallet;
-                    foreach (var b in new[] { Booster.Undo, Booster.SingleStitch })
-                    {
-                        if (!w.IsUnlocked(b)) continue;
-                        var bb = b;
-                        int price = cfg.Economy.BoosterPrice[b];
-                        Button btn = null;
-                        btn = Ui.Button(row, Loc.T($"{GameScreen.BoosterName(b)} +1 · ● {price}"), () =>
-                        {
-                            if (!w.TrySpend(price)) { CoinPacks.Show(this, price - w.Coins, null); return; }
-                            w.AddBooster(bb, 1);
-                            Save();
-                            Audio.Play("coin");
-                            Analytics.Track("booster_preoffer_bought", ("level", level.Id), ("type", bb.ToString()), ("coins", price));
-                            Fx.Pop(btn.transform, 1.15f);
-                        }, Theme.Panel, Theme.Ink, 110, 32);
-                    }
-                    if (row.childCount == 0) UnityEngine.Object.Destroy(row.gameObject);
-                }
-                Ui.Button(card, "Başla", () => { Nav.Close(card); then(); }, Theme.Primary, Color.white, 130, 44);
-                Ui.Button(card, "Vazgeç", () => Nav.Close(card), Theme.Neutral, Theme.Ink, 100, 32);
-                Audio.Play("unlock");
-                return true;
-            }
+            // Zor bölüm şeridi + güçlendirici teklifi artık oyun ekranındaki hedef ekranında (GameScreen.ShowGoalIntro).
             return false;
+        }
+
+        /// <summary>Hedef ekranında "Vazgeç": hiç oynanmadı, ayrılan can geri verilir.</summary>
+        public void AbandonBeforePlay(LevelRun run)
+        {
+            if (!run.IsDaily && !Meta.Lives.Unlimited) Meta.Lives.Refund();
+            TrackLevelEnd(run, "quit_intro");
+            Save();
+            Nav.Show(new LevelMapScreen());
         }
 
         /// <summary>Uzak ayardaki paket/sonsuz mod ayarlarını bölüm kaydına uygular.</summary>

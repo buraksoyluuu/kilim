@@ -78,6 +78,11 @@ namespace Kilim.Core
         public bool DecorOn = true;
         /// <summary>Evde 3B gezinti (room3d verisi olan odalar). Uzak ayar: room3d_on.</summary>
         public bool Room3DOn = true;
+        /// <summary>Bölüm başı hedef ekranı (goal_intro_on). İlk N bölümde "Başla"ya basılana kadar açık kalır,
+        /// sonrası ve tekrar denemelerde kısa gösterilir (goal_intro_full_until, goal_intro_quick_sec).</summary>
+        public bool GoalIntroOn = true;
+        public int GoalIntroFullUntil = 20;
+        public float GoalIntroQuickSec = 1.8f;
         /// <summary>Varyant fiyatı = taban + adım × oda sırası (+ adım 3. varyantta). Uzak ayar: decor_coin_base, decor_coin_step.</summary>
         public int DecorCoinBase = 250, DecorCoinStep = 50;
         /// <summary>Oda bitince coin ve sandık (güçlendirici). Uzak ayar: room_complete_coins, room_chest_on.</summary>
@@ -206,6 +211,9 @@ namespace Kilim.Core
             EndlessBudgetMs = Math.Max(200, Math.Min(10000, Data.Int(d, "endless_budget_ms", EndlessBudgetMs)));
             DecorOn = Data.Int(d, "decor_on", DecorOn ? 1 : 0) == 1;
             Room3DOn = Data.Int(d, "room3d_on", Room3DOn ? 1 : 0) == 1;
+            GoalIntroOn = Data.Int(d, "goal_intro_on", GoalIntroOn ? 1 : 0) == 1;
+            GoalIntroFullUntil = Math.Max(0, Data.Int(d, "goal_intro_full_until", GoalIntroFullUntil));
+            GoalIntroQuickSec = Math.Max(0.5f, (float)Data.Double(d, "goal_intro_quick_sec", GoalIntroQuickSec));
             DecorCoinBase = Math.Max(0, Data.Int(d, "decor_coin_base", DecorCoinBase));
             DecorCoinStep = Math.Max(0, Data.Int(d, "decor_coin_step", DecorCoinStep));
             RoomCompleteCoins = Math.Max(0, Data.Int(d, "room_complete_coins", RoomCompleteCoins));

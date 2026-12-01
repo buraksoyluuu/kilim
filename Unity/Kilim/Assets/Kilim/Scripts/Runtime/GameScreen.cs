@@ -156,7 +156,141 @@ namespace Kilim.Game
             IntroBoard();
             ShowIntroHints();
             _rootRt = root;
-            App.Delay(0.9f, () => CoachTours(root));
+            if (App.Config.GoalIntroOn && !_goalShown) { _goalShown = true; ShowGoalIntro(); }
+            App.Delay(0.9f, () => CoachTours(root));   // hedef ekranı açıkken bekler (HasModal)
+        }
+
+        private bool _goalShown;
+
+        /// <summary>
+        /// Bölüm başı hedef ekranı: dokunacağın desen ortada büyük gelir ("Bu deseni doku" + renk/parça/düğüm/süre).
+        /// "Başla" deyince kart küçülerek sağ üstteki hedef kartının yerine uçar; süre ancak sonra işler.
+        /// Zor/ekstra/ultra bölümlerin şeridi, coin bonusu ve güçlendirici teklifi de burada (eskiden ayrı pencereydi).
+        /// Tekrar denemede ve ileri bölümlerde kısa gösterim: dokununca ya da kendiliğinden geçer.
+        /// </summary>
+        private void ShowGoalIntro()
+        {
+            var app = App;
+            var cfg = app.Config;
+            bool hard = cfg.TierOn && L.IsHardTier && !_run.IsDaily;
+            bool quick = !hard && (_run.Attempt > 1 || L.Id > cfg.GoalIntroFullUntil);
+            var card = app.Nav.Modal(dimTapCloses: false);
+            bool begun = false;
+            RectTransform bigRt = null;
+
+            if (hard)
+            {
+                bool boss = L.Tier == LevelTier.Boss, extreme = L.Tier == LevelTier.Extreme, ultra = L.Tier == LevelTier.Ultra;
+                var rib = Ui.Box(card, "HardRibbon", ultra ? Theme.Hex("1A1010") : extreme ? Theme.Hex("6A2C7A") : boss ? Theme.Ink : Theme.Primary, -1, 84);
+                Ui.Round(rib, 1f, Art.Pill);
+                var rt = Ui.Label(rib.transform, ultra ? "ULTRA ZOR BÖLÜM" : extreme ? "EKSTRA ZOR BÖLÜM" : boss ? "ZORLU BÖLÜM" : "ZOR BÖLÜM", 48,
+                                  ultra ? Theme.Hex("FF5A4A") : boss || extreme ? Theme.Gold : Color.white, TextAnchor.MiddleCenter, true);
+                ((RectTransform)rt.transform).Stretch();
+                Fx.PopIn(rib.transform, 0.4f);
+                if (ultra || extreme) Juice.Shake(8f, 0.25f);
+            }
+            Ui.Label(card, _run.IsDaily ? "Günün deseni" : "Bu deseni doku", 52, Theme.Ink, TextAnchor.MiddleCenter, true);
+
+            // Büyük hedef (sağ üstteki kartın aynısı: ahşap çerçeve + açık paspas)
+            const float Big = 520f;
+            var holder = Ui.Rect(card, "GoalHolder");
+            Ui.Size(holder.gameObject, -1, Big + 20);
+            var big = Ui.Box(holder, "GoalBig", Color.white);
+            if (Art.FrameWood != null) { big.sprite = Art.FrameWood; big.type = Image.Type.Sliced; big.pixelsPerUnitMultiplier = 1.2f; }
+            else big.color = Theme.BoardBg;
+            Ui.Soft(big, 10);
+            bigRt = (RectTransform)big.transform;
+            bigRt.anchorMin = bigRt.anchorMax = bigRt.pivot = new Vector2(0.5f, 0.5f);
+            bigRt.sizeDelta = new Vector2(Big, Big);
+            var mat = Ui.Box(big.transform, "Mat", Theme.Hex("FBF4E6"));
+            mat.raycastTarget = false;
+            ((RectTransform)mat.transform).Stretch(30, 30, 30, 30);
+            DrawPattern(big.transform, Big, 44);
+            Fx.PopIn(bigRt, 0.4f);
+
+            // Kısa bilgi: renk, parça, düğüm, süre
+            int colors = System.Linq.Enumerable.Count(System.Linq.Enumerable.Distinct(System.Linq.Enumerable.Select(L.Queue, q => q.Color)));
+            var info = new List<string> { Loc.T($"{colors} renk"), Loc.T($"{L.Queue.Count} parça") };
+            if (S.Board.Knots.Count > 0) info.Add(Loc.T($"{S.Board.Knots.Count} düğüm"));
+            if (_timerOn) info.Add(Loc.T($"{Clock(_timeTotal)} süre"));
+            Ui.Label(card, string.Join("  ·  ", info), 34, Theme.Muted, TextAnchor.MiddleCenter, true);
+
+            if (hard)
+            {
+                int pct = cfg.TierBonusPct(L.Tier);
+                if (pct > 0) Ui.Label(card, Loc.T($"Kazanırsan +%{pct} coin"), 34, Theme.Ink, TextAnchor.MiddleCenter, true);
+                if (cfg.TierBoosterOfferOn)
+                {
+                    var row = Ui.HStack(card, 12, 0, TextAnchor.MiddleCenter, 100);
+                    var w = app.Meta.Wallet;
+                    foreach (var b in new[] { Booster.Undo, Booster.SingleStitch })
+                    {
+                        if (!w.IsUnlocked(b)) continue;
+                        var bb = b;
+                        int price = cfg.Economy.BoosterPrice[b];
+                        Button btn = null;
+                        btn = Ui.Button(row, Loc.T($"{BoosterName(b)} +1 · ● {price}"), () =>
+                        {
+                            if (!w.TrySpend(price)) { CoinPacks.Show(app, price - w.Coins, null); return; }
+                            w.AddBooster(bb, 1);
+                            app.Save();
+                            Audio.Play("coin");
+                            app.Analytics.Track("booster_preoffer_bought", ("level", L.Id), ("type", bb.ToString()), ("coins", price));
+                            Fx.Pop(btn.transform, 1.15f);
+                            BuildBoosters();
+                        }, Theme.Panel, Theme.Ink, 96, 30);
+                    }
+                    if (row.childCount == 0) UnityEngine.Object.Destroy(row.gameObject);
+                }
+            }
+
+            void Begin()
+            {
+                if (begun || Closed) return;
+                begun = true;
+                app.Analytics.Track("goal_intro_start", ("level", L.Id), ("quick", quick ? 1 : 0));
+                var target = FindRt(Root, "PatternCard");
+                // Büyük kartı en üst katmana taşı, pencereyi kapat, kartı hedef yerine uçur
+                if (bigRt != null && target != null)
+                {
+                    bigRt.SetParent(app.Nav.Overlay, true);
+                    var from = bigRt.position;
+                    var to = target.position;
+                    float s1 = target.rect.width / Mathf.Max(1f, bigRt.rect.width);
+                    app.Nav.Close(card);
+                    Audio.Play("rotate", 0.7f);
+                    Fx.To(bigRt, 0.45f, Ease.InOutSine, k =>
+                    {
+                        bigRt.position = Vector3.Lerp(from, to, k);
+                        float s = Mathf.Lerp(1f, s1, k);
+                        bigRt.localScale = new Vector3(s, s, 1);
+                    }, () =>
+                    {
+                        if (bigRt != null) UnityEngine.Object.Destroy(bigRt.gameObject);
+                        if (Closed || target == null) return;
+                        Fx.Pop(target, 1.18f);
+                        Particles.Emit(Burst.Sparkle, target, Vector2.zero, 10, Theme.Gold, 0.8f);
+                        // İlk bölümlerde: hedef kartının yeri ve dokununca büyüdüğü öğretilsin
+                        if (L.Id <= 5 && !_run.IsDaily) Fx.FloatText(target, new Vector2(-40, -110), Loc.T("Dokun, büyüt"), Theme.Primary, 34);
+                    });
+                }
+                else app.Nav.Close(card);
+            }
+
+            Ui.Button(card, "Başla", Begin, Theme.Primary, Color.white, 130, 46);
+            if (hard) Ui.Button(card, "Vazgeç", () =>
+            {
+                begun = true;
+                app.AbandonBeforePlay(_run);
+            }, Theme.Neutral, Theme.Ink, 96, 32);
+            if (quick)
+            {
+                // Tekrar denemede/ileri bölümlerde yavaşlatmasın: kendiliğinden ya da dokununca geçer
+                var tap = card.gameObject.GetComponent<Button>() ?? card.gameObject.AddComponent<Button>();
+                tap.onClick.AddListener(Begin);
+                app.Delay(cfg.GoalIntroQuickSec, Begin);
+            }
+            Audio.Play(hard ? "unlock" : "click", 0.6f);
         }
 
         private RectTransform _hintBubble;
