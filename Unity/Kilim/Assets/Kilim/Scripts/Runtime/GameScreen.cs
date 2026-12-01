@@ -57,10 +57,34 @@ namespace Kilim.Game
 
         public GameScreen(LevelRun run) { _run = run; }
 
+        /// <summary>Bölüm başında ayrılan can henüz "kaybedilmedi": gösterge tam sayıyı gösterir, can kayıp anında görünür şekilde düşer.</summary>
+        private bool _lifeHeld, _lifeInit;
+
+        /// <summary>Kayıp anı (süre doldu / yeniden başla / çık): can göstergesinde −1 ya da "can gitmedi" geri bildirimi.</summary>
+        public void OnLifeResolved(bool free)
+        {
+            _lifeHeld = false;
+            if (_livesText == null) return;
+            var pill = (RectTransform)_livesText.transform.parent;
+            if (free)
+            {
+                Fx.FloatText(pill, new Vector2(0, 70), Loc.T("Can gitmedi"), Theme.Ok, 44);
+                Fx.Pop(pill, 1.12f);
+            }
+            else
+            {
+                UpdateLives();
+                Fx.FloatText(pill, new Vector2(0, 70), "−1 ❤", Theme.Hex("E0453A"), 64);
+                Particles.Emit(Burst.Sparkle, pill, Vector2.zero, 10, Theme.Hex("E0453A"), 0.8f);
+                Haptic.Medium();
+            }
+        }
+
         public bool SwapMode => _swapMode;
 
         public override void Build(RectTransform root)
         {
+            if (!_lifeInit) { _lifeInit = true; _lifeHeld = !_run.IsDaily && !App.Meta.Lives.Unlimited; }
             _boosters = new BoosterService(App.Meta.Wallet, App.Config.Economy);
             Audio.Track(MusicFor(L, _run.IsDaily));
             _hint = HintPolicy.For(L.Id, App.Profile.EasyMode, _run.IsDaily);
@@ -787,8 +811,9 @@ namespace Kilim.Game
         {
             if (_livesText == null) return;
             var l = App.Meta.Lives;
-            int n = l.Unlimited ? -2 : l.Count;
-            LivesModal.PillText(_livesText, App);
+            int held = _lifeHeld && !l.Unlimited ? 1 : 0;
+            int n = l.Unlimited ? -2 : l.Count + held;
+            LivesModal.PillText(_livesText, App, held);
             _livesText.fontSize = Mathf.Min(_livesText.fontSize, 28);
             _livesText.resizeTextMaxSize = _livesText.fontSize;
             if (_livesShown >= 0 && n != _livesShown) Fx.Pop(_livesText.transform.parent, n < _livesShown ? 1.25f : 1.12f);
@@ -855,7 +880,7 @@ namespace Kilim.Game
             Fx.PopIn(ic.transform, 0.4f);
             Ui.Label(card, "Süre doldu!", 60, Theme.Ink, TextAnchor.MiddleCenter, true);
             int matched = Mathf.RoundToInt((float)S.PatternPercent * 100);
-            bool free = L.Id <= app.Config.Lives.FreeUntilLevel;
+            bool free = app.Meta.LossIsFree(_run, true);
             Ui.Label(card, free ? $"Desen %{matched} tamam. Ek süre al ya da yeniden dene (bu bölümde can gitmez)."
                                 : $"Desen %{matched} tamam. Ek süre al ya da 1 can harcayıp yeniden dene.", 34, Theme.Muted);
             Ui.Label(card, "💡 " + LossTip(matched), 30, Theme.Primary);
@@ -899,7 +924,7 @@ namespace Kilim.Game
                 }, ok ? Theme.Primary : Theme.Neutral, ok ? Color.white : Theme.Ink, 120, 40);
             }
             bool inf = app.Meta.Lives.Unlimited;
-            Ui.Button(card, inf ? "Tekrar dene · ∞ can" : free ? "Tekrar dene · can gitmez" : "1 can harca · Tekrar dene", () =>
+            Ui.Button(card, inf ? "Tekrar dene · ∞ can" : free ? "Tekrar dene · can gitmez" : "Tekrar dene · ❤ 1 can", () =>
             {
                 app.Nav.Close(card);
                 _ending = true;
@@ -935,7 +960,7 @@ namespace Kilim.Game
         {
             var app = App;
             int cost = app.Config.HintCoins;
-            bool lifeCost = app.Config.RestartCostsLife && !app.Meta.Lives.Unlimited;
+            bool lifeCost = !app.Meta.LossIsFree(_run, false);
             var opts = new System.Collections.Generic.List<(string, System.Action)>
             {
                 ("Devam et", () => { ShowNextMoveGhost(3f); }),
@@ -943,7 +968,7 @@ namespace Kilim.Game
             if (!S.IsOnSolutionPath()) opts.Add((Loc.T($"Yol göster · ● {cost}"), () => { RewindAndGuide(); }));
             opts.Add((lifeCost ? "Yeniden başla · ❤ 1 can" : "Yeniden başla", () => { app.GiveUp(_run, "restart"); app.Save(); app.StartLevel(L.Id); }));
             app.Nav.Choice("Tezgâh tıkandı", lifeCost
-                ? Loc.T($"Son hamleyi geri aldık. İlerlemen: %{MatchedPercent()}. Yeniden başlarsan 1 can gider (şu an {app.Meta.Lives.Count}).")
+                ? Loc.T($"Son hamleyi geri aldık. İlerlemen: %{MatchedPercent()}. Yeniden başlarsan 1 can gider (kalan {app.Meta.Lives.Count} olur).")
                 : Loc.T($"Son hamleyi geri aldık. İlerlemen: %{MatchedPercent()}."), opts.ToArray());
         }
 
@@ -1320,12 +1345,17 @@ namespace Kilim.Game
             App.Nav.Choice("Duraklatıldı", _run.IsDaily ? "Günün deseni kaydedilmez, istediğin zaman yeniden başlayabilirsin." : null, new (string, System.Action)[]
             {
                 ("Devam", null),
-                (_run.IsDaily || !App.Config.RestartCostsLife || App.Meta.Lives.Unlimited ? "Yeniden başlat" : "Yeniden başlat · 1 can", () =>
+                (App.Meta.LossIsFree(_run, false) ? "Yeniden başlat" : "Yeniden başlat · ❤ 1 can", () =>
                 {
                     if (_run.IsDaily) App.StartDaily();
                     else { App.GiveUp(_run, "restart"); App.Save(); App.StartLevel(L.Id); }
                 }),
-                ("Bölüm haritası", () => { App.TrackLevelEnd(_run, "quit"); App.Nav.Show(new LevelMapScreen()); }),
+                (App.Meta.LossIsFree(_run, false) ? "Bölüm haritası" : "Bölüm haritası · ❤ 1 can", () =>
+                {
+                    // Çıkış da kayıptır: can sessizce gitmesin, kural ve geri bildirim tek yerden (App.GiveUp)
+                    if (_run.IsDaily) App.TrackLevelEnd(_run, "quit"); else { App.GiveUp(_run, "quit"); App.Save(); }
+                    App.Nav.Show(new LevelMapScreen());
+                }),
                 ("Ana menü", () => { App.TrackLevelEnd(_run, "quit"); App.GoHome(); }),
             });
         }

@@ -1240,10 +1240,11 @@ namespace Kilim.Game
             return t;
         }
 
-        public static void PillText(Text t, App app)
+        /// <param name="held">Oynanan bölüm için ayrılmış can (bölüm başında alınır, kayıpta kesinleşir): göstergede hâlâ sayılır.</param>
+        public static void PillText(Text t, App app, int held = 0)
         {
             var l = app.Meta.Lives;
-            int n = l.Count;
+            int n = l.Count + held;
             bool full = n >= l.Config.Max;
             if (l.Unlimited)
             {

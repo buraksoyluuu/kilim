@@ -233,6 +233,10 @@ namespace Kilim.Core.Tests
             int afterStart = m.Lives.Count;
             m.GiveUp(run2, timedOut: true);
             Assert.Equal(afterStart, m.Lives.Count, "11+ süre dolunca iade yok");
+            // arayüz metni ile davranış aynı kuraldan: LossIsFree
+            Assert.True(m.LossIsFree(run, true), "öğrenme + süre = bedava");
+            Assert.False(m.LossIsFree(run2, true), "11+ süre = can gider");
+            Assert.Equal(!m.Config.RestartCostsLife, m.LossIsFree(run, false), "öğrenmede yeniden başlat kurala bağlı");
         }
 
         [Test("ADS-09")]

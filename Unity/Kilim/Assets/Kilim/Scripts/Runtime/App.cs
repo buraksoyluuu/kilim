@@ -355,8 +355,13 @@ namespace Kilim.Game
         /// <summary>Bölümden vazgeçme/kayıp: can kuralı + level_end olayı tek yerden.</summary>
         public void GiveUp(LevelRun run, string result, bool timedOut = false)
         {
+            bool free = Meta.LossIsFree(run, timedOut);
             Meta.GiveUp(run, timedOut);
             TrackLevelEnd(run, result);
+            if (run.IsDaily || Meta.Lives.Unlimited) return;
+            // Can kaybı görünür olsun: oyun ekranında −1 animasyonu + her yoldan (sonuç ekranı dahil) kısa bildirim
+            if (Nav.Current is GameScreen g) g.OnLifeResolved(free);
+            Nav.Toast(free ? Loc.T("Bu bölümde can gitmedi") : Loc.T($"−1 ❤ · Kalan can: {Meta.Lives.Count}"));
         }
 
         public void TrackLevelEnd(LevelRun run, string result)

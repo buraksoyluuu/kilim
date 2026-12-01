@@ -201,13 +201,22 @@ namespace Kilim.Core
         /// Pes et onaylandı. Ardışık 3. kayıpta bölüm başına bir kez ücretsiz 1 Geri Al hediye edilir (Spec 3 §1).
         /// Dönen değer: hediye verildi mi.
         /// </summary>
+        /// <summary>
+        /// Bu kayıp can götürmez mi? Öğrenme dönemi (FreeUntilLevel) ve mod geçiş bölümlerinde süre dolması (ya da
+        /// restart_costs_life kapalıyken her kayıp) bedava; sınırsız can ve günün deseninde zaten can harcanmaz.
+        /// Arayüz metinleri de bu tek kuralı kullanır (yazı ile davranış ayrışmasın).
+        /// </summary>
+        public bool LossIsFree(LevelRun run, bool timedOut)
+        {
+            if (run.IsDaily || Lives.Unlimited) return true;
+            bool learning = run.Level.Id <= Config.Lives.FreeUntilLevel || run.Level.Id == HintPolicy.GlyphFrom || run.Level.Id == HintPolicy.NoneFrom;
+            return learning && (timedOut || !Config.RestartCostsLife);
+        }
+
         public bool GiveUp(LevelRun run, bool timedOut = false)
         {
             if (run.IsDaily) return false;
-            // Öğrenme dönemi (FreeUntilLevel) ve mod geçiş bölümlerinde kaybetmek — süre dolması dahil — can götürmez.
-            // Yeniden başlatma / kayıp 1 can götürür (uzak ayar restart_costs_life). Öğrenme dönemi muafiyeti yalnızca süre dolmasında.
-            bool learning = run.Level.Id <= Config.Lives.FreeUntilLevel || run.Level.Id == HintPolicy.GlyphFrom || run.Level.Id == HintPolicy.NoneFrom;
-            if (learning && (timedOut || !Config.RestartCostsLife)) Lives.Refund();
+            if (!Lives.Unlimited && LossIsFree(run, timedOut)) Lives.Refund();
             Profile.ConsecutiveFails++;
             Profile.FailsByLevel[run.Level.Id] = (Profile.FailsByLevel.TryGetValue(run.Level.Id, out var f) ? f : 0) + 1;
             if (Profile.ConsecutiveFails >= 3 && !Profile.FreeUndoGiftGiven.Contains(run.Level.Id)
