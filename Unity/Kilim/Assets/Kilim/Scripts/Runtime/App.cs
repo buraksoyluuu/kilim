@@ -232,12 +232,25 @@ namespace Kilim.Game
         // Yardımcılar
         // ---------------------------------------------------------------
 
-        public void Delay(float seconds, Action a) => StartCoroutine(DelayCo(seconds, a));
+        /// <summary>
+        /// Ekrana bağlı gecikmeli iş: çağrıldığı andaki ekran kapandıysa (kullanıcı başka ekrana geçtiyse) çalışmaz.
+        /// Kök neden düzeltmesi: ipucu/hayalet/koç gibi işler silinmiş tahtaya dokunup çökme raporu üretiyordu.
+        /// Ekrandan bağımsız işler (reklam yükleme, mağaza teslimi) için DelayGlobal.
+        /// </summary>
+        public void Delay(float seconds, Action a)
+        {
+            var owner = Nav?.Current;
+            StartCoroutine(DelayCo(seconds, a, owner));
+        }
 
-        private static IEnumerator DelayCo(float s, Action a)
+        public void DelayGlobal(float seconds, Action a) => StartCoroutine(DelayCo(seconds, a, null));
+
+        private static IEnumerator DelayCo(float s, Action a, UiScreen owner)
         {
             yield return new WaitForSecondsRealtime(s);
-            a?.Invoke();
+            if (owner != null && owner.Closed) yield break;
+            try { a?.Invoke(); }
+            catch (Exception e) { Debug.LogException(e); }   // bir gecikmeli iş hata verirse oyun akışı sürsün (rapor yine gider)
         }
 
         /// <summary>Rıza tamamlanınca SDK'ları başlatır (UAT PRV-02: rızadan önce başlamaz).</summary>

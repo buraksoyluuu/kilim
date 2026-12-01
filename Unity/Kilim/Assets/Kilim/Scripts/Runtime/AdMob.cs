@@ -84,7 +84,7 @@ namespace Kilim.Game
                 _loadingR = false;
                 if (err == null && ad != null) { _rewarded = ad; _failR = 0; return; }
                 Debug.LogWarning("[Ads] rewarded load failed: " + err?.GetMessage());
-                App.I?.Delay(Backoff(_failR++), LoadRewarded);
+                App.I?.DelayGlobal(Backoff(_failR++), LoadRewarded);
             });
         }
 
@@ -98,7 +98,7 @@ namespace Kilim.Game
                 _loadingI = false;
                 if (err == null && ad != null) { _inter = ad; _failI = 0; return; }
                 Debug.LogWarning("[Ads] interstitial load failed: " + err?.GetMessage());
-                App.I?.Delay(Backoff(_failI++), LoadInterstitial);
+                App.I?.DelayGlobal(Backoff(_failI++), LoadInterstitial);
             });
         }
 

@@ -230,9 +230,9 @@ namespace Kilim.Core
         }
 
         /// <summary>Coinle ipucu: coin düşer, sıradaki doğru hamle döner (yoksa coin düşmez).</summary>
-        public NextMove BuyHint(LevelRun run)
+        public NextMove BuyHint(LevelRun run, NextMove known = null)
         {
-            var m = HintPolicy.NextMove(run.Level, run.Session);
+            var m = known ?? HintPolicy.NextMove(run.Level, run.Session);
             if (m == null) return null;
             if (Profile.FreeHints > 0) { Profile.FreeHints--; return m; }   // churn önerisinden gelen ücretsiz ipucu önce
             if (!Wallet.TrySpend(Config.HintCoins)) return null;

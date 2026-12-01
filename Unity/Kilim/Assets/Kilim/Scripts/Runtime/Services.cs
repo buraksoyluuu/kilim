@@ -137,7 +137,7 @@ namespace Kilim.Game
                 ("Bekleyen ödeme (5 sn)", () =>
                 {
                     done(IapStatus.Pending, null);
-                    _app.Delay(5f, () => _deferred?.Invoke(sku, tx));
+                    _app.DelayGlobal(5f, () => _deferred?.Invoke(sku, tx));
                 }),
                 ("İptal", () => done(IapStatus.Cancelled, null)),
             });

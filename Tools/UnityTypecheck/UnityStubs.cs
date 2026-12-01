@@ -125,7 +125,7 @@ namespace UnityEngine
     }
     public static class Debug
     {
-        public static void Log(object o) { } public static void LogWarning(object o) { } public static void LogError(object o) { }
+        public static void Log(object o) { } public static void LogWarning(object o) { } public static void LogError(object o) { } public static void LogException(System.Exception e) { }
     }
     public enum SystemLanguage { Turkish, English, Unknown }
     public struct Vector4 { public Vector4(float x, float y, float z, float w) { } public static implicit operator Vector4(Vector2 v) => default; }
@@ -290,6 +290,14 @@ namespace UnityEngine.UI
         public string text; public Font font; public int fontSize; public TextAnchor alignment; public FontStyle fontStyle;
         public HorizontalWrapMode horizontalOverflow; public VerticalWrapMode verticalOverflow; public float lineSpacing;
         public bool resizeTextForBestFit; public int resizeTextMinSize, resizeTextMaxSize;
+        public TextGenerator cachedTextGenerator; public float pixelsPerUnit;
+    }
+    public struct UICharInfo { public Vector2 cursorPos; public float charWidth; }
+    public struct UILineInfo { public int startCharIdx; public int height; public float topY; }
+    public class TextGenerator
+    {
+        public int characterCount; public int fontSizeUsedForBestFit;
+        public System.Collections.Generic.IList<UICharInfo> characters; public System.Collections.Generic.IList<UILineInfo> lines;
     }
     public struct ColorBlock { public Color normalColor, highlightedColor, pressedColor, selectedColor, disabledColor; public float fadeDuration, colorMultiplier; }
     public class Selectable : UIBehaviour { public bool interactable; public Graphic targetGraphic; public ColorBlock colors; }

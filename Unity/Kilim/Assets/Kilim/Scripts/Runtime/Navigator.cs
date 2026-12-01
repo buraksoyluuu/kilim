@@ -10,6 +10,8 @@ namespace Kilim.Game
     {
         protected App App => App.I;
         public RectTransform Root { get; internal set; }
+        /// <summary>Ekran kapandı (yerine başka ekran geldi). Gecikmeli işler bu ekrana bağlıysa artık çalışmaz.</summary>
+        public bool Closed { get; internal set; }
         public abstract void Build(RectTransform root);
         public virtual void Tick() { }
         public virtual void OnClose() { }
@@ -50,6 +52,7 @@ namespace Kilim.Game
             CloseAllModals();
             if (Current != null)
             {
+                Current.Closed = true;
                 Current.OnClose();
                 UnityEngine.Object.Destroy(Current.Root.gameObject);
             }

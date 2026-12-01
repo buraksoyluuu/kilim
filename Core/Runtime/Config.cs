@@ -215,6 +215,7 @@ namespace Kilim.Core
             StarterPackLevel = Data.Int(d, "starter_pack_level", StarterPackLevel);
             RaceEnabled = Data.Bool(d, "race_enabled", RaceEnabled);
             SeasonId = Data.Str(d, "season_id", SeasonId);
+            SeasonPass.ApplyThemes(Data.Str(d, "season_themes", null));
         }
     }
 
@@ -257,7 +258,8 @@ namespace Kilim.Core
             (Coins5, 32000, "19,99 $", "En avantajlı"),
         };
 
-        public static bool IsConsumable(string sku) => sku != NoAds && sku != Starter && sku != GoldPass;
+        // Altın Yol sezonluktur (her sezon sıfırlanır) → tüketilebilir ürün; mağazada da Consumable tanımlı (Integrations).
+        public static bool IsConsumable(string sku) => sku != NoAds && sku != Starter;
 
         /// <summary>Türkiye fiyatları (App Store/Play'de TUR için elle ayarlı; Tools/asc_iap.py ile aynı).</summary>
         public static readonly System.Collections.Generic.Dictionary<string, string> TryPrices = new System.Collections.Generic.Dictionary<string, string>

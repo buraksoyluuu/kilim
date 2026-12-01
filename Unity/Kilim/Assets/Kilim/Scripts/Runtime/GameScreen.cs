@@ -171,7 +171,7 @@ namespace Kilim.Game
         /// <summary>İlk açılış rehberi: oyun ekranı öğeleri (bir kez), süre ilk geldiğinde sayaç, güçlendiriciler açılınca alt sıra.</summary>
         private void CoachTours(RectTransform root)
         {
-            if (this == null || root == null || _run.IsDaily) return;
+            if (Closed || root == null || _run.IsDaily) return;
             if (S.State != SessionState.Playing || _ending) return;
             if (App.Nav.HasModal) { App.Delay(1f, () => CoachTours(root)); return; }
             var steps = new System.Collections.Generic.List<Coach.Step>();
@@ -426,6 +426,8 @@ namespace Kilim.Game
 
         private void RefreshBoard()
         {
+            // Ekran kapandıysa (ya da tahta henüz/artık yoksa) dokunma: geç gelen ipucu/hayalet işleri çökme üretmesin.
+            if (Closed || Root == null || _cells == null) return;
             int n = L.Size;
             for (int r = 0; r < n; r++)
                 for (int c = 0; c < n; c++)
@@ -554,7 +556,7 @@ namespace Kilim.Game
         private void ShowRotateCoach(bool force = false)
         {
             // İlk 4 bölümde döndürme gerekmez; balon 5. bölümde (ilk döndürmeli bölüm) ya da tıkanınca çıkar.
-            if (this == null || _coach != null || _run.IsDaily || (!force && (App.Profile.RotateLearned || L.Id < 5))) return;
+            if (Closed || _coach != null || _run.IsDaily || (!force && (App.Profile.RotateLearned || L.Id < 5))) return;
             int slot = -1;
             for (int i = 0; i < GameSession.TraySlots; i++)
                 if (S.Tray[i] != null && S.Tray[i].Shape.DistinctRotations().Count > 1) { slot = i; break; }
@@ -575,7 +577,7 @@ namespace Kilim.Game
             Fx.PopIn(rt, 0.3f);
             void Loop()
             {
-                if (this == null || _coach == null) return;
+                if (Closed || _coach == null) return;
                 _slots[slot].Spin();
                 Fx.PopIn(rt, 0.25f);
                 App.Delay(2.4f, Loop);
@@ -627,12 +629,32 @@ namespace Kilim.Game
         /// <summary>İpucu: yanlış yoldaysa önce hatalı hamleleri geri alır, sonra doğru parçayı/yeri 3 sn gösterir.</summary>
         private void GiveHint(bool paid)
         {
-            if (this == null || S.State != SessionState.Playing) return;
-            int rewound = S.RewindToSolutionPath();
-            if (rewound > 0) { Refresh(); App.Nav.Toast(Loc.T($"Yanlış giden {rewound} hamle geri alındı."), 2.2f); }
+            if (Closed || S.State != SessionState.Playing) return;
+            // Parçalar sessizce geri alınmaz: önce mevcut dizilimden çözüm aranır (HintPolicy → HintSolver).
+            var pre = HintPolicy.NextMove(L, S);
+            if (pre == null && !S.IsOnSolutionPath())
+            {
+                App.Nav.Choice(Loc.T("Bu dizilimle desen tamamlanmıyor"), Loc.T("Yanlış giden hamleleri geri alıp doğru yolu göstereyim mi?"), new (string, System.Action)[]
+                {
+                    (Loc.T("Evet, geri al ve göster"), () =>
+                    {
+                        int rewound = HintPolicy.RewindUntilSolvable(L, S);
+                        if (rewound > 0) { Refresh(); App.Nav.Toast(Loc.T($"{rewound} hamle geri alındı."), 2f); }
+                        ShowHintMove(paid, null);
+                    }),
+                    (Loc.T("Hayır, kendim deneyeceğim"), null),
+                });
+                return;
+            }
+            ShowHintMove(paid, pre);
+        }
+
+        private void ShowHintMove(bool paid, NextMove known)
+        {
+            if (Closed || S.State != SessionState.Playing) return;
             NextMove mv;
-            if (paid) mv = App.Meta.BuyHint(_run);
-            else mv = HintPolicy.NextMove(L, S);
+            if (paid) mv = App.Meta.BuyHint(_run, known);
+            else mv = known ?? HintPolicy.NextMove(L, S);
             if (mv == null) { App.Nav.Toast("Şu an ipucu verilemiyor."); return; }
             App.Analytics.Track("hint_bought", ("level", L.Id), ("coins", paid ? App.Config.HintCoins : 0), ("source", paid ? "coin" : "rewarded"));
             App.Save();
@@ -644,7 +666,7 @@ namespace Kilim.Game
             _slots[mv.Slot].PopIn();
             _hintText.text = Loc.T("Parlayan parçayı işaretli yere koy (gerekirse döndür).");
             Audio.Play("match", 0.6f);
-            App.Delay(3f, () => { if (this == null) return; _ghost.Clear(); RefreshBoard(); UpdateTutorialHint(); });
+            App.Delay(3f, () => { if (Closed) return; _ghost.Clear(); RefreshBoard(); UpdateTutorialHint(); });
             BuildBoosters();
         }
 
@@ -739,7 +761,7 @@ namespace Kilim.Game
         /// <summary>İlk yerleşimden sonra: hedef desen ve ilerleme (bir kez).</summary>
         private void CoachAfterPlace()
         {
-            if (this == null || _run.IsDaily || Coach.Seen(App, "game_basic") || Coach.Seen(App, "game_goal") || App.Nav.HasModal) return;
+            if (Closed || _run.IsDaily || Coach.Seen(App, "game_basic") || Coach.Seen(App, "game_goal") || App.Nav.HasModal) return;
             var root = _rootRt;
             Coach.Run(App, "game_goal", new System.Collections.Generic.List<Coach.Step>
             {
@@ -762,7 +784,7 @@ namespace Kilim.Game
             if (!anyPiece) return;
             App.Delay(0.7f, () =>
             {
-                if (this == null || S.State != SessionState.Playing) return;
+                if (Closed || S.State != SessionState.Playing) return;
                 if (!S.Undo()) return;
                 Refresh();
                 Audio.Play("rotate");
@@ -984,7 +1006,7 @@ namespace Kilim.Game
             foreach (var c in mv.Cells) _ghost.Add(c);
             RefreshBoard();
             _slots[mv.Slot].PopIn();
-            App.Delay(seconds, () => { if (this == null) return; _ghost.Clear(); RefreshBoard(); });
+            App.Delay(seconds, () => { if (Closed) return; _ghost.Clear(); RefreshBoard(); });
         }
 
         /// <summary>Kayıp kartından "Yol göster": hatalı hamleleri geri sarar, sıradaki doğru hamleyi gösterir (coin karşılığı).</summary>
@@ -992,7 +1014,7 @@ namespace Kilim.Game
         {
             int cost = App.Config.HintCoins;
             if (!App.Meta.Wallet.TrySpend(cost)) { CoinPacks.Show(App, cost - App.Meta.Wallet.Coins, Refresh); return false; }
-            S.RewindToSolutionPath();
+            HintPolicy.RewindUntilSolvable(L, S);
             App.Save();
             App.Analytics.Track("rewind_guide", ("level", L.Id), ("coins", cost));
             Refresh();
@@ -1488,7 +1510,7 @@ namespace Kilim.Game
             Juice.Squash(_slots[slot].transform, 0.12f, 0.4f);
             if (S.Tray[slot] != null && !S.Tray[slot].Shape.Equals(shape) && S.Tray[slot].Shape.DistinctRotations().Count > 1)
                 App.Nav.Toast("İpucu: parçaya dokunup döndür, sonra parlayan yere sürükle.", 2.4f);
-            App.Delay(2.6f, () => { if (this == null) return; _guideShowing = false; SetGhost(null, null, null); RefreshBoard(); });
+            App.Delay(2.6f, () => { if (Closed) return; _guideShowing = false; SetGhost(null, null, null); RefreshBoard(); });
         }
 
         private bool TutorialAllowsRotate() => !FirstMoveForced;

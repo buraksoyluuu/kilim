@@ -1,0 +1,269 @@
+using System.Linq;
+using System;
+using System.Collections.Generic;
+
+namespace Kilim.Core
+{
+    /// <summary>
+    /// İpucu çözücüsü: tahtanın MEVCUT hâlinden (oyuncunun koyduğu parçalar yerinde kalarak) deseni tamamlayan
+    /// bir hamle dizisi arar ve ilk hamleyi döner. Kayıtlı çözümden farklı ama doğru bir dizilimde ilerleyen
+    /// oyuncunun parçaları artık geri alınmaz (Bölüm 28 geri bildirimi).
+    /// Kurallar oyunla aynı: tezgâhın 4 yuvası, yuva boşalınca kuyruktaki sıradaki parça gelir, düğümlü karo
+    /// komşusuna parça konunca çözülür. Arama yalnızca deseni tutan yerleşimleri dener; düğüm bütçesiyle sınırlıdır.
+    /// </summary>
+    public static class HintSolver
+    {
+        public const int DefaultBudget = 20000;
+
+
+        private sealed class St
+        {
+            public LevelData L;
+            public bool[,] Occ;
+            public HashSet<Cell> Knots;
+            public TrayItem[] Tray;
+            public List<int> Pending;
+            public int Free;
+            public int Nodes, Budget;
+            public System.Diagnostics.Stopwatch Clock; public long MaxMs;
+            public bool Out => Nodes > Budget || (MaxMs > 0 && Clock.ElapsedMilliseconds > MaxMs);
+            public HashSet<string> Dead = new HashSet<string>();
+        }
+
+        private struct TrayItem { public int Q; public Shape[] Rots; public string Color; }
+
+        /// <summary>Mevcut durumdan tamamlanabiliyorsa ilk hamle; değilse (ya da bütçe yetmezse) null.</summary>
+        /// <param name="maxMs">Süre sınırı (telefonda ipucu düğmesi takılmasın); 0 = sınırsız.</param>
+        public static NextMove Find(LevelData level, GameSession s, int budget = DefaultBudget, long maxMs = 120)
+        {
+            if (level == null || s == null || s.State == SessionState.Won) return null;
+            var st = new St { L = level, Budget = budget, Occ = new bool[level.Size, level.Size], Knots = new HashSet<Cell>(s.Board.Knots), Pending = new List<int>(s.PendingQueue), MaxMs = maxMs, Clock = System.Diagnostics.Stopwatch.StartNew() };
+            for (int r = 0; r < level.Size; r++)
+                for (int c = 0; c < level.Size; c++)
+                {
+                    st.Occ[r, c] = s.Board.OwnerAt(r, c) != Board.Empty;
+                    if (level.IsPlayable(r, c) && !st.Occ[r, c]) st.Free++;
+                }
+            st.Tray = new TrayItem[GameSession.TraySlots];
+            for (int i = 0; i < GameSession.TraySlots; i++)
+            {
+                var p = s.Tray[i];
+                st.Tray[i] = p == null || p.IsSingleStitch ? new TrayItem { Q = -1 } : Item(p.QueueIndex, p.BaseShape, p.Color);
+            }
+            foreach (var mv in Moves(st))
+            {
+                var undo = Apply(st, mv);
+                bool ok = st.Free == 0 || Solve(st);
+                Revert(st, mv, undo);
+                if (ok)
+                {
+                    var cells = new List<Cell>();
+                    foreach (var c in mv.Shape.Cells) cells.Add(mv.Anchor.Offset(c));
+                    return new NextMove { Slot = mv.Slot, Cells = cells };
+                }
+                if (st.Out) return null;
+            }
+            return null;
+        }
+
+        private static TrayItem Item(int q, Shape baseShape, string color)
+        {
+            var rots = new List<Shape>();
+            var sh = baseShape;
+            for (int k = 0; k < 4; k++) { if (!rots.Contains(sh)) rots.Add(sh); sh = sh.RotateCW(); }
+            return new TrayItem { Q = q, Rots = rots.ToArray(), Color = color };
+        }
+
+        private struct Mv { public int Slot; public Shape Shape; public Cell Anchor; }
+        private sealed class Undo { public TrayItem Was; public bool Drew; public List<Cell> Unlocked = new List<Cell>(); }
+
+        private static bool Solve(St st)
+        {
+            if (st.Free == 0) return true;
+            ++st.Nodes;
+            if (st.Out) return false;
+            string key = Key(st);
+            if (!RegionsFillable(st)) return false;
+            if (st.Dead.Contains(key)) return false;
+            // Hızlı budama: düğümsüz boş bir hücreyi kapatabilecek hiçbir yerleşim yoksa ve tezgâh boşsa çıkmaz.
+            foreach (var mv in Moves(st))
+            {
+                var u = Apply(st, mv);
+                bool ok = Solve(st);
+                Revert(st, mv, u);
+                if (ok) return true;
+                if (st.Out) return false;
+            }
+            if (!st.Out) st.Dead.Add(key);
+            return false;
+        }
+
+        private static string Key(St st)
+        {
+            var sb = new System.Text.StringBuilder(st.L.Size * st.L.Size + 16);
+            for (int r = 0; r < st.L.Size; r++)
+                for (int c = 0; c < st.L.Size; c++) sb.Append(st.Occ[r, c] ? '1' : '0');
+            sb.Append('|').Append(st.Pending.Count).Append('|');
+            var qs = new List<int>();
+            foreach (var t in st.Tray) qs.Add(t.Q);
+            qs.Sort();
+            foreach (var q in qs) sb.Append(q).Append(',');
+            return sb.ToString();
+        }
+
+        private static IEnumerable<Mv> Moves(St st)
+        {
+            int n = st.L.Size;
+            // Sıralama: kuyruğa en önce giren parça önce (çözümler kuyruk sırasını izler), aynı parçada ilk boş hücreyi
+            // kapatan yerleşim önce. Hiç yeri olmayan bir tezgâh parçası varsa bu durum çıkmazdır (o parça asla çıkamaz).
+            Cell? first = null;
+            for (int r = 0; r < n && first == null; r++)
+                for (int c = 0; c < n; c++)
+                    if (st.L.IsPlayable(r, c) && !st.Occ[r, c] && !st.Knots.Contains(new Cell(r, c))) { first = new Cell(r, c); break; }
+            var order = new List<int>();
+            for (int i = 0; i < st.Tray.Length; i++) if (st.Tray[i].Q >= 0) order.Add(i);
+            order.Sort((x, y) => st.Tray[x].Q.CompareTo(st.Tray[y].Q));
+            var all = new List<Mv>();
+            foreach (int i in order)
+            {
+                var t = st.Tray[i];
+                var mine = new List<Mv>(); int cut = 0;
+                foreach (var sh in t.Rots)
+                    for (int r = 0; r <= n - sh.Height; r++)
+                        for (int c = 0; c <= n - sh.Width; c++)
+                        {
+                            var a = new Cell(r, c);
+                            if (!Fits(st, sh, a, t.Color, out bool coversFirst, first)) continue;
+                            var mv = new Mv { Slot = i, Shape = sh, Anchor = a };
+                            // Kayıtlı çözümdeki adım en önce: ipucunu izleyen oyuncu çözüm yolunda kalır, arama anında biter.
+                            if (IsStoredStep(st, t.Q, sh, a)) { mine.Insert(0, mv); cut++; }
+                            else if (coversFirst) mine.Insert(cut++, mv); else mine.Add(mv);
+                        }
+                // Düğümlü karolar ileride açılabilir: parçanın şu an yeri yoksa ama düğüm varsa çıkmaz sayma.
+                // Fazla parça yoksa (kalan parça hücresi = boş hücre) her parça bir gün konmalı: yeri yoksa çıkmaz.
+                if (mine.Count == 0 && st.Knots.Count == 0 && Exact(st)) return new List<Mv>();
+                all.AddRange(mine);
+            }
+            return all;
+        }
+
+        /// <summary>
+        /// Bölge budaması: her renkte birbirine bağlı boş hücre adası, o renkte kalan parçaların bazılarının boyut
+        /// toplamı olarak yazılabilmeli (desene uyan parça tek renkli adanın içinde kalır). Yanlış yerleşim adaları
+        /// doldurulamaz boyutlara böler; bu kontrol aramayı kat kat hızlandırır.
+        /// </summary>
+        private static bool RegionsFillable(St st)
+        {
+            int n = st.L.Size;
+            var sizes = new Dictionary<string, List<int>>();
+            void Add(string col, int k) { if (!sizes.TryGetValue(col, out var l)) sizes[col] = l = new List<int>(); l.Add(k); }
+            foreach (var t in st.Tray) if (t.Q >= 0) Add(t.Color, t.Rots[0].Count);
+            foreach (var q in st.Pending) { var d = st.L.Queue[q]; Add(d.Color, d.Shape.Count); }
+            var reach = new Dictionary<string, bool[]>();
+            bool[] Sums(string col)
+            {
+                if (reach.TryGetValue(col, out var b)) return b;
+                b = new bool[n * n + 1]; b[0] = true;
+                if (sizes.TryGetValue(col, out var l))
+                    foreach (int k in l) for (int x = n * n; x >= k; x--) if (b[x - k]) b[x] = true;
+                return reach[col] = b;
+            }
+            var seen = new bool[n, n];
+            var stack = new Stack<Cell>();
+            for (int r = 0; r < n; r++)
+                for (int c = 0; c < n; c++)
+                {
+                    if (seen[r, c] || !st.L.IsPlayable(r, c) || st.Occ[r, c]) continue;
+                    string col = st.L.Motif[r, c];
+                    if (col == null || col.IndexOf('|') >= 0) return true;
+                    int size = 0;
+                    seen[r, c] = true; stack.Push(new Cell(r, c));
+                    while (stack.Count > 0)
+                    {
+                        var x = stack.Pop(); size++;
+                        foreach (var nb in Mechanics.Neighbors(x))
+                        {
+                            if (nb.Row < 0 || nb.Col < 0 || nb.Row >= n || nb.Col >= n || seen[nb.Row, nb.Col]) continue;
+                            if (!st.L.IsPlayable(nb.Row, nb.Col) || st.Occ[nb.Row, nb.Col] || st.L.Motif[nb.Row, nb.Col] != col) continue;
+                            seen[nb.Row, nb.Col] = true; stack.Push(nb);
+                        }
+                    }
+                    if (!Sums(col)[size]) return false;
+                }
+            return true;
+        }
+
+        private static bool IsStoredStep(St st, int q, Shape sh, Cell a)
+        {
+            if (st.L.Solution == null) return false;
+            foreach (var step in st.L.Solution)
+            {
+                if (step.QueueIndex != q || step.Cells.Count != sh.Count) continue;
+                foreach (var d in sh.Cells) if (!step.Cells.Contains(a.Offset(d))) goto next;
+                return true;
+                next:;
+            }
+            return false;
+        }
+
+        private static bool Exact(St st)
+        {
+            int cells = 0;
+            foreach (var t in st.Tray) if (t.Q >= 0) cells += t.Rots[0].Count;
+            foreach (var q in st.Pending) cells += st.L.Queue[q].Shape.Count;
+            return cells == st.Free;
+        }
+
+        private static bool Fits(St st, Shape sh, Cell a, string color, out bool coversFirst, Cell? first)
+        {
+            coversFirst = false;
+            foreach (var d in sh.Cells)
+            {
+                int r = a.Row + d.Row, c = a.Col + d.Col;
+                if (!st.L.IsPlayable(r, c) || st.Occ[r, c]) return false;
+                var cell = new Cell(r, c);
+                if (st.Knots.Contains(cell)) return false;
+                if (!st.L.Matches(r, c, color)) return false;
+                if (first.HasValue && first.Value.Equals(cell)) coversFirst = true;
+            }
+            return true;
+        }
+
+        private static Undo Apply(St st, Mv mv)
+        {
+            var u = new Undo { Was = st.Tray[mv.Slot] };
+            foreach (var d in mv.Shape.Cells)
+            {
+                var t = mv.Anchor.Offset(d);
+                st.Occ[t.Row, t.Col] = true;
+                st.Free--;
+                if (st.Knots.Count > 0)
+                    foreach (var nb in Mechanics.Neighbors(t))
+                        if (st.Knots.Remove(nb)) u.Unlocked.Add(nb);
+            }
+            if (st.Pending.Count > 0)
+            {
+                int q = st.Pending[0];
+                st.Pending.RemoveAt(0);
+                var def = st.L.Queue[q];
+                st.Tray[mv.Slot] = Item(q, def.Shape, def.Color);
+                u.Drew = true;
+            }
+            else st.Tray[mv.Slot] = new TrayItem { Q = -1 };
+            return u;
+        }
+
+        private static void Revert(St st, Mv mv, Undo u)
+        {
+            if (u.Drew) st.Pending.Insert(0, st.Tray[mv.Slot].Q);
+            st.Tray[mv.Slot] = u.Was;
+            foreach (var d in mv.Shape.Cells)
+            {
+                var t = mv.Anchor.Offset(d);
+                st.Occ[t.Row, t.Col] = false;
+                st.Free++;
+            }
+            foreach (var k in u.Unlocked) st.Knots.Add(k);
+        }
+    }
+}

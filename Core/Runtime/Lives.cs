@@ -52,8 +52,9 @@ namespace Kilim.Core
         public bool IsFull => Count >= Config.Max || Unlimited;
         public bool CanPlay => Unlimited || Count > 0;
 
-        /// <summary>Sınırsız can: Altın Yol (premium) sezonu boyunca ya da süreli hediye (alan tamamlama vb.).</summary>
-        public bool Unlimited => _p.GoldPass || _p.UnlimitedLivesUntilMs > Data.ToMs(Now);
+        /// <summary>Sınırsız can: yalnızca süreli (Altın Yol ödülü, 7 gün paketi, alan tamamlama hediyesi).</summary>
+        // Altın Yol artık sezon boyu sınırsız can vermez (ekonomi zararı); sınırsız can yalnızca süreli (ödül/7 gün paketi).
+        public bool Unlimited => _p.UnlimitedLivesUntilMs > Data.ToMs(Now);
 
         public TimeSpan UnlimitedLeft => _p.UnlimitedLivesUntilMs > Data.ToMs(Now) ? Data.FromMs(_p.UnlimitedLivesUntilMs) - Now : TimeSpan.Zero;
 

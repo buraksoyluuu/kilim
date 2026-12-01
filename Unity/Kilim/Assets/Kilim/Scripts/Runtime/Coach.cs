@@ -93,22 +93,27 @@ namespace Kilim.Game
             Shade(full.xMin, hMin.y, hMin.x, hMax.y);         // sol
             Shade(hMax.x, hMin.y, full.xMax, hMax.y);         // sağ
 
-            // Parlak çerçeve (hedefin üstünde, hafif nabız)
-            var ring = Ui.Box(dim.transform, "Ring", new Color(1f, 0.9f, 0.6f, 0.0f));
-            Ui.Round(ring, 1.2f);
-            var ol = ring.gameObject.AddComponent<Outline>();
-            ol.effectColor = new Color(1f, 0.78f, 0.2f, 1f);
-            ol.effectDistance = new Vector2(6, -6);
-            ol.useGraphicAlpha = false;
-            var ol2 = ring.gameObject.AddComponent<Outline>();
-            ol2.effectColor = new Color(1f, 0.78f, 0.2f, 1f);
-            ol2.effectDistance = new Vector2(-6, 6);
-            ol2.useGraphicAlpha = false;
-            ring.raycastTarget = false;
-            var rrt = (RectTransform)ring.transform;
+            // Parlak çerçeve: içi BOŞ 4 ince altın şerit. (Eski hâl: saydam kutu + Outline(useGraphicAlpha=false) —
+            // Outline tüm şekli opak kopyaladığı için hedefin üstüne sarı dolu kutu basıyordu; iOS'taki "sarı görsel" hatası.)
+            var ring = Ui.Rect(dim.transform, "Ring");
+            var rrt = ring;
             rrt.anchorMin = rrt.anchorMax = new Vector2(0.5f, 0.5f);
             rrt.sizeDelta = size + new Vector2(28, 28);
             rrt.anchoredPosition = center;
+            var gold = new Color(1f, 0.78f, 0.2f, 1f);
+            const float T = 7f;
+            void Bar(Vector2 aMin, Vector2 aMax, Vector2 sz)
+            {
+                var b = Ui.Box(ring, "Edge", gold);
+                b.raycastTarget = false;
+                var bt = (RectTransform)b.transform;
+                bt.anchorMin = aMin; bt.anchorMax = aMax; bt.pivot = new Vector2(0.5f, 0.5f);
+                bt.sizeDelta = sz; bt.anchoredPosition = Vector2.zero;
+            }
+            Bar(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, T));
+            Bar(new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, T));
+            Bar(new Vector2(0, 0), new Vector2(0, 1), new Vector2(T, 0));
+            Bar(new Vector2(1, 0), new Vector2(1, 1), new Vector2(T, 0));
             Fx.Breathe(rrt, 0.05f, 1.1f);
 
             // Açıklama balonu: hedef ekranın altındaysa üstte, değilse altta

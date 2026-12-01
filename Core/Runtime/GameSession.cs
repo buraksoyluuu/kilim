@@ -59,6 +59,8 @@ namespace Kilim.Core
         public SessionState State { get; private set; } = SessionState.Playing;
         public IReadOnlyList<TrayPiece> Tray => _tray;
         public int RemainingInQueue => _pending.Count;
+        /// <summary>Kuyrukta bekleyen parçaların sırası (ipucu çözücüsü için, salt okunur).</summary>
+        public IReadOnlyList<int> PendingQueue => _pending;
         /// <summary>Tezgâh üstünde yazan "Kalan N": kuyruktaki + tezgâhtaki kuyruk parçaları.</summary>
         public int RemainingPieces => _pending.Count + _tray.Count(p => p != null && !p.IsSingleStitch);
         public int PlacementCount { get; private set; }

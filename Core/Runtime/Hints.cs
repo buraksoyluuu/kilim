@@ -37,8 +37,24 @@ namespace Kilim.Core
         }
 
         /// <summary>Çözümden, tepside duran ve hücreleri hâlâ boş olan ilk adım (oyuncu saptıysa null → geri al önerilir).</summary>
+        /// <summary>
+        /// En az geri alma: tamamlanabilir bir dizilime ulaşana kadar son hamleleri tek tek geri alır
+        /// (eskiden kayıtlı çözüme dönene kadar doğru hamleler de gidiyordu).
+        /// </summary>
+        public static int RewindUntilSolvable(LevelData level, GameSession s)
+        {
+            int n = 0;
+            while (HintSolver.Find(level, s) == null && !s.IsOnSolutionPath() && s.Undo()) n++;
+            if (HintSolver.Find(level, s) == null) n += s.RewindToSolutionPath();
+            return n;
+        }
+
         public static NextMove NextMove(LevelData level, GameSession s)
         {
+            // Önce mevcut dizilimden çöz: oyuncu kayıtlı çözümden farklı ama doğru ilerliyorsa parçaları geri alınmaz.
+            var live = HintSolver.Find(level, s);
+            if (live != null) return live;
+            if (!s.IsOnSolutionPath()) return null;   // bu dizilimle tamamlanamıyor: arayüz "geri alıp göstereyim mi?" sorar
             if (level.Solution == null) return null;
             foreach (var step in level.Solution)
             {

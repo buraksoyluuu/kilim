@@ -78,16 +78,18 @@ namespace Kilim.Game
             pass.Roll(p);
             int cur = pass.Level(p);
             var v = Ui.VStack(root, 0, 0).Stretch();
-            Ui.Header(v, $"Sezon {pass.SeasonNumber} · Fas", app.GoHome, app);
+            var theme = pass.Theme;
+            Ui.Header(v, $"{theme.Flag} {theme.Title}".Trim(), app.GoHome, app);
 
             // --- Banner: sezon + seviye + süre + makara çubuğu + altın yol ---
             var pad = Ui.VStack(v, 14, 0);
             pad.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(28, 28, 8, 12);
             var banner = Ui.VStack(pad, 10, 26, TextAnchor.UpperCenter, "Banner");
             var bimg = banner.gameObject.AddComponent<Image>();
-            bimg.color = Theme.Primary;
+            var tcol = Theme.Hex(theme.Color);
+            bimg.color = tcol;
             Ui.Round(bimg, 1.2f);
-            Ui.Depth(bimg, Theme.Primary, 10);
+            Ui.Depth(bimg, tcol, 10);
             Ui.Gloss(bimg, 0.7f);
             var head = Ui.HStack(banner, 18, 0, TextAnchor.MiddleLeft, 128);
             head.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
@@ -108,7 +110,7 @@ namespace Kilim.Game
             Ui.Label(banner, "Her kazanılan bölüm 1 makara, 10 makara 1 seviye. Sezon bitince alınmamış ödüller kaybolur.", 26, Theme.WithAlpha(Color.white, 0.85f), TextAnchor.MiddleCenter, false, 70);
             if (!p.GoldPass)
             {
-                var gold = Ui.Button(pad, $"Altın yolu aç · {app.Iap.LocalizedPrice(Skus.GoldPass)}", () => app.Buy(Skus.GoldPass, "pass", () => app.Nav.Show(new PassScreen())), Theme.Gold, Theme.Ink, 112, 40);
+                var gold = Ui.Button(pad, $"Altın Yol · 8 saat sınırsız can + ödüller · {app.Iap.LocalizedPrice(Skus.GoldPass)}", () => app.Buy(Skus.GoldPass, "pass", () => app.Nav.Show(new PassScreen())), Theme.Gold, Theme.Ink, 112, 40);
                 Fx.Shimmer(gold.targetGraphic, 2.2f, 0.6f);
             }
 
@@ -172,7 +174,7 @@ namespace Kilim.Game
             var app = App;
             var p = app.Profile;
             var pass = app.Meta.Pass;
-            var r = gold ? SeasonPass.GoldReward(lvl) : SeasonPass.FreeReward(lvl);
+            var r = gold ? SeasonPass.GoldReward(lvl, pass.Theme) : SeasonPass.FreeReward(lvl);
             bool claimed = (gold ? p.PassClaimedGold : p.PassClaimedFree).Contains(lvl);
             bool can = pass.CanClaim(p, lvl, gold);
             bool reached = lvl <= pass.Level(p);

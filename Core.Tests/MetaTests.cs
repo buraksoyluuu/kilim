@@ -222,7 +222,8 @@ namespace Kilim.Core.Tests
             clock.Advance(TimeSpan.FromMinutes(31));
             Assert.False(m.Lives.Unlimited);
             p.GoldPass = true;
-            Assert.True(m.Lives.Unlimited, "Altın Yol = sınırsız can");
+            Assert.False(m.Lives.Unlimited, "Altın Yol kalıcı sınırsız can vermez");
+            Assert.True(SeasonPass.GoldReward(1).UnlimitedMinutes > 0, "Altın Yol süreli sınırsız can verir");
             p.GoldPass = false;
             // öğrenme döneminde süre dolması can götürmez; sonrasında götürür
             var run = m.StartLevel(TestLevels.Legacy1);

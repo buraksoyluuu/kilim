@@ -210,7 +210,16 @@ namespace Kilim.Core
         public Booster? Booster;
         public int BoosterCount;
         public string Cosmetic;
+        /// <summary>Süreli sınırsız can (dakika). Altın Yol'un can avantajı buradan gelir.</summary>
+        public int UnlimitedMinutes;
         public string Label;
+    }
+
+    /// <summary>Sezon teması: her 28 günlük sezon bir kilim coğrafyasına gider (oyuncu "Sezon 8" yerine "Mısır Sezonu" görür).</summary>
+    public sealed class SeasonTheme
+    {
+        public string Key, Name, Costume20, Costume30, Color, Flag;
+        public string Title => $"{Name} Sezonu";
     }
 
     /// <summary>Sezon kartı (Spec 2 §3, KumbaraPass 11.2): 28 gün, 30 seviye, kazanılan bölüm = 1 makara, 10 makara = 1 seviye.</summary>
@@ -226,6 +235,40 @@ namespace Kilim.Core
 
         public int SeasonNumber => 7 + (int)Math.Floor((_clock.LocalDate() - Anchor).TotalDays / SeasonDays);
         public string SeasonKey => $"s{SeasonNumber}";
+
+        /// <summary>Döngüdeki temalar (Sezon 7 = Fas). Liste uzak ayarla değiştirilebilir (season_themes: "anahtar:Ad:kostüm20:kostüm30:renk:bayrak;…").</summary>
+        public static SeasonTheme[] Themes =
+        {
+            new SeasonTheme { Key = "fas", Name = "Fas", Costume20 = "Fes", Costume30 = "Kaftan", Color = "B8432F", Flag = "🇲🇦" },
+            new SeasonTheme { Key = "misir", Name = "Mısır", Costume20 = "Nemes", Costume30 = "Keten Entari", Color = "C9A227", Flag = "🇪🇬" },
+            new SeasonTheme { Key = "hindistan", Name = "Hindistan", Costume20 = "Türban", Costume30 = "Sari", Color = "D9622B", Flag = "🇮🇳" },
+            new SeasonTheme { Key = "iran", Name = "İran", Costume20 = "Takke", Costume30 = "Abâ", Color = "1F6E8C", Flag = "🇮🇷" },
+            new SeasonTheme { Key = "ortaasya", Name = "Orta Asya", Costume20 = "Börk", Costume30 = "Çapan", Color = "2E7D5B", Flag = "🏔" },
+            new SeasonTheme { Key = "kafkasya", Name = "Kafkasya", Costume20 = "Papak", Costume30 = "Çerkeska", Color = "6A2C7A", Flag = "⛰" },
+            new SeasonTheme { Key = "balkanlar", Name = "Balkanlar", Costume20 = "Fes", Costume30 = "Cepken", Color = "8C3B2E", Flag = "🌾" },
+            new SeasonTheme { Key = "anadolu", Name = "Anadolu", Costume20 = "Yemeni", Costume30 = "Üçetek", Color = "C0392B", Flag = "🇹🇷" },
+        };
+
+        public static void ApplyThemes(string spec)
+        {
+            if (string.IsNullOrWhiteSpace(spec)) return;
+            var list = new List<SeasonTheme>();
+            foreach (var part in spec.Split(';'))
+            {
+                var f = part.Split(':');
+                if (f.Length < 5) continue;
+                list.Add(new SeasonTheme { Key = f[0].Trim(), Name = f[1].Trim(), Costume20 = f[2].Trim(), Costume30 = f[3].Trim(), Color = f[4].Trim(), Flag = f.Length > 5 ? f[5].Trim() : "" });
+            }
+            if (list.Count > 0) Themes = list.ToArray();
+        }
+
+        public static SeasonTheme ThemeOf(int seasonNumber)
+        {
+            int n = Themes.Length, i = ((seasonNumber - 7) % n + n) % n;
+            return Themes[i];
+        }
+
+        public SeasonTheme Theme => ThemeOf(SeasonNumber);
         public TimeSpan Remaining => Anchor.AddDays((SeasonNumber - 6) * SeasonDays) - _clock.LocalNow();
 
         /// <summary>Yeni sezona geçildiyse sıfırlar; alınmamış ödüller kaybolur (UAT PASS-04).</summary>
@@ -259,11 +302,17 @@ namespace Kilim.Core
             }
         }
 
-        public static PassReward GoldReward(int level)
+        public static PassReward GoldReward(int level, SeasonTheme theme = null)
         {
-            if (level == 10) return new PassReward { Cosmetic = "frame-fas", Label = "Çerçeve: Fas" };
-            if (level == 20) return new PassReward { Cosmetic = "pamuk-fes", Label = "Pamuk: Fes" };
-            if (level == 30) return new PassReward { Cosmetic = "pamuk-kaftan", Coins = 1000, Label = "Pamuk: Kaftan + 1.000 coin" };
+            var th = theme ?? Themes[0];
+            // Süreli sınırsız can: sezon boyunca 4 kez (toplam 8 saat) — kalıcı sınırsız can yerine.
+            if (level == 1) return new PassReward { UnlimitedMinutes = 60, Label = "Sınırsız can 1 saat" };
+            if (level == 8) return new PassReward { UnlimitedMinutes = 120, Label = "Sınırsız can 2 saat" };
+            if (level == 16) return new PassReward { UnlimitedMinutes = 120, Label = "Sınırsız can 2 saat" };
+            if (level == 25) return new PassReward { UnlimitedMinutes = 180, Label = "Sınırsız can 3 saat" };
+            if (level == 10) return new PassReward { Cosmetic = $"frame-{th.Key}", Label = $"Çerçeve: {th.Name}" };
+            if (level == 20) return new PassReward { Cosmetic = $"pamuk-{th.Key}-20", Label = $"Pamuk: {th.Costume20}" };
+            if (level == 30) return new PassReward { Cosmetic = $"pamuk-{th.Key}-30", Coins = 1000, Label = $"Pamuk: {th.Costume30} + 1.000 coin" };
             switch (level % 3)
             {
                 case 0: return new PassReward { Coins = 300 + level * 10, Label = $"{300 + level * 10} coin" };
@@ -279,11 +328,16 @@ namespace Kilim.Core
         public PassReward Claim(PlayerProfile p, int level, bool gold)
         {
             if (!CanClaim(p, level, gold)) return null;
-            var r = gold ? GoldReward(level) : FreeReward(level);
+            var r = gold ? GoldReward(level, Theme) : FreeReward(level);
             (gold ? p.PassClaimedGold : p.PassClaimedFree).Add(level);
             if (r.Coins > 0) p.Wallet.AddCoins(r.Coins);
             if (r.Booster.HasValue) p.Wallet.AddBooster(r.Booster.Value, r.BoosterCount);
             if (r.Cosmetic != null) p.Cosmetics.Add(r.Cosmetic);
+            if (r.UnlimitedMinutes > 0)
+            {
+                long now = Data.ToMs(_clock.UtcNow);
+                p.UnlimitedLivesUntilMs = Math.Max(p.UnlimitedLivesUntilMs, now) + r.UnlimitedMinutes * 60_000L;
+            }
             return r;
         }
 

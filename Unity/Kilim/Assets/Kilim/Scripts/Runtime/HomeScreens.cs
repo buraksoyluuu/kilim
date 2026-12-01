@@ -44,7 +44,7 @@ namespace Kilim.Game
             _raceTimer = race;
             bool passReady = false;
             for (int l = 1; l <= m.Pass.Level(p) && !passReady; l++) passReady = m.Pass.CanClaim(p, l, false) || (p.GoldPass && m.Pass.CanClaim(p, l, true));
-            Tile(row, "pass", "Sezon", $"Seviye {m.Pass.Level(p)}", () => app.Nav.Show(new PassScreen()), passReady);
+            Tile(row, "pass", m.Pass.Theme.Name, $"Seviye {m.Pass.Level(p)}/{SeasonPass.Levels}", () => app.Nav.Show(new PassScreen()), passReady);
             bool piggyFull = m.Wallet.Piggy >= app.Config.Economy.PiggyCap;
             Tile(row, "piggy", "Kumbara", piggyFull ? "Dolu!" : Fmt.N(m.Wallet.Piggy), () => app.Nav.Show(new PiggyScreen()), piggyFull);
 
@@ -1278,7 +1278,7 @@ namespace Kilim.Game
             if (l.Unlimited)
             {
                 Ui.Label(card, "Sınırsız can ∞", 56, Theme.Primary, TextAnchor.MiddleCenter, true);
-                Ui.Label(card, app.Profile.GoldPass ? "Altın Yol üyeliğin boyunca can harcanmaz." : Loc.T($"Sınırsız can {Clock(l.UnlimitedLeft)} daha sürecek."), 34, Theme.Muted);
+                Ui.Label(card, Loc.T($"Sınırsız can {Clock(l.UnlimitedLeft)} daha sürecek."), 34, Theme.Muted);
                 Ui.Button(card, thenPlay != null ? "Oyna" : "Tamam", () => { app.Nav.Close(card); thenPlay?.Invoke(); });
                 return;
             }
@@ -1352,19 +1352,9 @@ namespace Kilim.Game
                 // 3) Coinle doldur
                 if (coinsOk)
                     Ui.Button(card, $"Hepsini doldur · ● {Fmt.N(l.Config.RefillCoins)}", () => { if (l.TryRefillWithCoins(w)) Done(); }, Theme.Panel, Theme.Ink, 110, 36);
-                // 4) Premium: Altın Yol = sezon boyu sınırsız can
+                // 4) Altın Yol: sezon ödülleri + süreli sınırsız can (kalıcı sınırsız can yok)
                 if (!app.Profile.GoldPass)
-                {
-                    var gp = Ui.Button(card, $"Altın Yol · sınırsız can · {app.Iap.LocalizedPrice(Skus.GoldPass)}", () => app.Buy(Skus.GoldPass, "lives_inf", () =>
-                    {
-                        app.Save();
-                        app.Nav.Close(card);
-                        app.Nav.Confirm("Sınırsız can açıldı!", "Altın Yol üyeliğin boyunca can harcanmaz; sezon ödüllerinin altın yolu da açıldı.", thenPlay != null ? "Oyna" : "Harika", () => thenPlay?.Invoke(), null, null);
-                        Juice.Impact(1f, new Color(1f, 0.92f, 0.7f));
-                        Fx.Confetti(app.Nav.Overlay, Vector2.zero, 60, 1f);
-                    }), Theme.Ink, Theme.Gold, 110, 32);
-                    Fx.Shimmer(gp.targetGraphic, 3f, 0.4f);
-                }
+                    Ui.Button(card, "Altın Yol: sezon boyunca 8 saat sınırsız can + ödüller", () => { app.Nav.Close(card); app.Nav.Show(new PassScreen()); }, Theme.Panel, Theme.Ink, 100, 30);
             }
             Ui.Button(card, "Tamam", () => app.Nav.Close(card), Theme.Neutral, Theme.Ink);
         }

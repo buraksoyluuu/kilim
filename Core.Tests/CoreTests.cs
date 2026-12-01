@@ -81,6 +81,44 @@ namespace Kilim.Core.Tests
             }
         }
 
+        [Test("HINT-10")]
+        public static void SolverHintsAlwaysFinishFromCurrentState()
+        {
+            // Yalnızca çözücünün ipuçlarıyla oynayan oyuncu her bölümü bitirir; hiçbir ipucu geri alma gerektirmez.
+            int checkedLv = 0; long worst = 0;
+            foreach (var l in All)
+            {
+                if (l.Id % 7 != 3 && l.Tier != LevelTier.Ultra && l.Tier != LevelTier.Extreme) continue;
+                var s = new GameSession(l);
+                s.Board.SetKnots(Mechanics.SelectKnots(l, Mechanics.KnotCount(l)));
+                int guard = 0;
+                while (s.State == SessionState.Playing && guard++ < 200)
+                {
+                    var sw = System.Diagnostics.Stopwatch.StartNew();
+                    var mv = HintPolicy.NextMove(l, s);   // oyunda kullanılan yol: çözücü, yetmezse kayıtlı çözüm
+                    worst = System.Math.Max(worst, sw.ElapsedMilliseconds);
+                    Assert.True(mv != null, $"bölüm {l.Id}: {s.PlacementCount}. hamlede çözücü yol bulamadı");
+                    var p = s.Tray[mv.Slot];
+                    Cell? anchor = null;
+                    for (int k = 0; k < 4 && anchor == null; k++)
+                    {
+                        var cells = new System.Collections.Generic.HashSet<Cell>(mv.Cells);
+                        int r0 = int.MaxValue, c0 = int.MaxValue;
+                        foreach (var c in mv.Cells) { r0 = System.Math.Min(r0, c.Row); c0 = System.Math.Min(c0, c.Col); }
+                        bool same = p.Shape.Count == cells.Count;
+                        foreach (var d in p.Shape.Cells) same &= cells.Contains(new Cell(r0 + d.Row, c0 + d.Col));
+                        if (same) anchor = new Cell(r0, c0); else s.Rotate(mv.Slot);
+                    }
+                    Assert.True(anchor != null, $"bölüm {l.Id}: ipucu şekli tezgâhtaki parçaya uymuyor");
+                    Assert.True(s.Place(mv.Slot, anchor.Value).Success, $"bölüm {l.Id}: ipucu yerleşmedi");
+                }
+                Assert.Equal(SessionState.Won, s.State, $"bölüm {l.Id} ipuçlarıyla bitmeli");
+                checkedLv++;
+            }
+            Assert.True(checkedLv > 20, "yeterli bölüm denendi");
+            System.Console.WriteLine($"    ipucu çözücü en kötü süre: {worst} ms");
+        }
+
         [Test("MECH-01")]
         public static void KnotLevelsStaySolvable()
         {

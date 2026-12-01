@@ -120,6 +120,7 @@ namespace Kilim.Game
             var rt = Rect(parent, "Icon");
             var img = rt.gameObject.AddComponent<Image>();
             img.sprite = s;
+            img.enabled = s != null;   // eksik görsel beyaz/renkli kutu olarak görünmesin (köşe kareleri hatası)
             img.color = tint ?? Color.white;
             img.preserveAspect = true;
             img.raycastTarget = false;
@@ -157,6 +158,7 @@ namespace Kilim.Game
             t.raycastTarget = false;
             // h > 0: sabit yükseklik; aksi halde Text kendi tercih edilen yüksekliğini verir (çok satırlı metin taşmaz).
             if (h > 0) { Size(rt.gameObject, -1, h); Fit(t); }
+            if (CoinGlyph.HasCoin(t.text)) rt.gameObject.AddComponent<CoinGlyph>();
             return t;
         }
 
@@ -458,6 +460,106 @@ namespace Kilim.Game
             if (t.TotalDays >= 1) return tr ? $"{(int)t.TotalDays}g {t.Hours}s" : $"{(int)t.TotalDays}d {t.Hours}h";
             if (t.TotalHours >= 1) return $"{(int)t.TotalHours:00}:{t.Minutes:00}:{t.Seconds:00}";
             return $"{t.Minutes:00}:{t.Seconds:00}";
+        }
+    }
+}
+
+namespace Kilim.Game
+{
+    using System.Collections.Generic;
+    using UnityEngine;
+    using UnityEngine.UI;
+
+    /// <summary>
+    /// Metindeki "●" coin işaretini gerçek coin görseliyle değiştirir. iOS yazı tipinde ● yok (görünmüyordu),
+    /// Android'de siyah nokta çıkıyordu. İşaret 3 boşlukla yer tutar; görsel o boşluğun ortasına, satırın ortasına konur.
+    /// Metin sonradan değişse de (ör. "Reklam hazırlanıyor…") kendini günceller.
+    /// </summary>
+    public sealed class CoinGlyph : MonoBehaviour
+    {
+        public const char Mark = '●';
+        private const string Hole = "   ";
+        private Text _t;
+        private string _seen;
+        private readonly List<int> _holes = new List<int>();
+        private readonly List<Image> _icons = new List<Image>();
+        private Vector2 _lastSize;
+
+        /// <summary>Coin işareti mi (ardından rakam gelir)? Renk körlüğü motifi "●" tek başına kalır.</summary>
+        public static bool HasCoin(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return false;
+            for (int i = s.IndexOf(Mark); i >= 0; i = s.IndexOf(Mark, i + 1))
+            {
+                int j = i + 1;
+                while (j < s.Length && s[j] == ' ') j++;
+                if (j < s.Length && char.IsDigit(s[j])) return true;
+            }
+            return false;
+        }
+
+        private void Awake() { _t = GetComponent<Text>(); }
+
+        private void LateUpdate()
+        {
+            if (_t == null) return;
+            var size = ((RectTransform)transform).rect.size;
+            if (!ReferenceEquals(_t.text, _seen))
+            {
+                string s = _t.text ?? "";
+                _holes.Clear();
+                if (s.IndexOf(Mark) >= 0)
+                {
+                    var sb = new System.Text.StringBuilder(s.Length + 8);
+                    foreach (char ch in s)
+                    {
+                        if (ch == Mark) { _holes.Add(sb.Length); sb.Append(Hole); }
+                        else sb.Append(ch);
+                    }
+                    s = sb.ToString();
+                    _t.text = s;
+                }
+                _seen = _t.text;
+                if (_holes.Count == 0) { foreach (var ic in _icons) if (ic != null) ic.enabled = false; return; }
+                _lastSize = Vector2.zero;   // konumları yeniden hesapla
+            }
+            if (_holes.Count == 0 || size == _lastSize) return;
+            var gen = _t.cachedTextGenerator;
+            if (gen == null || gen.characterCount == 0) return;
+            _lastSize = size;
+            float ppu = _t.pixelsPerUnit <= 0 ? 1 : _t.pixelsPerUnit;
+            int fs = gen.fontSizeUsedForBestFit > 0 ? gen.fontSizeUsedForBestFit : _t.fontSize;
+            float px = fs / ppu;
+            var chars = gen.characters;
+            var lines = gen.lines;
+            for (int k = 0; k < _holes.Count; k++)
+            {
+                while (_icons.Count <= k)
+                {
+                    var go = new GameObject("Coin", typeof(RectTransform));
+                    go.transform.SetParent(transform, false);
+                    var img = go.AddComponent<Image>();
+                    img.sprite = Art.Coin;
+                    img.preserveAspect = true;
+                    img.raycastTarget = false;
+                    _icons.Add(img);
+                }
+                var icon = _icons[k];
+                int a = _holes[k], b = a + Hole.Length - 1;
+                if (b >= chars.Count || icon == null) { if (icon != null) icon.enabled = false; continue; }
+                float x0 = chars[a].cursorPos.x, x1 = chars[b].cursorPos.x + chars[b].charWidth;
+                float top = chars[a].cursorPos.y, lh = px * 1.1f;
+                for (int li = lines.Count - 1; li >= 0; li--)
+                    if (lines[li].startCharIdx <= a) { top = lines[li].topY; lh = lines[li].height; break; }
+                var rt = (RectTransform)icon.transform;
+                rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+                var pv = ((RectTransform)transform).pivot;
+                var off = new Vector2((0.5f - pv.x) * size.x, (0.5f - pv.y) * size.y);
+                rt.sizeDelta = new Vector2(px * 0.92f, px * 0.92f);
+                rt.anchoredPosition = new Vector2((x0 + x1) / 2f / ppu, (top - lh / 2f) / ppu) - off;
+                icon.enabled = Art.Coin != null;
+            }
+            for (int k = _holes.Count; k < _icons.Count; k++) if (_icons[k] != null) _icons[k].enabled = false;
         }
     }
 }
