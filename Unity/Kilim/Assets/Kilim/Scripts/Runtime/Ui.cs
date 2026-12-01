@@ -424,9 +424,11 @@ namespace Kilim.Game
         public static Action<float> Bar(Transform parent, float h, Color fill, Color bg)
         {
             var back = Box(parent, "Bar", bg, -1, h);
-            Round(back, 1f, Art.Pill);
+            // Kenar yarıçapı çubuk yüksekliğine göre: sabit 1 çarpanında ince çubukta dolgu yuvarlak "top" gibi taşıyordu (ev ilerlemesi %30)
+            float mult = Mathf.Max(1f, 64f / Mathf.Max(8f, h));
+            Round(back, mult, Art.Pill);
             var f = Box(back.transform, "Fill", fill);
-            Round(f, 1f, Art.Pill);
+            Round(f, mult, Art.Pill);
             var frt = (RectTransform)f.transform;
             frt.anchorMin = Vector2.zero;
             frt.anchorMax = new Vector2(0, 1);
@@ -439,6 +441,7 @@ namespace Kilim.Game
                 float from = shown, to = Mathf.Clamp01(v);
                 shown = to;
                 // İnce doluluk: hücre kadar kısa çubuk görünmesin diye en az yükseklik kadar genişlik.
+                f.enabled = to > 0.001f;
                 Fx.To(frt, 0.45f, Ease.OutCubic, k => frt.anchorMax = new Vector2(Mathf.Lerp(from, to, k), 1), null, 0, "bar");
             };
         }

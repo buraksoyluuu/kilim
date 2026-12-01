@@ -89,8 +89,7 @@ namespace Kilim.Game
             var tcol = Theme.Hex(theme.Color);
             bimg.color = tcol;
             Ui.Round(bimg, 1.2f);
-            Ui.Depth(bimg, tcol, 10);
-            Ui.Gloss(bimg, 0.7f);
+            Ui.Depth(bimg, tcol, 10);   // parlama bandı kaldırıldı: kartın tepesinde boş şerit gibi görünüyordu
             var head = Ui.HStack(banner, 18, 0, TextAnchor.MiddleLeft, 128);
             head.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
             var med = Ui.Icon(head, Art.Medallion ?? Art.Icon("pass"), 120);
@@ -222,7 +221,11 @@ namespace Kilim.Game
                 o.effectColor = Theme.Gold; o.effectDistance = new Vector2(5, -5);
                 var nb = Ui.Badge(b.transform, "Sıradaki", Theme.Ink);
                 nb.fontSize = 22;
-                ((RectTransform)nb.transform.parent).sizeDelta = new Vector2(140, 44);
+                // Kartın İÇİNE, sol üste: kenardan taşınca kaydırma maskesi kesiyordu ("Sıradak")
+                var nbr = (RectTransform)nb.transform.parent;
+                nbr.anchorMin = nbr.anchorMax = nbr.pivot = new Vector2(0, 1);
+                nbr.sizeDelta = new Vector2(140, 40);
+                nbr.anchoredPosition = new Vector2(12, -10);
             }
             if (!claimed && !can && (goldLocked || !reached))
             {
@@ -267,23 +270,52 @@ namespace Kilim.Game
             var today = app.Clock.LocalDate();
             Ui.Label(body, $"{today.ToString("MMMM yyyy", Loc.Culture)} · Seri: {d.CurrentStreak(p)} gün", 40, Theme.Ink, TextAnchor.MiddleCenter, true);
 
+            // 7 günlük seri ilerlemesi (rozet hedefi görünür olsun)
+            int streak = d.CurrentStreak(p);
+            var srow = Ui.HStack(body, 10, 0, TextAnchor.MiddleCenter, 44);
+            int toBadge = streak > 0 && streak % 7 == 0 ? 0 : 7 - streak % 7;
+            Ui.Label(srow, toBadge == 0 ? Loc.T("Rozet kazanıldı!") : Loc.T($"Rozete {toBadge} gün"), 28, Theme.Muted, TextAnchor.MiddleLeft, true);
+            var sh = Ui.Rect(srow, "StreakBar");
+            Ui.Size(sh.gameObject, 420, 26, 0);
+            Ui.Bar(sh, 26, Theme.Gold, Theme.Neutral)(streak > 0 && streak % 7 == 0 ? 1f : (streak % 7) / 7f);
+            ((RectTransform)sh.GetChild(0)).Stretch();
+
             var first = new DateTime(today.Year, today.Month, 1);
             int days = DateTime.DaysInMonth(today.Year, today.Month);
             int lead = ((int)first.DayOfWeek + 6) % 7; // Pazartesi başlangıç
             var grid = Ui.VStack(body, 8);
+            // Gün başlıkları + eşit genişlikte hücreler (boş günler de aynı kutu: sütunlar kaymasın)
+            var hdr = Ui.HStack(grid, 8, 0, TextAnchor.MiddleCenter, 44);
+            foreach (var wd in new[] { "Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz" })
+            {
+                var hb = Ui.Box(hdr, "Wd", Color.clear, -1, 44);
+                var ht = Ui.Label(hb.transform, Loc.T(wd), 26, Theme.Muted, TextAnchor.MiddleCenter, true);
+                ((RectTransform)ht.transform).Stretch();
+            }
             RectTransform week = null;
-            for (int i = 0; i < lead + days; i++)
+            int total = lead + days, cells = (total + 6) / 7 * 7;
+            for (int i = 0; i < cells; i++)
             {
                 if (i % 7 == 0) week = Ui.HStack(grid, 8, 0, TextAnchor.MiddleCenter, 100);
-                if (i < lead) { Ui.Spacer(week, 100); continue; }
                 int day = i - lead + 1;
+                if (i < lead || day > days) { Ui.Box(week, "Empty", Color.clear, -1, 100); continue; }
                 var date = new DateTime(today.Year, today.Month, day).ToString("yyyy-MM-dd");
                 bool stamped = p.DailyStamps.Contains(date);
-                var cell = Ui.Box(week, "Day", stamped ? Theme.Gold : day == today.Day ? Theme.Neutral : Theme.Panel, -1, 100);
-                var t = Ui.Label(cell.transform, stamped ? $"{day}\n✦" : day.ToString(), 30, Theme.Ink);
-                ((RectTransform)t.transform).Stretch();
+                bool isToday = day == today.Day;
+                var cell = Ui.Box(week, "Day", stamped ? Theme.Gold : isToday ? Theme.Cream : Theme.Panel, -1, 100);
+                Ui.Round(cell, 1.4f);
+                if (isToday) { var o = cell.gameObject.AddComponent<Outline>(); o.effectColor = Theme.Primary; o.effectDistance = new Vector2(3, -3); }
+                var t = Ui.Label(cell.transform, day.ToString(), 30, stamped ? Theme.Ink : day < today.Day ? Theme.Muted : Theme.Ink, TextAnchor.UpperCenter, isToday || stamped);
+                ((RectTransform)t.transform).Stretch(0, 8, 0, 0);
+                if (stamped)
+                {
+                    var st = Ui.Icon(cell.transform, Art.Star, 40);
+                    var srt = (RectTransform)st.transform;
+                    srt.anchorMin = srt.anchorMax = new Vector2(0.5f, 0.3f);
+                    srt.sizeDelta = new Vector2(40, 40);
+                    Fx.PopIn(srt, 0.3f, 0.02f * day);
+                }
             }
-            for (int i = (lead + days) % 7; i != 0 && i < 7; i++) Ui.Spacer(week, 100);
 
             Ui.Label(body, "Ödül: 3★'da 100 coin + damga · 7 gün seri = rozet", 32, Theme.Muted);
             Ui.Button(body, d.StampedToday(p) ? "Bugünün desenini yeniden doku" : "Bugünün desenini doku", app.StartDaily);
@@ -292,13 +324,14 @@ namespace Kilim.Game
             {
                 var chest = Ui.HStack(body, 16, 0, TextAnchor.MiddleCenter, 120);
                 int gift = app.Config.DailyGiftCoins;
-                Ui.Button(chest, Loc.T($"Günlük hediye: ● {gift}"), () => { d.OpenChest(p, false); app.Save(); app.Nav.Show(new DailyScreen()); }, Theme.Panel, Theme.Ink, 120, 36);
+                Ui.Button(chest, Loc.T($"Günlük hediye: ● {gift}"), () => { int c0 = p.Wallet.Coins; d.OpenChest(p, false); app.Save(); RewardPopup.Coins(app, p.Wallet.Coins - c0, "Günlük hediye", () => app.Nav.Show(new DailyScreen())); }, Theme.Panel, Theme.Ink, 120, 36);
                 if (app.RewardedOffer(RvPlacement.DailyGift))
                     Ui.Button(chest, Loc.T($"Reklam izle · ● {gift * 2}"), () => app.ShowRewarded(RvPlacement.DailyGift, () =>
                     {
+                        int c0 = p.Wallet.Coins;
                         d.OpenChest(p, true);
                         app.Save();
-                        app.Nav.Show(new DailyScreen());
+                        RewardPopup.Coins(app, p.Wallet.Coins - c0, "Günlük hediye ×2", () => app.Nav.Show(new DailyScreen()));
                     }), Theme.Gold, Theme.Ink, 120, 36);
             }
             else Ui.Label(body, "Sandık yarın yine burada.", 32, Theme.Muted);
@@ -310,13 +343,14 @@ namespace Kilim.Game
                 int wc = app.Config.WeeklyChestCoins;
                 Ui.Label(body, "Haftalık sandık hazır!", 40, Theme.Primary, TextAnchor.MiddleCenter, true);
                 var wrow = Ui.HStack(body, 16, 0, TextAnchor.MiddleCenter, 120);
-                Ui.Button(wrow, Loc.T($"Aç: ● {wc}"), () => { wk.Open(p, false); app.Save(); app.Nav.Show(new DailyScreen()); }, Theme.Panel, Theme.Ink, 120, 36);
+                Ui.Button(wrow, Loc.T($"Aç: ● {wc}"), () => { int c0 = p.Wallet.Coins; wk.Open(p, false); app.Save(); RewardPopup.Coins(app, p.Wallet.Coins - c0, "Haftalık sandık", () => app.Nav.Show(new DailyScreen())); }, Theme.Panel, Theme.Ink, 120, 36);
                 if (app.RewardedOffer(RvPlacement.WeeklyChest))
                     Ui.Button(wrow, Loc.T($"Reklam izle · ● {wc * 2}"), () => app.ShowRewarded(RvPlacement.WeeklyChest, () =>
                     {
+                        int c0 = p.Wallet.Coins;
                         wk.Open(p, true);
                         app.Save();
-                        app.Nav.Show(new DailyScreen());
+                        RewardPopup.Coins(app, p.Wallet.Coins - c0, "Haftalık sandık ×2", () => app.Nav.Show(new DailyScreen()));
                     }), Theme.Gold, Theme.Ink, 120, 36);
             }
         }
@@ -445,5 +479,43 @@ namespace Kilim.Game
         }
 
         public override bool OnBack() { App.GoHome(); return true; }
+    }
+}
+
+
+namespace Kilim.Game
+{
+    using System;
+    using UnityEngine;
+    using UnityEngine.UI;
+
+    /// <summary>
+    /// Ortak ödül kutlaması: sandık/reklam ödülü gibi coin kazanımlarında ekran sessizce yenilenmesin.
+    /// Büyük coin, 0'dan sayan miktar, coin patlaması; "Topla" ile kapanır (geri bildirim: reklam izledim, coin düşmedi).
+    /// </summary>
+    public static class RewardPopup
+    {
+        public static void Coins(App app, int amount, string title, Action then)
+        {
+            if (amount <= 0) { then?.Invoke(); return; }
+            var card = app.Nav.Modal();
+            Ui.Label(card, title, 44, Theme.Muted, TextAnchor.MiddleCenter, true);
+            var holder = Ui.Rect(card, "CoinHolder");
+            Ui.Size(holder.gameObject, -1, 220);
+            var coin = Ui.Icon(holder, Art.Coin, 180);
+            var crt = (RectTransform)coin.transform;
+            crt.anchorMin = crt.anchorMax = crt.pivot = new Vector2(0.5f, 0.5f);
+            crt.sizeDelta = new Vector2(180, 180);
+            Fx.PopIn(crt, 0.45f);
+            Particles.Emit(Burst.Coins, crt, Vector2.zero, 26, Theme.Gold, 1.2f);
+            var amt = Ui.Label(card, "+0", 84, Theme.Gold, TextAnchor.MiddleCenter, true, 100);
+            Fx.Count(amt, 0, amount, 0.8f, n => "+" + Fmt.N(n));
+            Audio.Play("unlock", 0.8f);
+            Haptic.Medium();
+            Juice.Impact(0.6f);
+            Fx.Confetti(app.Nav.Overlay, Vector2.zero, 36, 0.7f);
+            var b = Ui.Button(card, "Topla", () => { app.Nav.Close(card); then?.Invoke(); }, Theme.Primary, Color.white, 120, 46);
+            Fx.Shimmer(b.targetGraphic, 2f, 0.6f);
+        }
     }
 }

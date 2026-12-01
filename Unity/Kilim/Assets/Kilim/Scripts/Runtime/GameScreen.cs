@@ -103,9 +103,8 @@ namespace Kilim.Game
             Ambient.Add(root, 1.2f);
             var v = Ui.VStack(root, 14, 20).Stretch();
             BuildTop(v);
-            _hintText = Ui.Label(v, "", 36, Theme.Ink, TextAnchor.MiddleCenter, false, 64);
             BuildBoard(v);
-            Ui.Spacer(v);   // boşluk tahta ile tezgâh arasında: tezgâh ve yardımcılar başparmak bölgesinde, altta boş alan kalmaz
+            BuildHintZone(v);   // tahta ile tezgâh arasındaki boşluk: Nine'nin ipucu balonu (eskiden tepede düz yazıydı)
             var remRow = Ui.Rect(v, "RemainingRow");
             Ui.Size(remRow.gameObject, -1, 50);
             var remPill = Ui.Box(remRow, "RemainingPill", Theme.Cream);
@@ -158,6 +157,62 @@ namespace Kilim.Game
             ShowIntroHints();
             _rootRt = root;
             App.Delay(0.9f, () => CoachTours(root));
+        }
+
+        private RectTransform _hintBubble;
+        private CanvasGroup _hintGroup;
+        private string _hintShown;
+
+        /// <summary>
+        /// Tahtanın altındaki esnek alan: ipucu varsa Nine'nin yüzüyle birlikte balon olarak belirir, hafifçe nefes alır;
+        /// yoksa alan boş kalır. Uzun telefonlarda alttaki beyaz boşluk böylece işe yarar.
+        /// </summary>
+        private void BuildHintZone(Transform v)
+        {
+            var zone = Ui.Rect(v, "HintZone");
+            var zle = zone.gameObject.AddComponent<LayoutElement>();
+            zle.flexibleHeight = 1; zle.minHeight = 128; zle.preferredHeight = 128;
+            var bub = Ui.Box(zone, "HintBubble", Theme.Cream);
+            Ui.Round(bub, 1.1f);
+            Ui.Soft(bub, 6);
+            var ol = bub.gameObject.AddComponent<Outline>();
+            ol.effectColor = Theme.WithAlpha(Theme.Gold, 0.9f);
+            ol.effectDistance = new Vector2(3, -3);
+            _hintBubble = (RectTransform)bub.transform;
+            _hintBubble.anchorMin = new Vector2(0.03f, 0.5f);
+            _hintBubble.anchorMax = new Vector2(0.97f, 0.5f);
+            _hintBubble.pivot = new Vector2(0.5f, 0.5f);
+            _hintBubble.sizeDelta = new Vector2(0, 116);
+            _hintGroup = bub.gameObject.AddComponent<CanvasGroup>();
+            _hintGroup.alpha = 0;
+            var face = Ui.Icon(bub.transform, Art.Nine, 96);
+            var frt = (RectTransform)face.transform;
+            frt.anchorMin = frt.anchorMax = frt.pivot = new Vector2(0, 0.5f);
+            frt.anchoredPosition = new Vector2(14, 0);
+            frt.sizeDelta = new Vector2(96, 96);
+            _hintText = Ui.Label(bub.transform, "", 34, Theme.Ink, TextAnchor.MiddleLeft, true);
+            ((RectTransform)_hintText.transform).Stretch(Art.Nine != null ? 124 : 28, 8, 24, 8);
+            _hintText.resizeTextForBestFit = true; _hintText.resizeTextMinSize = 22; _hintText.resizeTextMaxSize = 34;
+            _hintShown = "";
+        }
+
+        /// <summary>İpucu metni değiştiyse balonu göster/gizle; yeni ipucu zıplayarak gelir.</summary>
+        private void SyncHintBubble()
+        {
+            if (_hintText == null || _hintBubble == null) return;
+            string raw = _hintText.text ?? "";
+            if (raw == _hintShown) return;
+            // "Nine: \"…\"" biçimi: yüz zaten balonda, ön eki ve tırnakları at
+            string clean = raw.StartsWith("Nine: ") ? raw.Substring(6).Trim('"', '“', '”', ' ') : raw;
+            if (clean != raw) { _hintText.text = clean; }
+            _hintShown = _hintText.text;
+            bool on = !string.IsNullOrEmpty(_hintShown);
+            Fx.Fade(_hintGroup, _hintGroup.alpha, on ? 1 : 0, 0.25f);
+            if (on)
+            {
+                Fx.PopIn(_hintBubble, 0.35f);
+                Audio.Play("click", 0.35f);
+            }
         }
 
         private static RectTransform FindRt(Transform t, string name)
@@ -253,7 +308,15 @@ namespace Kilim.Game
                 : App.Config.TierOn && App.Config.TierBadgeOn && L.Tier == LevelTier.Boss ? $"Bölüm {L.Id} · Zorlu"
                 : App.Config.TierOn && App.Config.TierBadgeOn && L.Tier == LevelTier.Hard ? $"Bölüm {L.Id} · Zor"
                 : $"Bölüm {L.Id}";
-            if (!_run.IsDaily && _rank.Index > 0) title += $"  ·  {Loc.T(_rank.Name)}";
+            // Başlık kısa kalsın: zorluk etiketi varsa rütbe yazılmaz (3 parçalı başlık sığmıyordu); zorluk renkli.
+            bool tierTag = title.Contains(" · ");
+            if (tierTag)
+            {
+                int k = title.IndexOf(" · ");
+                string tierHex = L.Tier == LevelTier.Ultra ? "C0392B" : L.Tier == LevelTier.Extreme ? "6A2C7A" : "B8432F";
+                title = title.Substring(0, k) + $" · <color=#{tierHex}>{title.Substring(k + 3)}</color>";
+            }
+            else if (!_run.IsDaily && _rank.Index > 0) title += $"  ·  {Loc.T(_rank.Name)}";
             Ui.Label(mid, title, 44, Theme.Ink, TextAnchor.MiddleCenter, true, 54);
 
             var barRow = Ui.HStack(mid, 12, 0, TextAnchor.MiddleCenter, 70);
@@ -279,7 +342,7 @@ namespace Kilim.Game
             _percent = Ui.Label(pctBox.transform, "%0", 32, Color.white, TextAnchor.MiddleCenter, true);
             ((RectTransform)_percent.transform).Stretch(0, 0, 0, 2);
 
-            PatternCard(top, 124);   // her modda: kolay modda da referans kaybolmasın
+            PatternCard(top, 136);   // her modda: kolay modda da referans kaybolmasın
         }
 
         private static Text Marker(RectTransform holder, float t, string label)
@@ -309,6 +372,10 @@ namespace Kilim.Game
             else card.color = Theme.BoardBg;
             Ui.Size(card.gameObject, size, size, 0);
             Ui.Soft(card, 6);
+            // Açık renk paspas: koyu ahşap çerçevede kırmızı/kahverengi desen kayboluyordu (Bölüm 25 geri bildirimi)
+            var mat = Ui.Box(card.transform, "Mat", Theme.Hex("FBF4E6"));
+            mat.raycastTarget = false;
+            ((RectTransform)mat.transform).Stretch(9, 9, 9, 9);
             DrawPattern(card.transform, size, 14);
             var tag = Ui.Box(card.transform, "Tag", Theme.Primary);
             Ui.Round(tag, 1f, Art.Pill);
@@ -844,6 +911,7 @@ namespace Kilim.Game
 
         public override void Tick()
         {
+            SyncHintBubble();
             // Bekçi: bölüm bitti/süre doldu ama açık pencere yoksa (ör. kullanıcı kapattı) ekran kilitli kalmasın.
             if ((_ending || _timeUpShown) && S.State != SessionState.Won && !App.Nav.HasModal && App.Nav.Current == this)
             {

@@ -778,6 +778,17 @@ namespace Kilim.Game
             for (int i = rFirst; i < rFirst + Levels.PerRegion; i++) rStars += w.BestStars(i);
             srt.sizeDelta = new Vector2(520, 64);
             var sl = Ui.Label(sum.transform, $"{Loc.T(RegionNames[(curRegion - 1) % RegionNames.Length])}  ★ {rStars}/{Levels.PerRegion * 3}", 34, Theme.Gold, TextAnchor.MiddleCenter, true);
+            // Sezon rozeti: haritada hangi sezonda olduğun görünür (dokununca sezon kartı)
+            var th = app.Meta.Pass.Theme;
+            var sb = Ui.Button(sumRow, $"{th.Flag} {th.Name} · {Fmt.Span(app.Meta.Pass.Remaining)}".Trim(), () => app.Nav.Show(new PassScreen()), Theme.Hex(th.Color), Color.white, 60, 26);
+            var sbr = (RectTransform)sb.transform;
+            var sble = sb.GetComponent<LayoutElement>() ?? sb.gameObject.AddComponent<LayoutElement>();
+            sble.ignoreLayout = true;
+            sbr.anchorMin = sbr.anchorMax = sbr.pivot = new Vector2(0f, 0.5f);
+            sbr.sizeDelta = new Vector2(250, 56);
+            sbr.anchoredPosition = new Vector2(20, 0);
+            srt.anchoredPosition = new Vector2(110, 0);
+            srt.sizeDelta = new Vector2(460, 64);
             // "Yeni bölümler" rozeti: indirilen paket henüz görülmediyse (haritayı açınca görüldü sayılır)
             if (app.Config.NewLevelsBadgeOn && app.Levels.PackVersion > p.SeenPackVersion)
             {

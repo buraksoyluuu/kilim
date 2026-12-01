@@ -315,7 +315,7 @@ namespace UnityEngine.UI
     }
     public sealed class VerticalLayoutGroup : HorizontalOrVerticalLayoutGroup { }
     public sealed class HorizontalLayoutGroup : HorizontalOrVerticalLayoutGroup { }
-    public sealed class LayoutElement : UIBehaviour { public float preferredWidth, preferredHeight, flexibleWidth, flexibleHeight; public bool ignoreLayout; }
+    public sealed class LayoutElement : UIBehaviour { public float preferredWidth, preferredHeight, flexibleWidth, flexibleHeight, minWidth, minHeight; public bool ignoreLayout; }
     public sealed class ContentSizeFitter : UIBehaviour
     {
         public enum FitMode { Unconstrained, MinSize, PreferredSize }
