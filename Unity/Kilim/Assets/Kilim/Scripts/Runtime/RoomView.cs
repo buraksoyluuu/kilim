@@ -46,13 +46,13 @@ namespace Kilim.Game
             return Resources.Load<TextAsset>($"rooms/{key}/meta") != null || RoomAssets.IsCached(key);
         }
 
-        public static Dictionary<string, ObjMeta> LoadMeta(string key)
+        public static Dictionary<string, ObjMeta> LoadMeta(string key, string section = "objects")
         {
             var res = new Dictionary<string, ObjMeta>();
             var ta = Resources.Load<TextAsset>($"rooms/{key}/meta");
             var text = ta != null ? ta.text : RoomAssets.CachedMeta(key);
             if (text == null) return res;
-            if (!(MiniJson.Parse(text) is Dictionary<string, object> root) || !(root.TryGetValue("objects", out var o) && o is Dictionary<string, object> objs)) return res;
+            if (!(MiniJson.Parse(text) is Dictionary<string, object> root) || !(root.TryGetValue(section, out var o) && o is Dictionary<string, object> objs)) return res;
             foreach (var kv in objs)
             {
                 if (!(kv.Value is Dictionary<string, object> d)) continue;
@@ -117,12 +117,53 @@ namespace Kilim.Game
                     // hafif paralaks: derin (önde) eşyalar biraz daha fazla süzülür
                     var drift = img.gameObject.AddComponent<ParallaxDrift>();
                     drift.Amount = 3f + 4f * Mathf.Clamp01(m.Depth);
+                    drift.Depth = Mathf.Clamp01(m.Depth);
                 }
                 else if (interactive && t == next) v.Ghost(img);
                 else img.gameObject.SetActive(false);
             }
 
+            // Oda tamamlanınca köy evi süsleri (nazarlık, duvar tabağı, yastıklar, sini…): bitmiş oda sade kalmasın
+            if (preview || done >= tasks.Count)
+            {
+                int bi = 0;
+                foreach (var kv in LoadMeta(v._key, "bonus").OrderBy(kv => kv.Value.Depth))
+                {
+                    var tex = Tex($"rooms/{v._key}/{kv.Key}");
+                    if (tex == null) continue;
+                    var m = kv.Value;
+                    var bimg = Ui.Rect(v._cam, "Bonus:" + kv.Key).gameObject.AddComponent<RawImage>();
+                    bimg.raycastTarget = false;
+                    bimg.texture = tex;
+                    var brt = bimg.rectTransform;
+                    brt.anchorMin = new Vector2(m.X, m.Y);
+                    brt.anchorMax = new Vector2(m.X + m.W, m.Y + m.H);
+                    brt.offsetMin = brt.offsetMax = Vector2.zero;
+                    brt.pivot = new Vector2(0.5f, 0.1f);
+                    // derinliğe göre doğru sıraya: önce gelen arkada kalır
+                    int idx = 0;
+                    for (int c = 0; c < v._cam.childCount; c++)
+                    {
+                        var ch = v._cam.GetChild(c);
+                        if (ch.name.StartsWith("Obj:") && v._meta.TryGetValue(ch.name.Substring(4), out var om) && om.Depth > m.Depth) { idx = c; break; }
+                        idx = c + 1;
+                    }
+                    bimg.transform.SetSiblingIndex(Mathf.Min(idx, v._cam.childCount - 1));
+                    var dr = bimg.gameObject.AddComponent<ParallaxDrift>();
+                    dr.Amount = 2f; dr.Depth = Mathf.Clamp01(m.Depth);
+                    if (!preview) Fx.PopIn(brt, 0.4f, 0.12f * bi++);
+                }
+            }
+
             if (interactive && next != null && tasks.Contains(next)) v.ShowHotspot(next);
+            // Taban katmanları da (az) kayar; sahneyi sürükleyerek etrafa bakılır
+            foreach (var layer in new[] { v._old, v._new }) if (layer != null) layer.gameObject.AddComponent<ParallaxDrift>().Amount = 0;
+            if (interactive)
+            {
+                var hit = holder.gameObject.GetComponent<Image>() ?? holder.gameObject.AddComponent<Image>();
+                hit.color = new Color(0, 0, 0, 0);
+                holder.gameObject.AddComponent<RoomLook>().Cam = v._cam;
+            }
             var amb = Ambient.Add(holder, 1.1f);
             if (amb != null) amb.transform.SetAsLastSibling();
             // yavaş "nefes alan kamera": sahne canlı dursun
@@ -405,9 +446,58 @@ namespace Kilim.Game
     }
 
     /// <summary>Hafif paralaks: eşya kendi derinliğine göre yavaşça süzülür (sahne 2.5D hissi).</summary>
+    /// <summary>
+    /// Odada sağa-sola kaydırarak "etrafına bakma": sahne hafifçe döner (Y ekseni), derindeki (öndeki) eşyalar
+    /// tabandan daha fazla kayar → 2.5B derinlik. Bırakınca yaylanarak ortaya döner. Dikey sürüklemeler üstteki
+    /// kaydırma listesine iletilir (sayfa kaydırması bozulmaz).
+    /// </summary>
+    public sealed class RoomLook : MonoBehaviour, UnityEngine.EventSystems.IBeginDragHandler, UnityEngine.EventSystems.IDragHandler, UnityEngine.EventSystems.IEndDragHandler
+    {
+        public RectTransform Cam;
+        public static float Look;           // -1 … 1 (tüm ParallaxDrift'ler okur)
+        private float _target;
+        private bool _mine, _dragging;
+        private ScrollRect _scroll;
+        private const float MaxYaw = 16f;
+
+        private void Start() { _scroll = GetComponentInParent<ScrollRect>(); Look = 0; }
+
+        public void OnBeginDrag(UnityEngine.EventSystems.PointerEventData e)
+        {
+            var d = e.position - e.pressPosition;
+            _mine = Mathf.Abs(d.x) >= Mathf.Abs(d.y);
+            if (!_mine) { if (_scroll != null) _scroll.OnBeginDrag(e); return; }
+            _dragging = true;
+        }
+
+        public void OnDrag(UnityEngine.EventSystems.PointerEventData e)
+        {
+            if (!_mine) { if (_scroll != null) _scroll.OnDrag(e); return; }
+            float w = Mathf.Max(200f, ((RectTransform)transform).rect.width);
+            _target = Mathf.Clamp(_target + e.delta.x / (w * 0.6f), -1f, 1f);
+        }
+
+        public void OnEndDrag(UnityEngine.EventSystems.PointerEventData e)
+        {
+            if (!_mine) { if (_scroll != null) _scroll.OnEndDrag(e); return; }
+            _dragging = false;
+        }
+
+        private void Update()
+        {
+            if (!_dragging) _target = Mathf.Lerp(_target, 0, 1 - Mathf.Exp(-3.5f * Time.unscaledDeltaTime));
+            Look = Mathf.Lerp(Look, _target, 1 - Mathf.Exp(-12f * Time.unscaledDeltaTime));
+            if (Cam != null) Cam.localRotation = Quaternion.Euler(0, -Look * MaxYaw, 0);
+        }
+
+        private void OnDestroy() { Look = 0; }
+    }
+
     public sealed class ParallaxDrift : MonoBehaviour
     {
         public float Amount = 4f;
+        /// <summary>0 = taban (duvar/zemin), 1 = en öndeki eşya. Etrafa bakarken kayma miktarı buna göre.</summary>
+        public float Depth;
         private RectTransform _rt;
         private Vector2 _min, _max;
         private float _phase;
@@ -424,6 +514,7 @@ namespace Kilim.Game
             if (_rt == null) return;
             float t = Time.unscaledTime * 0.45f + _phase;
             var o = new Vector2(Mathf.Sin(t) * Amount, Mathf.Cos(t * 0.8f) * Amount * 0.5f);
+            o.x += RoomLook.Look * (8f + 46f * Depth);   // önde olan daha çok kayar
             _rt.offsetMin = _min + o;
             _rt.offsetMax = _max + o;
         }

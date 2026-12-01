@@ -20,6 +20,7 @@ namespace UnityEngine
         public Transform transform => null;
         public T GetComponent<T>() => default;
         public T GetComponentInChildren<T>() => default;
+        public T GetComponentInParent<T>() => default;
         public T[] GetComponentsInChildren<T>() => null;
     }
     public class Behaviour : Component { public bool enabled; }
@@ -249,7 +250,7 @@ namespace UnityEngine.EventSystems
     public sealed class EventSystem : UIBehaviour { }
     public sealed class StandaloneInputModule : UIBehaviour { }
     public class BaseEventData { }
-    public sealed class PointerEventData : BaseEventData { public Vector2 position; public int pointerId; public Camera pressEventCamera; }
+    public sealed class PointerEventData : BaseEventData { public Vector2 position, delta, pressPosition; public int pointerId; public Camera pressEventCamera; }
     public interface IPointerClickHandler { void OnPointerClick(PointerEventData e); }
     public interface IBeginDragHandler { void OnBeginDrag(PointerEventData e); }
     public interface IDragHandler { void OnDrag(PointerEventData e); }
@@ -328,6 +329,7 @@ namespace UnityEngine.UI
         public bool horizontal, vertical, inertia; public float decelerationRate, elasticity, scrollSensitivity; public ScrollRectEvent onValueChanged = new ScrollRectEvent();
         public sealed class ScrollRectEvent { public void AddListener(System.Action<Vector2> a) { } } public MovementType movementType; public RectTransform content, viewport;
         public float verticalNormalizedPosition, horizontalNormalizedPosition;
+        public void OnBeginDrag(UnityEngine.EventSystems.PointerEventData e) { } public void OnDrag(UnityEngine.EventSystems.PointerEventData e) { } public void OnEndDrag(UnityEngine.EventSystems.PointerEventData e) { }
     }
     public abstract class BaseMeshEffect : UIBehaviour { }
     public class Shadow : BaseMeshEffect { public bool useGraphicAlpha { get; set; } public Color effectColor; public Vector2 effectDistance; }
