@@ -24,10 +24,12 @@ for key in remote:
         if os.path.exists(src + '.meta'): os.remove(src + '.meta')
     if not os.path.isdir(dst): continue
     files = {}
-    for f in sorted(os.listdir(dst)):
-        if f == 'index.json' or f.endswith('.meta'): continue
-        b = open(os.path.join(dst, f), 'rb').read()
-        files[f] = {'sha256': hashlib.sha256(b).hexdigest(), 'bytes': len(b)}
+    for root, _, names in os.walk(dst):          # alt klasörler (3d/) dahil
+        for f in sorted(names):
+            rel = os.path.relpath(os.path.join(root, f), dst).replace(os.sep, '/')
+            if rel == 'index.json' or f.endswith('.meta'): continue
+            b = open(os.path.join(root, f), 'rb').read()
+            files[rel] = {'sha256': hashlib.sha256(b).hexdigest(), 'bytes': len(b)}
     json.dump({'key': key, 'files': files}, open(os.path.join(dst, 'index.json'), 'w'), ensure_ascii=False)
 print('uygulamada:', sorted(keep))
 print('uzakta:', remote)

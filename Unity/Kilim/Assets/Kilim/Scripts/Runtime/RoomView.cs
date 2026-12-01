@@ -158,12 +158,7 @@ namespace Kilim.Game
             if (interactive && next != null && tasks.Contains(next)) v.ShowHotspot(next);
             // Taban katmanları da (az) kayar; sahneyi sürükleyerek etrafa bakılır
             foreach (var layer in new[] { v._old, v._new }) if (layer != null) layer.gameObject.AddComponent<ParallaxDrift>().Amount = 0;
-            if (interactive)
-            {
-                var hit = holder.gameObject.GetComponent<Image>() ?? holder.gameObject.AddComponent<Image>();
-                hit.color = new Color(0, 0, 0, 0);
-                holder.gameObject.AddComponent<RoomLook>().Cam = v._cam;
-            }
+            // Not: sürükleyerek bakma (RoomLook) oda değiştirme kaydırmasıyla çakışıyordu; yerini tam 3B gezinti aldı (Room3D).
             var amb = Ambient.Add(holder, 1.1f);
             if (amb != null) amb.transform.SetAsLastSibling();
             // yavaş "nefes alan kamera": sahne canlı dursun
@@ -190,6 +185,13 @@ namespace Kilim.Game
         }
 
         private int StyleIndex(HomeTask t) => _p == null ? 0 : Decor.SelectedIndex(_p, t);
+
+        /// <summary>3B gezinti için: bitmiş eşyanın seçili stili, bitmemişse -1 (gösterilmez).</summary>
+        public static Func<string, int> StyleLookup(House house, PlayerProfile p, bool preview)
+        {
+            var map = house.Tasks.ToDictionary(t => t.Id, t => t);
+            return id => !map.TryGetValue(id, out var t) ? 0 : preview || p.HomeTasksDone.Contains(id) ? Decor.SelectedIndex(p, t) : -1;
+        }
 
         /// <summary>Varyant görseli yoksa (tek çizim) varyantlar renk tonuyla ayrışır: Klasik / Doğal / Renkli.</summary>
         private static readonly Color[] Tints = { Color.white, new Color(0.80f, 0.92f, 0.64f), new Color(1f, 0.62f, 0.72f) };   // Klasik / Doğal (yeşil) / Renkli (gül) — belirgin ayrışsın
@@ -529,7 +531,14 @@ namespace Kilim.Game
         private static string Dir(string key) => System.IO.Path.Combine(Application.persistentDataPath, "rooms", key);
         private static readonly HashSet<string> Busy = new HashSet<string>();
 
-        public static bool IsCached(string key) => System.IO.File.Exists(System.IO.Path.Combine(Dir(key), ".ok"));
+        /// <summary>Önbellek sürümü: 2 = 3B gezinti dosyaları (3d/…) eklendi. Eski önbellek yeniden doğrulanır (yalnız eksik/değişen dosya iner).</summary>
+        private const string CacheVersion = "2";
+
+        public static bool IsCached(string key)
+        {
+            var f = System.IO.Path.Combine(Dir(key), ".ok");
+            return System.IO.File.Exists(f) && System.IO.File.ReadAllText(f).Trim() == CacheVersion;
+        }
 
         public static string CachedMeta(string key)
         {
@@ -541,10 +550,11 @@ namespace Kilim.Game
         public static Texture2D LoadCached(string path)
         {
             var parts = path.Split('/');
-            if (parts.Length != 3 || parts[0] != "rooms" || !IsCached(parts[1])) return null;
+            if (parts.Length < 3 || parts[0] != "rooms" || !IsCached(parts[1])) return null;
+            string rel = string.Join("/", parts, 2, parts.Length - 2);   // "3d/floor" gibi alt klasörler
             foreach (var ext in new[] { ".png", ".jpg" })
             {
-                var f = System.IO.Path.Combine(Dir(parts[1]), parts[2] + ext);
+                var f = System.IO.Path.Combine(Dir(parts[1]), rel + ext);
                 if (!System.IO.File.Exists(f)) continue;
                 var tex = new Texture2D(2, 2);
                 if (tex.LoadImage(System.IO.File.ReadAllBytes(f))) return tex;
@@ -585,6 +595,8 @@ namespace Kilim.Game
                 foreach (var kv in files)
                 {
                     var target = System.IO.Path.Combine(dir, kv.Key);
+                    var tdir = System.IO.Path.GetDirectoryName(target);
+                    if (!string.IsNullOrEmpty(tdir)) System.IO.Directory.CreateDirectory(tdir);
                     string sha = Data.Str(kv.Value as Dictionary<string, object>, "sha256", "");
                     if (System.IO.File.Exists(target) && LevelPacks.Sha256Hex(System.IO.File.ReadAllBytes(target)) == sha) continue;
                     using (var req = UnityEngine.Networking.UnityWebRequest.Get(baseUrl + kv.Key))
@@ -596,7 +608,7 @@ namespace Kilim.Game
                         System.IO.File.WriteAllBytes(target, data);
                     }
                 }
-                if (roomOk) { System.IO.File.WriteAllText(System.IO.Path.Combine(dir, ".ok"), "1"); app.Analytics.Track("room_assets_downloaded", ("room", key)); }
+                if (roomOk) { System.IO.File.WriteAllText(System.IO.Path.Combine(dir, ".ok"), CacheVersion); app.Analytics.Track("room_assets_downloaded", ("room", key)); }
                 else { ok = false; app.Analytics.Track("room_assets_failed", ("room", key), ("reason", "file")); }
                 Busy.Remove(key);
             }

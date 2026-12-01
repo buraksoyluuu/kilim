@@ -36,5 +36,57 @@
    "anim": "swing",
    "styles": 3
   }
+ },
+ "room3d": {
+  "floor": 4.0,
+  "wallH": 2.176,
+  "objects": {
+   "r2-amb-1": {
+    "mount": "wall",
+    "depth": 0.5732421875,
+    "side": "r",
+    "s0": 0.2665,
+    "s1": 0.6281,
+    "t0": 0,
+    "t1": 0.9271,
+    "tex": [
+     "r2-amb-1_w0"
+    ]
+   },
+   "r2-amb-2": {
+    "mount": "stand",
+    "depth": 0.7314453125,
+    "u": 0.3759,
+    "v": 0.8222,
+    "w": 1.256,
+    "h": 1.187,
+    "tex": [
+     "r2-amb-2_b0"
+    ]
+   },
+   "r2-amb-3": {
+    "mount": "stand",
+    "depth": 0.6064453125,
+    "u": 0.2982,
+    "v": 0.2982,
+    "w": 5.673,
+    "h": 3.196,
+    "tex": [
+     "r2-amb-3_b0"
+    ]
+   },
+   "r2-amb-4": {
+    "mount": "none",
+    "depth": 0.4560546875
+   }
+  },
+  "bonus": {}
+ },
+ "room3d_cfg": {
+  "objects": {
+   "r2-amb-4": {
+    "mount": "none"
+   }
+  }
  }
 }

@@ -66,5 +66,135 @@
    "h": 0.12,
    "depth": 0.9
   }
+ },
+ "room3d_cfg": {
+  "objects": {
+   "r1-tez-4": {
+    "mount": "hang",
+    "u": 0.62,
+    "v": 0.55,
+    "scale": 0.55,
+    "top": 2.95
+   },
+   "bonus-tabak": {
+    "mount": "wall",
+    "side": "l"
+   },
+   "bonus-nazar": {
+    "mount": "wall",
+    "side": "r"
+   },
+   "bonus-yastik": {
+    "mount": "stand"
+   },
+   "bonus-sini": {
+    "mount": "stand"
+   }
+  }
+ },
+ "room3d": {
+  "floor": 4.0,
+  "wallH": 2.176,
+  "objects": {
+   "r1-tez-1": {
+    "mount": "stand",
+    "depth": 0.693359375,
+    "u": 0.5497,
+    "v": 0.4164,
+    "w": 1.946,
+    "h": 2.454,
+    "tex": [
+     "r1-tez-1_b0"
+    ]
+   },
+   "r1-tez-2": {
+    "mount": "wall",
+    "depth": 0.4462890625,
+    "side": "l",
+    "s0": 0.0847,
+    "s1": 0.7397,
+    "t0": 0,
+    "t1": 1.05,
+    "tex": [
+     "r1-tez-2_w0"
+    ]
+   },
+   "r1-tez-3": {
+    "mount": "wall",
+    "depth": 0.546875,
+    "side": "r",
+    "s0": 0.1653,
+    "s1": 0.8285,
+    "t0": 0,
+    "t1": 1.05,
+    "tex": [
+     "r1-tez-3_w0",
+     "r1-tez-3_w1",
+     "r1-tez-3_w2"
+    ]
+   },
+   "r1-tez-4": {
+    "mount": "hang",
+    "depth": 0.97,
+    "u": 0.62,
+    "v": 0.55,
+    "w": 0.761,
+    "h": 2.727,
+    "tex": [
+     "r1-tez-4_b0",
+     "r1-tez-4_b1",
+     "r1-tez-4_b2"
+    ],
+    "top": 2.95
+   }
+  },
+  "bonus": {
+   "bonus-tabak": {
+    "mount": "wall",
+    "depth": 0.3,
+    "side": "l",
+    "s0": 0.8285,
+    "s1": 0.9855,
+    "t0": 0.4409,
+    "t1": 0.8358,
+    "tex": [
+     "bonus-tabak_w0"
+    ]
+   },
+   "bonus-nazar": {
+    "mount": "wall",
+    "depth": 0.35,
+    "side": "r",
+    "s0": 0.8347,
+    "s1": 0.9298,
+    "t0": 0.5474,
+    "t1": 0.97,
+    "tex": [
+     "bonus-nazar_w0"
+    ]
+   },
+   "bonus-yastik": {
+    "mount": "stand",
+    "depth": 0.6,
+    "u": 0.0811,
+    "v": 0.8228,
+    "w": 1.05,
+    "h": 0.468,
+    "tex": [
+     "bonus-yastik_b0"
+    ]
+   },
+   "bonus-sini": {
+    "mount": "stand",
+    "depth": 0.9,
+    "u": 0.96,
+    "v": 0.5074,
+    "w": 0.947,
+    "h": 0.645,
+    "tex": [
+     "bonus-sini_b0"
+    ]
+   }
+  }
  }
 }

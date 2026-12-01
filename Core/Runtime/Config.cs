@@ -76,6 +76,8 @@ namespace Kilim.Core
         // ---------- Dekor derinliği (PR4) ----------
         /// <summary>Coinle varyant satın alma (kapalıysa yalnızca sahip olunanlar seçilir). Uzak ayar: decor_on.</summary>
         public bool DecorOn = true;
+        /// <summary>Evde 3B gezinti (room3d verisi olan odalar). Uzak ayar: room3d_on.</summary>
+        public bool Room3DOn = true;
         /// <summary>Varyant fiyatı = taban + adım × oda sırası (+ adım 3. varyantta). Uzak ayar: decor_coin_base, decor_coin_step.</summary>
         public int DecorCoinBase = 250, DecorCoinStep = 50;
         /// <summary>Oda bitince coin ve sandık (güçlendirici). Uzak ayar: room_complete_coins, room_chest_on.</summary>
@@ -203,6 +205,7 @@ namespace Kilim.Core
             NewLevelsBadgeOn = Data.Int(d, "new_levels_badge_on", NewLevelsBadgeOn ? 1 : 0) == 1;
             EndlessBudgetMs = Math.Max(200, Math.Min(10000, Data.Int(d, "endless_budget_ms", EndlessBudgetMs)));
             DecorOn = Data.Int(d, "decor_on", DecorOn ? 1 : 0) == 1;
+            Room3DOn = Data.Int(d, "room3d_on", Room3DOn ? 1 : 0) == 1;
             DecorCoinBase = Math.Max(0, Data.Int(d, "decor_coin_base", DecorCoinBase));
             DecorCoinStep = Math.Max(0, Data.Int(d, "decor_coin_step", DecorCoinStep));
             RoomCompleteCoins = Math.Max(0, Data.Int(d, "room_complete_coins", RoomCompleteCoins));

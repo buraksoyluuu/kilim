@@ -25,7 +25,7 @@ namespace UnityEngine
     }
     public class Behaviour : Component { public bool enabled; }
     public sealed class CanvasGroup : Behaviour { public float alpha = 1; public bool interactable, blocksRaycasts; }
-    public struct Quaternion { public static Quaternion Euler(float x, float y, float z) => default; public static Quaternion identity => default; }
+    public struct Quaternion { public static Quaternion LookRotation(Vector3 f) => default; public static Quaternion Euler(float x, float y, float z) => default; public static Quaternion identity => default; }
     public static class Random { public static float Range(float a, float b) => a; public static int Range(int a, int b) => a; public static float value => 0; }
     public class MonoBehaviour : Behaviour
     {
@@ -40,7 +40,7 @@ namespace UnityEngine
         public object Current => null; public bool MoveNext() => keepWaiting; public void Reset() { }
     }
     public sealed class GameObject : Object
-    { public bool activeInHierarchy => true;
+    { public bool activeInHierarchy => true; public int layer;
         public GameObject(string name, params Type[] components) { }
         public Transform transform => null;
         public T AddComponent<T>() where T : Component => default;
@@ -54,7 +54,7 @@ namespace UnityEngine
         public int childCount => 0;
         public Transform Find(string n) => null;
         public Vector3 localScale;
-        public Quaternion localRotation;
+        public Quaternion localRotation, rotation; public Vector3 forward => default; public void LookAt(Vector3 p) { }
         public Transform GetChild(int i) => null;
         public void SetParent(Transform p, bool worldPositionStays) { }
         public void SetAsFirstSibling() { }
@@ -100,12 +100,15 @@ namespace UnityEngine
         public static Vector3 zero => default;
         public static Vector3 Lerp(Vector3 a, Vector3 b, float t) => a;
         public static Vector3 one => default;
+        public static Vector3 operator +(Vector3 a, Vector3 b) => a; public static Vector3 operator -(Vector3 a, Vector3 b) => a;
+        public static Vector3 operator *(float f, Vector3 a) => a; public static Vector3 operator *(Vector3 a, float f) => a;
+        public float sqrMagnitude => 0; public Vector3 normalized => this;
     }
     public struct Color32 { public static implicit operator Color32(Color c) => default; }
     public struct Color
     {
         public float r, g, b, a;
-        public Color(float r, float g, float b, float a = 1) { this.r = r; this.g = g; this.b = b; this.a = a; }
+        public Color(float r, float g, float b, float a = 1) { this.r = r; this.g = g; this.b = b; this.a = a; } public static Color operator *(Color c, float f) => c;
         public static bool operator ==(Color a, Color b) => true; public static bool operator !=(Color a, Color b) => false;
         public override bool Equals(object o) => false; public override int GetHashCode() => 0;
         public static Color white => default; public static Color black => default; public static Color clear => default;
@@ -182,7 +185,7 @@ namespace UnityEngine
     public sealed class Camera : Behaviour
     {
         public bool orthographic, allowHDR, allowMSAA; public CameraClearFlags clearFlags; public Color backgroundColor;
-        public float nearClipPlane, farClipPlane, depth; public static Camera[] allCameras => null; public static Camera main => null;
+        public float nearClipPlane, farClipPlane, depth, fieldOfView; public int cullingMask; public RenderTexture targetTexture; public static Camera[] allCameras => null; public static Camera main => null;
     }
     [Flags] public enum HideFlags { None = 0, DontSave = 52 }
     public sealed class Shader : Object { public bool isSupported => true; public static int PropertyToID(string n) => 0; public static Shader Find(string n) => null; }
@@ -190,12 +193,15 @@ namespace UnityEngine
     {
         public Material(Shader s) { } public HideFlags hideFlags;
         public void SetFloat(int id, float v) { } public void SetVector(int id, Vector4 v) { } public void SetColor(int id, Color c) { }
-        public void SetTexture(int id, Texture t) { }
+        public void SetTexture(int id, Texture t) { } public Texture mainTexture; public Color color; public int renderQueue;
     }
     public enum RenderTextureFormat { ARGB32, DefaultHDR, Default }
+    public sealed class Mesh : Object { public Vector3[] vertices; public Vector2[] uv; public int[] triangles; public void RecalculateBounds() { } }
+    public sealed class MeshFilter : Component { public Mesh mesh; }
+    public sealed class MeshRenderer : Component { public Material material; }
     public sealed class RenderTexture : Texture
     {
-        public RenderTextureFormat format => default;
+        public RenderTextureFormat format => default; public RenderTexture(int w, int h, int d, RenderTextureFormat f) { } public int antiAliasing; public void Release() { }
         public static RenderTexture GetTemporary(int w, int h, int d, RenderTextureFormat f) => null; public static void ReleaseTemporary(RenderTexture t) { }
     }
     public static class Graphics { public static void Blit(Texture s, RenderTexture d) { } public static void Blit(Texture s, RenderTexture d, Material m, int pass) { } }
