@@ -81,6 +81,8 @@ namespace Kilim.Core
         /// <summary>Bölüm başı hedef ekranı (goal_intro_on). İlk N bölümde "Başla"ya basılana kadar açık kalır,
         /// sonrası ve tekrar denemelerde kısa gösterilir (goal_intro_full_until, goal_intro_quick_sec).</summary>
         public bool GoalIntroOn = true;
+        /// <summary>Usta Puanı + sıralama (score_on) ve haftalık dilim ödülleri (score_week_prizes_on).</summary>
+        public bool ScoreOn = true, ScoreWeeklyPrizesOn = true;
         public int GoalIntroFullUntil = 20;
         public float GoalIntroQuickSec = 1.8f;
         /// <summary>Varyant fiyatı = taban + adım × oda sırası (+ adım 3. varyantta). Uzak ayar: decor_coin_base, decor_coin_step.</summary>
@@ -212,6 +214,8 @@ namespace Kilim.Core
             DecorOn = Data.Int(d, "decor_on", DecorOn ? 1 : 0) == 1;
             Room3DOn = Data.Int(d, "room3d_on", Room3DOn ? 1 : 0) == 1;
             GoalIntroOn = Data.Int(d, "goal_intro_on", GoalIntroOn ? 1 : 0) == 1;
+            ScoreOn = Data.Int(d, "score_on", ScoreOn ? 1 : 0) == 1;
+            ScoreWeeklyPrizesOn = Data.Int(d, "score_week_prizes_on", ScoreWeeklyPrizesOn ? 1 : 0) == 1;
             GoalIntroFullUntil = Math.Max(0, Data.Int(d, "goal_intro_full_until", GoalIntroFullUntil));
             GoalIntroQuickSec = Math.Max(0.5f, (float)Data.Double(d, "goal_intro_quick_sec", GoalIntroQuickSec));
             DecorCoinBase = Math.Max(0, Data.Int(d, "decor_coin_base", DecorCoinBase));

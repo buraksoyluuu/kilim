@@ -3,5 +3,5 @@
     "target": "es2022", "module": "commonjs", "lib": ["es2022", "dom"], "types": ["node"],
     "strict": true, "outDir": "lib", "rootDir": "src", "skipLibCheck": true, "esModuleInterop": true
   },
-  "include": ["src/store.ts", "src/logic.ts", "src/jwt.ts", "src/test"]
+  "include": ["src/store.ts", "src/logic.ts", "src/jwt.ts", "src/score.ts", "src/test"]
 }

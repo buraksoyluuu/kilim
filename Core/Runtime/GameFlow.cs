@@ -14,6 +14,8 @@ namespace Kilim.Core
         public bool IsTutorial { get; internal set; }
         public DateTime StartedUtc { get; internal set; }
         public readonly List<string> BoostersUsed = new List<string>();
+        /// <summary>Bu denemede kullanılan ipucu (ücretli + ücretsiz): Usta Puanı "ipucusuz" bonusu için.</summary>
+        public int HintsUsed;
         public bool Completed { get; internal set; }
         public WinReport Report { get; internal set; }
     }

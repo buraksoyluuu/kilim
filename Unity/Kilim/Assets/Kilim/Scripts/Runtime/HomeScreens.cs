@@ -22,6 +22,10 @@ namespace Kilim.Game
             var p = app.Profile;
             var m = app.Meta;
             ClaimRaceIfEnded();
+            // Haftalık Usta sıralaması ödülü (haftada bir sorulur)
+            app.Score.ClaimWeekly((coins, top, frame) =>
+                RewardPopup.Coins(app, coins, Loc.T($"Geçen hafta ilk %{top}'tesin!") + (frame ? "\n" + Loc.T("Usta çerçevesi kazandın") : ""), () => app.GoHome()));
+            app.Score.Refresh();
 
             Ambient.Add(root, 1.6f);
             var v = Ui.VStack(root, 22, 28).Stretch();
@@ -82,6 +86,9 @@ namespace Kilim.Game
             string note = next != null ? next.NineNote : "Bütün evler pırıl pırıl oldu, ellerine sağlık.";
             NineSays(v, note);
 
+            // Usta Puanı şeridi: puan + sıra; dokununca sıralama ekranı (oyun akışının tam ortasında, Bölüm düğmesinin üstünde)
+            if (app.Score.On) ScoreStrip(v, app);
+
             // Ana buton
             int lvl = p.CurrentLevel;
             if (app.Levels.Get(lvl) != null)
@@ -121,6 +128,41 @@ namespace Kilim.Game
                     new Coach.Step(bottom, "Harita · Ev · Mağaza", "Harita: tüm bölümler ve rütben. Ev: onarım. Mağaza: coin ve paketler."),
                 }, () => { });
             });
+        }
+
+        /// <summary>Ana ekrandaki Usta Puanı şeridi: yıldız + puan + sıra/yüzdelik + ›.</summary>
+        private void ScoreStrip(Transform v, App app)
+        {
+            var sm = app.Score.Summary;
+            var strip = Ui.HStack(v, 14, 0, TextAnchor.MiddleLeft, 92, "ScoreStrip");
+            var hg = strip.GetComponent<HorizontalLayoutGroup>();
+            hg.childForceExpandWidth = false;
+            hg.padding = new RectOffset(22, 22, 8, 8);
+            var bg = strip.gameObject.AddComponent<Image>();
+            bg.color = Theme.Ink;
+            Ui.Round(bg, 1f, Art.Pill);
+            Ui.Icon(strip, Art.Star, 62, Theme.Gold);
+            var col = Ui.VStack(strip, 0, 0, TextAnchor.MiddleLeft);
+            Ui.Size(col.gameObject, -1, 76, 1);
+            var t1 = Ui.Label(col, sm != null && sm.Total > 0 ? Loc.T($"Usta Puanı {Fmt.N(sm.Total)}") : Loc.T("Usta Puanı"), 32, Theme.Gold, TextAnchor.MiddleLeft, true, 40);
+            Ui.Fit(t1, 0.6f);
+            var t2 = Ui.Label(col, ScoreService.RankLine(sm), 26, Color.white, TextAnchor.MiddleLeft, false, 34);
+            Ui.Fit(t2, 0.6f);
+            Ui.Label(strip, "›", 56, Theme.Gold, TextAnchor.MiddleCenter, true);
+            var b = strip.gameObject.AddComponent<Button>();
+            b.targetGraphic = bg;
+            strip.gameObject.AddComponent<PressFx>();
+            b.onClick.AddListener(() => { Audio.Click(); app.Nav.Show(new LeaderboardScreen()); });
+            // Sunucudan yeni özet gelince yazıları tazele
+            Action upd = null;
+            upd = () =>
+            {
+                if (t1 == null) { app.Score.Changed -= upd; return; }
+                var s2 = app.Score.Summary;
+                t1.text = s2 != null && s2.Total > 0 ? Loc.T($"Usta Puanı {Fmt.N(s2.Total)}") : Loc.T("Usta Puanı");
+                t2.text = ScoreService.RankLine(s2);
+            };
+            app.Score.Changed += upd;
         }
 
         private static RectTransform FindByName(Transform t, string name)
@@ -381,8 +423,11 @@ namespace Kilim.Game
                 var roomTasks = _house.Tasks.Skip(aIdx * 4).Take(4).ToList();
                 int ao = roomTasks.Sum(t => Enumerable.Range(0, 3).Count(i => Decor.Owns(p, t, i)));
                 int at = roomTasks.Count * 3;
-                Ui.Button(header, Loc.T($"Albüm {ao}/{at}"), () => app.Nav.Show(new AlbumScreen(_house)), Theme.Panel, Theme.Ink, 80, 26, 230);
+                Ui.Button(header, Loc.T($"Albüm {ao}/{at}"), () => app.Nav.Show(new AlbumScreen(_house)), Theme.Panel, Theme.Ink, 80, 26, 190);
             }
+            // Coin bakiyesi de görünsün: 2./3. süs stilleri coinle alınıyor (geri bildirim: satın alırken toplam coin görünmüyordu).
+            // Harcayınca sayaç akar ve "−300" süzülür (CoinPill).
+            Ui.CoinPill(header, app, 230, 80);
             Ui.IlmekPill(header, app);
             app.Analytics.Track("decor_viewed", ("room", _house.Areas[Mathf.Clamp(_area < 0 ? 0 : _area, 0, _house.Areas.Length - 1)]), ("house", _house.Id));
 
@@ -651,8 +696,15 @@ namespace Kilim.Game
             var bg = bar.gameObject.AddComponent<Image>();
             bg.color = Theme.WithAlpha(Theme.Gold, 0.25f);
             Ui.Round(bg, 1.2f);
-            var lab = Ui.Label(bar, Loc.T($"{variant} · ● {Fmt.N(price)}"), 36, Theme.Ink, TextAnchor.MiddleLeft, true);
-            Ui.Size(lab.gameObject, -1, 90, 1);
+            var col = Ui.VStack(bar, 0, 0, TextAnchor.MiddleLeft);
+            Ui.Size(col.gameObject, -1, 96, 1);
+            var lab = Ui.Label(col, Loc.T($"{variant} · ● {Fmt.N(price)}"), 34, Theme.Ink, TextAnchor.MiddleLeft, true, 46);
+            Ui.Fit(lab, 0.6f);
+            // Bakiye: alırsan ne kalır / ne kadar eksik — karar anında görünsün
+            int have = p.Wallet.Coins;
+            var bal = Ui.Label(col, have >= price ? Loc.T($"Bakiyen ● {Fmt.N(have)} → kalan ● {Fmt.N(have - price)}") : Loc.T($"Bakiyen ● {Fmt.N(have)} · eksik ● {Fmt.N(price - have)}"),
+                               26, have >= price ? Theme.Muted : Theme.Primary, TextAnchor.MiddleLeft, false, 36);
+            Ui.Fit(bal, 0.6f);
             void Restore() { _room?.PreviewStyle(focus, Decor.SelectedIndex(p, focus)); if (_buyBar != null) UnityEngine.Object.Destroy(_buyBar); }
             Ui.Button(bar, "Vazgeç", Restore, Theme.Panel, Theme.Ink, 90, 30, 200);
             Ui.Button(bar, "Al", () =>

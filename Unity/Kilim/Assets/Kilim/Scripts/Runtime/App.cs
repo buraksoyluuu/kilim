@@ -28,6 +28,7 @@ namespace Kilim.Game
         public IConsentService Consent { get; private set; }
         public ISaveStore Store { get; private set; }
         public Backend Backend { get; private set; }
+        public ScoreService Score { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
@@ -70,6 +71,7 @@ namespace Kilim.Game
 #endif
             Iap.Initialize(OnDeferredPurchase);
             Backend = new Backend(this);
+            Score = new ScoreService(this);
             ApplyLevelConfig();
             Backend.LoadCachedPacks();
             Levels.OnEndlessGenerated = (id, ms) => Analytics.Track("endless_level_generated", ("level", id), ("ms", (int)ms));

@@ -81,6 +81,16 @@ namespace Kilim.Core.Tests
             }
         }
 
+        [Test("SCORE-01")]
+        public static void ScoreRulesMatchServer()
+        {
+            // Backend/worker/src/test/score.test.ts ile aynı değerler: kural iki tarafta aynı kalmalı
+            Assert.Equal(140, ScoreRules.LevelPoints(1, 3, 0, 1));
+            Assert.Equal(60, ScoreRules.LevelPoints(1, 1, 2, 3));
+            Assert.Equal(1400, ScoreRules.LevelPoints(100, 3, 0, 1));
+            Assert.Equal(0, ScoreRules.LevelPoints(1, 0, 0, 1));
+        }
+
         [Test("HINT-10")]
         public static void SolverHintsAlwaysFinishFromCurrentState()
         {

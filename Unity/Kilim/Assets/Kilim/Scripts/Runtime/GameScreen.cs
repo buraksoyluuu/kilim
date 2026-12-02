@@ -857,6 +857,7 @@ namespace Kilim.Game
             if (paid) mv = App.Meta.BuyHint(_run, known);
             else mv = known ?? HintPolicy.NextMove(L, S);
             if (mv == null) { App.Nav.Toast("Şu an ipucu verilemiyor."); return; }
+            _run.HintsUsed++;
             App.Analytics.Track("hint_bought", ("level", L.Id), ("coins", paid ? App.Config.HintCoins : 0), ("source", paid ? "coin" : "rewarded"));
             App.Save();
             var piece = S.Tray[mv.Slot];
@@ -1512,6 +1513,7 @@ namespace Kilim.Game
                     var report = App.Meta.CompleteWin(_run);
                     App.Save();   // ödül tek işlemde kalıcı (UAT WIN-08)
                     if (report.RaceFlag) App.Backend.RaceFlag(L.Id, _run.Attempt);
+                    App.Score.SubmitWin(_run, report.Stars);
                     App.TrackLevelEnd(_run, "win");
                     App.Analytics.Track("level_win", ("level", L.Id), ("stars", report.Stars), ("motif_pct", Mathf.RoundToInt((float)report.PatternPercent * 100)),
                         ("duration_s", report.DurationSeconds), ("attempts", _run.Attempt), ("boosters_used", _run.BoostersUsed.Count));

@@ -4,10 +4,12 @@ import { privacyPage } from './privacy';
 import { D1Store } from './d1store';
 import { decodePayload, verifyFirebaseToken } from './jwt';
 import * as L from './logic';
+import * as S from './score';
+import { D1Board } from './d1board';
 import { Store } from './store';
 import { Env, appleTransaction, verifyApple, verifyGoogle } from './stores';
 
-type Handler = (c: { uid: string; body: any; url: URL; store: Store; env: Env }) => Promise<unknown>;
+type Handler = (c: { uid: string; body: any; url: URL; store: Store; env: Env; board: S.Board }) => Promise<unknown>;
 
 const routes: Record<string, Handler> = {
   'GET /time': async () => ({ now: Date.now() }),
@@ -72,7 +74,13 @@ const routes: Record<string, Handler> = {
     return { ok: true };
   },
 
-  'POST /delete': async ({ uid, store }) => { await L.deletePlayer(store, uid, Date.now()); return { ok: true }; },
+  // Usta Puanı: bölüm sonucu → sunucu puanı hesaplar; özet + çevre döner
+  'POST /score': async ({ uid, body, board }) => S.submit(board, uid, body, Date.now()),
+  'GET /score': async ({ uid, url, board }) => S.summary(board, uid, Date.now(), Number(url.searchParams.get('tz') ?? 0)),
+  'POST /score/claim': async ({ uid, body, board }) => S.claim(board, uid, Date.now(), Number(body.tz ?? 0)),
+  'POST /score/minor': async ({ uid, body, board }) => { await board.setMinor(uid, body.minor ? 1 : 0); return { ok: true }; },
+
+  'POST /delete': async ({ uid, store, board }) => { await L.deletePlayer(store, uid, Date.now()); await board.remove(uid); return { ok: true }; },
 };
 
 async function levelAsset(env: Env, url: URL, file: string, cache: string): Promise<Response> {
@@ -110,7 +118,7 @@ export default {
       const uid = auth.startsWith('Bearer ') ? await verifyFirebaseToken(auth.slice(7), env.FIREBASE_PROJECT_ID).catch(() => null) : null;
       if (!uid) return json({ error: 'unauthenticated' }, 401);
       const body = req.method === 'GET' ? {} : await req.json().catch(() => ({}));
-      return json(await h({ uid, body, url, store, env }));
+      return json(await h({ uid, body, url, store, env, board: new D1Board(env.DB) }));
     } catch (e) {
       console.error(path, e);
       return json({ error: 'internal' }, 500);

@@ -214,6 +214,16 @@ namespace Kilim.Game
             _app.StartCoroutine(Call("POST", "/race/claim", new Dictionary<string, object> { { "weekId", weekId }, { "tz", TzMinutes } },
                 r => done(Data.Int(r, "rank"), Data.Int(r, "coins")), () => done(0, 0)));
 
+        // ------------------------------------------------------------ Usta Puanı
+
+        public void Score(string method, string path, Dictionary<string, object> body, Action<Dictionary<string, object>> ok, Action fail)
+        {
+            if (!Configured) { fail?.Invoke(); return; }
+            _app.StartCoroutine(Call(method, path, body, ok, fail));
+        }
+
+        public int Tz => TzMinutes;
+
         // ------------------------------------------------------------ silme
 
         public IEnumerator DeleteAccount()

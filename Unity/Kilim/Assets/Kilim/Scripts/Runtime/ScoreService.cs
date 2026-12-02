@@ -1,0 +1,103 @@
+using System;
+using System.Collections.Generic;
+using Kilim.Core;
+using UnityEngine;
+
+namespace Kilim.Game
+{
+    /// <summary>
+    /// Usta Puanı istemcisi: bölüm kazanınca sonucu sunucuya yollar (puanı sunucu hesaplar), son özeti profilde
+    /// önbellekler, ekranlara "değişti" haberi verir. Çevrimdışıyken aynı formülle tahmini puan gösterilir.
+    /// Haftalık ödül ana ekranda bir kez istenir. Uzak ayar: score_on.
+    /// </summary>
+    public sealed class ScoreService
+    {
+        private readonly App _app;
+        /// <summary>Son bilinen özet (profil önbelleğinden; profil yeniden yüklenince/silinince doğru kalır).</summary>
+        public ScoreSummary Summary => _app.Profile == null ? null : ScoreSummary.From(_app.Profile.ScoreCache);
+        /// <summary>Son gönderimin sonucu (kazanma ekranı dinler). null: bekleniyor / çevrimdışı.</summary>
+        public ScoreSummary LastResult { get; private set; }
+        public int LastEstimate { get; private set; }
+        public bool Pending { get; private set; }
+        public event Action Changed;
+
+        public ScoreService(App app) { _app = app; }
+
+        public bool On => _app.Config.ScoreOn;
+        private bool Minor => _app.Profile.Age != AgeBand.Adult;
+
+        private void Store(ScoreSummary s)
+        {
+            if (s == null || _app.Profile == null) return;
+            _app.Profile.ScoreCache = s.ToJson();
+            _app.Save();
+            Changed?.Invoke();
+        }
+
+        /// <summary>Bölüm kazanıldı: tahmini puan hemen, gerçek sonuç sunucudan.</summary>
+        public void SubmitWin(LevelRun run, int stars)
+        {
+            if (!On) return;
+            LastResult = null;
+            LastEstimate = run.IsDaily ? (int)Math.Round(120.0 * stars / 3) : ScoreRules.LevelPoints(run.Level.Id, stars, run.HintsUsed, run.Attempt);
+            Pending = true;
+            var body = new Dictionary<string, object>
+            {
+                { "level", run.Level.Id }, { "stars", stars }, { "hints", run.HintsUsed }, { "attempt", run.Attempt },
+                { "minor", Minor }, { "tz", _app.Backend.Tz },
+            };
+            if (run.IsDaily) body["daily"] = _app.Clock.LocalNow().ToString("yyyy-MM-dd");
+            _app.Backend.Score("POST", "/score", body, r =>
+            {
+                Pending = false;
+                var s = ScoreSummary.From(r);
+                if (Data.Str(r, "status") != "ok") s.Gained = 0;
+                LastResult = s;
+                Store(s);
+                _app.Analytics.Track("score_submit", ("level", run.Level.Id), ("gained", s.Gained), ("rank", s.Rank), ("players", s.Players));
+            }, () => { Pending = false; Changed?.Invoke(); });
+        }
+
+        public void Refresh(Action done = null)
+        {
+            if (!On) { done?.Invoke(); return; }
+            _app.Backend.Score("GET", $"/score?tz={_app.Backend.Tz}", null, r => { Store(ScoreSummary.From(r)); done?.Invoke(); }, () => done?.Invoke());
+        }
+
+        /// <summary>Geçen haftanın ödülü (ana ekranda, haftada bir kez sorulur).</summary>
+        public void ClaimWeekly(Action<int, int, bool> granted)
+        {
+            if (!On || !_app.Config.ScoreWeeklyPrizesOn) return;
+            string thisWeek = WeekId(_app.Clock.LocalNow());
+            if (_app.Profile.ScoreClaimedWeek == thisWeek) return;
+            _app.Backend.Score("POST", "/score/claim", new Dictionary<string, object> { { "tz", _app.Backend.Tz } }, r =>
+            {
+                _app.Profile.ScoreClaimedWeek = thisWeek;   // sonuç ne olursa olsun bu hafta tekrar sorma
+                if (Data.Str(r, "status") == "ok")
+                {
+                    int coins = Data.Int(r, "coins");
+                    _app.Meta.Wallet.AddCoins(coins);
+                    if (Data.Bool(r, "frame")) _app.Profile.Cosmetics.Add("frame-usta");
+                    _app.Analytics.Track("score_week_prize", ("coins", coins), ("top", Data.Int(r, "top")));
+                    granted?.Invoke(coins, Data.Int(r, "top"), Data.Bool(r, "frame"));
+                }
+                _app.Save();
+            }, null);
+        }
+
+        public static string WeekId(DateTime local)
+        {
+            int dow = ((int)local.DayOfWeek + 6) % 7;
+            return local.Date.AddDays(-dow).ToString("yyyy-MM-dd");
+        }
+
+        /// <summary>"12.480 oyuncu arasında 1.034." ya da az oyuncuda "Oyuncuların %80'inden iyisin".</summary>
+        public static string RankLine(ScoreSummary s)
+        {
+            if (s == null || s.Total <= 0) return Loc.T("Bölüm kazandıkça Usta Puanı topla");
+            if (s.ShowRank) return Loc.T($"{Fmt.N(s.Players)} oyuncu arasında {Fmt.N(s.Rank)}.");
+            int better = Mathf.Clamp(100 - s.Percentile, 0, 99);
+            return better > 0 ? Loc.T($"Oyuncuların %{better}'inden iyisin") : Loc.T("Sıralamaya girdin, yukarı tırman!");
+        }
+    }
+}

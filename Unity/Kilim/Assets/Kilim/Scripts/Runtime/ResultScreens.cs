@@ -106,6 +106,8 @@ namespace Kilim.Game
                 }
             }
 
+            if (app.Score.On) ScoreCard(v);
+
             if (!_r.IsDaily && _r.CanDoubleCoins && !_r.Doubled && app.Ads.RewardedReady && app.RewardedOffer(RvPlacement.WinDouble))
             {
                 _double = Ui.Button(v, "Reklam izle · coin ×2", () =>
@@ -140,6 +142,71 @@ namespace Kilim.Game
             Ui.Button(row2, "Tekrar oyna", () => app.LeaveWin(L.Id, () => app.StartLevel(L.Id)), Theme.Panel, Theme.Ink, 120, 38);
             Ui.Button(row2, "Ana menü", () => app.LeaveWin(L.Id, app.GoHome), Theme.Panel, Theme.Ink, 120, 38);
             if (!hasNext && !_r.IsReplay) Ui.Label(v, "Yeni desenler yakında!", 32, Theme.Muted);
+        }
+
+        // ---------------------------------------------------------- Usta Puanı
+        private Text _scoreGain, _scoreRank;
+        private bool _scoreDone;
+        private float _scoreWait;
+
+        /// <summary>Kazanma ekranında Usta Puanı: "+340" sayar, sunucu cevabı gelince sıra akar (1.034. → 987.).</summary>
+        private void ScoreCard(Transform v)
+        {
+            var row = Ui.HStack(v, 16, 0, TextAnchor.MiddleCenter, 120, "ScoreCard");
+            var hg = row.GetComponent<HorizontalLayoutGroup>();
+            hg.childForceExpandWidth = false;
+            hg.padding = new RectOffset(26, 26, 10, 10);
+            var bg = row.gameObject.AddComponent<Image>();
+            bg.color = Theme.Ink;
+            Ui.Round(bg, 1f, Art.Pill);
+            Ui.Icon(row, Art.Star, 76, Theme.Gold);
+            var col = Ui.VStack(row, 0, 0, TextAnchor.MiddleLeft);
+            Ui.Size(col.gameObject, 620, 104, 0);
+            int est = App.Score.LastEstimate;
+            _scoreGain = Ui.Label(col, Loc.T("Usta Puanı +0"), 40, Theme.Gold, TextAnchor.MiddleLeft, true, 50);
+            Fx.Count(_scoreGain, 0, est, 0.8f, n => Loc.T($"Usta Puanı +{n}"), 1.4f);
+            _scoreRank = Ui.Label(col, App.Score.Pending ? Loc.T("Sıran hesaplanıyor…") : ScoreService.RankLine(App.Score.Summary), 30, Color.white, TextAnchor.MiddleLeft, false, 42);
+            Ui.Fit(_scoreRank, 0.6f);
+            var b = row.gameObject.AddComponent<Button>();
+            b.targetGraphic = bg;
+            row.gameObject.AddComponent<PressFx>();
+            b.onClick.AddListener(() => { Audio.Click(); App.LeaveWin(L.Id, () => App.Nav.Show(new LeaderboardScreen())); });
+            Fx.PopIn(row, 0.4f, 1.3f);
+        }
+
+        public override void Tick()
+        {
+            base.Tick();
+            if (_scoreDone || _scoreRank == null) return;
+            var res = App.Score.LastResult;
+            if (res == null)
+            {
+                _scoreWait += Time.unscaledDeltaTime;
+                if (!App.Score.Pending || _scoreWait > 8f) { _scoreDone = true; _scoreRank.text = ScoreService.RankLine(App.Score.Summary); }
+                return;
+            }
+            _scoreDone = true;
+            // Gerçek kazanç (tekrar oynamada yalnız fark sayılır)
+            int shown = App.Score.LastEstimate;
+            if (res.Gained != shown) Fx.Count(_scoreGain, shown, res.Gained, 0.5f, n => Loc.T($"Usta Puanı +{n}"));
+            if (res.ShowRank && res.PrevRank > res.Rank)
+            {
+                // Sıra akışı: eski sıradan yeni sıraya sayar, yükselişi kutlar
+                int up = res.PrevRank - res.Rank;
+                Fx.Count(_scoreRank, res.PrevRank, res.Rank, 1.2f, n => Loc.T($"{Fmt.N(res.Players)} oyuncu arasında {Fmt.N(n)}."), 0.2f);
+                App.Delay(1.5f, () =>
+                {
+                    if (_scoreRank == null) return;
+                    Fx.FloatText((RectTransform)_scoreRank.transform.parent.parent, new Vector2(0, 90), Loc.T($"{Fmt.N(up)} sıra yükseldin!"), Theme.Gold, 44);
+                    Audio.Play("star3", 0.6f);
+                    Haptic.Light();
+                });
+            }
+            else
+            {
+                _scoreRank.text = ScoreService.RankLine(res);
+                if (res.NextGap > 0) App.Delay(1.6f, () => { if (_scoreRank != null) _scoreRank.text = Loc.T($"Bir üstündeki oyuncuya {Fmt.N(res.NextGap)} puan"); });
+            }
         }
 
         private static void Place(RectTransform rt, float size, float y)

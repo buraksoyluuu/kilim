@@ -368,9 +368,9 @@ namespace Kilim.Game
             return bar;
         }
 
-        public static Text CoinPill(Transform parent, App app)
+        public static Text CoinPill(Transform parent, App app, float width = 260, float height = 86)
         {
-            var t = Pill(parent, Art.Coin, Fmt.N(app.Meta.Wallet.Coins), 260, 86);
+            var t = Pill(parent, Art.Coin, Fmt.N(app.Meta.Wallet.Coins), width, height);
             int shown = app.Meta.Wallet.Coins;
             void Refresh()
             {

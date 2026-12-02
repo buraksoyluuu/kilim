@@ -14,6 +14,7 @@ const tr = `
 <li><b>Oyun içi analitik:</b> bölüm başlama/bitirme, mağaza açma gibi olaylar; oyunu iyileştirmek için, anonim kimlikle.</li>
 <li><b>Reklam verileri:</b> Google AdMob; cihazınızın reklam kimliği (IDFA/AAID), IP adresi, cihaz bilgisi. Ayrıntı aşağıda.</li>
 <li><b>Haftalık yarış:</b> yarışa katılırsanız sıralamada oyun içinde seçilen takma ad ve puan diğer oyunculara görünür.</li>
+<li><b>Usta Sıralaması:</b> kazandığınız bölümlerin puanı sunucuda tutulur; sıralamada yalnızca sistemin atadığı takma ad (ör. "Elibelinde #4821") ve puan görünür. 18 yaşından küçük oyuncuların adı başkalarına "Gizli oyuncu" olarak gösterilir. Hesap silindiğinde puan kayıtları da silinir.</li>
 </ul>
 <h2>2. Reklamlar ve rıza</h2>
 <p>Oyun, reklam göstermek için Google AdMob kullanır. AEA, Birleşik Krallık ve İsviçre'deki kullanıcılardan kişiselleştirilmiş reklam için Google'ın rıza formu (UMP) aracılığıyla izin istenir; iOS'ta takip izni (ATT) ayrıca sorulur. Rıza vermezseniz kişiselleştirilmemiş reklam gösterilir. Tercihinizi oyunda <i>Ayarlar › Reklam gizlilik seçenekleri</i> bölümünden değiştirebilirsiniz. Google'ın verileri nasıl kullandığı: <a href="https://policies.google.com/technologies/partner-sites">policies.google.com/technologies/partner-sites</a>.</p>
@@ -45,6 +46,7 @@ const en = `
 <li><b>In-game analytics:</b> events such as level start/finish, linked to the anonymous ID, to improve the Game.</li>
 <li><b>Advertising data:</b> Google AdMob may process your device advertising ID (IDFA/AAID), IP address and device information. See below.</li>
 <li><b>Weekly race:</b> if you join, your in-game nickname and score are visible to other players.</li>
+<li><b>Master Ranking:</b> points from levels you win are stored on our server; the ranking shows only a system-assigned nickname (e.g. "Elibelinde #4821") and points. Players under 18 appear to others as "Hidden player". Deleting your account deletes your score records.</li>
 </ul>
 <h2>2. Ads and consent</h2>
 <p>The Game uses Google AdMob. Users in the EEA, UK and Switzerland are asked for consent via Google's consent form (UMP); on iOS the App Tracking Transparency prompt is also shown. Without consent, non-personalised ads are shown. You can change your choice in <i>Settings › Ad privacy options</i>. How Google uses data: <a href="https://policies.google.com/technologies/partner-sites">policies.google.com/technologies/partner-sites</a>.</p>

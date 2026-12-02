@@ -5,3 +5,29 @@ CREATE TABLE IF NOT EXISTS docs (
   data TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS docs_parent ON docs(parent);
+
+-- Usta Puanı sıralaması (src/score.ts). Sıra = kendinden yüksek puanlı oyuncu sayısı + 1 (indeksli COUNT).
+CREATE TABLE IF NOT EXISTS scores (
+  uid TEXT PRIMARY KEY,
+  nick TEXT NOT NULL,
+  total INTEGER NOT NULL DEFAULT 0,
+  minor INTEGER NOT NULL DEFAULT 0,
+  updated INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS scores_total ON scores(total);
+-- Bölüm başına en iyi puan (tekrar oynayarak şişirme yok)
+CREATE TABLE IF NOT EXISTS score_levels (
+  uid TEXT NOT NULL,
+  k TEXT NOT NULL,
+  best INTEGER NOT NULL,
+  PRIMARY KEY (uid, k)
+);
+-- Haftalık puan (Pazartesi başlangıçlı) + ödül alındı mı
+CREATE TABLE IF NOT EXISTS score_weeks (
+  uid TEXT NOT NULL,
+  week TEXT NOT NULL,
+  pts INTEGER NOT NULL DEFAULT 0,
+  claimed INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (uid, week)
+);
+CREATE INDEX IF NOT EXISTS score_weeks_rank ON score_weeks(week, pts);
