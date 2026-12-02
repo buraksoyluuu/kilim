@@ -231,6 +231,12 @@ namespace Kilim.EditorTools
             plist.ReadFromFile(plistPath);
             plist.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
             plist.root.SetString("NSUserTrackingUsageDescription", "Sana daha alakalı reklamlar göstermek için.");
+            // Firebase: yaş kapısı ve rıza ekranından önce hiçbir şey toplanmaz; uygulama açar (FirebaseAnalyticsSink).
+            plist.root.SetBoolean("FIREBASE_ANALYTICS_COLLECTION_ENABLED", false);
+            plist.root.SetBoolean("GOOGLE_ANALYTICS_DEFAULT_ALLOW_ANALYTICS_STORAGE", false);
+            plist.root.SetBoolean("GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_STORAGE", false);
+            plist.root.SetBoolean("GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_USER_DATA", false);
+            plist.root.SetBoolean("GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS", false);
             plist.WriteToFile(plistPath);
         }
 #endif

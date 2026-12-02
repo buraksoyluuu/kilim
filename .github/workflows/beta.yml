@@ -19,6 +19,7 @@ on:
         default: ""
 env:
   KILIM_BUILD: ${{ github.run_number }}
+  FIREBASE_VERSION: 13.6.0
 jobs:
   tests:
     runs-on: ubuntu-latest
@@ -77,6 +78,14 @@ jobs:
       - name: AdMob kimlikleri (secret yoksa test kimlikleri)
         env: { ADS: "${{ secrets.ADMOB_JSON }}" }
         run: '[ -n "$ADS" ] && printf "%s" "$ADS" > Unity/Kilim/Assets/Kilim/Resources/ads.json || true'
+      - name: Firebase paketleri (Google arşivi; depoya konmaz, 95 MB)
+        run: |
+          mkdir -p Unity/Kilim/Packages/firebase
+          for p in app analytics; do
+            f=com.google.firebase.$p-${FIREBASE_VERSION}.tgz
+            curl -sfL --retry 3 -o Unity/Kilim/Packages/firebase/$f https://dl.google.com/games/registry/unity/com.google.firebase.$p/$f
+          done
+          ls -la Unity/Kilim/Packages/firebase
       - if: steps.want.outputs.go == 'true'
         uses: game-ci/unity-builder@v4
         env:
@@ -125,6 +134,14 @@ jobs:
       - name: AdMob kimlikleri (secret yoksa test kimlikleri)
         env: { ADS: "${{ secrets.ADMOB_JSON }}" }
         run: '[ -n "$ADS" ] && printf "%s" "$ADS" > Unity/Kilim/Assets/Kilim/Resources/ads.json || true'
+      - name: Firebase paketleri (Google arşivi; depoya konmaz, 95 MB)
+        run: |
+          mkdir -p Unity/Kilim/Packages/firebase
+          for p in app analytics; do
+            f=com.google.firebase.$p-${FIREBASE_VERSION}.tgz
+            curl -sfL --retry 3 -o Unity/Kilim/Packages/firebase/$f https://dl.google.com/games/registry/unity/com.google.firebase.$p/$f
+          done
+          ls -la Unity/Kilim/Packages/firebase
       - uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}

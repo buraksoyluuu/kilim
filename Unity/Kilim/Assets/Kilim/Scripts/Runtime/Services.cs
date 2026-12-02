@@ -163,6 +163,8 @@ namespace Kilim.Game
     {
         /// <summary>KVKK açık rızası (analitik). false ise olay anonim (kimliksiz) gelir.</summary>
         public bool Consent;
+        /// <summary>Yaş kapısı geçildi (genç ya da yetişkin). Bilinmiyor/engelli (13 altı) iken hiçbir ölçüm yapılmaz.</summary>
+        public bool AgeKnown;
         /// <summary>Yetişkin (18+). Reklam/atıf platformları (Meta) yalnızca yetişkinlerde çalışır.</summary>
         public bool Adult;
         /// <summary>Kişiselleştirilmiş reklam izni (UMP/ATT sonucu, yalnızca yetişkin).</summary>
@@ -212,6 +214,7 @@ namespace Kilim.Game
             {
                 Consent = p != null && p.ConsentDone && p.AnalyticsConsent,
                 Adult = adult,
+                AgeKnown = p != null && (p.Age == AgeBand.Adult || p.Age == AgeBand.Teen),
                 AdPersonalization = adult && _adPersonalized(),
             };
         }

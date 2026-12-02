@@ -1,0 +1,41 @@
+// Firebase varsayılanları: yaş kapısı ve rıza ekranından önce Analytics toplamaz (FirebaseAnalyticsSink açar).
+#if UNITY_ANDROID
+using System.IO;
+using System.Xml;
+using UnityEditor.Android;
+
+namespace Kilim.EditorTools
+{
+    public sealed class AndroidManifestPatch : IPostGenerateGradleAndroidProject
+    {
+        public int callbackOrder => 100;
+        private const string Ns = "http://schemas.android.com/apk/res/android";
+
+        public void OnPostGenerateGradleAndroidProject(string path)
+        {
+            var file = Path.Combine(path, "src", "main", "AndroidManifest.xml");
+            if (!File.Exists(file)) return;
+            var doc = new XmlDocument();
+            doc.Load(file);
+            var app = doc.SelectSingleNode("/manifest/application") as XmlElement;
+            if (app == null) return;
+            Meta(doc, app, "firebase_analytics_collection_enabled", "false");
+            Meta(doc, app, "google_analytics_default_allow_analytics_storage", "false");
+            Meta(doc, app, "google_analytics_default_allow_ad_storage", "false");
+            Meta(doc, app, "google_analytics_default_allow_ad_user_data", "false");
+            Meta(doc, app, "google_analytics_default_allow_ad_personalization_signals", "false");
+            doc.Save(file);
+        }
+
+        private static void Meta(XmlDocument doc, XmlElement app, string name, string value)
+        {
+            foreach (XmlNode n in app.SelectNodes("meta-data"))
+                if (n is XmlElement e && e.GetAttribute("name", Ns) == name) { e.SetAttribute("value", Ns, value); return; }
+            var m = doc.CreateElement("meta-data");
+            m.SetAttribute("name", Ns, name);
+            m.SetAttribute("value", Ns, value);
+            app.AppendChild(m);
+        }
+    }
+}
+#endif

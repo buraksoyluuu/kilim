@@ -28,3 +28,4 @@ Backend/worker/lib/
 Backend/worker/.env
 Backend/worker/certs/*.p8
 Backend/worker/.wrangler/
+Unity/Kilim/Packages/firebase/

@@ -63,7 +63,7 @@ namespace Kilim.Game
 
         private void Apply(AnalyticsContext c)
         {
-            Firebase.Analytics.FirebaseAnalytics.SetAnalyticsCollectionEnabled(c.Consent || _anonymousOn());
+            Firebase.Analytics.FirebaseAnalytics.SetAnalyticsCollectionEnabled(c.AgeKnown && (c.Consent || _anonymousOn()));
             Firebase.Analytics.FirebaseAnalytics.SetConsent(new Dictionary<Firebase.Analytics.ConsentType, Firebase.Analytics.ConsentStatus>
             {
                 { Firebase.Analytics.ConsentType.AnalyticsStorage, c.Consent ? Firebase.Analytics.ConsentStatus.Granted : Firebase.Analytics.ConsentStatus.Denied },
@@ -78,7 +78,7 @@ namespace Kilim.Game
 
         public void Send(string name, Dictionary<string, object> props, AnalyticsContext ctx)
         {
-            if (_failed) return;
+            if (_failed || !ctx.AgeKnown) return;
             if (ctx.Consent && props.TryGetValue("pid", out var pid) && _ready) Firebase.Analytics.FirebaseAnalytics.SetUserId(pid?.ToString());
             Log(name, props);
             switch (name)
