@@ -151,9 +151,7 @@ namespace Kilim.Game
             {
                 Facebook.Unity.FB.Mobile.SetAutoLogAppEventsEnabled(false);   // satın almaları biz gönderiyoruz (çift sayılmasın)
                 Facebook.Unity.FB.Mobile.SetAdvertiserIDCollectionEnabled(ctx.AdPersonalization);
-#if UNITY_IOS
-                Facebook.Unity.FB.Mobile.SetAdvertiserTrackingEnabled(ctx.AdPersonalization);
-#endif
+                // iOS'ta izleme izni SDK tarafından ATT durumundan okunur (SetAdvertiserTrackingEnabled SDK 17+ yok).
                 Facebook.Unity.FB.ActivateApp();
             }
             if (Facebook.Unity.FB.IsInitialized) { Configure(); return; }

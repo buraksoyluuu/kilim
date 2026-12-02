@@ -4,7 +4,8 @@ import io, json, os, sys, tarfile, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(ROOT, 'Unity', 'Kilim')
-SKIP = ('Assets/FacebookSDK/Examples', 'Assets/FacebookSDK/SDK/Editor/iOS/Resources', 'Assets/Examples')
+SKIP = ('Assets/FacebookSDK/Examples', 'Assets/Examples', 'Assets/ExternalDependencyManager', 'Assets/FacebookSDK/Plugins/Windows',
+        'Assets/FacebookSDK/Plugins/Canvas', 'Assets/IAPiOS', 'Assets/Scripts', 'Assets/StreamingAssets')  # EDM UPM'den gelir; örnek/IAP sarmalayıcıları gereksiz
 
 
 def get(url):

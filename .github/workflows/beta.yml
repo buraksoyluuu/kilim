@@ -86,6 +86,11 @@ jobs:
             curl -sfL --retry 3 -o Unity/Kilim/Packages/firebase/$f https://dl.google.com/games/registry/unity/com.google.firebase.$p/$f
           done
           ls -la Unity/Kilim/Packages/firebase
+      - name: Meta (Facebook) SDK
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}", FB_SDK_TAG: sdk-version-19.0.1, TOKEN: "${{ secrets.META_CLIENT_TOKEN }}" }
+        run: |
+          python3 Tools/fb_sdk.py
+          printf "%s" "$TOKEN" > Unity/Kilim/meta_sdk.txt
       - if: steps.want.outputs.go == 'true'
         uses: game-ci/unity-builder@v4
         env:
@@ -142,6 +147,11 @@ jobs:
             curl -sfL --retry 3 -o Unity/Kilim/Packages/firebase/$f https://dl.google.com/games/registry/unity/com.google.firebase.$p/$f
           done
           ls -la Unity/Kilim/Packages/firebase
+      - name: Meta (Facebook) SDK
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}", FB_SDK_TAG: sdk-version-19.0.1, TOKEN: "${{ secrets.META_CLIENT_TOKEN }}" }
+        run: |
+          python3 Tools/fb_sdk.py
+          printf "%s" "$TOKEN" > Unity/Kilim/meta_sdk.txt
       - uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}

@@ -59,12 +59,39 @@ namespace Kilim.EditorTools
             PlayerSettings.iOS.appleDeveloperTeamID = string.IsNullOrEmpty(team) ? "3UTU4G8NGA" : team;
 
             ConfigureAds();
+            ConfigureFacebook();
             ConfigureNotifications();
             SetActiveInputHandlingBoth();
             SetIcon();
             EnsureScene();
             AssetDatabase.SaveAssets();
             Debug.Log("[Kilim] Proje ayarları uygulandı");
+        }
+
+        public const string MetaAppId = "1822939382264357";
+
+        /// <summary>Meta SDK (CI'da Tools/fb_sdk.py ile açılır). App ID sabit; Client Token CI secret'ından
+        /// Unity/Kilim/meta_sdk.txt'ye yazılır (depoda yok). SDK yoksa sessizce atlanır. Otomatik olay kaydı ve reklam kimliği
+        /// toplama kapalı: rızadan sonra MetaAnalyticsSink açar.</summary>
+        private static void ConfigureFacebook()
+        {
+            var t = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("Facebook.Unity.Settings.FacebookSettings")).FirstOrDefault(x => x != null);
+            if (t == null) { Debug.Log("[Kilim] Facebook SDK yok, Meta atlandı"); return; }
+            var tokenFile = Path.Combine(Directory.GetCurrentDirectory(), "meta_sdk.txt");
+            var token = File.Exists(tokenFile) ? File.ReadAllText(tokenFile).Trim() : "";
+            void Set(string name, object v)
+            {
+                var pr = t.GetProperty(name, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+                if (pr != null && pr.CanWrite) pr.SetValue(null, v); else Debug.LogWarning("[Kilim] FacebookSettings." + name + " yok");
+            }
+            Set("AppIds", new System.Collections.Generic.List<string> { MetaAppId });
+            Set("AppLabels", new System.Collections.Generic.List<string> { "Kilim" });
+            Set("ClientTokens", new System.Collections.Generic.List<string> { token });
+            Set("AutoLogAppEventsEnabled", false);
+            Set("AdvertiserIDCollectionEnabled", false);
+            var inst = t.GetProperty("Instance", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)?.GetValue(null) as UnityEngine.Object;
+            if (inst != null) EditorUtility.SetDirty(inst);
+            Debug.Log($"[Kilim] Meta SDK ayarlandı (token {(token.Length > 0 ? "var" : "YOK")})");
         }
 
         /// <summary>Play "yerel hata ayıklama sembolü yok" uyarısı: sembol tablosunu AAB içine koy (Unity 6, yansıma ile; API yoksa atla).</summary>
@@ -233,6 +260,9 @@ namespace Kilim.EditorTools
             plist.root.SetString("NSUserTrackingUsageDescription", "Sana daha alakalı reklamlar göstermek için.");
             // Firebase: yaş kapısı ve rıza ekranından önce hiçbir şey toplanmaz; uygulama açar (FirebaseAnalyticsSink).
             plist.root.SetBoolean("FIREBASE_ANALYTICS_COLLECTION_ENABLED", false);
+            // Meta: rızadan önce otomatik olay ve reklam kimliği yok (FB SDK'sı bu anahtarları okur).
+            plist.root.SetBoolean("FacebookAutoLogAppEventsEnabled", false);
+            plist.root.SetBoolean("FacebookAdvertiserIDCollectionEnabled", false);
             plist.root.SetBoolean("GOOGLE_ANALYTICS_DEFAULT_ALLOW_ANALYTICS_STORAGE", false);
             plist.root.SetBoolean("GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_STORAGE", false);
             plist.root.SetBoolean("GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_USER_DATA", false);

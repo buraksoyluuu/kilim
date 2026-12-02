@@ -2,3 +2,4 @@
 -define:KILIM_ADMOB
 -define:KILIM_NOTIF
 -define:KILIM_FIREBASE
+-define:KILIM_META

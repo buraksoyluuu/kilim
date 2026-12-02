@@ -29,3 +29,8 @@ Backend/worker/.env
 Backend/worker/certs/*.p8
 Backend/worker/.wrangler/
 Unity/Kilim/Packages/firebase/
+Unity/Kilim/meta_sdk.txt
+Unity/Kilim/Assets/FacebookSDK/
+Unity/Kilim/Assets/FacebookSDK.meta
+Unity/Kilim/Assets/Editor/DisableBitcode.cs*
+Unity/Kilim/Assets/Editor/FBXcodePostProcess.cs*

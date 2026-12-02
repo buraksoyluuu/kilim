@@ -24,6 +24,9 @@ namespace Kilim.EditorTools
             Meta(doc, app, "google_analytics_default_allow_ad_storage", "false");
             Meta(doc, app, "google_analytics_default_allow_ad_user_data", "false");
             Meta(doc, app, "google_analytics_default_allow_ad_personalization_signals", "false");
+            // Meta: rızadan önce otomatik olay kaydı ve reklam kimliği toplama yok.
+            Meta(doc, app, "com.facebook.sdk.AutoLogAppEventsEnabled", "false");
+            Meta(doc, app, "com.facebook.sdk.AdvertiserIDCollectionEnabled", "false");
             doc.Save(file);
         }
 

@@ -1,9 +1,0 @@
-name: pkg probe
-on: workflow_dispatch
-jobs:
-  p:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: python3 Tools/fb_sdk.py --list | head -150
-        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
