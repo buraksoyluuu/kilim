@@ -51,7 +51,7 @@ namespace Kilim.EditorTools
             PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36; // Play: hedef API ≥ 36
             ConfigureAndroidSymbols();
             // iOS
-            PlayerSettings.iOS.targetOSVersionString = "14.0";
+            PlayerSettings.iOS.targetOSVersionString = "15.0";   // Firebase iOS 12+ en az iOS 15 ister
             // Yalnızca iPhone: iPad'de uyumluluk modunda çalışır, App Store iPad ekran görüntüsü istemez.
             PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneOnly;
             PlayerSettings.iOS.appleEnableAutomaticSigning = true;
