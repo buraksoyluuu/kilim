@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "114466984555",
+    "project_id": "kilim-game",
+    "storage_bucket": "kilim-game.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:114466984555:android:c1a4c0c556e9f119bb972e",
+        "android_client_info": {
+          "package_name": "app.kilim.game"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAAqbjBkMC4GxgSiUudLpDPxtztO5uMn8g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

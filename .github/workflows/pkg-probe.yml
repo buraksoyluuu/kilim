@@ -1,9 +1,0 @@
-name: pkg probe
-on: workflow_dispatch
-jobs:
-  p:
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          curl -s https://developers.google.com/unity/archive | grep -oE 'com\.google\.(firebase\.(analytics|app)|external-dependency-manager)-[0-9.]+\.tgz' | sort -t- -k2 -V -u | tail -6
-          curl -s "https://api.github.com/repos/facebook/facebook-sdk-for-unity/releases?per_page=2" | grep -E '"tag_name"|browser_download_url'
