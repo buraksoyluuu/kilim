@@ -177,6 +177,15 @@ if not call('GET', f'/v1/apps/{aid}/appAvailabilityV2', quiet=True):
                       'relationships': {'territory': {'data': {'type': 'territories', 'id': t}}}} for t in terr]})
 print('✓ ülkeler' if call('GET', f'/v1/apps/{aid}/appAvailabilityV2', quiet=True) else PROBLEMS.append('ülke erişimi') or '!! ülkeler')
 
+# Oyun lisansı isteyen ülkeler (Çin anakarası, Vietnam): lisans yok → kapalı
+av = call('GET', f'/v1/apps/{aid}/appAvailabilityV2', quiet=True)
+if av:
+    for t in pages(f'/v2/appAvailabilities/{av["data"]["id"]}/territoryAvailabilities?include=territory&limit=200'):
+        tid = t['relationships']['territory']['data']['id']
+        if tid in ('CHN', 'VNM') and t['attributes'].get('available'):
+            call('PATCH', f'/v1/territoryAvailabilities/{t["id"]}', {'data': {'type': 'territoryAvailabilities', 'id': t['id'], 'attributes': {'available': False}}})
+            print('  kapatıldı', tid)
+
 # 6) Satın alma ürünleri: inceleme görseli (zorunlu) — ürün adı ve fiyatıyla mağaza kartı
 def review_png(name, desc):
     im = Image.new('RGB', (1290, 2796), (251, 244, 230))
