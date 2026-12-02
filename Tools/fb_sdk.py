@@ -16,9 +16,16 @@ def get(url):
 tag = os.environ.get('FB_SDK_TAG', '').strip()
 api = 'https://api.github.com/repos/facebook/facebook-sdk-for-unity/releases/' + (f'tags/{tag}' if tag else 'latest')
 rel = json.loads(get(api))
-asset = next(a for a in rel['assets'] if a['name'].endswith('.unitypackage'))
-print('Facebook SDK', rel['tag_name'], asset['name'])
+print('Facebook SDK', rel['tag_name'], [a['name'] for a in rel['assets']])
+asset = next((a for a in rel['assets'] if a['name'].endswith('.unitypackage')), None) \
+    or next(a for a in rel['assets'] if a['name'].endswith('.zip'))
 data = get(asset['browser_download_url'])
+if asset['name'].endswith('.zip'):
+    import zipfile
+    z = zipfile.ZipFile(io.BytesIO(data))
+    names = [n for n in z.namelist() if n.endswith('.unitypackage')]
+    print('zip içi', names[:10])
+    data = z.read(next(n for n in names if 'facebook-unity-sdk' in n.lower() or 'FacebookSDK' in n) if names else None)
 tf = tarfile.open(fileobj=io.BytesIO(data), mode='r:gz')
 members = {m.name: m for m in tf.getmembers()}
 entries = {}
