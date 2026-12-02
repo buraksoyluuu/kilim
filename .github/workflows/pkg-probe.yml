@@ -1,0 +1,15 @@
+name: pkg probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for v in 14.0.0 13.6.0 13.5.0 13.4.0 13.3.0 13.2.0 13.1.0 13.0.0 12.10.1 12.10.0 12.9.0; do
+            for p in app analytics; do
+              u=https://dl.google.com/games/registry/unity/com.google.firebase.$p/com.google.firebase.$p-$v.tgz
+              s=$(curl -sIL -o /dev/null -w "%{http_code} %{size_download}" $u); l=$(curl -sIL $u | grep -i content-length | tail -1)
+              echo "$p $v $s $l"
+            done
+          done
+          curl -s "https://api.github.com/repos/facebook/facebook-sdk-for-unity/releases?per_page=2" | grep -E '"tag_name"|browser_download_url'
