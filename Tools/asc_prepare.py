@@ -122,27 +122,30 @@ for l in pages(f'/v1/appStoreVersions/{vid}/appStoreVersionLocalizations'):
     call('PATCH', f'/v1/appStoreVersionLocalizations/{l["id"]}', {'data': {'type': 'appStoreVersionLocalizations', 'id': l['id'],
          'attributes': {'supportUrl': f'{BASE}/{"destek" if tr else "support"}'}}})
     sets = {s['attributes']['screenshotDisplayType']: s['id'] for s in pages(f'/v1/appStoreVersionLocalizations/{l["id"]}/appScreenshotSets')}
-    sid = sets.get('APP_IPHONE_67')
-    if not sid:
-        j = call('POST', '/v1/appScreenshotSets', {'data': {'type': 'appScreenshotSets', 'attributes': {'screenshotDisplayType': 'APP_IPHONE_67'},
-                 'relationships': {'appStoreVersionLocalization': {'data': {'type': 'appStoreVersionLocalizations', 'id': l['id']}}}}})
-        sid = j['data']['id']
-    have = pages(f'/v1/appScreenshotSets/{sid}/appScreenshots')
-    if len([h for h in have if (h['attributes'].get('assetDeliveryState') or {}).get('state') in ('COMPLETE', 'UPLOAD_COMPLETE')]) >= 5:
-        print('✓ ekran görüntüleri zaten var', l['attributes']['locale'])
-        continue
-    for h in have:
-        call('DELETE', f'/v1/appScreenshots/{h["id"]}')
     folder = 'tr' if tr else 'en'
-    for i in range(1, 6):
-        path = os.path.join(STORE, folder, f'ios_{i}.png')
-        data = open(path, 'rb').read()
-        res = call('POST', '/v1/appScreenshots', {'data': {'type': 'appScreenshots', 'attributes': {'fileName': f'ios_{i}.png', 'fileSize': len(data)},
-                   'relationships': {'appScreenshotSet': {'data': {'type': 'appScreenshotSets', 'id': sid}}}}})
-        if res and upload(res, data):
-            call('PATCH', f'/v1/appScreenshots/{res["data"]["id"]}', {'data': {'type': 'appScreenshots', 'id': res['data']['id'],
-                 'attributes': {'uploaded': True, 'sourceFileChecksum': hashlib.md5(data).hexdigest()}}})
-    print('✓ ekran görüntüleri yüklendi', l['attributes']['locale'])
+    for kind, size in (('APP_IPHONE_67', None), ('APP_IPHONE_61', (1206, 2622))):
+        sid = sets.get(kind)
+        if not sid:
+            j = call('POST', '/v1/appScreenshotSets', {'data': {'type': 'appScreenshotSets', 'attributes': {'screenshotDisplayType': kind},
+                     'relationships': {'appStoreVersionLocalization': {'data': {'type': 'appStoreVersionLocalizations', 'id': l['id']}}}}})
+            sid = j['data']['id']
+        have = pages(f'/v1/appScreenshotSets/{sid}/appScreenshots')
+        if len([h for h in have if (h['attributes'].get('assetDeliveryState') or {}).get('state') in ('COMPLETE', 'UPLOAD_COMPLETE')]) >= 5:
+            print('✓ ekran görüntüleri zaten var', l['attributes']['locale'], kind)
+            continue
+        for h in have:
+            call('DELETE', f'/v1/appScreenshots/{h["id"]}')
+        for i in range(1, 6):
+            path = os.path.join(STORE, folder, f'ios_{i}.png')
+            data = open(path, 'rb').read()
+            if size:
+                b = io.BytesIO(); Image.open(path).convert('RGB').resize(size, Image.LANCZOS).save(b, 'PNG'); data = b.getvalue()
+            res = call('POST', '/v1/appScreenshots', {'data': {'type': 'appScreenshots', 'attributes': {'fileName': f'ios_{i}.png', 'fileSize': len(data)},
+                       'relationships': {'appScreenshotSet': {'data': {'type': 'appScreenshotSets', 'id': sid}}}}})
+            if res and upload(res, data):
+                call('PATCH', f'/v1/appScreenshots/{res["data"]["id"]}', {'data': {'type': 'appScreenshots', 'id': res['data']['id'],
+                     'attributes': {'uploaded': True, 'sourceFileChecksum': hashlib.md5(data).hexdigest()}}})
+        print('✓ ekran görüntüleri yüklendi', l['attributes']['locale'], kind)
 
 rd = call('GET', f'/v1/appStoreVersions/{vid}/appStoreReviewDetail', quiet=True)
 rd_attrs = {'demoAccountRequired': False, 'notes': REVIEW_NOTES, 'contactEmail': 'oyunkilim@gmail.com'}
