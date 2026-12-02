@@ -27,7 +27,7 @@ if asset['name'].endswith('.zip'):
     print('zip içi', names[:10])
     data = z.read(next(n for n in names if 'facebook-unity-sdk' in n.lower() or 'FacebookSDK' in n) if names else None)
 tf = tarfile.open(fileobj=io.BytesIO(data), mode='r:gz')
-members = {m.name: m for m in tf.getmembers()}
+members = {m.name[2:] if m.name.startswith('./') else m.name: m for m in tf.getmembers()}
 entries = {}
 for name in members:
     parts = name.split('/')
