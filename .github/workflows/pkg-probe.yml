@@ -1,0 +1,11 @@
+name: pkg probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for p in com.google.firebase.analytics com.google.firebase.app com.google.external-dependency-manager com.facebook.unity; do
+            echo "== openupm $p"; npm view --registry https://package.openupm.com $p dist-tags versions --json 2>&1 | tail -c 400; done
+          echo "== google archive"; curl -s https://developers.google.com/unity/archive | grep -oE 'com\.google\.firebase\.(analytics|app)-[0-9.]+\.tgz' | sort -u | tail -4
+          echo "== fb releases"; curl -s https://api.github.com/repos/facebook/facebook-sdk-for-unity/releases?per_page=3 | grep -E '"tag_name"|browser_download_url' | head -8
