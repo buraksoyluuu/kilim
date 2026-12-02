@@ -105,6 +105,8 @@ namespace Kilim.Core
         // Usta Puanı (sunucudan son özet; çevrimdışı gösterim) + haftalık ödül
         public Dictionary<string, object> ScoreCache;
         public string ScoreClaimedWeek = "";
+        /// <summary>tutorial_complete olayı bir kez gönderildi.</summary>
+        public bool TutorialTracked;
 
         // Sezon kartı
         public string SeasonId = "";
@@ -159,7 +161,7 @@ namespace Kilim.Core
                 { "chestDay", DailyChestDay },
                 { "raceWeek", RaceWeek }, { "raceFlags", RaceFlags }, { "raceLastFlag", RaceLastFlagMs },
                 { "nick", RaceNickname }, { "raceClaimed", RaceRewardClaimedWeek },
-                { "score", ScoreCache != null ? (object)ScoreCache : null }, { "scoreClaimed", ScoreClaimedWeek },
+                { "score", ScoreCache != null ? (object)ScoreCache : null }, { "scoreClaimed", ScoreClaimedWeek }, { "tutTracked", TutorialTracked },
                 { "season", SeasonId }, { "spools", SeasonSpools }, { "gold", GoldPass },
                 { "passFree", PassClaimedFree.Cast<object>().ToList() },
                 { "passGold", PassClaimedGold.Cast<object>().ToList() },
@@ -210,7 +212,7 @@ namespace Kilim.Core
                 DailyChestDay = Data.Str(d, "chestDay", ""),
                 RaceWeek = Data.Str(d, "raceWeek", ""), RaceFlags = Data.Int(d, "raceFlags"),
                 RaceLastFlagMs = Data.Long(d, "raceLastFlag"), RaceNickname = Data.Str(d, "nick", ""),
-                ScoreCache = d.TryGetValue("score", out var sc) ? sc as Dictionary<string, object> : null, ScoreClaimedWeek = Data.Str(d, "scoreClaimed", ""),
+                ScoreCache = d.TryGetValue("score", out var sc) ? sc as Dictionary<string, object> : null, ScoreClaimedWeek = Data.Str(d, "scoreClaimed", ""), TutorialTracked = Data.Bool(d, "tutTracked"),
                 RaceRewardClaimedWeek = Data.Str(d, "raceClaimed", ""),
                 SeasonId = Data.Str(d, "season", ""), SeasonSpools = Data.Int(d, "spools"), GoldPass = Data.Bool(d, "gold"),
             };

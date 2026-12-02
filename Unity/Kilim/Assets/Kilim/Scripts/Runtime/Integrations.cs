@@ -60,6 +60,15 @@ namespace Kilim.Game
             return Live(sku) ? _store.products.WithID(sku).metadata.localizedPriceString : Skus.FallbackPrice(sku, Region.IsTurkey);
         }
 
+        public bool TryPrice(string sku, out decimal price, out string currency)
+        {
+            price = 0; currency = null;
+            if (!Live(sku)) return false;
+            var m = _store.products.WithID(sku).metadata;
+            price = m.localizedPrice; currency = m.isoCurrencyCode;
+            return !string.IsNullOrEmpty(currency) && price > 0;
+        }
+
         public void Purchase(string sku, Action<IapStatus, string> done)
         {
             if (!Live(sku)) { if (_fallback != null && _fallbackAllowed()) _fallback.Purchase(sku, done); else done(IapStatus.Failed, null); return; }

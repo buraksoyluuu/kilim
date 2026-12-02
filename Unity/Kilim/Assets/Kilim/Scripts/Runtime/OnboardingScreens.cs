@@ -315,6 +315,7 @@ namespace Kilim.Game
             void Finish(bool umpPersonalized)
             {
                 p.ConsentDone = true;
+                app.Analytics.RefreshConsent();
                 app.Save();
                 SplashScreen.Route();
             }

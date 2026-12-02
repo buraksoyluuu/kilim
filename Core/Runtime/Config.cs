@@ -121,6 +121,8 @@ namespace Kilim.Core
         public int HintCoins = 100;
         /// <summary>Reklamlarda Google test birimleri (beta). Yayında 0.</summary>
         public bool AdsTestMode;
+        /// <summary>KVKK rızası yokken Firebase'e kimliksiz (Consent Mode: analytics_storage=denied) ölçüm gitsin mi.</summary>
+        public bool AnalyticsAnonymousOn = true;
 
         public static GameConfig Default => new GameConfig();
 
@@ -165,6 +167,7 @@ namespace Kilim.Core
                     if (System.Enum.TryParse<NotifKind>(k.Trim(), true, out var nk)) nc.Off.Add(nk);
             }
             AdsTestMode = Data.Int(d, "ads_test_mode", AdsTestMode ? 1 : 0) == 1;
+            AnalyticsAnonymousOn = Data.Int(d, "analytics_anonymous", AnalyticsAnonymousOn ? 1 : 0) == 1;
             IapTestStore = Data.Int(d, "iap_test_store", IapTestStore ? 1 : 0) == 1;
             ContinueAdEnabled = Data.Bool(d, "continue_ad_enabled", ContinueAdEnabled);
             // Yeni anahtarlar (eski inter_from_level/inter_gap_* farklı anlamdaydı; karışmasın diye ayrı ad)

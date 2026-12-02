@@ -59,6 +59,8 @@ namespace Kilim.Game
     {
         /// <summary>SDK'yı rıza sonrası başlatır. Genç profilinde kişiselleştirilmemiş istek (UAT PRV-05).</summary>
         void Initialize(bool personalized, bool childDirectedOrUnderAge);
+        /// <summary>Gösterim başına gelir (AdMob OnAdPaid). Mock'ta hiç tetiklenmez.</summary>
+        event Action<AdRevenue> Paid;
         bool RewardedReady { get; }
         /// <summary>done(true) yalnızca ödül kazanıldığında; erken kapatma/yükleme hatası = false (UAT ADS-12).</summary>
         void ShowRewarded(string placement, Action<bool> done);
@@ -73,6 +75,9 @@ namespace Kilim.Game
         public bool Initialized { get; private set; }
         public bool Personalized { get; private set; }
         public MockAdService(App app) { _app = app; }
+#pragma warning disable 67
+        public event Action<AdRevenue> Paid;
+#pragma warning restore 67
 
         public void Initialize(bool personalized, bool underAge)
         {
@@ -107,6 +112,8 @@ namespace Kilim.Game
     {
         void Initialize(Action<string, string> onDeferredSuccess);
         string LocalizedPrice(string sku);
+        /// <summary>Mağazanın verdiği sayısal fiyat ve ISO para birimi (gelir ölçümü). Bilinmiyorsa false.</summary>
+        bool TryPrice(string sku, out decimal price, out string currency);
         /// <summary>done(status, transactionId). Bekleyen ödeme (Android ertelenmiş) sonradan onDeferredSuccess ile gelir.</summary>
         void Purchase(string sku, Action<IapStatus, string> done);
         void Restore(Action<List<(string sku, string tx)>> done);
@@ -123,6 +130,7 @@ namespace Kilim.Game
         public void Initialize(Action<string, string> onDeferredSuccess) => _deferred = onDeferredSuccess;
 
         public string LocalizedPrice(string sku) => Skus.FallbackPrice(sku, Region.IsTurkey);
+        public bool TryPrice(string sku, out decimal price, out string currency) { price = 0; currency = null; return false; }
 
         public void Purchase(string sku, Action<IapStatus, string> done)
         {
@@ -150,36 +158,98 @@ namespace Kilim.Game
     // Analitik (rıza kapısı)
     // =====================================================================
 
-    public interface IAnalyticsSink { void Send(string name, Dictionary<string, object> props); }
+    /// <summary>Olayın gönderildiği bağlam: sink'ler rıza ve yaşa göre kendisi karar verir.</summary>
+    public struct AnalyticsContext
+    {
+        /// <summary>KVKK açık rızası (analitik). false ise olay anonim (kimliksiz) gelir.</summary>
+        public bool Consent;
+        /// <summary>Yetişkin (18+). Reklam/atıf platformları (Meta) yalnızca yetişkinlerde çalışır.</summary>
+        public bool Adult;
+        /// <summary>Kişiselleştirilmiş reklam izni (UMP/ATT sonucu, yalnızca yetişkin).</summary>
+        public bool AdPersonalization;
+    }
+
+    public interface IAnalyticsSink
+    {
+        /// <summary>Rıza yokken de (kimliksiz, toplu ölçüm) olay kabul eder mi. Firebase Consent Mode: evet; Meta: hayır.</summary>
+        bool AcceptsAnonymous { get; }
+        void Send(string name, Dictionary<string, object> props, AnalyticsContext ctx);
+        /// <summary>Rıza/yaş değişti (onboarding sonu, ayarlar).</summary>
+        void ConsentChanged(AnalyticsContext ctx);
+    }
 
     public sealed class DebugAnalyticsSink : IAnalyticsSink
     {
-        public void Send(string name, Dictionary<string, object> props) =>
-            Debug.Log($"[Kilim][Analytics] {name} {MiniJson.Serialize(props)}");
+        public bool AcceptsAnonymous => true;
+        public void Send(string name, Dictionary<string, object> props, AnalyticsContext ctx) =>
+            Debug.Log($"[Kilim][Analytics] {name}{(ctx.Consent ? "" : " (anonim)")} {MiniJson.Serialize(props)}");
+        public void ConsentChanged(AnalyticsContext ctx) =>
+            Debug.Log($"[Kilim][Analytics] consent analytics={ctx.Consent} adult={ctx.Adult} ads={ctx.AdPersonalization}");
     }
 
     /// <summary>
-    /// KVKK açık rızası yoksa yalnızca zorunlu teknik olaylar, anonim gönderilir (Spec 2 §5). Rıza verilmeden
-    /// SDK başlamaz (UAT PRV-02). Olay adları Spec 3 §2.
+    /// KVKK açık rızası yoksa olaylar yalnızca anonim kabul eden sink'lere, oyuncu kimliği olmadan gider (Firebase Consent Mode:
+    /// analytics_storage=denied → kimliksiz toplu ölçüm). Yaş kapısı geçilmeden (Unknown/Blocked) hiçbir şey gönderilmez,
+    /// yalnızca teknik olaylar hariç. Olay adları Spec 3 §2; platform standart adlarına eşleme sink'lerde.
     /// </summary>
     public sealed class Analytics
     {
         private static readonly HashSet<string> Technical = new HashSet<string> { "app_start", "crash", "iap_result", "age_gate" };
-        private readonly IAnalyticsSink _sink;
+        private readonly List<IAnalyticsSink> _sinks = new List<IAnalyticsSink>();
         private readonly Func<PlayerProfile> _profile;
+        private Func<bool> _adPersonalized = () => false;
 
-        public Analytics(IAnalyticsSink sink, Func<PlayerProfile> profile) { _sink = sink; _profile = profile; }
+        public Analytics(Func<PlayerProfile> profile, params IAnalyticsSink[] sinks) { _profile = profile; _sinks.AddRange(sinks); }
+
+        public void AddSink(IAnalyticsSink sink) { _sinks.Add(sink); sink.ConsentChanged(Context()); }
+        public void SetAdPersonalization(Func<bool> f) { _adPersonalized = f ?? (() => false); }
+
+        public AnalyticsContext Context()
+        {
+            var p = _profile();
+            bool adult = p != null && p.Age == AgeBand.Adult;
+            return new AnalyticsContext
+            {
+                Consent = p != null && p.ConsentDone && p.AnalyticsConsent,
+                Adult = adult,
+                AdPersonalization = adult && _adPersonalized(),
+            };
+        }
+
+        /// <summary>Rıza ekranı/ayarlar sonrası çağrılır: SDK'lar rıza durumunu günceller.</summary>
+        public void RefreshConsent()
+        {
+            var c = Context();
+            foreach (var s in _sinks) s.ConsentChanged(c);
+        }
 
         public void Track(string name, params (string k, object v)[] props)
         {
             var p = _profile();
-            bool consent = p != null && p.ConsentDone && p.AnalyticsConsent;
-            if (!consent && !Technical.Contains(name)) return;
-            var d = new Dictionary<string, object>();
-            foreach (var (k, v) in props) d[k] = v;
-            if (consent && p != null) d["pid"] = p.PlayerId;
-            _sink.Send(name, d);
+            var ctx = Context();
+            bool ageKnown = p != null && (p.Age == AgeBand.Adult || p.Age == AgeBand.Teen);
+            if (!ageKnown && !Technical.Contains(name)) return;
+            foreach (var s in _sinks)
+            {
+                if (!ctx.Consent && !s.AcceptsAnonymous && !Technical.Contains(name)) continue;
+                var d = new Dictionary<string, object>();
+                foreach (var (k, v) in props) d[k] = v;
+                if (ctx.Consent && p != null) d["pid"] = p.PlayerId;
+                s.Send(name, d, ctx);
+            }
         }
+    }
+
+    /// <summary>Reklam gösterim geliri (AdMob OnAdPaid). Value: para birimi cinsinden (mikro değil).</summary>
+    public struct AdRevenue
+    {
+        public string Format;      // rewarded | interstitial
+        public string Placement;
+        public string AdUnit;
+        public string Network;     // mediation ağı (varsa)
+        public double Value;
+        public string Currency;
+        public string Precision;   // estimated | publisher_provided | precise | unknown
     }
 
     // =====================================================================

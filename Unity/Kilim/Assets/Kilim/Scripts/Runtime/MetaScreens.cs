@@ -466,6 +466,7 @@ namespace Kilim.Game
             {
                 p.AnalyticsConsent = on;
                 app.Analytics.Track("consent", ("kvkk_analytics", on));
+                app.Analytics.RefreshConsent();
                 app.Save();
             });
             if (p.Age == AgeBand.Adult && app.Consent.UmpRequired)

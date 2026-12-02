@@ -45,6 +45,21 @@ namespace Kilim.Game
         private InterstitialAd _inter;
         private bool _personalized;
 
+        public event Action<AdRevenue> Paid;
+
+        private void Report(string format, string placement, string unit, AdValue v, ResponseInfo info)
+        {
+            if (v == null) return;
+            string network = null;
+            try { network = info?.GetLoadedAdapterResponseInfo()?.AdSourceName; } catch { }
+            Paid?.Invoke(new AdRevenue
+            {
+                Format = format, Placement = placement, AdUnit = unit, Network = network ?? "admob",
+                Value = v.Value / 1_000_000.0, Currency = v.CurrencyCode,
+                Precision = v.Precision.ToString().ToLowerInvariant(),
+            });
+        }
+
         public void Initialize(bool personalized, bool underAge)
         {
             _personalized = personalized && !underAge;
@@ -123,6 +138,8 @@ namespace Kilim.Game
             bool earned = false;
             var ad = _rewarded;
             _rewarded = null;
+            var unit = _unitR;
+            ad.OnAdPaid += v => Report("rewarded", placement, unit, v, ad.GetResponseInfo());
             ad.OnAdFullScreenContentClosed += () => { done(earned); ad.Destroy(); LoadRewarded(); };
             ad.OnAdFullScreenContentFailed += _ => { done(false); ad.Destroy(); LoadRewarded(); };
             ad.Show(_ => earned = true);
@@ -134,6 +151,8 @@ namespace Kilim.Game
             if (_inter == null || !_inter.CanShowAd()) { done(false); return; }
             var ad = _inter;
             _inter = null;
+            var unit = _unitI;
+            ad.OnAdPaid += v => Report("interstitial", placement, unit, v, ad.GetResponseInfo());
             ad.OnAdFullScreenContentClosed += () => { done(true); ad.Destroy(); LoadInterstitial(); };
             ad.OnAdFullScreenContentFailed += _ => { done(false); ad.Destroy(); LoadInterstitial(); };
             ad.Show();

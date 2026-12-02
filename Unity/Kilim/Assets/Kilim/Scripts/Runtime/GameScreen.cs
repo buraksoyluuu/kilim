@@ -1517,6 +1517,12 @@ namespace Kilim.Game
                     App.TrackLevelEnd(_run, "win");
                     App.Analytics.Track("level_win", ("level", L.Id), ("stars", report.Stars), ("motif_pct", Mathf.RoundToInt((float)report.PatternPercent * 100)),
                         ("duration_s", report.DurationSeconds), ("attempts", _run.Attempt), ("boosters_used", _run.BoostersUsed.Count));
+                    if (!_run.IsDaily && L.Id == App.Config.TutorialLastLevel && _run.Attempt >= 1 && !App.Profile.TutorialTracked)
+                    {
+                        App.Profile.TutorialTracked = true;   // eğitim bölümlerinin sonuncusu ilk kez kazanıldı
+                        App.Analytics.Track("tutorial_complete", ("level", L.Id), ("duration_s", report.DurationSeconds));
+                        App.Save();
+                    }
                     if (_run.IsDaily) App.Analytics.Track("daily_pattern", ("date", App.Meta.Daily.Today), ("stars", report.Stars));
                     App.Nav.Show(new WinScreen(_run, report));
                 });

@@ -55,7 +55,14 @@ namespace Kilim.Game
             Levels.LoadAll();
             Store = new FileSaveStore();
             LoadProfile();
-            Analytics = new Analytics(new DebugAnalyticsSink(), () => Meta?.Profile);
+            Analytics = new Analytics(() => Meta?.Profile, new DebugAnalyticsSink());
+            Analytics.SetAdPersonalization(() => _adsPersonalized);
+#if KILIM_FIREBASE
+            Analytics.AddSink(new FirebaseAnalyticsSink(() => Meta == null || Meta.Config.AnalyticsAnonymousOn));
+#endif
+#if KILIM_META
+            Analytics.AddSink(new MetaAnalyticsSink());
+#endif
 #if KILIM_ADMOB
             AdMobAdService.TestMode = () => Meta != null && Meta.Config.AdsTestMode;
             Ads = new AdMobAdService();
@@ -70,6 +77,8 @@ namespace Kilim.Game
             Iap = new MockIapService(this);
 #endif
             Iap.Initialize(OnDeferredPurchase);
+            Ads.Paid += r => Analytics.Track("ad_impression", ("ad_format", r.Format), ("placement", r.Placement), ("ad_unit", r.AdUnit),
+                ("ad_source", r.Network), ("value", r.Value), ("currency", r.Currency), ("precision", r.Precision));
             Backend = new Backend(this);
             Score = new ScoreService(this);
             ApplyLevelConfig();
@@ -255,11 +264,15 @@ namespace Kilim.Game
             catch (Exception e) { Debug.LogException(e); }   // bir gecikmeli iş hata verirse oyun akışı sürsün (rapor yine gider)
         }
 
+        private bool _adsPersonalized;
+
         /// <summary>Rıza tamamlanınca SDK'ları başlatır (UAT PRV-02: rızadan önce başlamaz).</summary>
         public void InitSdksAfterConsent(bool umpPersonalized)
         {
             bool personalized = AdPolicy.PersonalizedAdsAllowed(Profile, umpPersonalized);
+            _adsPersonalized = personalized && Profile.Age == AgeBand.Adult;
             Ads.Initialize(personalized, Profile.Age != AgeBand.Adult);
+            Analytics.RefreshConsent();
         }
 
         // Çökme raporu: oturum başına en çok 5 farklı hata, aynı mesaj bir kez.
@@ -457,7 +470,11 @@ namespace Kilim.Game
             Iap.Purchase(sku, (status, tx) =>
             {
                 _purchaseInFlight = false;
-                Analytics.Track("iap_result", ("sku", sku), ("source", source), ("result", status.ToString()));
+                if (status == IapStatus.Success && Iap.TryPrice(sku, out var price, out var cur))
+                    Analytics.Track("iap_result", ("sku", sku), ("source", source), ("result", status.ToString()),
+                        ("value", (double)price), ("currency", cur), ("tx", tx ?? ""));
+                else
+                    Analytics.Track("iap_result", ("sku", sku), ("source", source), ("result", status.ToString()));
                 switch (status)
                 {
                     case IapStatus.Success:
