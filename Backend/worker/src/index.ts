@@ -101,6 +101,8 @@ export default {
     try {
       if (req.method === 'GET' && (path === '/privacy' || path === '/gizlilik'))
         return privacyPage(url.searchParams.get('lang') ?? (path === '/privacy' && !(req.headers.get('accept-language') ?? '').startsWith('tr') ? 'en' : 'tr'));
+      if (req.method === 'GET' && (path === '/support' || path === '/destek'))
+        return supportPage(url.searchParams.get('lang') ?? (path === '/support' ? 'en' : 'tr'));
       // Haftalık bölüm paketleri (kimliksiz, statik): manifest kısa, paket uzun önbellek (sürüm adresi değişmez).
       if (req.method === 'GET' && path === '/levels/manifest') return levelAsset(env, url, '/levels/manifest.json', 'public, max-age=300');
       const pm = req.method === 'GET' ? /^\/levels\/pack\/(\d+)$/.exec(path) : null;
@@ -143,3 +145,25 @@ async function googleNotification(store: Store, body: any) {
   if (!orderId) return { ignored: true };
   return { refunded: await L.markRefunded(store, orderId, Date.now()) };
 }
+
+/** Mağaza "destek" bağlantısı: iletişim e-postası, sık sorulanlar, gizlilik ve hesap silme. */
+function supportPage(lang: string): Response {
+  const tr = lang !== 'en';
+  const t = tr
+    ? { title: 'Kilim: Desen Bulmacası · Destek', h: 'Destek', mail: 'Soru, öneri ve sorunlar için bize yazın:', faq: 'Sık sorulanlar',
+        q: [['Satın aldığım ürün gelmedi', 'Ayarlar › Satın alımları geri yükle düğmesine basın. Sorun sürerse makbuz ekran görüntüsüyle bize yazın.'],
+            ['İlerlemem kayboldu', 'Oyun ilerlemenizi cihazda ve sunucuda saklar. Aynı cihazda uygulamayı silmeden güncellemeniz yeterlidir.'],
+            ['Hesabımı ve verilerimi silmek istiyorum', 'Ayarlar › Verilerimi sil ile tüm sunucu kayıtlarınız silinir.']],
+        priv: 'Gizlilik politikası' }
+    : { title: 'Kilim: Pattern Puzzle · Support', h: 'Support', mail: 'For questions, ideas and problems, email us:', faq: 'FAQ',
+        q: [['My purchase did not arrive', 'Tap Settings › Restore purchases. If it persists, email us with your receipt.'],
+            ['I lost my progress', 'Progress is stored on your device and our server. Update the app without deleting it.'],
+            ['Delete my account and data', 'Settings › Delete my data removes all your server records.']],
+        priv: 'Privacy policy' };
+  const html = `<!doctype html><html lang="${tr ? 'tr' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${t.title}</title><style>body{font-family:system-ui,sans-serif;max-width:680px;margin:40px auto;padding:0 20px;color:#3b2418;background:#fbf4e6}h1{color:#b8432f}a{color:#b8432f}dt{font-weight:600;margin-top:14px}</style></head>
+<body><h1>${t.h}</h1><p>${t.mail} <a href="mailto:oyunkilim@gmail.com">oyunkilim@gmail.com</a></p><h2>${t.faq}</h2><dl>${t.q.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
+<p><a href="/${tr ? 'gizlilik' : 'privacy'}">${t.priv}</a></p></body></html>`;
+  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+}
+

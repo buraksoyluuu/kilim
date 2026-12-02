@@ -52,6 +52,8 @@ namespace Kilim.EditorTools
             ConfigureAndroidSymbols();
             // iOS
             PlayerSettings.iOS.targetOSVersionString = "14.0";
+            // Yalnızca iPhone: iPad'de uyumluluk modunda çalışır, App Store iPad ekran görüntüsü istemez.
+            PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneOnly;
             PlayerSettings.iOS.appleEnableAutomaticSigning = true;
             var team = Environment.GetEnvironmentVariable("APPLE_TEAM_ID");
             PlayerSettings.iOS.appleDeveloperTeamID = string.IsNullOrEmpty(team) ? "3UTU4G8NGA" : team;
