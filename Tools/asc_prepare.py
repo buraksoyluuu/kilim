@@ -84,38 +84,31 @@ for l in pages(f'/v1/appInfos/{info["id"]}/appInfoLocalizations'):
 print('✓ gizlilik bağlantısı')
 
 decl = call('GET', f'/v1/appInfos/{info["id"]}/ageRatingDeclaration')['data']
+ENUMS = {'alcoholTobaccoOrDrugUseOrReferences', 'contests', 'gamblingSimulated', 'gunsOrOtherWeapons', 'horrorOrFearThemes',
+         'matureOrSuggestiveThemes', 'medicalOrTreatmentInformation', 'profanityOrCrudeHumor', 'sexualContentGraphicAndNudity',
+         'sexualContentOrNudity', 'violenceCartoonOrFantasy', 'violenceRealistic', 'violenceRealisticProlongedGraphicOrSadistic'}
+SKIP = {'kidsAgeBand', 'ageRatingOverride', 'ageRatingOverrideV2', 'koreaAgeRatingOverride', 'developerAgeRatingInfoUrl', 'gracRatingClassificationNumber'}
 attrs = {}
-for k, v in decl['attributes'].items():
-    if k in ('kidsAgeBand', 'ageRatingOverride', 'ageRatingOverrideV2', 'koreaAgeRatingOverride', 'developerAgeRatingInfoUrl'):
+for k in decl['attributes']:
+    if k in SKIP:
         continue
-    if k == 'advertising':
-        attrs[k] = True            # oyunda reklam var
-    elif isinstance(v, bool) or k in ('gambling', 'unrestrictedWebAccess', 'lootBox', 'messagingAndChat', 'parentalControls',
-                                      'ageAssurance', 'userGeneratedContent', 'healthOrWellnessTopics', 'seventeenPlus', 'gamblingAndContests'):
-        attrs[k] = False
-    else:
-        attrs[k] = 'NONE'
-print('yaş alanları:', sorted(attrs))
-for _ in range(6):
+    attrs[k] = 'NONE' if k in ENUMS else (k == 'advertising')   # yalnızca "reklam var" evet; geri kalan hepsi hayır/yok
+for _ in range(10):
     r = S.patch(API + f'/v1/ageRatingDeclarations/{decl["id"]}', json={'data': {'type': 'ageRatingDeclarations', 'id': decl['id'], 'attributes': attrs}})
     if r.status_code == 200:
-        print('✓ yaş derecelendirmesi')
+        print('✓ yaş derecelendirmesi', {k: v for k, v in attrs.items() if v not in ('NONE', False)})
         break
-    bad = re.findall(r"'/data/attributes/(\w+)'|\"pointer\"\s*:\s*\"/data/attributes/(\w+)\"", r.text)
-    names = {a or b for a, b in bad}
-    print('  yaş düzeltme', r.status_code, r.text[:400])
-    if not names:
-        PROBLEMS.append('yaş derecelendirmesi')
-        break
-    for n in names:
-        if n in attrs:
-            v = attrs.pop(n)
-            if isinstance(v, bool):
-                attrs[n] = 'NONE'
-            elif v == 'NONE':
-                attrs[n] = False
-            else:
-                pass
+    m = re.search(r"attribute '(\w+)'\. Expected a (\w+)", r.text)
+    if m:
+        attrs[m.group(1)] = False if m.group(2) == 'BOOLEAN' else 'NONE'
+        continue
+    m = re.search(r"attribute '(\w+)' cannot be set", r.text)
+    if m:
+        attrs.pop(m.group(1), None)
+        continue
+    print('  yaş', r.status_code, r.text[:500])
+    PROBLEMS.append('yaş derecelendirmesi')
+    break
 
 # 3) Sürüm: telif hakkı, destek bağlantısı, inceleme bilgisi, ekran görüntüleri
 ver = [v for v in pages(f'/v1/apps/{aid}/appStoreVersions?filter[platform]=IOS')
