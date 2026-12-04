@@ -28,6 +28,9 @@ namespace Kilim.Core
         public int Coins;
         /// <summary>Zor/zorlu bölüm bonusu (Coins'e dahil).</summary>
         public int TierBonusCoins;
+        /// <summary>Bereket taşı bonusu (Coins'e dahil).</summary>
+        public int BereketCoins;
+        public int MothsCaught, CellsEaten;
         public int Ilmek;
         public int Piggy;
         public bool RaceFlag;
@@ -107,6 +110,12 @@ namespace Kilim.Core
                 int knots = Mechanics.KnotCount(level);
                 if (Profile.EasyMode) knots = Math.Min(knots, 1);
                 session.Board.SetKnots(Mechanics.SelectKnots(level, knots));
+                // Motif güçleri ve güve (kolay modda güve 1 ve daha seyrek).
+                session.PowersEnabled = Config.MotifOn && level.Id >= Config.MotifFromLevel;
+                session.MotifChain = Config.MotifChain;
+                int moths = Moths.Count(level, Config);
+                if (Profile.EasyMode) moths = Math.Min(moths, 1);
+                session.SetMoths(Moths.SelectStart(level, moths, session.Board.Knots), Config.MothEvery + (Profile.EasyMode ? 2 : 0));
             }
             return new LevelRun
             {
@@ -149,6 +158,13 @@ namespace Kilim.Core
                 // Zor/zorlu bölüm bonusu (uzak ayar yüzdesi)
                 int bonusPct = Config.TierBonusPct(run.Level.Tier);
                 if (bonusPct > 0) { int extra = coins * bonusPct / 100; Wallet.AddCoins(extra); coins += extra; r.TierBonusCoins = extra; }
+                if (run.Session.BereketActive && Config.MotifBereketPct > 0)
+                {
+                    int extra = Math.Max(1, coins * Config.MotifBereketPct / 100);
+                    Wallet.AddCoins(extra); coins += extra; r.BereketCoins = extra;
+                }
+                r.MothsCaught = run.Session.MothsCaught;
+                r.CellsEaten = run.Session.CellsEaten;
                 Profile.FailsByLevel.Remove(run.Level.Id);
                 r.Coins = coins;
                 r.Ilmek = ilmek;

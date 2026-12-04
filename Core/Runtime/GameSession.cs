@@ -80,6 +80,44 @@ namespace Kilim.Core
         /// <summary>Zen modunda otomatik geri alma olunca tetiklenir (geri alınan hücreler).</summary>
         public event Action<IReadOnlyList<Cell>> AutoUndone;
 
+        // ---------- Motif güçleri ve güve (MotifPowers.cs) ----------
+
+        /// <summary>Bu oturumda motif taşı kazanılabilir mi (bölüm eşiği + uzak ayar; günlükte kapalı).</summary>
+        public bool PowersEnabled { get; set; }
+        /// <summary>Taş için gereken art arda tam eşleşme sayısı.</summary>
+        public int MotifChain { get; set; } = 3;
+        private readonly List<MotifPower> _powers = new List<MotifPower>();
+        public IReadOnlyList<MotifPower> Powers => _powers;
+        /// <summary>Son yerleşimde kazanılan taş (yoksa null) ve kazanıldığı hücre (animasyon çıkış noktası).</summary>
+        public MotifPower? LastEarned { get; private set; }
+        public Cell LastEarnedAt { get; private set; }
+        private int _lastEarnAt;
+        /// <summary>Su Yolu: desenin tahtada aydınlık kalacağı kalan yerleşim sayısı.</summary>
+        public int LightMoves { get; private set; }
+        /// <summary>Bereket taşı kullanıldı: kazanınca coin bonusu (Meta.CompleteWin).</summary>
+        public bool BereketActive { get; private set; }
+
+        private readonly List<Moth> _moths = new List<Moth>();
+        public IReadOnlyList<Moth> Moths => _moths;
+        /// <summary>Güve kaç yerleşimde bir hareket eder.</summary>
+        public int MothEvery { get; private set; } = 3;
+        private int _mothActedAt;
+        /// <summary>Son yerleşimde güvelerin yaptığı (yeme/gezinme) ve yakalananlar (animasyon için).</summary>
+        public List<MothStep> LastMothSteps { get; } = new List<MothStep>();
+        public List<Cell> LastCaught { get; } = new List<Cell>();
+        public int MothsCaught { get; private set; }
+        public int CellsEaten { get; private set; }
+        /// <summary>Sıradaki güve turuna kalan yerleşim (gösterge için; güve yoksa 0).</summary>
+        public int MothTurnIn => _moths.Count == 0 ? 0 : MothEvery - PlacementCount % MothEvery;
+
+        public void SetMoths(IEnumerable<Cell> cells, int every)
+        {
+            _moths.Clear();
+            MothEvery = Math.Max(1, every);
+            foreach (var c in cells)
+                if (Board.IsFree(c.Row, c.Col) && _moths.All(m => !m.At.Equals(c))) _moths.Add(new Moth(c));
+        }
+
         public GameSession(LevelData level)
         {
             _level = level ?? throw new ArgumentNullException(nameof(level));
@@ -153,10 +191,112 @@ namespace Kilim.Core
             int matchedNow = Board.MatchCount - matchedBefore;
             Chain = !piece.IsSingleStitch && cells.Count >= 2 && matchedNow == cells.Count ? Chain + 1 : 0;
 
+            AfterPlacement(piece, cells);
+
             if (Board.IsFull) SetState(SessionState.Won);
             else EvaluateFail();
 
-            return new PlaceResult(true, cells, Board.MatchCount - matchedBefore);
+            return new PlaceResult(true, cells, matchedNow);
+        }
+
+        /// <summary>Yerleşim sonrası: güve yakalama, motif taşı, su yolu sayacı, güve turu.</summary>
+        private void AfterPlacement(TrayPiece piece, List<Cell> cells)
+        {
+            LastEarned = null;
+            LastCaught.Clear();
+            LastMothSteps.Clear();
+            if (LightMoves > 0) LightMoves--;
+
+            // Üstüne parça konan güve yakalanır.
+            for (int i = _moths.Count - 1; i >= 0; i--)
+                if (cells.Contains(_moths[i].At)) { LastCaught.Add(_moths[i].At); _moths.RemoveAt(i); MothsCaught++; }
+
+            // Motif taşı: zincir eşiği; geri al + yeniden koy aynı taşı ikinci kez vermez (yüksek su işareti).
+            if (PowersEnabled && Chain > 0 && Chain % Math.Max(1, MotifChain) == 0 && PlacementCount > _lastEarnAt
+                && _powers.Count < MotifRules.MaxHeld)
+            {
+                var p = MotifRules.Effective(MotifRules.FromColor(piece.Color), Board.Knots.Count, _moths.Count, Board.Eaten.Count);
+                _powers.Add(p);
+                _lastEarnAt = PlacementCount;
+                LastEarned = p;
+                LastEarnedAt = cells[cells.Count / 2];
+            }
+
+            // Güve turu (tahta dolduysa güve kalmamıştır: hep boş hücrededir).
+            if (_moths.Count > 0 && PlacementCount % MothEvery == 0 && PlacementCount > _mothActedAt && !Board.IsFull)
+            {
+                _mothActedAt = PlacementCount;
+                foreach (var m in _moths) LastMothSteps.Add(MothTurn(m));
+            }
+        }
+
+        private MothStep MothTurn(Moth m)
+        {
+            var from = m.At;
+            if (m.Sleep > 0) { m.Sleep--; return new MothStep(from, from, null, true); }
+            // Ye: komşu, desene uyan dokunmuş hücrelerden (deterministik sıra).
+            Cell? ate = null;
+            foreach (var n in Mechanics.Neighbors(from).OrderBy(c => Kilim.Core.Moths.Hash(_level.Id + PlacementCount, c)))
+            {
+                if (n.Row < 0 || n.Col < 0 || n.Row >= Board.Size || n.Col >= Board.Size) continue;
+                if (Board.Eat(n)) { ate = n; CellsEaten++; break; }
+            }
+            // Gez: desene uyan dokunmuş hücreye en yakın boş komşuya (başka güve olmayan). Yoksa kapana kısıldı.
+            Cell? best = null;
+            int bestD = int.MaxValue;
+            foreach (var n in Mechanics.Neighbors(from))
+            {
+                if (!Board.IsFree(n.Row, n.Col) || _moths.Any(o => o != m && o.At.Equals(n))) continue;
+                int d = DistToMatched(n);
+                if (d < bestD || (d == bestD && best.HasValue && n.CompareTo(best.Value) < 0)) { best = n; bestD = d; }
+            }
+            m.Trapped = !best.HasValue;
+            if (best.HasValue && !ate.HasValue) m.At = best.Value;   // yediği turda yerinde kalır, aç kalınca ilerler
+            return new MothStep(from, m.At, ate, false);
+        }
+
+        private int DistToMatched(Cell from)
+        {
+            int best = int.MaxValue;
+            for (int r = 0; r < Board.Size; r++)
+                for (int c = 0; c < Board.Size; c++)
+                    if (Board.IsMatchAt(r, c)) best = Math.Min(best, Math.Abs(r - from.Row) + Math.Abs(c - from.Col));
+            return best;
+        }
+
+        /// <summary>Elde tutulan taşı kullanır. Başarılıysa taş harcanır ve etkisi uygulanır.</summary>
+        public bool UsePower(int index)
+        {
+            if (State == SessionState.Won || index < 0 || index >= _powers.Count) return false;
+            var p = _powers[index];
+            LastCaught.Clear();
+            switch (p)
+            {
+                case MotifPower.Kocboynuzu:
+                    if (Board.Knots.Count == 0 && _moths.Count == 0) return false;
+                    Board.UntieAll();
+                    foreach (var m in _moths) LastCaught.Add(m.At);
+                    MothsCaught += _moths.Count;
+                    _moths.Clear();
+                    break;
+                case MotifPower.Nazarlik:
+                    if (_moths.Count == 0 && Board.Eaten.Count == 0) return false;
+                    Board.RepairAll();
+                    foreach (var m in _moths) m.Sleep = MotifRules.NazarSleepTurns;
+                    break;
+                case MotifPower.SuYolu:
+                    LightMoves = 3;
+                    break;
+                case MotifPower.Bereket:
+                    if (BereketActive) return false;
+                    BereketActive = true;
+                    break;
+            }
+            _powers.RemoveAt(index);
+            // Düğüm çözülünce ya da güve kaçınca kayıp durumu düzelebilir.
+            Revive();
+            EvaluateFail();
+            return true;
         }
 
         /// <summary>

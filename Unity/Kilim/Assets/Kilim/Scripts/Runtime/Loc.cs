@@ -546,6 +546,19 @@ namespace Kilim.Game
             { "Sandık: 250 coin", "Chest: 250 coins" }, { "Değiştir ×1", "Swap ×1" }, { "Geri Al ×1", "Undo ×1" }, { "Geri Al ×2", "Undo ×2" },
             { "Tek İlmek ×1", "Single Knot ×1" }, { "Çerçeve: Fas", "Frame: Morocco" }, { "Pamuk: Fes", "Pamuk: Fez" },
             { "Pamuk: Kaftan + 1.000 coin", "Pamuk: Kaftan + 1,000 coins" },
+            // Motif taşları ve güve
+            { "Güve geldi!", "A moth arrived!" },
+            { "Güve boş bir karede bekler. Her 3 yerleşimde yanındaki desene uyan ilmeği söker ve desene doğru ilerler.\nÜstüne parça koyarak yakala!", "The moth waits on an empty square. Every 3 placements it unravels a matching stitch next to it and creeps toward the pattern.\nCatch it by placing a piece on top!" },
+            { "Motif taşları", "Motif stones" },
+            { "Art arda 3 tam eşleşme bir motif taşı kazandırır. Taşa dokununca gücü işler:\nKoçboynuzu düğümleri çözer, Nazarlık söküğü onarır, Su Yolu deseni aydınlatır, Bereket coin kazandırır.", "3 perfect matches in a row earn a motif stone. Tap a stone to use its power:\nRam's Horn unties knots, Evil Eye mends unravelled stitches, Water Path lights up the pattern, Fertility earns coins." },
+            { "Nazarlık", "Evil Eye" },
+            { "Motif taşı: {0}× tam eşleşme", "Motif stone: {0}× perfect match" }, { "Boş taş yuvası", "Empty stone slot" },
+            { "Bereket bu bölümde zaten işliyor.", "Fertility is already active this level." },
+            { "Bu taşın şu an tahtada işi yok.", "This stone has nothing to do on the board right now." },
+            { "Koçboynuzu: düğümler çözüldü!", "Ram's Horn: knots untied!" }, { "Nazarlık: sökükler onarıldı!", "Evil Eye: stitches mended!" },
+            { "Su Yolu: desen 3 hamle aydınlık!", "Water Path: pattern lit for 3 moves!" }, { "Bereket: kazanınca +%{0} coin!", "Fertility: +{0}% coins when you win!" },
+            { "Güve yakalandı!", "Moth caught!" }, { "Güve söktü!", "The moth unravelled a stitch!" },
+            { "{0} taşı!", "{0} stone!" }, { "{0} güve", "{0} moths" },
         };
     }
 }

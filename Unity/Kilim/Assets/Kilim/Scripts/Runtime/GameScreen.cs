@@ -45,7 +45,9 @@ namespace Kilim.Game
         private Text _timerText;
         private Image _timerBg;
         private Rank _rank;
-        private HintLevel EffHint => _light && S.Chain > 0 ? HintLevel.Full : _hint;
+        private HintLevel EffHint => (_light && S.Chain > 0) || S.LightMoves > 0 ? HintLevel.Full : _hint;
+        private RectTransform _powerRow, _mothLayer;
+        private readonly List<Image> _mothViews = new List<Image>();
         private System.Action<float> _bar;
         private RectTransform _boosterRow;
         private Text _hintText;
@@ -142,6 +144,7 @@ namespace Kilim.Game
             float extra = Mathf.Clamp(1080f * Screen.height / Mathf.Max(1, Screen.width) - 2000f, 0, 420);
             // 4 yuva + 3 boşluk ekran genişliğine (1080) sığmalı; uzun telefonda yükseklik kazancı genişliği aşmasın.
             _traySize = Mathf.Min(228 + extra * 0.4f, (1080f - 120f - 3 * 14f) / GameSession.TraySlots);
+            if (S.PowersEnabled) _powerRow = Ui.HStack(v, 16, 0, TextAnchor.MiddleCenter, 112, "Powers");
             _trayRow = Ui.HStack(v, 14, 0, TextAnchor.MiddleCenter, _traySize + 8, "Tray");
             _bonusRow = Ui.HStack(v, 14, 0, TextAnchor.MiddleCenter, 120, "Bonus");
             _boosterRow = Ui.HStack(v, 16, 0, TextAnchor.MiddleCenter, 160, "Boosters");
@@ -212,6 +215,7 @@ namespace Kilim.Game
             int colors = System.Linq.Enumerable.Count(System.Linq.Enumerable.Distinct(System.Linq.Enumerable.Select(L.Queue, q => q.Color)));
             var info = new List<string> { Loc.T($"{colors} renk"), Loc.T($"{L.Queue.Count} parça") };
             if (S.Board.Knots.Count > 0) info.Add(Loc.T($"{S.Board.Knots.Count} düğüm"));
+            if (S.Moths.Count > 0) info.Add(Loc.T($"{S.Moths.Count} güve"));
             if (_timerOn) info.Add(Loc.T($"{Clock(_timeTotal)} süre"));
             Ui.Label(card, string.Join("  ·  ", info), 34, Theme.Muted, TextAnchor.MiddleCenter, true);
 
@@ -607,6 +611,12 @@ namespace Kilim.Game
                     _outlines[r, c] = o;
                     if (!L.IsPlayable(r, c)) img.color = new Color(0, 0, 0, 0);
                 }
+            // Güveler hücrelerin üstünde ayrı katmanda (hücre çizimine karışmaz).
+            _mothLayer = Ui.Rect(_board, "Moths");
+            _mothLayer.anchorMin = _mothLayer.anchorMax = _mothLayer.pivot = new Vector2(0.5f, 0.5f);
+            _mothLayer.sizeDelta = new Vector2(BoardSize, BoardSize);
+            _mothLayer.anchoredPosition = Vector2.zero;
+            foreach (var m in S.Moths) _mothViews.Add(NewMothView(m.At));
         }
 
         /// <summary>Açılış: hücreler köşegen dalga halinde belirir.</summary>
@@ -646,6 +656,14 @@ namespace Kilim.Game
                         img.color = Theme.Motif(col);
                         Mark(g, string.IsNullOrEmpty(col) ? "" : col, new Color(1, 1, 1, 0.5f));
                         _outlines[r, c].enabled = S.Board.IsMatchAt(r, c);
+                        if (S.Board.IsEaten(r, c))
+                        {
+                            // Güve söküğü: renk solar, sökük izi; Nazarlık onarana kadar desene sayılmaz.
+                            img.color = Color.Lerp(Theme.Motif(col), Theme.CellEmpty, 0.5f);
+                            g.sprite = Art.Sokuk;
+                            g.color = Theme.WithAlpha(Theme.Ink, 0.55f);
+                            g.enabled = Art.Sokuk != null;
+                        }
                     }
                     else if (_ghost.Contains(here))
                     {
@@ -954,6 +972,7 @@ namespace Kilim.Game
             Celebrate(res, piece, starsBefore);
             Unknot();
             if (_light && !lightBefore) ChainLight();
+            MothAndMotifFx();
             if (slot < GameSession.TraySlots && S.Tray[slot] != null) _slots[slot].PopIn(0.12f);
             GuardDeadEnd();
             if (S.PlacementCount == 1) App.Delay(0.8f, CoachAfterPlace);
@@ -1258,6 +1277,169 @@ namespace Kilim.Game
             Juice.Impact(1f, new Color(1f, 0.9f, 0.6f));
         }
 
+        // -----------------------------------------------------------------
+        // Motif taşları ve güve
+        // -----------------------------------------------------------------
+
+        public static string PowerName(MotifPower p) =>
+            p == MotifPower.Kocboynuzu ? "Koçboynuzu" : p == MotifPower.Nazarlik ? "Nazarlık" : p == MotifPower.SuYolu ? "Su Yolu" : "Bereket";
+
+        private static Color PowerColor(MotifPower p) =>
+            Theme.Motif(p == MotifPower.Kocboynuzu ? "K" : p == MotifPower.Nazarlik ? "L" : p == MotifPower.SuYolu ? "Z" : "S");
+
+        /// <summary>Tezgâhın üstündeki taş şeridi: elde tutulan taşlar (dokun = kullan) + boş yuvalar.</summary>
+        private void BuildPowers()
+        {
+            if (_powerRow == null) return;
+            Ui.Clear(_powerRow);
+            bool live = S.State == SessionState.Playing || S.State == SessionState.Failed;
+            for (int i = 0; i < MotifRules.MaxHeld; i++)
+            {
+                if (i < S.Powers.Count)
+                {
+                    int idx = i;
+                    var p = S.Powers[i];
+                    var btn = Ui.Button(_powerRow, "", () => OnPowerTap(idx), PowerColor(p), Color.white, 104, 30);
+                    Ui.Size(btn.gameObject, 300, 104, 0);
+                    Ui.ButtonLabel(btn).text = "";
+                    var row = Ui.HStack(btn.transform, 10, 0, TextAnchor.MiddleCenter, 104);
+                    ((RectTransform)row).Stretch(14, 0, 14, 6);
+                    var ic = Ui.Icon(row, Art.Power(p), 72, Color.white);
+                    Ui.Size(ic.gameObject, 72, 72, 0);
+                    Ui.Label(row, PowerName(p), 32, Color.white, TextAnchor.MiddleLeft, true, 104);
+                    Ui.SetEnabled(btn, live);
+                }
+                else
+                {
+                    var slot = Ui.Box(_powerRow, "PowerSlot", Theme.WithAlpha(Theme.Sand, 0.45f), 300, 104);
+                    Ui.Size(slot.gameObject, 300, 104, 0);
+                    Ui.Round(slot, 1.2f);
+                    var t = Ui.Label(slot.transform, S.Powers.Count == 0 && i == 0 ? $"Motif taşı: {S.MotifChain}× tam eşleşme" : "Boş taş yuvası", 24, Theme.Muted, TextAnchor.MiddleCenter, false, 104);
+                    ((RectTransform)t.transform).Stretch(12, 0, 12, 0);
+                }
+            }
+        }
+
+        private void OnPowerTap(int index)
+        {
+            StartTimer();
+            if (index >= S.Powers.Count) return;
+            var p = S.Powers[index];
+            int knots = S.Board.Knots.Count, moths = S.Moths.Count, eaten = S.Board.Eaten.Count;
+            if (!S.UsePower(index))
+            {
+                App.Nav.Toast(p == MotifPower.Bereket ? "Bereket bu bölümde zaten işliyor." : "Bu taşın şu an tahtada işi yok.");
+                Audio.Play("invalid");
+                return;
+            }
+            App.Analytics.Track("motif_used", ("level", L.Id), ("type", p.ToString()), ("knots", knots), ("moths", moths), ("eaten", eaten));
+            Audio.Play("unlock");
+            Haptic.Medium();
+            Juice.Impact(0.8f, Color.Lerp(PowerColor(p), Color.white, 0.6f));
+            Fx.Flash(_board, Vector2.zero, BoardSize * 1.2f, Theme.WithAlpha(PowerColor(p), 0.45f), 0.6f);
+            string msg = p == MotifPower.Kocboynuzu ? "Koçboynuzu: düğümler çözüldü!"
+                : p == MotifPower.Nazarlik ? "Nazarlık: sökükler onarıldı!"
+                : p == MotifPower.SuYolu ? "Su Yolu: desen 3 hamle aydınlık!"
+                : $"Bereket: kazanınca +%{App.Config.MotifBereketPct} coin!";
+            Fx.FloatText(_board, new Vector2(0, 80), msg, Theme.Gold, 56);
+            if (p == MotifPower.Kocboynuzu) { Unknot(); CatchFx(); }
+            Refresh();
+        }
+
+        private Image NewMothView(Cell at)
+        {
+            var img = Ui.Icon(_mothLayer, Art.Moth, (_pitch - CellGap) * 0.92f, Color.white);
+            var rt = (RectTransform)img.transform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = CellCenter(at);
+            img.raycastTarget = false;
+            var badge = Ui.Label(img.transform, "", 30, Color.white, TextAnchor.MiddleCenter, true, 40);
+            var brt = (RectTransform)badge.transform;
+            brt.anchorMin = brt.anchorMax = new Vector2(1, 1);
+            brt.sizeDelta = new Vector2(44, 44);
+            brt.anchoredPosition = new Vector2(-6, -6);
+            badge.raycastTarget = false;
+            return img;
+        }
+
+        /// <summary>Güve görünümlerini oturumdaki güvelere eşitler (animate: hareketi kaydırarak göster).</summary>
+        private void SyncMoths(bool animate)
+        {
+            if (_mothLayer == null) return;
+            while (_mothViews.Count > S.Moths.Count) { var last = _mothViews[_mothViews.Count - 1]; _mothViews.RemoveAt(_mothViews.Count - 1); Object.Destroy(last.gameObject); }
+            for (int i = 0; i < S.Moths.Count; i++)
+            {
+                var m = S.Moths[i];
+                if (i >= _mothViews.Count) _mothViews.Add(NewMothView(m.At));
+                var img = _mothViews[i];
+                var rt = (RectTransform)img.transform;
+                var to = CellCenter(m.At);
+                var cur = rt.anchoredPosition;
+                if (animate && (Mathf.Abs(cur.x - to.x) + Mathf.Abs(cur.y - to.y)) > 1f) Fx.Move(rt, cur, to, 0.45f, Ease.OutBack);
+                else rt.anchoredPosition = to;
+                img.color = m.Sleep > 0 ? Theme.WithAlpha(Color.white, 0.55f) : Color.white;
+                var badge = img.GetComponentInChildren<Text>();
+                if (badge != null)
+                {
+                    badge.text = m.Sleep > 0 ? "z" : S.MothTurnIn.ToString();
+                    badge.color = S.MothTurnIn == 1 && m.Sleep == 0 ? Theme.Hex("E0453A") : Theme.Ink;
+                }
+            }
+        }
+
+        private void CatchFx()
+        {
+            foreach (var c in S.LastCaught)
+            {
+                var at = CellCenter(c);
+                Fx.Flash(_board, at, _pitch * 2.6f, Theme.WithAlpha(Theme.Gold, 0.9f), 0.5f);
+                Fx.Sparkles(_board, at, 10, Theme.Gold, _pitch * 1.3f);
+                Particles.Emit(Burst.Swirl, _board, at, 1, Theme.Gold, _pitch / 110f);
+            }
+            if (S.LastCaught.Count > 0)
+            {
+                Fx.FloatText(_board, CellCenter(S.LastCaught[0]) + new Vector2(0, 50), "Güve yakalandı!", Theme.Gold, 56);
+                Audio.Play("star2", 0.8f);
+                Haptic.Medium();
+                App.Analytics.Track("moth_caught", ("level", L.Id), ("count", S.LastCaught.Count), ("placement", S.PlacementCount));
+            }
+        }
+
+        /// <summary>Yerleşim sonrası: yakalanan güve, kazanılan taş, güve turu (yeme + ilerleme).</summary>
+        private void MothAndMotifFx()
+        {
+            CatchFx();
+            if (S.LastEarned.HasValue)
+            {
+                var p = S.LastEarned.Value;
+                var from = CellCenter(S.LastEarnedAt);
+                Fx.Flash(_board, from, _pitch * 3f, Theme.WithAlpha(PowerColor(p), 0.8f), 0.5f);
+                Particles.Emit(Burst.Stars, _board, from, 10, PowerColor(p), 0.9f);
+                Fx.FloatText(_board, from + new Vector2(0, 70), Loc.T($"{PowerName(p)} taşı!"), PowerColor(p), 60);
+                Audio.Play("star2");
+                Haptic.Medium();
+                App.Analytics.Track("motif_earned", ("level", L.Id), ("type", p.ToString()), ("chain", S.Chain));
+                if (_powerRow != null) App.Delay(0.25f, () => { if (!Closed && _powerRow.childCount > 0) Fx.Pop(_powerRow.GetChild(S.Powers.Count - 1), 1.25f, 0.4f); });
+            }
+            Cell? firstAte = null;
+            foreach (var st in S.LastMothSteps)
+            {
+                if (!st.Ate.HasValue) continue;
+                if (!firstAte.HasValue) firstAte = st.Ate;
+                var c = st.Ate.Value;
+                Fx.Shake((RectTransform)_cells[c.Row, c.Col].transform, 12, 0.35f);
+                Particles.Emit(Burst.Dust, _board, CellCenter(c), 8, Theme.Muted, _pitch / 120f);
+            }
+            if (firstAte.HasValue)
+            {
+                Fx.FloatText(_board, CellCenter(firstAte.Value) + new Vector2(0, 50), "Güve söktü!", Theme.Hex("E0453A"), 52);
+                Audio.Play("invalid", 0.6f);
+                Haptic.Light();
+                App.Analytics.Track("moth_ate", ("level", L.Id), ("total", S.CellsEaten), ("placement", S.PlacementCount));
+            }
+            SyncMoths(true);
+        }
+
         private void Invalid(int slot)
         {
             Audio.Play("invalid");
@@ -1494,6 +1676,8 @@ namespace Kilim.Game
             _percent.text = $"%{Mathf.RoundToInt(pct * 100)}";
             _bonusRow.gameObject.SetActive(S.Tray[GameSession.TraySlots] != null || S.Tray[GameSession.TraySlots + 1] != null);
             BuildBoosters();
+            BuildPowers();
+            SyncMoths(true);
             UpdateTutorialHint();
         }
 
@@ -1516,7 +1700,8 @@ namespace Kilim.Game
                     App.Score.SubmitWin(_run, report.Stars);
                     App.TrackLevelEnd(_run, "win");
                     App.Analytics.Track("level_win", ("level", L.Id), ("stars", report.Stars), ("motif_pct", Mathf.RoundToInt((float)report.PatternPercent * 100)),
-                        ("duration_s", report.DurationSeconds), ("attempts", _run.Attempt), ("boosters_used", _run.BoostersUsed.Count));
+                        ("duration_s", report.DurationSeconds), ("attempts", _run.Attempt), ("boosters_used", _run.BoostersUsed.Count),
+                        ("moths_caught", report.MothsCaught), ("cells_eaten", report.CellsEaten), ("bereket_coins", report.BereketCoins));
                     if (!_run.IsDaily && L.Id == App.Config.TutorialLastLevel && _run.Attempt >= 1 && !App.Profile.TutorialTracked)
                     {
                         App.Profile.TutorialTracked = true;   // eğitim bölümlerinin sonuncusu ilk kez kazanıldı
@@ -1779,6 +1964,18 @@ namespace Kilim.Game
                 NewThing("Süreli bölümler başladı", "Artık her bölümün bir süresi var. Süre ilk dokunuşunda başlar; süre biterse ek süre alabilirsin.", Art.Icon("pattern"));
             if (!App.Profile.EasyMode && L.Id == HintPolicy.GlyphFrom)
                 NewThing("Usta dokumacı", "Tahtada renkler soldu, motifler duruyor. Renkleri sağ üstteki desen kartından oku. Bu bölümde can harcanmaz!", Art.Icon("pattern"));
+            if (S.Moths.Count > 0 && !Coach.Seen(App, "moth_intro"))
+            {
+                App.Profile.CoachSeen.Add("moth_intro");
+                App.Save();
+                NewThing("Güve geldi!", "Güve boş bir karede bekler. Her 3 yerleşimde yanındaki desene uyan ilmeği söker ve desene doğru ilerler.\nÜstüne parça koyarak yakala!", Art.Moth);
+            }
+            if (S.PowersEnabled && L.Id == App.Config.MotifFromLevel && !Coach.Seen(App, "motif_intro"))
+            {
+                App.Profile.CoachSeen.Add("motif_intro");
+                App.Save();
+                NewThing("Motif taşları", "Art arda 3 tam eşleşme bir motif taşı kazandırır. Taşa dokununca gücü işler:\nKoçboynuzu düğümleri çözer, Nazarlık söküğü onarır, Su Yolu deseni aydınlatır, Bereket coin kazandırır.", Art.Power(MotifPower.Kocboynuzu));
+            }
             if (!App.Profile.EasyMode && L.Id == HintPolicy.NoneFrom)
                 NewThing("Ezbere dokuma", "Bundan sonra tahta boş. Desen kartına bak, deseni aklında tut ve doku!\n(Ayarlar › Kolay mod ipuçlarını geri getirir.)", Art.Icon("pattern"));
         }
