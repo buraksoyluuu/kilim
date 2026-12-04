@@ -179,9 +179,9 @@ namespace Kilim.Game
         public void ShowUmpForm(Action<bool> personalizedAllowed)
         {
             if (ConsentInformation.ConsentStatus == ConsentStatus.Required)
-                ConsentForm.LoadAndShowConsentFormIfRequired(err => personalizedAllowed(err == null && ConsentInformation.CanRequestAds()));
+                ConsentForm.LoadAndShowConsentFormIfRequired(err => App.Post(() => personalizedAllowed(err == null && ConsentInformation.CanRequestAds())));
             else
-                ConsentForm.ShowPrivacyOptionsForm(err => personalizedAllowed(err == null && ConsentInformation.CanRequestAds()));
+                ConsentForm.ShowPrivacyOptionsForm(err => App.Post(() => personalizedAllowed(err == null && ConsentInformation.CanRequestAds())));
         }
 
 #if UNITY_IOS
@@ -189,8 +189,9 @@ namespace Kilim.Game
         public void RequestAtt(Action<bool> granted)
         {
             // Unity iOS 14 Advertising Support paketi: Unity.Advertisement.IosSupport
+            // Geri çağrı iOS'un arka iş parçacığında gelir; doğrudan arayüze dokunmak çöktürüyordu (App Review 2.1).
             Unity.Advertisement.IosSupport.ATTrackingStatusBinding.RequestAuthorizationTracking(status =>
-                granted(status == (int)Unity.Advertisement.IosSupport.ATTrackingStatusBinding.AuthorizationTrackingStatus.AUTHORIZED));
+                App.Post(() => granted(status == (int)Unity.Advertisement.IosSupport.ATTrackingStatusBinding.AuthorizationTrackingStatus.AUTHORIZED)));
         }
 #else
         public bool AttSupported => false;

@@ -257,7 +257,11 @@ namespace Kilim.EditorTools
             var plist = new PlistDocument();
             plist.ReadFromFile(plistPath);
             plist.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
-            plist.root.SetString("NSUserTrackingUsageDescription", "Sana daha alakalı reklamlar göstermek için.");
+            // İzin metinleri uygulama diliyle aynı olmalı (App Review 4.0): temel dil İngilizce, Türkçe InfoPlist.strings ile.
+            plist.root.SetString("CFBundleDevelopmentRegion", "en");
+            var locs = plist.root.CreateArray("CFBundleLocalizations");
+            locs.AddString("en"); locs.AddString("tr");
+            plist.root.SetString("NSUserTrackingUsageDescription", AttTextEn);
             // Firebase: yaş kapısı ve rıza ekranından önce hiçbir şey toplanmaz; uygulama açar (FirebaseAnalyticsSink).
             plist.root.SetBoolean("FIREBASE_ANALYTICS_COLLECTION_ENABLED", false);
             // Meta: rızadan önce otomatik olay ve reklam kimliği yok (FB SDK'sı bu anahtarları okur).
@@ -268,7 +272,26 @@ namespace Kilim.EditorTools
             plist.root.SetBoolean("GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_USER_DATA", false);
             plist.root.SetBoolean("GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS", false);
             plist.WriteToFile(plistPath);
+
+            var projPath = PBXProject.GetPBXProjectPath(path);
+            var proj = new PBXProject();
+            proj.ReadFromFile(projPath);
+            var main = proj.GetUnityMainTargetGuid();
+            foreach (var (lang, text) in new[] { ("en", AttTextEn), ("tr", AttTextTr) })
+            {
+                var dir = Path.Combine(path, lang + ".lproj");
+                Directory.CreateDirectory(dir);
+                File.WriteAllText(Path.Combine(dir, "InfoPlist.strings"),
+                    "\"NSUserTrackingUsageDescription\" = \"" + text + "\";\n", new System.Text.UTF8Encoding(false));
+                var rel = lang + ".lproj/InfoPlist.strings";
+                var guid = proj.FindFileGuidByProjectPath(rel) ?? proj.AddFile(rel, rel);
+                proj.AddFileToBuild(main, guid);
+            }
+            proj.WriteToFile(projPath);
         }
+
+        private const string AttTextEn = "This lets us show you more relevant ads. Declining does not turn off any feature.";
+        private const string AttTextTr = "Sana daha alakalı reklamlar gösterebilmemiz için. Reddetmek hiçbir özelliği kapatmaz.";
 #endif
     }
 }

@@ -16,6 +16,18 @@ namespace Kilim.Game
     {
         public static App I { get; private set; }
 
+        // Yerel SDK geri çağrıları (ATT, UMP) arka iş parçacığında gelebilir: Unity/arayüz işi ana iş parçacığına taşınır.
+        private static readonly System.Collections.Concurrent.ConcurrentQueue<Action> _mainQueue = new System.Collections.Concurrent.ConcurrentQueue<Action>();
+        /// <summary>İşi bir sonraki karede ana iş parçacığında çalıştırır (hangi iş parçacığından çağrılırsa çağrılsın).</summary>
+        public static void Post(Action a) { if (a != null) _mainQueue.Enqueue(a); }
+        private void Update()
+        {
+            while (_mainQueue.TryDequeue(out var a))
+            {
+                try { a(); } catch (Exception e) { Debug.LogException(e); }
+            }
+        }
+
         public Meta Meta { get; private set; }
         public PlayerProfile Profile => Meta.Profile;
         public GameConfig Config { get; private set; }
