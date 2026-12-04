@@ -141,6 +141,7 @@ namespace UnityEngine
     public sealed class Sprite : Object
     {
         public static Sprite Create(Texture2D t, Rect r, Vector2 pivot, float ppu, uint extrude, SpriteMeshType m, Vector4 border) => null;
+        public static Sprite Create(Texture2D t, Rect r, Vector2 pivot) => null;
     }
     public sealed class AudioClip : Object { }
     public sealed class AudioSource : Behaviour
@@ -290,7 +291,10 @@ namespace UnityEngine.UI
     public sealed class Image : MaskableGraphic
     {
         public enum Type { Simple, Sliced, Tiled, Filled }
+        public enum FillMethod { Horizontal, Vertical, Radial90, Radial180, Radial360 }
+        public enum OriginVertical { Bottom, Top }
         public Sprite sprite; public Type type; public float pixelsPerUnitMultiplier; public bool preserveAspect;
+        public FillMethod fillMethod; public int fillOrigin; public float fillAmount;
     }
     public sealed class Text : MaskableGraphic
     {

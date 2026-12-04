@@ -83,8 +83,21 @@ namespace Kilim.Game
             HouseView.Card(v, app, house, () => app.Nav.Show(new DecorScreen()), flex: true);
 
             // Nine konuşma balonu
-            string note = next != null ? next.NineNote : "Bütün evler pırıl pırıl oldu, ellerine sağlık.";
+            string note = next != null ? next.NineNote : "Bütün köy pırıl pırıl oldu! Şimdi tezgâhta yeni kilimler dokuyalım.";
+            if (next != null && next.House == Village.HouseId && Home.DoneInArea(p, Home.HouseOf(next), System.Array.IndexOf(Home.HouseOf(next).Areas, next.Area)) == 0)
+                note = Village.PerkText[Home.HouseOf(next).AreaArt[System.Array.IndexOf(Home.HouseOf(next).Areas, next.Area)]];   // merak: yapının avantajı önceden söylenir
             NineSays(v, note);
+
+            // Kilim Tezgâhı (Konak'tan sonra): hiç bitmeyen ilmek harcama alanı
+            if (Loom.Unlocked(p))
+            {
+                bool canWeave = Loom.CanWeave(p);
+                int cost = Loom.StageCost(p);
+                string sub = canWeave ? Loc.T("Dokumaya hazır!") : Loc.T($"Sıradaki aşama {cost} ilmek");
+                var lb = Ui.Button(v, Loc.T("Kilim Tezgâhı") + " · " + sub, () => app.Nav.Show(new LoomScreen()),
+                    canWeave ? Theme.WithAlpha(Theme.Gold, 0.95f) : Theme.Panel, Theme.Ink, 96, 34);
+                if (canWeave) { Ui.Badge(lb.transform, "!", Theme.Primary); Fx.Breathe(lb.transform, 0.02f, 1.8f); }
+            }
 
             // Usta Puanı şeridi: puan + sıra; dokununca sıralama ekranı (oyun akışının tam ortasında, Bölüm düğmesinin üstünde)
             if (app.Score.On) ScoreStrip(v, app);
@@ -108,9 +121,10 @@ namespace Kilim.Game
             var bottom = Ui.HStack(v, 16, 0, TextAnchor.MiddleCenter, 150);
             bool canTask = next != null && m.Wallet.Ilmek >= Home.CostOf(next);
             NavTile(bottom, "map", "Harita", () => app.Nav.Show(new LevelMapScreen()), app.Config.NewLevelsBadgeOn && app.Levels.PackVersion > p.SeenPackVersion);
-            NavTile(bottom, "home", "Ev", () => app.Nav.Show(new DecorScreen()), canTask);
+            NavTile(bottom, "home", next != null && next.House == Village.HouseId ? "Köy" : "Ev", () => app.Nav.Show(new DecorScreen()), canTask);
             NavTile(bottom, "shop", "Mağaza", () => app.Nav.Show(new ShopScreen()), false);
             Tick();
+            ClaimVillagePerks();
 
             // İlk açılış rehberi (bir kez): ekrandaki her bölüm ne işe yarar
             var houseRt = v.childCount > 0 ? FindByName(v, "HouseCard") : null;
@@ -128,6 +142,24 @@ namespace Kilim.Game
                     new Coach.Step(bottom, "Harita · Ev · Mağaza", "Harita: tüm bölümler ve rütben. Ev: onarım. Mağaza: coin ve paketler."),
                 }, () => { });
             });
+        }
+
+        /// <summary>Köy Meydanı günlük avantajları: Fırın hediyesi ve Çeşme can doldurma (ana ekrana gelince, günde bir).</summary>
+        private void ClaimVillagePerks()
+        {
+            var app = App;
+            var p = app.Profile;
+            var m = app.Meta;
+            string today = m.Clock.LocalDate().ToString("yyyy-MM-dd");
+            var gift = Village.ClaimFirin(p, today);
+            bool lives = Village.ClaimCesme(p, today, m.Lives);
+            if (gift == null && !lives) return;
+            app.Save();
+            if (gift != null) app.Analytics.Track("perk_claim", ("perk", Village.Firin));
+            if (lives) app.Analytics.Track("perk_claim", ("perk", Village.Cesme));
+            string msg = gift != null ? Loc.T($"Fırından taze hediye: {GameScreen.BoosterName(gift.Value)}") : "";
+            if (lives) msg += (msg.Length > 0 ? "\n" : "") + Loc.T("Çeşmeden su içtin: canların doldu!");
+            app.Delay(0.9f, () => { if (app.Nav.Current == this) app.Nav.Toast(msg, 3f); });
         }
 
         /// <summary>Ana ekrandaki Usta Puanı şeridi: yıldız + puan + sıra/yüzdelik + ›.</summary>
@@ -584,6 +616,7 @@ namespace Kilim.Game
                 int hi = Home.Houses.IndexOf(_house);
                 var nh = hi + 1 < Home.Houses.Count ? Home.Houses[hi + 1] : null;
                 if (nh != null) Ui.Button(_card, Loc.T($"{nh.Name} →"), () => app.Nav.Show(new DecorScreen(nh)), Theme.Ink, Theme.Gold, 90, 34);
+                else if (Loom.Unlocked(p)) Ui.Button(_card, Loc.T("Kilim Tezgâhı") + " →", () => app.Nav.Show(new LoomScreen()), Theme.Ink, Theme.Gold, 90, 34);
             }
 
             // görev ilerlemesi: biten dilimler yeşil ✓, sıradaki altın (nabız), kalanlar gri — tek bakışta "neredeyim"
@@ -600,6 +633,12 @@ namespace Kilim.Game
                 if (isNext) Fx.Pulse(seg.targetGraphic, Theme.Gold, Theme.Hex("F3D27A"), 0.9f);
             }
             Ui.Label(_card, Loc.T($"{doneCount}/4 tamamlandı"), 36, doneCount == 4 ? Theme.Ok : Theme.Muted, TextAnchor.MiddleCenter, true, 44);
+            // Köy Meydanı: yapının kalıcı avantajı (kilitliyken de görünür: neden ilmek biriktireyim?)
+            if (_house.Id == Village.HouseId && Village.PerkText.TryGetValue(_house.AreaArt[_area], out var perk))
+            {
+                var pl = Ui.Label(_card, (doneCount == 4 ? "✓ " : Loc.T("Bitince açılır") + ": ") + Loc.T(perk), 28, doneCount == 4 ? Theme.Ok : Theme.Primary, TextAnchor.MiddleCenter, true, 40);
+                Ui.Fit(pl, 0.6f);
+            }
 
             bool fDone = p.HomeTasksDone.Contains(focus.Id);
             var row = Ui.HStack(_card, 12, 0, TextAnchor.MiddleLeft, 70);
@@ -626,7 +665,7 @@ namespace Kilim.Game
                     int si = i;
                     bool own = Decor.Owns(p, focus, i);
                     bool sel = own && i == selIdx;
-                    int price = Decor.Price(app.Config, focus, i);
+                    int price = Decor.Price(app.Config, focus, i, p);
                     string label = "";
                     Button btn = null;
                     btn = Ui.Button(styles, label, () =>

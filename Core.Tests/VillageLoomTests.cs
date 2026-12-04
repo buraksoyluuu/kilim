@@ -1,0 +1,147 @@
+using System.Linq;
+
+namespace Kilim.Core.Tests
+{
+    /// <summary>Köy Meydanı avantajları, Kilim Tezgâhı ve sıradaki ilmek hedefi.</summary>
+    public static class VillageLoomTests
+    {
+        private static void FinishHouses(PlayerProfile p, int count)
+        {
+            foreach (var h in Home.Houses.Take(count)) foreach (var t in h.Tasks) p.HomeTasksDone.Add(t.Id);
+        }
+
+        private static void FinishArea(PlayerProfile p, string key)
+        {
+            var h = Village.House;
+            int i = System.Array.IndexOf(h.AreaArt, key);
+            foreach (var t in h.Tasks.Skip(i * 4).Take(4)) p.HomeTasksDone.Add(t.Id);
+        }
+
+        [Test("VIL-01")]
+        public static void VillageFollowsKonakAndHasSixBuildings()
+        {
+            var h = Village.House;
+            Assert.True(h != null, "köy mekânı var");
+            Assert.Equal("konak", Home.Houses[Home.Houses.IndexOf(h) - 1].Id, "konaktan sonra");
+            Assert.Equal(6, h.Areas.Length);
+            Assert.Equal(24, h.Tasks.Count);
+            foreach (var k in Village.Keys) Assert.True(Village.PerkText.ContainsKey(k), "avantaj metni " + k);
+            var p = new PlayerProfile();
+            FinishHouses(p, 4);
+            Assert.True(Home.IsUnlocked(p, h));
+            Assert.Equal(h.Tasks[0], Home.NextTask(p), "konaktan sonra köy görevi gelir (içerik bitmez)");
+            Assert.True(h.Tasks.All(t => Home.CostOf(t) >= 7), "köy görevleri konaktan pahalı");
+        }
+
+        [Test("VIL-02")]
+        public static void PerksTurnOnOnlyWhenBuildingDone()
+        {
+            var p = new PlayerProfile();
+            FinishHouses(p, 4);
+            Assert.False(Village.Has(p, Village.Kahve));
+            Assert.Equal(0, Village.CoinBonus(p, 100));
+            FinishArea(p, Village.Kahve);
+            Assert.True(Village.Has(p, Village.Kahve));
+            int before = p.Wallet.Coins;
+            Assert.Equal(10, Village.CoinBonus(p, 100));
+            Assert.Equal(before + 10, p.Wallet.Coins);
+            FinishArea(p, Village.Pazar);
+            Assert.Equal(80, Village.DecorPrice(p, 100));
+        }
+
+        [Test("VIL-03")]
+        public static void DailyPerksOncePerDay()
+        {
+            var p = new PlayerProfile();
+            Assert.Equal(null, Village.ClaimFirin(p, "2026-12-04"), "fırın yokken hediye yok");
+            FinishArea(p, Village.Firin);
+            Assert.True(Village.ClaimFirin(p, "2026-12-04").HasValue);
+            Assert.Equal(null, Village.ClaimFirin(p, "2026-12-04"), "günde bir");
+            Assert.True(Village.ClaimFirin(p, "2026-12-05").HasValue, "ertesi gün yine");
+            var clock = new ManualClock(new System.DateTime(2026, 12, 4, 9, 0, 0, System.DateTimeKind.Utc));
+            var lives = new Lives(p, clock, new LivesConfig());
+            FinishArea(p, Village.Cesme);
+            Assert.False(Village.ClaimCesme(p, "2026-12-04", lives), "canlar doluyken harcanmaz");
+            p.Lives = 1;
+            Assert.True(Village.ClaimCesme(p, "2026-12-04", lives));
+            Assert.True(lives.IsFull);
+            p.Lives = 1;
+            Assert.False(Village.ClaimCesme(p, "2026-12-04", lives), "günde bir");
+        }
+
+        [Test("VIL-04")]
+        public static void MillGivesIlmekEveryThirdNewWin()
+        {
+            var p = new PlayerProfile();
+            Assert.Equal(0, Village.OnNewLevelWon(p));
+            FinishArea(p, Village.Degirmen);
+            int got = 0;
+            for (int i = 0; i < 6; i++) got += Village.OnNewLevelWon(p);
+            Assert.Equal(2, got);
+            Assert.Equal(2, p.Wallet.Ilmek);
+        }
+
+        [Test("LOOM-01")]
+        public static void LoomUnlocksAfterKonakAndNeverEnds()
+        {
+            var p = new PlayerProfile();
+            Assert.False(Loom.Unlocked(p));
+            FinishHouses(p, 4);
+            Assert.True(Loom.Unlocked(p));
+            p.Wallet.AddIlmek(10000);
+            int completed = 0;
+            for (int i = 0; i < 200; i++)
+            {
+                var r = Loom.Weave(p);
+                Assert.True(r.Ok, "her aşama dokunur");
+                if (r.Completed) { completed++; Assert.True(r.Coins > 0 && r.Boosters.Length > 0, "kilim ödülü"); }
+            }
+            Assert.True(completed > Loom.Kilims.Length, "12 desenden sonra da devam eder");
+            Assert.True(Loom.Round(p) >= 1);
+            Assert.True(Loom.BaseCost(p.LoomIndex) <= 12, "maliyet tavanı");
+        }
+
+        [Test("LOOM-02")]
+        public static void LoomSpendsAndRespectsWallet()
+        {
+            var p = new PlayerProfile();
+            FinishHouses(p, 4);
+            int cost = Loom.StageCost(p);
+            p.Wallet.AddIlmek(cost - 1);
+            Assert.False(Loom.CanWeave(p));
+            Assert.False(Loom.Weave(p).Ok, "yetersiz ilmek");
+            Assert.Equal(0, p.LoomStage);
+            p.Wallet.AddIlmek(1);
+            Assert.True(Loom.Weave(p).Ok);
+            Assert.Equal(1, p.LoomStage);
+            Assert.Equal(0, p.Wallet.Ilmek);
+            FinishArea(p, Village.Dugun);
+            Assert.True(Loom.StageCost(p) < cost, "düğün meydanı indirimi");
+        }
+
+        [Test("LOOM-03")]
+        public static void LoomStateRoundTrips()
+        {
+            var p = new PlayerProfile { LoomIndex = 7, LoomStage = 2, MillWins = 5, PerkFirinDay = "2026-12-04", PerkCesmeDay = "2026-12-03" };
+            var q = PlayerProfile.FromJson(p.ToJson());
+            Assert.Equal(7, q.LoomIndex);
+            Assert.Equal(2, q.LoomStage);
+            Assert.Equal(5, q.MillWins);
+            Assert.Equal("2026-12-04", q.PerkFirinDay);
+            Assert.Equal("2026-12-03", q.PerkCesmeDay);
+        }
+
+        [Test("GOAL-01")]
+        public static void GoalAlwaysExistsAfterKonak()
+        {
+            var p = new PlayerProfile();
+            var g = Goals.Next(p);
+            Assert.Equal("task", g.Kind);
+            foreach (var h in Home.Houses) foreach (var t in h.Tasks) p.HomeTasksDone.Add(t.Id);
+            g = Goals.Next(p);
+            Assert.True(g != null, "tüm evler bitse de hedef var");
+            Assert.Equal("loom", g.Kind);
+            Assert.True(g.Cost > 0);
+        }
+    }
+}

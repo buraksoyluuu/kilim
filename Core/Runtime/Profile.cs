@@ -125,6 +125,10 @@ namespace Kilim.Core
         public readonly HashSet<string> RoomRewarded = new HashSet<string>();
         public readonly HashSet<string> AlbumRewarded = new HashSet<string>();
         public int DecorVersion;
+        // Köy Meydanı avantajları + Kilim Tezgâhı
+        public string PerkCesmeDay = "", PerkFirinDay = "";
+        public int MillWins;
+        public int LoomIndex, LoomStage;
         public readonly HashSet<string> Cosmetics = new HashSet<string>();
 
         public bool IsNoAdsActive(DateTime utcNow) => NoAds || Data.ToMs(utcNow) < NoAdsUntilMs;
@@ -171,6 +175,8 @@ namespace Kilim.Core
                 { "decorOwned", DecorOwned.Cast<object>().ToList() }, { "roomRewarded", RoomRewarded.Cast<object>().ToList() },
                 { "albumRewarded", AlbumRewarded.Cast<object>().ToList() }, { "decorV", DecorVersion },
                 { "cosmetics", Cosmetics.Cast<object>().ToList() },
+                { "perkCesme", PerkCesmeDay }, { "perkFirin", PerkFirinDay }, { "millWins", MillWins },
+                { "loomIdx", LoomIndex }, { "loomStage", LoomStage },
             };
             return MiniJson.Serialize(d);
         }
@@ -232,6 +238,9 @@ namespace Kilim.Core
             AddStrs(p.RoomRewarded, Data.List(d, "roomRewarded"));
             AddStrs(p.AlbumRewarded, Data.List(d, "albumRewarded"));
             p.DecorVersion = Data.Int(d, "decorV");
+            p.PerkCesmeDay = Data.Str(d, "perkCesme", ""); p.PerkFirinDay = Data.Str(d, "perkFirin", "");
+            p.MillWins = Data.Int(d, "millWins");
+            p.LoomIndex = Data.Int(d, "loomIdx"); p.LoomStage = Data.Int(d, "loomStage");
             var fbl = Data.Dict(d, "failsByLevel");
             if (fbl != null) foreach (var kv in fbl) if (int.TryParse(kv.Key, out var lid)) p.FailsByLevel[lid] = Data.Int(fbl, kv.Key);
             var cof = Data.List(d, "churnOffered");

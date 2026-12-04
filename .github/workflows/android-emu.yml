@@ -61,6 +61,8 @@ jobs:
               tap) adb shell input tap $(python3 -c "print(int($2*$W), int($3*$H))"); sleep 3 ;;
               shot) adb exec-out screencap -p > "out/$2.png" ;;
               relaunch) adb shell am force-stop "$PKG"; sleep 2; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 ;;
+              qa) adb shell am force-stop "$PKG"; sleep 2; adb shell am start -n "$PKG/$ACT" --es qa "$2" >/dev/null 2>&1 ;;
+              back) adb shell input keyevent 4; sleep 2 ;;
             esac
           done
           adb logcat -d > out/logcat.txt

@@ -15,7 +15,7 @@ namespace Kilim.Core
         public string NineNote;
     }
 
-    /// <summary>Bir restorasyon mekânı: 5 alan × 4 görev. Alanların görseli <see cref="AreaArt"/> anahtarıyla çizilir.</summary>
+    /// <summary>Bir restorasyon mekânı: alan başına 4 görev (çoğu mekân 5 alan, Köy Meydanı 6). Alanların görseli <see cref="AreaArt"/> anahtarıyla çizilir.</summary>
     public sealed class House
     {
         public string Id;
@@ -142,6 +142,37 @@ namespace Kilim.Core
                     T("r4-hav-3", "Gül fidanı dik", 2, new[] { "Kırmızı", "Pembe", "Sarı" }, "Gül kokusu konağa yakışır."),
                     T("r4-hav-4", "Kilim sergisini aç", 3, null, "Elinin emeği, gözünün nuru. Aferin kızım!"),
                 }),
+            // Köy Meydanı: her yapı bitince kalıcı bir avantaj açar (Village). 6 yapı × 4 görev.
+            H("koy", "Köy Meydanı", "Köyün meydanı sessiz kalmış. Çeşmeden fırına, değirmenden düğün yerine; hadi köyü yeniden canlandıralım!",
+                new[] { "Çeşme başı", "Fırın", "Değirmen", "Kahvehane", "Pazar yeri", "Düğün meydanı" },
+                new[] { "cesme", "firin", "degirmen", "kahve", "pazar", "dugun" },
+                new[]
+                {
+                    T("r5-ces-1", "Çeşme taşını temizle", 1, null, "Köyün suyu bu çeşmeden akardı."),
+                    T("r5-ces-2", "Lüleleri aç", 2, null, "Üç lüleden üç türkü akar."),
+                    T("r5-ces-3", "Yalağı onar", 2, null, "Kuşlar da gelip içerdi."),
+                    T("r5-ces-4", "Çınarın dibine sedir kur", 2, new[] { "Taş", "Ahşap", "Kilimli" }, "Yaşlılar burada oturur, dünyayı konuşur."),
+                    T("r5-fir-1", "Fırının kubbesini sıva", 2, null, "Köyün ekmeği burada pişerdi."),
+                    T("r5-fir-2", "Odunları diz", 1, null, "Meşe odunu, ağır yanar."),
+                    T("r5-fir-3", "Ekmek tezgâhını kur", 2, null, "Hamur sabahın köründe yoğrulur."),
+                    T("r5-fir-4", "Fırını yak", 2, new[] { "Somun", "Pide", "Bazlama" }, "Taze ekmek kokusu köyü sardı!"),
+                    T("r5-deg-1", "Değirmen arkını aç", 2, null, "Su gelmezse taş dönmez."),
+                    T("r5-deg-2", "Çarkı onar", 2, null, "Bu çark dedemin dedesinden kalma."),
+                    T("r5-deg-3", "Değirmen taşını yerleştir", 2, null, "Taş döndükçe un olur, un olunca aş."),
+                    T("r5-deg-4", "Un çuvallarını diz", 1, new[] { "Buğday", "Mısır", "Arpa" }, "Kış boyu herkese yeter."),
+                    T("r5-kah-1", "Kahvehane çardağını kur", 2, null, "Köyün haber merkezi burasıdır."),
+                    T("r5-kah-2", "Hasır sandalyeleri diz", 1, null, "Herkesin bir sandalyesi vardır."),
+                    T("r5-kah-3", "Ocağa cezveyi koy", 2, null, "Köpüklü kahve, tatlı sohbet."),
+                    T("r5-kah-4", "Tavla masasını kur", 2, new[] { "Ceviz", "Sedef", "Boyalı" }, "Dedenle muhtar bitmeyen bir maç oynar."),
+                    T("r5-paz-1", "Pazar tezgâhlarını kur", 2, null, "Cuma günü köy şenlenir."),
+                    T("r5-paz-2", "Gölgelikleri ger", 2, new[] { "Çizgili", "Kırmızı", "Keten" }, "Güneş meyveleri soldurmasın."),
+                    T("r5-paz-3", "Sepetleri doldur", 1, null, "Elma, ayva, cevizli sucuk..."),
+                    T("r5-paz-4", "Kilim tezgâhını aç", 2, null, "Kilimlerin şehirlere gidecek, kızım."),
+                    T("r5-dug-1", "Meydanı süpür", 1, null, "Düğün var, her yer pırıl pırıl olsun."),
+                    T("r5-dug-2", "Bayrak ve fenerleri as", 2, null, "Gece de gündüz gibi olsun."),
+                    T("r5-dug-3", "Davul zurnayı getir", 2, null, "Davul sesi dağları aşar."),
+                    T("r5-dug-4", "Gelin kilimini ser", 2, new[] { "Al", "Yeşil", "Altın" }, "Bütün köy seninle gurur duyuyor!"),
+                }),
         };
 
         private static int _built;
@@ -153,6 +184,7 @@ namespace Kilim.Core
 
         private static House H(string id, string name, string intro, string[] areas, string[] art, HomeTask[] tasks)
         {
+            if (tasks.Length != areas.Length * 4) throw new ArgumentException($"{id}: her alan 4 görev olmalı");
             var house = new House { Id = id, Name = name, Intro = intro, Areas = areas, AreaArt = art, Tasks = new List<HomeTask>() };
             // Artan maliyet (geri bildirim: ev çok hızlı doluyor, içerik ~65. bölümde bitiyordu):
             // ev 1: 2–3, ev 2: 3–4, ev 3: 4–5, ev 4: 5–6 ilmek → toplam ≈ 320, son ev ≈ 150. bölüm.

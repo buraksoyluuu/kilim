@@ -245,6 +245,8 @@ namespace Kilim.EditorTools
                 locationPathName = path,
                 target = target,
                 options = BuildOptions.None,
+                // Test APK'sı (Play'e gitmez): emülatör testleri için QA kancası (KILIM_QA). AAB ve iOS'ta yok.
+                extraScriptingDefines = target == BuildTarget.Android && !EditorUserBuildSettings.buildAppBundle ? new[] { "KILIM_QA" } : null,
             });
             Debug.Log($"[Kilim] Build {target}: {report.summary.result}, {report.summary.totalSize / (1024 * 1024)} MB → {path}");
             if (Application.isBatchMode) EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);

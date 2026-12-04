@@ -42,6 +42,9 @@ namespace Kilim.Core
         public static int Price(GameConfig cfg, HomeTask t, int i) =>
             i <= 0 ? 0 : cfg.DecorCoinBase + cfg.DecorCoinStep * GlobalAreaIndex(t) + (i - 1) * cfg.DecorCoinStep;
 
+        /// <summary>Oyuncuya özel fiyat (Köy Meydanı Pazar indirimi).</summary>
+        public static int Price(GameConfig cfg, HomeTask t, int i, PlayerProfile p) => Village.DecorPrice(p, Price(cfg, t, i));
+
         /// <summary>Görev yapılınca seçilen varyant (ilmekle) sahiplenilir.</summary>
         public static void OnTaskDone(PlayerProfile p, HomeTask t)
         {
@@ -61,7 +64,7 @@ namespace Kilim.Core
             if (i < 0 || i >= v.Length) return BuyResult.NotDone;
             if (Owns(p, t, i)) { p.HomeStyles[t.Id] = v[i]; return BuyResult.Selected; }
             if (!cfg.DecorOn) return BuyResult.Disabled;
-            cost = Price(cfg, t, i);
+            cost = Price(cfg, t, i, p);
             if (!p.Wallet.TrySpend(cost)) return BuyResult.NotEnoughCoins;
             p.DecorOwned.Add(Key(t, i));
             p.HomeStyles[t.Id] = v[i];

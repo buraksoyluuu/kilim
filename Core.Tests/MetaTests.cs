@@ -519,9 +519,9 @@ namespace Kilim.Core.Tests
             Assert.True(Home.Houses.Count >= 4, "en az 4 mekân");
             foreach (var h in Home.Houses)
             {
-                Assert.Equal(20, h.Tasks.Count, h.Name);
-                Assert.Equal(5, h.Areas.Length, h.Name);
-                Assert.Equal(5, h.AreaArt.Length, h.Name);
+                Assert.Equal(h.Areas.Length * 4, h.Tasks.Count, h.Name);
+                Assert.True(h.Areas.Length >= 5, h.Name);
+                Assert.Equal(h.Areas.Length, h.AreaArt.Length, h.Name);
             }
             var ids = new System.Collections.Generic.HashSet<string>();
             foreach (var t in Home.All) Assert.True(ids.Add(t.Id), "tekil görev kimliği " + t.Id);

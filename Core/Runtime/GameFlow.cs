@@ -31,6 +31,10 @@ namespace Kilim.Core
         /// <summary>Bereket taşı bonusu (Coins'e dahil).</summary>
         public int BereketCoins;
         public int MothsCaught, CellsEaten;
+        /// <summary>Kahvehane avantajı (Coins'e dahil) ve Değirmen bonus ilmeği (Ilmek'e dahil).</summary>
+        public int PerkCoins, PerkIlmek;
+        /// <summary>Kazançtan sonra sıradaki ilmek hedefi (null = yok).</summary>
+        public SpendGoal Goal;
         public int Ilmek;
         public int Piggy;
         public bool RaceFlag;
@@ -163,6 +167,9 @@ namespace Kilim.Core
                     int extra = Math.Max(1, coins * Config.MotifBereketPct / 100);
                     Wallet.AddCoins(extra); coins += extra; r.BereketCoins = extra;
                 }
+                int perkCoins = Village.CoinBonus(Profile, coins);
+                coins += perkCoins; r.PerkCoins = perkCoins;
+                if (!r.IsReplay) { int mill = Village.OnNewLevelWon(Profile); ilmek += mill; r.PerkIlmek = mill; }
                 r.MothsCaught = run.Session.MothsCaught;
                 r.CellsEaten = run.Session.CellsEaten;
                 Profile.FailsByLevel.Remove(run.Level.Id);
@@ -184,6 +191,7 @@ namespace Kilim.Core
                     if (kv.Value == Profile.CurrentLevel && !r.IsReplay) { r.BoostersUnlockedNext = true; r.UnlocksNext = kv.Key; }
                 var task = Home.NextTask(Profile);
                 r.TaskAffordable = ilmek > 0 && task != null && Wallet.Ilmek >= Home.CostOf(task) && Wallet.Ilmek - ilmek < Home.CostOf(task);
+                r.Goal = Goals.Next(Profile);
             }
             r.PassLevelAfter = Pass.Level(Profile);
             run.Completed = true;

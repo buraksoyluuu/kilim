@@ -99,7 +99,10 @@ namespace Kilim.Game
 
                 if (_r.UnlocksNext.HasValue) Unlock(v, Art.Icon(_r.UnlocksNext.Value == Booster.Undo ? "undo" : _r.UnlocksNext.Value == Booster.Swap ? "swap" : "stitch"),
                     $"Yeni güçlendirici: {GameScreen.BoosterName(_r.UnlocksNext.Value)}", "Sıradaki bölümde 3 tane hediye!", null);
-                if (_r.TaskAffordable)
+                if (_r.PerkCoins > 0 || _r.PerkIlmek > 0)
+                    Ui.Label(card, (_r.PerkCoins > 0 ? Loc.T($"Kahvehane +{_r.PerkCoins} coin") : "") + (_r.PerkCoins > 0 && _r.PerkIlmek > 0 ? " · " : "") + (_r.PerkIlmek > 0 ? Loc.T($"Değirmen +{_r.PerkIlmek} ilmek") : ""), 30, Theme.Ok);
+                if (_r.Goal != null) GoalStrip(v, _r.Goal);
+                else if (_r.TaskAffordable)
                 {
                     var task = Home.NextTask(App.Profile);
                     if (task != null) Unlock(v, Art.Icon("home"), "Evde yeni görev yapılabilir!", task.Title, () => App.Nav.Show(new DecorScreen()));
@@ -142,6 +145,41 @@ namespace Kilim.Game
             Ui.Button(row2, "Tekrar oyna", () => app.LeaveWin(L.Id, () => app.StartLevel(L.Id)), Theme.Panel, Theme.Ink, 120, 38);
             Ui.Button(row2, "Ana menü", () => app.LeaveWin(L.Id, app.GoHome), Theme.Panel, Theme.Ink, 120, 38);
             if (!hasNext && !_r.IsReplay) Ui.Label(v, "Yeni desenler yakında!", 32, Theme.Muted);
+        }
+
+        /// <summary>
+        /// Sıradaki ilmek hedefi: "Fırını yak · 7/9 ilmek" çubuğu. Hedefe ulaşıldıysa dokununca ev/köy ya da tezgâh açılır.
+        /// Her bölüm sonunda hedefe ne kadar yaklaştığı görünür (ilmek kazanma motivasyonu).
+        /// </summary>
+        private void GoalStrip(Transform v, SpendGoal g)
+        {
+            var app = App;
+            var row = Ui.HStack(v, 16, 0, TextAnchor.MiddleLeft, 130, "GoalStrip");
+            var hg = row.GetComponent<HorizontalLayoutGroup>();
+            hg.childForceExpandWidth = false;
+            hg.padding = new RectOffset(24, 24, 12, 12);
+            var bg = row.gameObject.AddComponent<Image>();
+            bg.color = g.Affordable ? Theme.WithAlpha(Theme.Gold, 0.9f) : Theme.Cream;
+            Ui.Round(bg, 1f, Art.Pill);
+            Ui.Icon(row, g.Kind == "loom" ? Art.Ilmek : Art.Icon("home"), 72, Theme.Primary);
+            var col = Ui.VStack(row, 6, 0, TextAnchor.MiddleLeft);
+            Ui.Size(col.gameObject, 640, 110, 0);
+            string place = g.Kind == "loom" ? Loc.T("Kilim Tezgâhı") : Loc.T(g.Place);
+            string what = g.Kind == "loom" ? Loc.T("Sıradaki dokuma aşaması") : Loc.T(g.Title);
+            var t1 = Ui.Label(col, place + " · " + what, 30, Theme.Ink, TextAnchor.MiddleLeft, true, 40);
+            Ui.Fit(t1, 0.6f);
+            var set = Ui.Bar(col, 22, Theme.Primary, Theme.Hex("E0D2B8"));
+            var t2 = Ui.Label(col, g.Affordable ? Loc.T("Hazır! Hemen yap ›") : Loc.T($"{g.Have}/{g.Cost} ilmek"), 26, g.Affordable ? Theme.Primary : Theme.Muted, TextAnchor.MiddleLeft, true, 32);
+            app.Delay(1.5f, () => set(g.Progress));
+            if (g.Affordable)
+            {
+                var b = row.gameObject.AddComponent<Button>();
+                b.targetGraphic = bg;
+                row.gameObject.AddComponent<PressFx>();
+                b.onClick.AddListener(() => { Audio.Click(); app.LeaveWin(L.Id, () => app.Nav.Show(g.Kind == "loom" ? (UiScreen)new LoomScreen() : new DecorScreen())); });
+                App.Delay(1.8f, () => { if (row != null) Fx.Breathe(row, 0.02f, 1.6f); });
+            }
+            Fx.PopIn(row, 0.4f, 1.2f);
         }
 
         // ---------------------------------------------------------- Usta Puanı

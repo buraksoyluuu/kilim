@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System;
 using System.Collections;
+using System.Linq;
 using Kilim.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -67,6 +68,9 @@ namespace Kilim.Game
             Levels.LoadAll();
             Store = new FileSaveStore();
             LoadProfile();
+#if KILIM_QA && UNITY_ANDROID && !UNITY_EDITOR
+            QaHook();
+#endif
             Analytics = new Analytics(() => Meta?.Profile, new DebugAnalyticsSink());
             Analytics.SetAdPersonalization(() => _adsPersonalized);
 #if KILIM_FIREBASE
@@ -149,6 +153,35 @@ namespace Kilim.Game
             Save();
             if (Nav.Current is HomeScreen) GoHome();
         }
+
+#if KILIM_QA && UNITY_ANDROID && !UNITY_EDITOR
+        /// <summary>
+        /// Yalnız test APK'sında (Play'e giden AAB'de derlenmez): emülatör testi "adb shell am start ... --es qa konak"
+        /// ile ileri bir oyun durumuna atlar. konak = ilk 4 ev bitti (Köy + Tezgâh açık) + 60 ilmek; koy = köy de bitti.
+        /// </summary>
+        private void QaHook()
+        {
+            try
+            {
+                using var up = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+                using var act = up.GetStatic<AndroidJavaObject>("currentActivity");
+                using var intent = act.Call<AndroidJavaObject>("getIntent");
+                var qa = intent.Call<string>("getStringExtra", "qa");
+                if (string.IsNullOrEmpty(qa)) return;
+                var p = Meta.Profile;
+                int houses = qa == "koy" ? Home.Houses.Count : 4;
+                foreach (var h in Home.Houses.Take(houses)) foreach (var t in h.Tasks) p.HomeTasksDone.Add(t.Id);
+                if (qa == "koy") { foreach (var t in Village.House.Tasks.Take(4)) p.HomeTasksDone.Remove(t.Id); }
+                p.Wallet.AddIlmek(60);
+                p.CurrentLevel = System.Math.Max(p.CurrentLevel, 150);
+                p.MaxLevelReached = System.Math.Max(p.MaxLevelReached, p.CurrentLevel);
+                Save();
+                intent.Call<AndroidJavaObject>("removeExtra", "qa");
+                Debug.Log("[Kilim][QA] durum: " + qa);
+            }
+            catch (Exception e) { Debug.LogWarning("[Kilim][QA] " + e.Message); }
+        }
+#endif
 
         private void LoadProfile()
         {
