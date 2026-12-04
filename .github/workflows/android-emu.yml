@@ -60,6 +60,7 @@ jobs:
               wait) sleep "$2" ;;
               tap) adb shell input tap $(python3 -c "print(int($2*$W), int($3*$H))"); sleep 3 ;;
               shot) adb exec-out screencap -p > "out/$2.png" ;;
+              relaunch) adb shell am force-stop "$PKG"; sleep 2; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 ;;
             esac
           done
           adb logcat -d > out/logcat.txt
