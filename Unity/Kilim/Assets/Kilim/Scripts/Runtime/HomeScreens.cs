@@ -543,7 +543,7 @@ namespace Kilim.Game
 
         private void BuildStrip()
         {
-            if (_areaTag != null) _areaTag.text = $"{_house.Areas[_area]} · {Home.DoneInArea(App.Profile, _house, _area)}/4";
+            if (_areaTag != null) _areaTag.text = $"{Loc.T(_house.Areas[_area])} · {Home.DoneInArea(App.Profile, _house, _area)}/4";
             var app = App;
             var p = app.Profile;
             Ui.Clear(_strip);
@@ -838,7 +838,7 @@ namespace Kilim.Game
                 else
                 {
                     // Nine'nin sözü kartta yazıyor; adımların üstüne binen toast yerine sahnede balon
-                    NineSpeech.Show(app, _sceneHolder, t.NineNote);
+                    NineSpeech.Show(app, _sceneHolder, Loc.T(t.NineNote));
                 }
             });
         }
