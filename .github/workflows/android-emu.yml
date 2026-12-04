@@ -1,0 +1,56 @@
+# Android sürümünü göndermeden önce emülatörde doğrular: APK'yı kurar, açar, verilen dokunma adımlarını uygular,
+# her adımda ekran görüntüsü + Unity/Firebase/Facebook logcat'i toplar.
+name: Android emülatör testi
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { description: 'APK üreten Beta build run id', required: true }
+      steps:
+        description: 'Adımlar ; ile: "wait 30", "tap 0.5 0.8" (ekran oranı), "shot ad"'
+        required: false
+        default: 'wait 40;shot acilis'
+jobs:
+  emu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: actions/download-artifact@v4
+        with: { name: kilim-android-apk, run-id: '${{ inputs.run_id }}', github-token: '${{ secrets.GITHUB_TOKEN }}', path: apk }
+      - name: Adım betiği
+        run: |
+          cat > run.sh <<'EOF'
+          set -x
+          APK=$(ls apk/*.apk | head -1)
+          adb install -r -g "$APK"
+          adb logcat -c
+          adb shell monkey -p app.kilim.game -c android.intent.category.LAUNCHER 1
+          mkdir -p out
+          W=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | cut -dx -f1); H=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | cut -dx -f2)
+          IFS=';' read -ra S <<< "$STEPS"
+          for s in "${S[@]}"; do
+            set -- $s
+            case "$1" in
+              wait) sleep "$2" ;;
+              tap) adb shell input tap $(python3 -c "print(int($2*$W), int($3*$H))"); sleep 3 ;;
+              shot) adb exec-out screencap -p > "out/$2.png" ;;
+            esac
+          done
+          adb logcat -d > out/logcat.txt
+          grep -E "Unity|Firebase|Facebook|FBSDK|AndroidRuntime|Exception|\[Analytics\]|\[Meta\]" out/logcat.txt > out/logcat-filtered.txt || true
+          EOF
+      - uses: reactivecircus/android-emulator-runner@v2
+        env: { STEPS: '${{ inputs.steps }}' }
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash run.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: emu-out, path: out, retention-days: 7 }
