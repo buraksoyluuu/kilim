@@ -136,6 +136,7 @@ namespace Kilim.Game
     public sealed class MetaAnalyticsSink : IAnalyticsSink
     {
         private bool _allowed, _initStarted;
+        private const string AppId = "1822939382264357";
 
         public bool AcceptsAnonymous => false;
 
@@ -156,8 +157,13 @@ namespace Kilim.Game
             }
             if (Facebook.Unity.FB.IsInitialized) { Configure(); return; }
             if (_initStarted) return;
+            // App ID ve Client Token doğrudan verilir (ayar dosyasına güvenilmez): token yoksa iOS SDK'sı açılışta çöker,
+            // o yüzden token yoksa Meta hiç başlatılmaz.
+            var t = Resources.Load<TextAsset>("meta_sdk");
+            var token = t != null ? t.text.Trim() : "";
+            if (token.Length == 0) { Debug.LogWarning("[Meta] client token yok, Meta kapalı"); return; }
             _initStarted = true;
-            Facebook.Unity.FB.Init(Configure);
+            Facebook.Unity.FB.Init(AppId, token, true, true, true, false, true, null, "en_US", null, Configure);
         }
 
         public void Send(string name, Dictionary<string, object> props, AnalyticsContext ctx)
