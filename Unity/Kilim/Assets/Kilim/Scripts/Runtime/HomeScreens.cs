@@ -214,7 +214,7 @@ namespace Kilim.Game
             if (Art.Bubble != null) Ui.Round(bubble, 1f, Art.Bubble);
             Ui.Soft(bubble, 6);
             Ui.Size(bubble.gameObject, -1, h - 10, 1);
-            var t = Ui.Label(bubble.transform, $"\"{note}\"", 32, Theme.Ink, TextAnchor.MiddleLeft, false);
+            var t = Ui.Label(bubble.transform, $"\"{Loc.T(note)}\"", 32, Theme.Ink, TextAnchor.MiddleLeft, false);
             ((RectTransform)t.transform).Stretch(44, 8, 24, 8);
             Fx.PopIn(bubble.transform, 0.4f, 0.25f);
         }

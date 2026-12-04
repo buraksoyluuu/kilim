@@ -176,7 +176,7 @@ namespace Kilim.Game
                 p.CurrentLevel = System.Math.Max(p.CurrentLevel, 150);
                 p.MaxLevelReached = System.Math.Max(p.MaxLevelReached, p.CurrentLevel);
                 Save();
-                intent.Call<AndroidJavaObject>("removeExtra", "qa");
+                intent.Call("removeExtra", "qa");
                 Debug.Log("[Kilim][QA] durum: " + qa);
             }
             catch (Exception e) { Debug.LogWarning("[Kilim][QA] " + e.Message); }

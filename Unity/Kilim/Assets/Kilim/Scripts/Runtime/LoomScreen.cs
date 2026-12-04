@@ -39,11 +39,11 @@ namespace Kilim.Game
             _meaning = Ui.Label(body, "", 30, Theme.Muted, TextAnchor.MiddleCenter, false, 44);
 
             // Tezgâh: arka plan çerçeve + boş çözgü + aşağıdan yukarı dolan kilim
-            var frame = Ui.Box(body, "Loom", Theme.Hex("6B4426"), 560, 820);
-            Ui.Size(frame.gameObject, 560, 820, 0);
+            var frame = Ui.Box(body, "Loom", Theme.Hex("6B4426"), 440, 620);
+            Ui.Size(frame.gameObject, 440, 620, 0);
             Ui.Round(frame, 1.1f);
             var warp = Ui.Box(frame.transform, "Warp", Theme.Hex("EFE3CC"));
-            ((RectTransform)warp.transform).Stretch(40, 40, 40, 40);
+            ((RectTransform)warp.transform).Stretch(34, 34, 34, 34);
             for (int i = 0; i < 18; i++)
             {
                 var th = Ui.Box(warp.transform, "Thread", Theme.Hex("D8C7A6"));
