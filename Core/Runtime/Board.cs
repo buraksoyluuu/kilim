@@ -45,7 +45,39 @@ namespace Kilim.Core
         public bool IsFree(int r, int c) => _level.IsPlayable(r, c) && _owner[r, c] == Empty && (_knots.Count == 0 || !_knots.Contains(new Cell(r, c)));
         public int OwnerAt(int r, int c) => _owner[r, c];
         public string ColorAt(int r, int c) => _color[r, c];
-        public bool IsMatchAt(int r, int c) => _owner[r, c] != Empty && _level.Matches(r, c, _color[r, c]);
+        public bool IsMatchAt(int r, int c) => _owner[r, c] != Empty && _level.Matches(r, c, _color[r, c]) && (_eaten.Count == 0 || !_eaten.Contains(new Cell(r, c)));
+
+        private readonly HashSet<Cell> _eaten = new HashSet<Cell>();
+        /// <summary>Güvenin yediği (söküğü olan) dokunmuş hücreler: dolu sayılır ama desene uymaz. Nazarlık onarır.</summary>
+        public IReadOnlyCollection<Cell> Eaten => _eaten;
+        public bool IsEaten(int r, int c) => _eaten.Contains(new Cell(r, c));
+
+        /// <summary>Güve dokunmuş, desene uyan bir hücreyi yer: eşleşme düşer. Yenebilir değilse false.</summary>
+        public bool Eat(Cell c)
+        {
+            if (!IsMatchAt(c.Row, c.Col)) return false;
+            _eaten.Add(c);
+            MatchCount--;
+            return true;
+        }
+
+        /// <summary>Söküğü onarır (Nazarlık); onarılan hücre sayısını döner.</summary>
+        public int RepairAll()
+        {
+            int n = 0;
+            foreach (var c in _eaten)
+                if (_owner[c.Row, c.Col] != Empty && _level.Matches(c.Row, c.Col, _color[c.Row, c.Col])) { MatchCount++; n++; }
+            _eaten.Clear();
+            return n;
+        }
+
+        /// <summary>Tüm düğümleri birden çözer (Koçboynuzu); çözülenler LastUnlocked'a yazılır.</summary>
+        public void UntieAll()
+        {
+            LastUnlocked.Clear();
+            LastUnlocked.AddRange(_knots);
+            _knots.Clear();
+        }
 
         /// <summary>Şeklin sol-üstü <paramref name="anchor"/>'a gelecek şekilde yerleşebilir mi.</summary>
         public bool CanPlace(Shape shape, Cell anchor)
@@ -82,7 +114,8 @@ namespace Kilim.Core
             foreach (var t in cells)
             {
                 if (_owner[t.Row, t.Col] == Empty) continue;
-                if (_level.Matches(t.Row, t.Col, _color[t.Row, t.Col])) MatchCount--;
+                // Yenik hücre zaten eşleşme saymıyordu: yalnızca söküğü silinir.
+                if (!_eaten.Remove(t) && _level.Matches(t.Row, t.Col, _color[t.Row, t.Col])) MatchCount--;
                 _owner[t.Row, t.Col] = Empty;
                 _color[t.Row, t.Col] = null;
                 FilledCount--;

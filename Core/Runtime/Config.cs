@@ -121,6 +121,15 @@ namespace Kilim.Core
         public int HintCoins = 100;
         /// <summary>Reklamlarda Google test birimleri (beta). Yayında 0.</summary>
         public bool AdsTestMode;
+        /// <summary>Motif güçleri (uzak ayar: motif_on, motif_from_level, motif_chain, motif_bereket_pct).</summary>
+        public bool MotifOn = true;
+        public int MotifFromLevel = 25;
+        public int MotifChain = 3;
+        public int MotifBereketPct = 50;
+        /// <summary>Güve tehdidi (uzak ayar: moth_on, moth_from_level, moth_every).</summary>
+        public bool MothOn = true;
+        public int MothFromLevel = 51;
+        public int MothEvery = 3;
         /// <summary>KVKK rızası yokken Firebase'e kimliksiz (Consent Mode: analytics_storage=denied) ölçüm gitsin mi.</summary>
         public bool AnalyticsAnonymousOn = true;
 
@@ -167,6 +176,13 @@ namespace Kilim.Core
                     if (System.Enum.TryParse<NotifKind>(k.Trim(), true, out var nk)) nc.Off.Add(nk);
             }
             AdsTestMode = Data.Int(d, "ads_test_mode", AdsTestMode ? 1 : 0) == 1;
+            MotifOn = Data.Int(d, "motif_on", MotifOn ? 1 : 0) == 1;
+            MotifFromLevel = Math.Max(1, Data.Int(d, "motif_from_level", MotifFromLevel));
+            MotifChain = Math.Max(2, Data.Int(d, "motif_chain", MotifChain));
+            MotifBereketPct = Math.Max(0, Data.Int(d, "motif_bereket_pct", MotifBereketPct));
+            MothOn = Data.Int(d, "moth_on", MothOn ? 1 : 0) == 1;
+            MothFromLevel = Math.Max(1, Data.Int(d, "moth_from_level", MothFromLevel));
+            MothEvery = Math.Max(2, Data.Int(d, "moth_every", MothEvery));
             AnalyticsAnonymousOn = Data.Int(d, "analytics_anonymous", AnalyticsAnonymousOn ? 1 : 0) == 1;
             IapTestStore = Data.Int(d, "iap_test_store", IapTestStore ? 1 : 0) == 1;
             ContinueAdEnabled = Data.Bool(d, "continue_ad_enabled", ContinueAdEnabled);

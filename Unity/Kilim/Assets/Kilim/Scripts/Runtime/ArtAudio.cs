@@ -48,6 +48,10 @@ namespace Kilim.Game
         public static Sprite Medallion => Get("medallion");
         public static Sprite Gloss => Get("gloss", 30);
         public static Sprite Knot => Get("knot");
+        public static Sprite Moth => Get("moth");
+        public static Sprite Sokuk => Get("sokuk");
+        /// <summary>Motif taşı simgesi (beyaz; renk taşın zemininden gelir).</summary>
+        public static Sprite Power(Kilim.Core.MotifPower p) => Get("icon_" + p.ToString().ToLowerInvariant());
 
         /// <summary>Arayüz simgesi (beyaz, çalışma anında renklendirilir): Resources/art/icon_{name}.png.</summary>
         public static Sprite Icon(string name) => Get("icon_" + name);
