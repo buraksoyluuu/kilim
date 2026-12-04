@@ -41,7 +41,7 @@ jobs:
           adb shell pm list packages | grep -i kilim >> out/activity.txt
           ACT=$($aapt dump badging "$APK" | grep launchable-activity | sed "s/.*name='\([^']*\)'.*/\1/")
           PKG=$($aapt dump badging "$APK" | grep "^package:" | sed "s/^package: name='\([^']*\)'.*/\1/")
-          adb shell am start -W -n "$PKG/$ACT" >> out/activity.txt 2>&1
+          adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >> out/activity.txt 2>&1
           mkdir -p out
           W=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | cut -dx -f1); H=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | cut -dx -f2)
           IFS=';' read -ra S <<< "$STEPS"
@@ -54,7 +54,7 @@ jobs:
             esac
           done
           adb logcat -d > out/logcat.txt
-          grep -E "Unity|Firebase|Facebook|FBSDK|AndroidRuntime|Exception|\[Analytics\]|\[Meta\]" out/logcat.txt > out/logcat-filtered.txt || true
+          PID=$(adb shell pidof "$PKG"); echo "pid $PID" >> out/activity.txt; grep -E " ${PID:-x} |AndroidRuntime" out/logcat.txt > out/logcat-filtered.txt || true
           EOF
       - uses: reactivecircus/android-emulator-runner@v2
         env: { STEPS: '${{ inputs.steps }}' }
