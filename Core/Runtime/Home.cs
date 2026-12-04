@@ -159,7 +159,7 @@ namespace Kilim.Core
                     T("r5-deg-1", "Değirmen arkını aç", 2, null, "Su gelmezse taş dönmez."),
                     T("r5-deg-2", "Çarkı onar", 2, null, "Bu çark dedemin dedesinden kalma."),
                     T("r5-deg-3", "Değirmen taşını yerleştir", 2, null, "Taş döndükçe un olur, un olunca aş."),
-                    T("r5-deg-4", "Un çuvallarını diz", 1, new[] { "Buğday", "Mısır", "Arpa" }, "Kış boyu herkese yeter."),
+                    T("r5-deg-4", "Un çuvallarını diz", 1, new[] { "Buğday", "Mısır unu", "Arpa" }, "Kış boyu herkese yeter."),
                     T("r5-kah-1", "Kahvehane çardağını kur", 2, null, "Köyün haber merkezi burasıdır."),
                     T("r5-kah-2", "Hasır sandalyeleri diz", 1, null, "Herkesin bir sandalyesi vardır."),
                     T("r5-kah-3", "Ocağa cezveyi koy", 2, null, "Köpüklü kahve, tatlı sohbet."),

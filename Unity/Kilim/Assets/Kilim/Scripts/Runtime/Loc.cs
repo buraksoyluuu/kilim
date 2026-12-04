@@ -603,7 +603,7 @@ namespace Kilim.Game
             { "Bütün köy seninle gurur duyuyor!", "The whole village is proud of you!" }, { "Taş", "Stone" },
             { "Kilimli", "With kilim" }, { "Somun", "Loaf" },
             { "Pide", "Pide" }, { "Bazlama", "Bazlama" },
-            { "Buğday", "Wheat" }, { "Mısır", "Corn" },
+            { "Buğday", "Wheat" }, { "Mısır unu", "Cornmeal" }, { "Mısır", "Egypt" },
             { "Arpa", "Barley" }, { "Ceviz", "Walnut" },
             { "Sedef", "Mother-of-pearl" }, { "Boyalı", "Painted" },
             { "Çizgili", "Striped" }, { "Keten", "Linen" },
