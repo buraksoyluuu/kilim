@@ -266,6 +266,16 @@ namespace Kilim.EditorTools
             plist.root.SetBoolean("FIREBASE_ANALYTICS_COLLECTION_ENABLED", false);
             // Meta: rızadan önce otomatik olay ve reklam kimliği yok (FB SDK'sı bu anahtarları okur).
             plist.root.SetBoolean("FacebookAutoLogAppEventsEnabled", false);
+            // Meta iOS SDK'sı App ID ve Client Token yoksa açılışta bilerek çöker: ikisi de Info.plist'e yazılır.
+            var fbToken = File.Exists(Path.Combine(Directory.GetCurrentDirectory(), "meta_sdk.txt"))
+                ? File.ReadAllText(Path.Combine(Directory.GetCurrentDirectory(), "meta_sdk.txt")).Trim() : "";
+            plist.root.SetString("FacebookAppID", MetaAppId);
+            plist.root.SetString("FacebookClientToken", fbToken);
+            plist.root.SetString("FacebookDisplayName", "Kilim");
+            var urlTypes = plist.root["CFBundleURLTypes"] as PlistElementArray ?? plist.root.CreateArray("CFBundleURLTypes");
+            urlTypes.AddDict().CreateArray("CFBundleURLSchemes").AddString("fb" + MetaAppId);
+            var schemes = plist.root["LSApplicationQueriesSchemes"] as PlistElementArray ?? plist.root.CreateArray("LSApplicationQueriesSchemes");
+            foreach (var sc in new[] { "fbapi", "fb-messenger-share-api" }) schemes.AddString(sc);
             plist.root.SetBoolean("FacebookAdvertiserIDCollectionEnabled", false);
             plist.root.SetBoolean("GOOGLE_ANALYTICS_DEFAULT_ALLOW_ANALYTICS_STORAGE", false);
             plist.root.SetBoolean("GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_STORAGE", false);
