@@ -39,7 +39,9 @@ namespace Kilim.Game
             _meaning = Ui.Label(body, "", 30, Theme.Muted, TextAnchor.MiddleCenter, false, 44);
 
             // Tezgâh: arka plan çerçeve + boş çözgü + aşağıdan yukarı dolan kilim
-            var frame = Ui.Box(body, "Loom", Theme.Hex("6B4426"), 440, 620);
+            var holder = Ui.HStack(body, 0, 0, TextAnchor.MiddleCenter, 620);
+            holder.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+            var frame = Ui.Box(holder, "Loom", Theme.Hex("6B4426"), 440, 620);
             Ui.Size(frame.gameObject, 440, 620, 0);
             Ui.Round(frame, 1.1f);
             var warp = Ui.Box(frame.transform, "Warp", Theme.Hex("EFE3CC"));
@@ -58,6 +60,7 @@ namespace Kilim.Game
             _fill.fillMethod = Image.FillMethod.Vertical;
             _fill.fillOrigin = (int)Image.OriginVertical.Bottom;
             _fill.raycastTarget = false;
+            _fill.preserveAspect = true;
             // Üst ve alt kiriş
             foreach (var y in new[] { 0f, 1f })
             {
