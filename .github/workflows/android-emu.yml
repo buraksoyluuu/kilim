@@ -42,6 +42,8 @@ jobs:
           ACT=$($aapt dump badging "$APK" | grep launchable-activity | sed "s/.*name='\([^']*\)'.*/\1/")
           PKG=$($aapt dump badging "$APK" | grep "^package:" | sed "s/^package: name='\([^']*\)'.*/\1/")
           adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >> out/activity.txt 2>&1
+          adb shell dumpsys package "$PKG" | grep -iE -A3 "activity|enabled|versionCode|primaryCpuAbi" | head -60 >> out/activity.txt
+          adb shell am start -W -n "$PKG/$ACT" >> out/activity.txt 2>&1
           mkdir -p out
           W=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | cut -dx -f1); H=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1 | cut -dx -f2)
           IFS=';' read -ra S <<< "$STEPS"
