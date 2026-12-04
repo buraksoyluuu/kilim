@@ -70,10 +70,13 @@ namespace Kilim.Game
             Analytics = new Analytics(() => Meta?.Profile, new DebugAnalyticsSink());
             Analytics.SetAdPersonalization(() => _adsPersonalized);
 #if KILIM_FIREBASE
-            Analytics.AddSink(new FirebaseAnalyticsSink(() => Meta == null || Meta.Config.AnalyticsAnonymousOn));
+            try { Analytics.AddSink(new FirebaseAnalyticsSink(() => Meta == null || Meta.Config.AnalyticsAnonymousOn)); }
+            catch (Exception e) { Debug.LogWarning("[Firebase] kapalı: " + e); }
 #endif
-#if KILIM_META
-            Analytics.AddSink(new MetaAnalyticsSink());
+#if KILIM_META && UNITY_IOS
+            // Meta Android'de henüz doğrulanmadı (açılış/yaş ekranı kilitlenmesi); yalnızca iOS'ta açık.
+            try { Analytics.AddSink(new MetaAnalyticsSink()); }
+            catch (Exception e) { Debug.LogWarning("[Meta] kapalı: " + e); }
 #endif
 #if KILIM_ADMOB
             AdMobAdService.TestMode = () => Meta != null && Meta.Config.AdsTestMode;

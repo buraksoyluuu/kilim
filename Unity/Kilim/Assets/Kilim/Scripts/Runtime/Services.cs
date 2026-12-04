@@ -203,7 +203,14 @@ namespace Kilim.Game
 
         public Analytics(Func<PlayerProfile> profile, params IAnalyticsSink[] sinks) { _profile = profile; _sinks.AddRange(sinks); }
 
-        public void AddSink(IAnalyticsSink sink) { _sinks.Add(sink); sink.ConsentChanged(Context()); }
+        public void AddSink(IAnalyticsSink sink) { _sinks.Add(sink); Safe(() => sink.ConsentChanged(Context()), sink); }
+
+        /// <summary>Analitik asla oyun akışını kesmez: bir SDK hata fırlatırsa yutulur ve o sink devre dışı kalır.</summary>
+        private void Safe(Action a, IAnalyticsSink s)
+        {
+            try { a(); }
+            catch (Exception e) { UnityEngine.Debug.LogWarning("[Analytics] " + s.GetType().Name + " kapatıldı: " + e); _sinks.Remove(s); }
+        }
         public void SetAdPersonalization(Func<bool> f) { _adPersonalized = f ?? (() => false); }
 
         public AnalyticsContext Context()
@@ -223,7 +230,7 @@ namespace Kilim.Game
         public void RefreshConsent()
         {
             var c = Context();
-            foreach (var s in _sinks) s.ConsentChanged(c);
+            foreach (var s in _sinks.ToArray()) Safe(() => s.ConsentChanged(c), s);
         }
 
         public void Track(string name, params (string k, object v)[] props)
@@ -232,13 +239,13 @@ namespace Kilim.Game
             var ctx = Context();
             bool ageKnown = p != null && (p.Age == AgeBand.Adult || p.Age == AgeBand.Teen);
             if (!ageKnown && !Technical.Contains(name)) return;
-            foreach (var s in _sinks)
+            foreach (var s in _sinks.ToArray())
             {
                 if (!ctx.Consent && !s.AcceptsAnonymous && !Technical.Contains(name)) continue;
                 var d = new Dictionary<string, object>();
                 foreach (var (k, v) in props) d[k] = v;
                 if (ctx.Consent && p != null) d["pid"] = p.PlayerId;
-                s.Send(name, d, ctx);
+                Safe(() => s.Send(name, d, ctx), s);
             }
         }
     }
