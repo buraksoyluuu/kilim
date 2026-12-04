@@ -375,7 +375,7 @@ namespace Kilim.Game
             Ui.Size(holder.gameObject, 240, 28, 0);
             Ui.Bar(holder, 28, Theme.Ok, Theme.Neutral)(Home.Progress(p, house));
             ((RectTransform)holder.GetChild(0)).Stretch();
-            var pct = Ui.Label(cap, Loc.T($"%{Mathf.RoundToInt(Home.Progress(p, house) * 100)}"), 34, Theme.Ink, TextAnchor.MiddleRight, true);
+            var pct = Ui.Label(cap, Loc.Pct(Mathf.RoundToInt(Home.Progress(p, house) * 100)), 34, Theme.Ink, TextAnchor.MiddleRight, true);
             Ui.Size(pct.gameObject, 100, 80, 0);
             if (tap != null)
             {

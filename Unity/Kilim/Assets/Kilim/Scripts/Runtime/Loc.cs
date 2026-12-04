@@ -68,6 +68,9 @@ namespace Kilim.Game
         }
 
         public static string F(string template, params object[] args) => T(string.Format(template, args));
+
+        /// <summary>Yüzde: Türkçede "%40", diğer dillerde "40%".</summary>
+        public static string Pct(int n) => Lang == "tr" ? "%" + n : n + "%";
     }
 
     /// <summary>İngilizce tablo. Anahtarlar koddaki Türkçe metinlerle birebir aynı olmalı.</summary>
@@ -567,7 +570,6 @@ namespace Kilim.Game
             { "Teşekkürler Nine!", "Thank you, Grandma!" },
             { "{0}. bölümde", "At level {0}" },
             { "{0}. bölümde açılır", "Unlocks at level {0}" },
-            { "%{0}", "{0}%" },
             { "Desenler çoğalıyor. Takılırsan Nine son hamleni geri alır.", "More patterns ahead. If you get stuck, Grandma undoes your last move." },
             { "Süreli bölümler başlıyor; süre ilk dokunuşta başlar. Tahtada daha az ipucu var.", "Timed levels begin; the clock starts at your first touch. Fewer hints on the board." },
             { "Köy Meydanı", "Village Square" }, { "Köyün meydanı sessiz kalmış. Çeşmeden fırına, değirmenden düğün yerine; hadi köyü yeniden canlandıralım!", "The village square has gone quiet. From the fountain to the oven, the mill to the wedding square — let's bring the village back to life!" },

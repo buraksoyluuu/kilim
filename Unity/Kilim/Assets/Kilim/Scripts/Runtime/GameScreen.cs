@@ -1673,7 +1673,7 @@ namespace Kilim.Game
             _remaining.text = Loc.T(left == 0 ? "Parça kalmadı" : $"Kalan {left} parça");
             float pct = (float)S.PatternPercent;
             _bar(pct);
-            _percent.text = $"%{Mathf.RoundToInt(pct * 100)}";
+            _percent.text = Loc.Pct(Mathf.RoundToInt(pct * 100));
             _bonusRow.gameObject.SetActive(S.Tray[GameSession.TraySlots] != null || S.Tray[GameSession.TraySlots + 1] != null);
             BuildBoosters();
             BuildPowers();
