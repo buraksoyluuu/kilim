@@ -49,7 +49,45 @@ namespace Kilim.EditorTools
                 root.AppendChild(q);
             }
             doc.Save(file);
+            WriteFirebaseResources(path);
         }
+
+        /// <summary>
+        /// google-services.json → res/values/google-services.xml (Gradle google-services eklentisinin yaptığı iş).
+        /// Firebase Unity bunu editörde üretir; CI'da üretilmediği için Android'de "Default FirebaseApp failed to initialize" oluyordu.
+        /// Uygulamanın paket adına uyan istemci seçilir.
+        /// </summary>
+        private static void WriteFirebaseResources(string path)
+        {
+            var json = Path.Combine(UnityEngine.Application.dataPath, "google-services.json");
+            if (!File.Exists(json)) return;
+            var pkg = UnityEditor.PlayerSettings.GetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android);
+            var cfg = UnityEngine.JsonUtility.FromJson<GServices>(File.ReadAllText(json));
+            GClient client = null;
+            foreach (var c in cfg.client) if (c.client_info.android_client_info.package_name == pkg) client = c;
+            if (client == null) throw new System.Exception("google-services.json içinde " + pkg + " paketi yok");
+            var key = client.api_key != null && client.api_key.Length > 0 ? client.api_key[0].current_key : "";
+            var dir = Path.Combine(path, "src", "main", "res", "values");
+            Directory.CreateDirectory(dir);
+            string Esc(string v) => System.Security.SecurityElement.Escape(v ?? "");
+            File.WriteAllText(Path.Combine(dir, "google-services.xml"),
+                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n" +
+                $"  <string name=\"google_app_id\" translatable=\"false\">{Esc(client.client_info.mobilesdk_app_id)}</string>\n" +
+                $"  <string name=\"gcm_defaultSenderId\" translatable=\"false\">{Esc(cfg.project_info.project_number)}</string>\n" +
+                $"  <string name=\"google_api_key\" translatable=\"false\">{Esc(key)}</string>\n" +
+                $"  <string name=\"google_crash_reporting_api_key\" translatable=\"false\">{Esc(key)}</string>\n" +
+                $"  <string name=\"project_id\" translatable=\"false\">{Esc(cfg.project_info.project_id)}</string>\n" +
+                $"  <string name=\"google_storage_bucket\" translatable=\"false\">{Esc(cfg.project_info.storage_bucket)}</string>\n" +
+                "</resources>\n");
+            UnityEngine.Debug.Log("[Build] google-services.xml yazıldı: " + pkg);
+        }
+
+        [System.Serializable] private class GServices { public GProject project_info; public GClient[] client; }
+        [System.Serializable] private class GProject { public string project_number; public string project_id; public string storage_bucket; }
+        [System.Serializable] private class GClient { public GInfo client_info; public GKey[] api_key; }
+        [System.Serializable] private class GInfo { public string mobilesdk_app_id; public GAndroid android_client_info; }
+        [System.Serializable] private class GAndroid { public string package_name; }
+        [System.Serializable] private class GKey { public string current_key; }
 
         private static void Meta(XmlDocument doc, XmlElement app, string name, string value)
         {
