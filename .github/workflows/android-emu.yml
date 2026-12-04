@@ -11,7 +11,7 @@ on:
         required: false
         default: 'wait 40;shot acilis'
       api: { description: 'Android API', required: false, default: '30' }
-permissions: { contents: write }
+permissions: { contents: write, actions: read }
 jobs:
   emu:
     runs-on: ubuntu-latest
