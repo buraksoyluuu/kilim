@@ -9,6 +9,7 @@ on:
         description: 'Adımlar ; ile: "wait 30", "tap 0.5 0.8" (ekran oranı), "shot ad"'
         required: false
         default: 'wait 40;shot acilis'
+      api: { description: 'Android API', required: false, default: '30' }
 permissions: { contents: write }
 jobs:
   emu:
@@ -26,7 +27,10 @@ jobs:
           cat > run.sh <<'EOF'
           set -x
           APK=$(ls apk/*.apk | head -1)
-          adb install -r -g "$APK"
+          mkdir -p out
+          aapt=$(ls $ANDROID_HOME/build-tools/*/aapt | tail -1); unzip -l "$APK" | grep "lib/" | awk '{print $4}' | cut -d/ -f2 | sort -u > out/abis.txt
+          adb shell getprop ro.product.cpu.abilist >> out/abis.txt
+          adb install -r -g "$APK" > out/install.txt 2>&1
           adb logcat -c
           adb shell monkey -p app.kilim.game -c android.intent.category.LAUNCHER 1
           mkdir -p out
@@ -46,7 +50,7 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         env: { STEPS: '${{ inputs.steps }}' }
         with:
-          api-level: 33
+          api-level: ${{ inputs.api || '30' }}
           target: google_apis
           arch: x86_64
           disable-animations: true
