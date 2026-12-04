@@ -21,10 +21,10 @@ namespace Kilim.Core.Tests
         [Test("WIN-03")]
         public static void WinCoinsFormula()
         {
-            Assert.Equal(20, Cfg.WinCoins(1, false));
-            Assert.Equal(30, Cfg.WinCoins(2, false));
-            Assert.Equal(40, Cfg.WinCoins(3, false));
-            Assert.Equal(140, Cfg.WinCoins(3, true));
+            Assert.Equal(30, Cfg.WinCoins(1, false));
+            Assert.Equal(45, Cfg.WinCoins(2, false));
+            Assert.Equal(60, Cfg.WinCoins(3, false));
+            Assert.Equal(160, Cfg.WinCoins(3, true));
         }
 
         [Test("STAR-06")]
@@ -36,7 +36,7 @@ namespace Kilim.Core.Tests
             Assert.Equal(1, w.ApplyWin(5, 3, false, Cfg).ilmek, "yalnızca fark");
             Assert.Equal(3, w.Ilmek);
             Assert.Equal(3, w.BestStars(5));
-            Assert.Equal(30 + 20 + 40, w.Coins, "coin her kazanışta");
+            Assert.Equal(45 + 30 + 60, w.Coins, "coin her kazanışta");
         }
 
         [Test("PIG-01, PIG-02")]
@@ -106,13 +106,13 @@ namespace Kilim.Core.Tests
             var w = new Wallet(10000);
             var ladder = new ContinueLadder(Cfg);
             var s = FailedSession();
-            Assert.Equal(900, ladder.CurrentPrice);
+            Assert.Equal(600, ladder.CurrentPrice);
             Assert.True(ladder.TryContinueWithCoins(w, s));
-            Assert.Equal(9100, w.Coins);
+            Assert.Equal(9400, w.Coins);
             Assert.Equal(SessionState.Playing, s.State);
             Assert.Equal(2, w.BoosterCount(Booster.SingleStitch));
             Assert.Equal(1, w.BoosterCount(Booster.Swap));
-            Assert.Equal(1900, ladder.CurrentPrice);
+            Assert.Equal(1200, ladder.CurrentPrice);
             Assert.False(ladder.CanUseAd, "reklam yalnızca 1. basamakta");
         }
 
@@ -124,7 +124,7 @@ namespace Kilim.Core.Tests
             var s = FailedSession();
             Assert.True(ladder.TryContinueWithCoins(w, s));
             Assert.False(ladder.TryContinueWithCoins(w, s), "oturum artık kayıpta değil");
-            Assert.Equal(1100, w.Coins);
+            Assert.Equal(1400, w.Coins);
         }
 
         [Test("FAIL-07, ADS-12")]

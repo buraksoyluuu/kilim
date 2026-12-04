@@ -9,13 +9,13 @@ namespace Kilim.Core
     public sealed class EconomyConfig
     {
         public int StartingCoins = 500;
-        public int WinBase = 20;
-        public int WinPerExtraStar = 10;
+        public int WinBase = 30;   // ekonomi dengesi: bir güçlendirici ~7–10 bölüm (önce 10–20)
+        public int WinPerExtraStar = 15;
         public int BossBonus = 100;
         public int PiggyPerWin = 20;
         public int PiggyCap = 2000;
         public int FreeBoostersOnUnlock = 3;
-        public int[] ContinueLadder = { 900, 1900, 2900 };
+        public int[] ContinueLadder = { 600, 1200, 1800 };
         public int ContinueGrantSingleStitch = 2;
         public int ContinueGrantSwap = 1;
 

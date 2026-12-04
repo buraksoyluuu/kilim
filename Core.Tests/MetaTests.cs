@@ -137,7 +137,7 @@ namespace Kilim.Core.Tests
             var r1 = m.CompleteWin(run);
             var r2 = m.CompleteWin(run);
             Assert.True(ReferenceEquals(r1, r2));
-            Assert.Equal(540, m.Wallet.Coins);
+            Assert.Equal(560, m.Wallet.Coins);
             Assert.Equal(3, m.Wallet.Ilmek);
             Assert.Equal(20, m.Wallet.Piggy);
             Assert.Equal(1, m.Profile.SeasonSpools);
@@ -155,7 +155,7 @@ namespace Kilim.Core.Tests
             var json = m.Profile.ToJson();
             var back = PlayerProfile.FromJson(json);
             Assert.Equal(json, back.ToJson(), "aynı JSON");
-            Assert.Equal(540, back.Wallet.Coins);
+            Assert.Equal(560, back.Wallet.Coins);
             Assert.Equal(3, back.Wallet.BestStars(1));
             Assert.True(back.NoAds);
             Assert.True(PlayerProfile.FromJson("{bozuk") == null, "bozuk kayıt null");
@@ -230,13 +230,13 @@ namespace Kilim.Core.Tests
             int full = m.Lives.Count + 1;
             m.GiveUp(run, timedOut: true);
             Assert.Equal(full, m.Lives.Count, "öğrenmede süre dolması iade");
-            var run2 = m.StartLevel(Region1[11]);
+            var run2 = m.StartLevel(TestLevels.WithId(Region1[11], 25));
             int afterStart = m.Lives.Count;
             m.GiveUp(run2, timedOut: true);
-            Assert.Equal(afterStart, m.Lives.Count, "11+ süre dolunca iade yok");
+            Assert.Equal(afterStart, m.Lives.Count, "21+ süre dolunca iade yok");
             // arayüz metni ile davranış aynı kuraldan: LossIsFree
             Assert.True(m.LossIsFree(run, true), "öğrenme + süre = bedava");
-            Assert.False(m.LossIsFree(run2, true), "11+ süre = can gider");
+            Assert.False(m.LossIsFree(run2, true), "21+ süre = can gider");
             Assert.Equal(!m.Config.RestartCostsLife, m.LossIsFree(run, false), "öğrenmede yeniden başlat kurala bağlı");
         }
 
@@ -606,9 +606,14 @@ namespace Kilim.Core.Tests
         {
             var m = NewMeta();
             Assert.True(m.StartLevel(Region1[1]).Session.AutoUndoOnStuck, "öğrenme bölümü");
-            Assert.True(!m.StartLevel(Region1[11]).Session.AutoUndoOnStuck, "normal bölüm");
+            Assert.True(m.StartLevel(Region1[11]).Session.AutoUndoOnStuck, "ilk 20 bölüm öğrenme");
+            var late = TestLevels.WithId(Region1[11], 25);
+            Assert.True(!m.StartLevel(late).Session.AutoUndoOnStuck, "normal bölüm");
+            m.Profile.FailsByLevel[25] = 2;
+            Assert.True(m.StartLevel(late).Session.AutoUndoOnStuck, "2 kayıptan sonra yardım");
+            m.Profile.FailsByLevel.Remove(25);
             m.Profile.EasyMode = true;
-            Assert.True(m.StartLevel(Region1[11]).Session.AutoUndoOnStuck, "kolay mod");
+            Assert.True(m.StartLevel(late).Session.AutoUndoOnStuck, "kolay mod");
         }
 
         [Test("LIFE-01")]

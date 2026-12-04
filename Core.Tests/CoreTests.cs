@@ -176,7 +176,8 @@ namespace Kilim.Core.Tests
                 Assert.Equal(LevelData.TierName(LevelData.TierForId(l.Id)), LevelData.TierName(l.Tier), $"bölüm {l.Id} tier");
                 Assert.Equal(l.Tier == LevelTier.Boss || l.Tier == LevelTier.Ultra, l.Boss, $"bölüm {l.Id} boss bayrağı");
             }
-            Assert.Equal(LevelTier.Extreme, LevelData.TierForId(25));
+            Assert.True(LevelData.TierForId(25) != LevelTier.Extreme, "25 aşırı zor değil");
+            Assert.Equal(LevelTier.Extreme, LevelData.TierForId(45));
             Assert.Equal(LevelTier.Ultra, LevelData.TierForId(100));
             Assert.Equal(LevelTier.Boss, LevelData.TierForId(30));
             Assert.Equal(LevelTier.Normal, LevelData.TierForId(10), "1–15 zor yok");

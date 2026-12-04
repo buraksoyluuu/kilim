@@ -532,7 +532,7 @@ namespace Kilim.Game
         private static readonly HashSet<string> Busy = new HashSet<string>();
 
         /// <summary>Önbellek sürümü: 2 = 3B gezinti dosyaları (3d/…) eklendi. Eski önbellek yeniden doğrulanır (yalnız eksik/değişen dosya iner).</summary>
-        private const string CacheVersion = "3";
+        private const string CacheVersion = "4";
 
         public static bool IsCached(string key)
         {

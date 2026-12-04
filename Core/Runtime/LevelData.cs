@@ -95,7 +95,7 @@ namespace Kilim.Core
         public static LevelTier TierForId(int id)
         {
             if (id >= 50 && id % 50 == 0) return LevelTier.Ultra;
-            if (id >= 25 && id % 20 == 5) return LevelTier.Extreme;
+            if (id >= 45 && id % 20 == 5) return LevelTier.Extreme;   // ilk "aşırı zor" 45. bölümde (25 çok erkendi)
             var t = ParseTier(Wave[(id - 1) % 10], false);
             if (id <= 15 && (t == LevelTier.Hard || t == LevelTier.Boss)) t = LevelTier.Normal;
             return t;

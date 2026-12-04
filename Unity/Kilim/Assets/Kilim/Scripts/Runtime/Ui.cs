@@ -364,6 +364,7 @@ namespace Kilim.Game
             if (onBack != null) Button(bar, "‹", onBack, Theme.Panel, Theme.Ink, 100, 72, 100);
             var t = Label(bar, title, 52, Theme.Ink, TextAnchor.MiddleLeft, true);
             Size(t.gameObject, -1, 100, 1);
+            if (t.text.Length > 13) t.fontSize = 40;   // uzun başlık ("Village Square", "Kilim Tezgâhı") tek satırda kalsın
             if (app != null) CoinPill(bar, app);
             return bar;
         }

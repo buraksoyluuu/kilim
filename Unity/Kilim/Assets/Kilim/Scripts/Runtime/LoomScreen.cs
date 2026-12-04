@@ -80,7 +80,7 @@ namespace Kilim.Game
             if (Village.Has(p, Village.Dugun)) Ui.Label(body, "Düğün meydanı sayesinde dokuma %20 ucuz", 26, Theme.Ok, TextAnchor.MiddleCenter, false, 34);
 
             Ui.Label(v, "Müze", 34, Theme.Ink, TextAnchor.MiddleLeft, true, 46);
-            _museum = Ui.HStack(v, 10, 12, TextAnchor.MiddleLeft, 170);
+            _museum = Ui.HStack(v, 14, 12, TextAnchor.MiddleLeft, 230);
             _museum.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
             Ui.Spacer(v, 20);
 
@@ -132,12 +132,12 @@ namespace Kilim.Game
             if (can) Fx.Breathe(_weave.transform, 0.03f, 1.6f);
 
             Ui.Clear(_museum);
-            int shown = Mathf.Min(p.LoomIndex, 6);
+            int shown = Mathf.Min(p.LoomIndex, 5);
             for (int i = p.LoomIndex - shown; i < p.LoomIndex; i++)
             {
                 int idx = i;
-                var cell = Ui.Box(_museum, "Kilim", Theme.Hex("6B4426"), 110, 160);
-                Ui.Size(cell.gameObject, 110, 160, 0);
+                var cell = Ui.Box(_museum, "Kilim", Theme.Hex("6B4426"), 150, 220);
+                Ui.Size(cell.gameObject, 150, 220, 0);
                 var img = Ui.Rect(cell.transform, "Img").Stretch(6, 6, 6, 6).gameObject.AddComponent<Image>();
                 img.sprite = KilimSprite(idx);
                 img.preserveAspect = true;
@@ -150,8 +150,8 @@ namespace Kilim.Game
                 });
             }
             // Sıradaki desen: soru işareti (merak)
-            var next = Ui.Box(_museum, "Next", Theme.Hex("E0D2B8"), 110, 160);
-            Ui.Size(next.gameObject, 110, 160, 0);
+            var next = Ui.Box(_museum, "Next", Theme.Hex("E0D2B8"), 150, 220);
+            Ui.Size(next.gameObject, 150, 220, 0);
             Ui.Label(next.transform, "?", 72, Theme.Muted, TextAnchor.MiddleCenter, true);
             if (p.LoomIndex == 0) Ui.Label(_museum, "Müzen ilk kilimini bekliyor", 26, Theme.Muted, TextAnchor.MiddleLeft, false, 160);
         }

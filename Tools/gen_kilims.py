@@ -42,34 +42,60 @@ def poly(pts, ox, oy, sw, sh, fill):
 
 
 def svg(motif, pal):
+    """Elde dokunmuş his: saçaklı uçlar, atkı (yatay iplik) dokusu, hafif düzensiz motif kenarları, çift bordür."""
+    import random
+    rnd = random.Random(hash(motif) & 0xffff)
     bg, a, b, c, edge = pal
+    F = 30                         # saçak yüksekliği
+    top, bot = F, H - F
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}">']
-    out.append(f'<rect width="{W}" height="{H}" fill="{edge}"/>')
-    m = 22
-    out.append(f'<rect x="{m}" y="{m}" width="{W - 2 * m}" height="{H - 2 * m}" fill="{bg}"/>')
-    # kenar suyu: küçük baklavalar
-    for k in range(0, W, 24):
-        out.append(poly(diamond(.5, .5, .45, .45), k, 2, 24, 18, c))
-        out.append(poly(diamond(.5, .5, .45, .45), k, H - 20, 24, 18, c))
-    for k in range(0, H, 24):
-        out.append(poly(diamond(.5, .5, .45, .45), 2, k, 18, 24, c))
-        out.append(poly(diamond(.5, .5, .45, .45), W - 20, k, 18, 24, c))
-    # iç bordür
-    out.append(f'<rect x="{m + 12}" y="{m + 12}" width="{W - 2 * m - 24}" height="{H - 2 * m - 24}" fill="none" stroke="{a}" stroke-width="6"/>')
-    # göbek: 3 sıra motif (orta büyük, üst/alt küçük çift)
+    out.append('<defs><pattern id="weft" width="6" height="4" patternUnits="userSpaceOnUse">'
+               '<rect width="6" height="2" fill="#000" opacity=".07"/><rect y="2" width="3" height="2" fill="#fff" opacity=".05"/></pattern>'
+               '<filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="3"/>'
+               '<feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></defs>')
+    # saçaklar (çözgü ipleri, uçları düğümlü)
+    for k in range(14, W - 10, 9):
+        j = rnd.uniform(-2, 2)
+        out.append(f'<line x1="{k}" y1="{top}" x2="{k + j:.1f}" y2="{4 + rnd.uniform(0, 6):.1f}" stroke="#EFE3CC" stroke-width="3" stroke-linecap="round"/>')
+        out.append(f'<line x1="{k}" y1="{bot}" x2="{k + j:.1f}" y2="{H - 4 - rnd.uniform(0, 6):.1f}" stroke="#EFE3CC" stroke-width="3" stroke-linecap="round"/>')
+    out.append(f'<rect x="8" y="{top - 6}" width="{W - 16}" height="8" rx="3" fill="#D8C7A6"/>')
+    out.append(f'<rect x="8" y="{bot - 2}" width="{W - 16}" height="8" rx="3" fill="#D8C7A6"/>')
+    g = ['<g filter="url(#rough)">']
+    m = 14
+    g.append(f'<rect x="{m}" y="{top}" width="{W - 2 * m}" height="{bot - top}" fill="{edge}"/>')
+    inner = (m + 16, top + 16, W - 2 * m - 32, bot - top - 32)
+    g.append(f'<rect x="{inner[0]}" y="{inner[1]}" width="{inner[2]}" height="{inner[3]}" fill="{bg}"/>')
+    # kenar suyu: dişli baklava şeridi
+    for k in range(m, W - m, 20):
+        g.append(poly(diamond(.5, .5, .5, .5), k, top + 2, 20, 12, c))
+        g.append(poly(diamond(.5, .5, .5, .5), k, bot - 14, 20, 12, c))
+    for k in range(top, bot, 20):
+        g.append(poly(diamond(.5, .5, .5, .5), m + 2, k, 12, 20, c))
+        g.append(poly(diamond(.5, .5, .5, .5), W - m - 14, k, 12, 20, c))
+    # çift iç bordür
+    g.append(f'<rect x="{inner[0] + 8}" y="{inner[1] + 8}" width="{inner[2] - 16}" height="{inner[3] - 16}" fill="none" stroke="{a}" stroke-width="5"/>')
+    g.append(f'<rect x="{inner[0] + 16}" y="{inner[1] + 16}" width="{inner[2] - 32}" height="{inner[3] - 32}" fill="none" stroke="{b}" stroke-width="2" stroke-dasharray="6 4"/>')
     cols = [bg, a, b, c]
-    cw = W - 2 * m - 60
-    rows = [(H * 0.17, 2, 0.42), (H * 0.5, 1, 0.62), (H * 0.83, 2, 0.42)]
+    cw = inner[2] - 50
+    rows = [(top + (bot - top) * 0.2, 2, 0.42), (top + (bot - top) * 0.5, 1, 0.6), (top + (bot - top) * 0.8, 2, 0.42)]
     for cy, n, scale in rows:
         size = cw * scale
         for i in range(n):
             cxm = W / 2 + (i - (n - 1) / 2) * (cw / n)
             ox, oy = cxm - size / 2, cy - size / 2
             for ci, pts in MOTIFS[motif]:
-                out.append(poly(pts, ox, oy, size, size, cols[ci]))
-    # saçak
-    for k in range(10, W - 10, 12):
-        out.append(f'<line x1="{k}" y1="0" x2="{k}" y2="-1" stroke="{a}"/>')
+                g.append(poly(pts, ox, oy, size, size, cols[ci]))
+    # motifler arası küçük "göz" serpiştirme
+    for _ in range(10):
+        x, y = rnd.uniform(inner[0] + 30, inner[0] + inner[2] - 30), rnd.uniform(inner[1] + 30, inner[1] + inner[3] - 30)
+        g.append(poly(diamond(.5, .5, .5, .5), x - 5, y - 5, 10, 10, c))
+    g.append('</g>')
+    out += g
+    # atkı dokusu + renk abraşı (doğal boya dalgalanması)
+    out.append(f'<rect x="{m}" y="{top}" width="{W - 2 * m}" height="{bot - top}" fill="url(#weft)"/>')
+    for _ in range(4):
+        y = rnd.uniform(top, bot - 40)
+        out.append(f'<rect x="{m}" y="{y:.0f}" width="{W - 2 * m}" height="{rnd.uniform(14, 40):.0f}" fill="#fff" opacity="{rnd.uniform(.03, .07):.2f}"/>')
     out.append('</svg>')
     return ''.join(out)
 

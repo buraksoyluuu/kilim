@@ -30,6 +30,8 @@ namespace Kilim.Game
         {
             if (_running || Seen(app, key) || steps == null || steps.Count == 0) { done?.Invoke(); return; }
             _running = true;
+            app.Profile.CoachSeen.Add(key);   // gösterildiği an görüldü: kapatılmasa da bir daha çıkmaz
+            app.Save();
             void Finish()
             {
                 _running = false;

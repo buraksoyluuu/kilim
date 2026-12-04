@@ -49,8 +49,8 @@ namespace Kilim.Core
         public static readonly Rank[] Ranks =
         {
             new Rank { Index = 0, Name = "Çaylak",   FromLevel = 1,   Knots = 0, ChainLight = false, Intro = "" },
-            new Rank { Index = 1, Name = "Çırak",    FromLevel = 11,  Knots = 0, ChainLight = false, Intro = "Süreli bölümler başlıyor. Süre ilk dokunuşta başlar." },
-            new Rank { Index = 2, Name = "Kalfa",    FromLevel = 21,  Knots = 0, ChainLight = false, Intro = "Desenler büyüyor; tahtada daha az ipucu var." },
+            new Rank { Index = 1, Name = "Çırak",    FromLevel = 11,  Knots = 0, ChainLight = false, Intro = "Desenler çoğalıyor. Takılırsan Nine son hamleni geri alır." },
+            new Rank { Index = 2, Name = "Kalfa",    FromLevel = 21,  Knots = 0, ChainLight = false, Intro = "Süreli bölümler başlıyor; süre ilk dokunuşta başlar. Tahtada daha az ipucu var." },
             new Rank { Index = 3, Name = "Usta",     FromLevel = 41,  Knots = 1, ChainLight = true,
                        Intro = "Düğümlü karolar geldi: komşusuna parça koyunca çözülür. Art arda 3 tam eşleşme deseni bir hamleliğine aydınlatır." },
             new Rank { Index = 4, Name = "Baş Usta", FromLevel = 61,  Knots = 1, ChainLight = true,  Intro = "Düğümler sıklaşıyor; zinciri korumaya çalış." },

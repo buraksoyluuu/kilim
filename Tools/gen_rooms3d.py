@@ -1438,6 +1438,56 @@ def bride_kilim(cx, s):
     cx.floor_rect(3.0, 3.0, 3.6, 4.4, cx.c(cols[0]), z=0.01)
     cx.floor_rect(3.15, 3.15, 3.3, 4.1, cx.pattern('kilim', 'floor', (3.15, 3.15, 0.02), 0.75, cols), z=0.02)
 
+
+# ---- Köy hayatı: alan onarıldıkça (base_new belirdikçe) görünen kedi, tavuk, ördek, saksı ----
+def _cat(cx, x, y):
+    cx.shadow(x, y, 0.5)
+    cx.ell(x, y, 0.3, 0.42, 0.28, '#D98A3A')
+    cx.ell(x + 0.3, y, 0.62, 0.22, 0.2, '#D98A3A')
+    for dx in (0.2, 0.4):
+        a = P(x + dx, y, 0.78); cx.add(f'<polygon points="{a[0] - 5:.1f},{a[1]:.1f} {a[0] + 5:.1f},{a[1]:.1f} {a[0]:.1f},{a[1] - 12:.1f}" fill="#C47A2E"/>')
+    a, b = P(x - 0.35, y, 0.35), P(x - 0.6, y, 0.75)
+    cx.add(f'<path d="M{a[0]:.1f} {a[1]:.1f} Q{a[0] - 18:.1f} {a[1] - 4:.1f} {b[0]:.1f} {b[1]:.1f}" stroke="#C47A2E" stroke-width="6" fill="none" stroke-linecap="round"/>')
+
+
+def _chicken(cx, x, y, col='#F2EDE2'):
+    cx.shadow(x, y, 0.32)
+    cx.ell(x, y, 0.28, 0.28, 0.22, col)
+    cx.ell(x + 0.18, y, 0.5, 0.13, 0.13, col)
+    cx.ell(x + 0.2, y, 0.64, 0.06, 0.05, '#C8372D')
+    a = P(x + 0.3, y, 0.5); cx.add(f'<polygon points="{a[0]:.1f},{a[1] - 3:.1f} {a[0] + 9:.1f},{a[1]:.1f} {a[0]:.1f},{a[1] + 3:.1f}" fill="#E6A23A"/>')
+
+
+def _duck(cx, x, y):
+    cx.ell(x, y, 0.04, 0.3, 0.16, '#F6F1E6')
+    cx.ell(x + 0.2, y, 0.25, 0.11, 0.11, '#3E7A4A')
+    a = P(x + 0.3, y, 0.24); cx.add(f'<polygon points="{a[0]:.1f},{a[1] - 2:.1f} {a[0] + 8:.1f},{a[1]:.1f} {a[0]:.1f},{a[1] + 3:.1f}" fill="#E6A23A"/>')
+
+
+def _pot(cx, x, y, col):
+    cx.shadow(x, y, 0.4)
+    cx.cyl(x, y, 0, 0.3, 0.45, '#C46E3A', top='#8A4A22')
+    cx.bush(x, y, 0.45, 0.32, '#4F7E2E', flowers=col, seed=int(x * 10 + y))
+
+
+LIFE = {
+    'cesme': lambda cx: (_cat(cx, 1.6, 8.3), _pot(cx, 2.4, 1.6, '#E04A6A'), _pot(cx, 7.4, 1.6, '#F2C94C')),
+    'firin': lambda cx: (_chicken(cx, 1.4, 7.6), _chicken(cx, 2.3, 8.3, '#C98A4A'), _chicken(cx, 1.8, 8.9), _pot(cx, 8.6, 8.6, '#E04A6A')),
+    'degirmen': lambda cx: (_chicken(cx, 7.2, 6.8), _chicken(cx, 8.0, 7.4, '#C98A4A'), _pot(cx, 8.3, 8.6, '#F2C94C')),
+    'kahve': lambda cx: (_cat(cx, 8.2, 8.4), _pot(cx, 1.0, 1.4, '#E04A6A'), _pot(cx, 8.8, 3.2, '#B38BE0')),
+    'pazar': lambda cx: (_chicken(cx, 5.6, 8.0), _chicken(cx, 6.4, 8.6, '#C98A4A'), _pot(cx, 8.6, 8.8, '#F2C94C')),
+    'dugun': lambda cx: (_pot(cx, 1.4, 8.6, '#E04A6A'), _pot(cx, 8.6, 8.6, '#E04A6A'), _cat(cx, 1.8, 2.4)),
+}
+
+
+def with_life(key, fixed):
+    def f(cx):
+        if fixed:
+            fixed(cx)
+        if not cx.old:
+            LIFE[key](cx)
+    return f
+
 # =====================================================================================
 # Alan tanımları
 # =====================================================================================
@@ -1594,6 +1644,8 @@ def ao_layer(img):
 
 def build(key):
     shell, tasks, fixed = AREAS[key]
+    if key in LIFE:
+        fixed = with_life(key, fixed)
     d = os.path.join(OUT, key)
     os.makedirs(d, exist_ok=True)
     indoor = True

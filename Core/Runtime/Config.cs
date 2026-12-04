@@ -66,7 +66,7 @@ namespace Kilim.Core
         public bool TierBadgeOn = true, TierBoosterOfferOn = true;
         /// <summary>Aynı bölümde N kayıp → ücretsiz ipucu / kolay mod önerisi. Uzak ayar: churn_offer_on, churn_fail_threshold.</summary>
         public bool ChurnOfferOn = true;
-        public int ChurnFailThreshold = 3;
+        public int ChurnFailThreshold = 2;
 
         // ---------- Haftalık paket + sonsuz mod (PR3) ----------
         /// <summary>Paket indirme, sonsuz mod, "Yeni bölümler" rozeti. Uzak ayar: packs_on, endless_on, new_levels_badge_on, endless_budget_ms.</summary>
@@ -86,7 +86,7 @@ namespace Kilim.Core
         public int GoalIntroFullUntil = 20;
         public float GoalIntroQuickSec = 1.8f;
         /// <summary>Varyant fiyatı = taban + adım × oda sırası (+ adım 3. varyantta). Uzak ayar: decor_coin_base, decor_coin_step.</summary>
-        public int DecorCoinBase = 250, DecorCoinStep = 50;
+        public int DecorCoinBase = 250, DecorCoinStep = 30;   // geç alan stilleri 1.250 coin yerine ~1.000
         /// <summary>Oda bitince coin ve sandık (güçlendirici). Uzak ayar: room_complete_coins, room_chest_on.</summary>
         public int RoomCompleteCoins = 150;
         public bool RoomChestOn = true;
@@ -109,7 +109,7 @@ namespace Kilim.Core
         /// <summary>Tüm sürelere çarpan (uzak ayar: timer_mult; 1 = varsayılan).</summary>
         public double TimerMult = 1.5;
         /// <summary>Süreli bölümler bu bölümden başlar (öğrenme dönemi süresiz). Uzak ayar: timer_from.</summary>
-        public int TimerFromLevel = 11;
+        public int TimerFromLevel = 21;   // süre öğrenme döneminden (1–20) sonra
         /// <summary>Oyuncu ödüllü reklam izlediyse bu kadar saniye zorunlu reklam gösterilmez. Uzak ayar: inter_after_rewarded_s.</summary>
         public int InterAfterRewardedSeconds = 180;
         /// <summary>Süre dolunca eklenen saniye ve coin bedeli.</summary>

@@ -106,7 +106,7 @@ namespace Kilim.Core
             var session = new GameSession(level)
             {
                 ZenMode = isDaily,
-                AutoUndoOnStuck = !isDaily && (level.Id <= Config.Lives.FreeUntilLevel || Profile.EasyMode),
+                AutoUndoOnStuck = !isDaily && (level.Id <= Config.Lives.FreeUntilLevel || Profile.EasyMode || StuckAssist(level.Id)),
             };
             // 40+ derinlik: düğümlü karolar (günlük desende yok; kolay mod düğümü 1'e indirir).
             if (!isDaily)
@@ -238,6 +238,9 @@ namespace Kilim.Core
             bool learning = run.Level.Id <= Config.Lives.FreeUntilLevel || run.Level.Id == HintPolicy.GlyphFrom || run.Level.Id == HintPolicy.NoneFrom;
             return learning && (timedOut || !Config.RestartCostsLife);
         }
+
+        /// <summary>Aynı bölüm 2 kez kaybedilince o bölümde "tıkanınca son hamle geri alınır" yardımı açılır (oyuncu duvara toslamasın).</summary>
+        public bool StuckAssist(int levelId) => Profile.FailsByLevel.TryGetValue(levelId, out var f) && f >= 2;
 
         public bool GiveUp(LevelRun run, bool timedOut = false)
         {

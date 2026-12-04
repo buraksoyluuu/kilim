@@ -22,7 +22,7 @@ def tier_for(level_id):
     # LevelData.TierForId ile aynı: 25, 45, 65… ekstra; 50'nin katları ultra
     if level_id >= 50 and level_id % 50 == 0:
         return 'ultra'
-    if level_id >= 25 and level_id % 20 == 5:
+    if level_id >= 45 and level_id % 20 == 5:
         return 'extreme'
     t = PATTERN[(level_id - 1) % 10]
     if level_id <= NO_HARD_UNTIL and t in ('hard', 'boss'):

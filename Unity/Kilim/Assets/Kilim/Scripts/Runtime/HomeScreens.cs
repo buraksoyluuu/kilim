@@ -40,17 +40,37 @@ namespace Kilim.Game
             Ui.Size(gap.gameObject, -1, 10, 1);
             IconButton(top, "settings", () => app.Nav.Show(new SettingsScreen()), 96);
 
-            // Etkinlikler
-            var row = Ui.HStack(v, 14, 0, TextAnchor.MiddleCenter, 168);
+            // Rozet bütçesi: aynı anda en fazla 2 "!" (her şey önemliyse hiçbiri önemli görünmez). Öncelik sırası:
+            // ev görevi > tezgâh > günlük > sezon ödülü > kumbara > yeni bölümler.
+            var nextT = Home.NextTask(p);
             bool dailyDone = m.Daily.StampedToday(p);
-            Tile(row, "daily", "Günlük", dailyDone ? $"Seri {m.Daily.CurrentStreak(p)} ✓" : "Yeni desen!", () => app.Nav.Show(new DailyScreen()), !dailyDone);
-            var race = Tile(row, "race", "Yarış", "", () => app.Nav.Show(new RaceScreen()), false);
-            _raceTimer = race;
             bool passReady = false;
             for (int l = 1; l <= m.Pass.Level(p) && !passReady; l++) passReady = m.Pass.CanClaim(p, l, false) || (p.GoldPass && m.Pass.CanClaim(p, l, true));
-            Tile(row, "pass", m.Pass.Theme.Name, $"Seviye {m.Pass.Level(p)}/{SeasonPass.Levels}", () => app.Nav.Show(new PassScreen()), passReady);
             bool piggyFull = m.Wallet.Piggy >= app.Config.Economy.PiggyCap;
-            Tile(row, "piggy", "Kumbara", piggyFull ? "Dolu!" : Fmt.N(m.Wallet.Piggy), () => app.Nav.Show(new PiggyScreen()), piggyFull);
+            int lvlNow = p.CurrentLevel;
+            // Kademeli açılış: yeni oyuncu ilk saatte her sistemi birden görmesin
+            bool showRace = lvlNow >= RaceFromLevel, showPass = lvlNow >= PassFromLevel, showPiggy = lvlNow >= PiggyFromLevel || m.Wallet.Piggy > 0;
+            int budget = 2;
+            bool B(bool want) { if (!want || budget <= 0) return false; budget--; return true; }
+            bool bTask = B(nextT != null && m.Wallet.Ilmek >= Home.CostOf(nextT));
+            bool bLoom = B(Loom.Unlocked(p) && Loom.CanWeave(p));
+            bool bDaily = B(!dailyDone);
+            bool bPass = B(showPass && passReady);
+            bool bPiggy = B(showPiggy && piggyFull);
+            bool bMap = B(app.Config.NewLevelsBadgeOn && app.Levels.PackVersion > p.SeenPackVersion);
+
+            // Etkinlikler
+            var row = Ui.HStack(v, 14, 0, TextAnchor.MiddleCenter, 168);
+            Tile(row, "daily", "Günlük", dailyDone ? $"Seri {m.Daily.CurrentStreak(p)} ✓" : "Yeni desen!", () => app.Nav.Show(new DailyScreen()), bDaily);
+            if (showRace) _raceTimer = Tile(row, "race", "Yarış", "", () => app.Nav.Show(new RaceScreen()), false);
+            if (showPass) Tile(row, "pass", m.Pass.Theme.Name, $"Seviye {m.Pass.Level(p)}/{SeasonPass.Levels}", () => app.Nav.Show(new PassScreen()), bPass);
+            if (showPiggy) Tile(row, "piggy", "Kumbara", piggyFull ? "Dolu!" : Fmt.N(m.Wallet.Piggy), () => app.Nav.Show(new PiggyScreen()), bPiggy);
+            if (!showRace || !showPass)
+            {
+                // Merak: sıradaki kilitli etkinlik tek bir "yakında" kutusunda
+                int at = !showRace ? RaceFromLevel : PassFromLevel;
+                Tile(row, !showRace ? "race" : "pass", !showRace ? "Yarış" : m.Pass.Theme.Name, Loc.T($"{at}. bölümde"), () => app.Nav.Toast(Loc.T($"{at}. bölümde açılır")), false, locked: true);
+            }
 
             if (m.Starter.IsVisible(p))
             {
@@ -89,15 +109,17 @@ namespace Kilim.Game
                 note = Village.PerkText[Home.HouseOf(next).AreaArt[System.Array.IndexOf(Home.HouseOf(next).Areas, next.Area)]];   // merak: yapının avantajı önceden söylenir
             NineSays(v, note);
 
-            // Kilim Tezgâhı (Konak'tan sonra): hiç bitmeyen ilmek harcama alanı
+            // Köy hediyeleri (Fırın/Çeşme): görünür, dokununca alınır — kendiliğinden verilip kaçırılmaz
+            VillageGifts(v);
+
+            // Kilim Tezgâhı (Konak'tan sonra): ikincil düğme; ana eylem her zaman "Bölüm X"
             if (Loom.Unlocked(p))
             {
                 bool canWeave = Loom.CanWeave(p);
                 int cost = Loom.StageCost(p);
                 string sub = canWeave ? Loc.T("Dokumaya hazır!") : Loc.T($"Sıradaki aşama {cost} ilmek");
-                var lb = Ui.Button(v, Loc.T("Kilim Tezgâhı") + " · " + sub, () => app.Nav.Show(new LoomScreen()),
-                    canWeave ? Theme.WithAlpha(Theme.Gold, 0.95f) : Theme.Panel, Theme.Ink, 96, 34);
-                if (canWeave) { Ui.Badge(lb.transform, "!", Theme.Primary); Fx.Breathe(lb.transform, 0.02f, 1.8f); }
+                var lb = Ui.Button(v, Loc.T("Kilim Tezgâhı") + " · " + sub, () => app.Nav.Show(new LoomScreen()), Theme.Panel, Theme.Ink, 84, 30);
+                if (bLoom) Ui.Badge(lb.transform, "!", Theme.Primary);
             }
 
             // Usta Puanı şeridi: puan + sıra; dokununca sıralama ekranı (oyun akışının tam ortasında, Bölüm düğmesinin üstünde)
@@ -120,12 +142,10 @@ namespace Kilim.Game
             }
 
             var bottom = Ui.HStack(v, 16, 0, TextAnchor.MiddleCenter, 150);
-            bool canTask = next != null && m.Wallet.Ilmek >= Home.CostOf(next);
-            NavTile(bottom, "map", "Harita", () => app.Nav.Show(new LevelMapScreen()), app.Config.NewLevelsBadgeOn && app.Levels.PackVersion > p.SeenPackVersion);
-            NavTile(bottom, "home", next != null && next.House == Village.HouseId ? "Köy" : "Ev", () => app.Nav.Show(new DecorScreen()), canTask);
+            NavTile(bottom, "map", "Harita", () => app.Nav.Show(new LevelMapScreen()), bMap);
+            NavTile(bottom, "home", next != null && next.House == Village.HouseId ? "Köy" : "Ev", () => app.Nav.Show(new DecorScreen()), bTask);
             NavTile(bottom, "shop", "Mağaza", () => app.Nav.Show(new ShopScreen()), false);
             Tick();
-            ClaimVillagePerks();
 
             // İlk açılış rehberi (bir kez): ekrandaki her bölüm ne işe yarar
             var houseRt = v.childCount > 0 ? FindByName(v, "HouseCard") : null;
@@ -136,31 +156,44 @@ namespace Kilim.Game
                 Coach.Run(app, "home_basic", new System.Collections.Generic.List<Coach.Step>
                 {
                     new Coach.Step(C(top, 0), "Canların", "Her bölüm 1 can. Kazanınca can geri gelir; her can 30 dakikada dolar."),
-                    new Coach.Step(C(top, 1), "Coin", "İpucu ve güçlendirici için. Bölüm kazanarak toplarsın."),
                     new Coach.Step(C(top, 2), "İlmek", "Evi onarmak için harcanır. Her kazandığın bölüm ilmek verir."),
-                    new Coach.Step(row, "Etkinlikler", "Günlük desen, haftalık yarış, sezon ödülleri ve kumbara."),
                     new Coach.Step(houseRt, "Nine'nin evi", "İlmeklerle odaları onar. Dokununca ev ekranı açılır."),
-                    new Coach.Step(bottom, "Harita · Ev · Mağaza", "Harita: tüm bölümler ve rütben. Ev: onarım. Mağaza: coin ve paketler."),
                 }, () => { });
             });
         }
 
-        /// <summary>Köy Meydanı günlük avantajları: Fırın hediyesi ve Çeşme can doldurma (ana ekrana gelince, günde bir).</summary>
-        private void ClaimVillagePerks()
+        /// <summary>Etkinliklerin kademeli açılışı (yeni oyuncuya ilk saatte tek seferde her sistem gösterilmez).</summary>
+        public const int RaceFromLevel = 15, PassFromLevel = 20, PiggyFromLevel = 8;
+
+        /// <summary>
+        /// Köy Meydanı günlük hediyeleri (Fırın güçlendiricisi, Çeşme can doldurma): ana ekranda görünür bir şerit; dokununca alınır.
+        /// Kendiliğinden verilip 3 sn'lik bildirimle geçmez — oyuncu ödülü kendi eliyle açar (ödül hissi).
+        /// </summary>
+        private void VillageGifts(Transform v)
         {
             var app = App;
             var p = app.Profile;
             var m = app.Meta;
             string today = m.Clock.LocalDate().ToString("yyyy-MM-dd");
-            var gift = Village.ClaimFirin(p, today);
-            bool lives = Village.ClaimCesme(p, today, m.Lives);
-            if (gift == null && !lives) return;
-            app.Save();
-            if (gift != null) app.Analytics.Track("perk_claim", ("perk", Village.Firin));
-            if (lives) app.Analytics.Track("perk_claim", ("perk", Village.Cesme));
-            string msg = gift != null ? Loc.T($"Fırından taze hediye: {GameScreen.BoosterName(gift.Value)}") : "";
-            if (lives) msg += (msg.Length > 0 ? "\n" : "") + Loc.T("Çeşmeden su içtin: canların doldu!");
-            app.Delay(0.9f, () => { if (app.Nav.Current == this) app.Nav.Toast(msg, 3f); });
+            bool firin = Village.FirinReady(p, today);
+            bool cesme = Village.CesmeReady(p, today) && !m.Lives.IsFull;
+            if (!firin && !cesme) return;
+            string label = firin && cesme ? Loc.T("Köyden 2 hediye var!") : firin ? Loc.T("Fırından taze hediye var!") : Loc.T("Çeşmeden su iç: canlar dolsun!");
+            var b = Ui.Button(v, "🎁 " + label, null, Theme.WithAlpha(Theme.Gold, 0.95f), Theme.Ink, 84, 30);
+            Fx.Breathe(b.transform, 0.025f, 1.5f);
+            b.onClick.AddListener(() =>
+            {
+                var gift = firin ? Village.ClaimFirin(p, today) : null;
+                bool lives = cesme && Village.ClaimCesme(p, today, m.Lives);
+                app.Save();
+                if (gift != null) app.Analytics.Track("perk_claim", ("perk", Village.Firin));
+                if (lives) app.Analytics.Track("perk_claim", ("perk", Village.Cesme));
+                Audio.Play("unlock");
+                Fx.Confetti(app.Nav.Overlay, Vector2.zero, 40, 0.8f);
+                string msg = gift != null ? Loc.T($"Fırından taze hediye: {GameScreen.BoosterName(gift.Value)}") : "";
+                if (lives) msg += (msg.Length > 0 ? "\n" : "") + Loc.T("Çeşmeden su içtin: canların doldu!");
+                app.Nav.Confirm(Loc.T("Köyden hediye"), msg, Loc.T("Teşekkürler Nine!"), () => app.GoHome(), null, null);
+            });
         }
 
         /// <summary>Ana ekrandaki Usta Puanı şeridi: yıldız + puan + sıra/yüzdelik + ›.</summary>
@@ -220,9 +253,9 @@ namespace Kilim.Game
             Fx.PopIn(bubble.transform, 0.4f, 0.25f);
         }
 
-        private static Text Tile(Transform parent, string icon, string title, string sub, Action tap, bool attention)
+        private static Text Tile(Transform parent, string icon, string title, string sub, Action tap, bool attention, bool locked = false)
         {
-            var b = Ui.Button(parent, "", tap, attention ? Theme.WithAlpha(Theme.Gold, 0.9f) : Theme.Panel, Theme.Ink, 168, 28);
+            var b = Ui.Button(parent, "", tap, attention ? Theme.WithAlpha(Theme.Gold, 0.9f) : locked ? Theme.WithAlpha(Theme.Panel, 0.55f) : Theme.Panel, Theme.Ink, 168, 28);
             var inner = Ui.VStack(b.transform, 0, 6, TextAnchor.MiddleCenter);
             inner.Stretch(4, 6, 4, 14);
             var ic = Ui.Icon(inner, Art.Icon(icon), 62, Theme.Primary);
@@ -342,7 +375,7 @@ namespace Kilim.Game
             Ui.Size(holder.gameObject, 240, 28, 0);
             Ui.Bar(holder, 28, Theme.Ok, Theme.Neutral)(Home.Progress(p, house));
             ((RectTransform)holder.GetChild(0)).Stretch();
-            var pct = Ui.Label(cap, $"%{Mathf.RoundToInt(Home.Progress(p, house) * 100)}", 34, Theme.Ink, TextAnchor.MiddleRight, true);
+            var pct = Ui.Label(cap, Loc.T($"%{Mathf.RoundToInt(Home.Progress(p, house) * 100)}"), 34, Theme.Ink, TextAnchor.MiddleRight, true);
             Ui.Size(pct.gameObject, 100, 80, 0);
             if (tap != null)
             {
