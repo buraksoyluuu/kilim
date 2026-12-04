@@ -25,7 +25,8 @@ jobs:
       - name: AAB → evrensel APK (Play'e giden paketin aynısı)
         run: |
           curl -sL -o bt.jar https://github.com/google/bundletool/releases/download/1.17.2/bundletool-all-1.17.2.jar
-          java -jar bt.jar build-apks --bundle=$(ls aab/*.aab | head -1) --output=u.apks --mode=universal
+          keytool -genkeypair -keystore dbg.jks -storepass android -keypass android -alias dbg -keyalg RSA -validity 1000 -dname CN=dbg
+          java -jar bt.jar build-apks --bundle=$(ls aab/*.aab | head -1) --output=u.apks --mode=universal --ks=dbg.jks --ks-pass=pass:android --ks-key-alias=dbg --key-pass=pass:android
           mkdir -p apk && unzip -o -q u.apks universal.apk -d apk
       - name: Adım betiği
         run: |
