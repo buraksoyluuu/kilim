@@ -73,7 +73,8 @@ namespace Kilim.Game
             // Ev görseli (dokununca Ev ekranı)
             var house = Home.CurrentHouse(p);
             // Sıradaki evin oda görsellerini önceden indir (ev yarılanınca); mevcut ev eksikse onu indir
-            if (!RoomAssets.HouseReady(house)) RoomAssets.EnsureHouse(app, house, null);
+            if (!RoomAssets.HouseReady(house))
+                RoomAssets.EnsureHouse(app, house, ok => { if (ok && app.Nav.Current == this && !app.Nav.HasModal) app.Nav.Show(new HomeScreen()); });   // inince kartı göster (yeni mekân boş görünmesin)
             else if (Home.Progress(p, house) >= 0.5f)
             {
                 int hi = Home.Houses.IndexOf(house);

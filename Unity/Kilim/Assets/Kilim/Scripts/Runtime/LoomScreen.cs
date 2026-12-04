@@ -175,10 +175,11 @@ namespace Kilim.Game
             if (!r.Completed) { Refresh(true); return; }
 
             // Kilim bitti: dolu gösterip kutla, sonra sıradakine geç
-            Fx.To(_fill, 0.6f, Ease.OutCubic, k => _fill.fillAmount = Mathf.Lerp(_fill.fillAmount, 1f, k));
+            float from = _fill.fillAmount;
+            Fx.To(_fill, 0.6f, Ease.OutCubic, k => _fill.fillAmount = Mathf.Lerp(from, 1f, k), () => _fill.fillAmount = 1f);
             Fx.Confetti(app.Nav.Overlay, new Vector2(0, 300), 80, 1.1f);
             Audio.Play("star3");
-            var boosters = string.Join(", ", r.Boosters.Select(GameScreen.BoosterName));
+            var boosters = string.Join(", ", r.Boosters.Select(x => Loc.T(GameScreen.BoosterName(x))));
             app.Delay(0.8f, () =>
                 app.Nav.Confirm(Loc.T($"{r.Kilim.Motif} kilimi tamamlandı!"),
                     Loc.T(r.Kilim.Meaning) + "\n\n" + Loc.T($"+{Fmt.N(r.Coins)} coin") + " · " + boosters + "\n" + Loc.T("Kilimin müzeye asıldı."),
