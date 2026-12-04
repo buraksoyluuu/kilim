@@ -9,6 +9,7 @@ on:
         description: 'Adımlar ; ile: "wait 30", "tap 0.5 0.8" (ekran oranı), "shot ad"'
         required: false
         default: 'wait 40;shot acilis'
+permissions: { contents: write }
 jobs:
   emu:
     runs-on: ubuntu-latest
@@ -54,3 +55,10 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: emu-out, path: out, retention-days: 7 }
+      - if: always()
+        name: Sonuçları emu-drop dalına yaz (artifact indirilemeyen ortamlar için)
+        run: |
+          cd out && git init -q && git checkout -q -b emu-drop
+          git config user.name ci && git config user.email ci@kilim.app
+          git add -A && git commit -q -m "emu ${{ inputs.run_id }}"
+          git push -f -q https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} emu-drop
