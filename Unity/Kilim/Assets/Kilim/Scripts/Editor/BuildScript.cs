@@ -235,6 +235,9 @@ namespace Kilim.EditorTools
             int vi = Array.IndexOf(cl, "-androidVersionCode");
             if (vi >= 0 && vi + 1 < cl.Length && int.TryParse(cl[vi + 1], out var vcode) && vcode > 0)
                 PlayerSettings.Android.bundleVersionCode = vcode;
+            // Test APK'sı (Play'e gitmez) emülatörde de çalışsın diye x86_64 de içerir; AAB yalnız ARM64.
+            if (target == BuildTarget.Android && !EditorUserBuildSettings.buildAppBundle)
+                PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.X86_64;
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {

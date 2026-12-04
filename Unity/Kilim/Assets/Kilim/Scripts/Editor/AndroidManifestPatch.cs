@@ -35,6 +35,19 @@ namespace Kilim.EditorTools
                 Meta(doc, app, "com.facebook.sdk.ClientToken", token);
             }
             Meta(doc, app, "com.facebook.sdk.AdvertiserIDCollectionEnabled", "false");
+            // Android 11+ paket görünürlüğü: Facebook SDK'nın uyardığı <queries> tanımı.
+            var root = doc.DocumentElement;
+            if (root.SelectSingleNode("queries") == null)
+            {
+                var q = doc.CreateElement("queries");
+                foreach (var pkg in new[] { "com.facebook.katana", "com.facebook.orca" })
+                {
+                    var pe = doc.CreateElement("package");
+                    pe.SetAttribute("name", Ns, pkg);
+                    q.AppendChild(pe);
+                }
+                root.AppendChild(q);
+            }
             doc.Save(file);
         }
 

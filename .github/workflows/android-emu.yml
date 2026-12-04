@@ -4,7 +4,8 @@ name: Android emülatör testi
 on:
   workflow_dispatch:
     inputs:
-      run_id: { description: 'APK üreten Beta build run id', required: true }
+      run_id: { description: 'Beta build run id', required: true }
+      source: { description: 'apk (x86_64 içerir, emülatörde çalışır) ya da aab', required: false, default: 'apk' }
       steps:
         description: 'Adımlar ; ile: "wait 30", "tap 0.5 0.8" (ekran oranı), "shot ad"'
         required: false
@@ -20,9 +21,14 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - uses: actions/download-artifact@v4
+      - if: inputs.source == 'apk'
+        uses: actions/download-artifact@v4
+        with: { name: kilim-android-apk, run-id: '${{ inputs.run_id }}', github-token: '${{ secrets.GITHUB_TOKEN }}', path: apk }
+      - if: inputs.source != 'apk'
+        uses: actions/download-artifact@v4
         with: { name: kilim-android-aab, run-id: '${{ inputs.run_id }}', github-token: '${{ secrets.GITHUB_TOKEN }}', path: aab }
       - name: AAB → evrensel APK (Play'e giden paketin aynısı)
+        if: inputs.source != 'apk'
         run: |
           curl -sL -o bt.jar https://github.com/google/bundletool/releases/download/1.17.2/bundletool-all-1.17.2.jar
           keytool -genkeypair -keystore dbg.jks -storepass android -keypass android -alias dbg -keyalg RSA -validity 1000 -dname CN=dbg
