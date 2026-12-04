@@ -26,6 +26,14 @@ namespace Kilim.EditorTools
             Meta(doc, app, "google_analytics_default_allow_ad_personalization_signals", "false");
             // Meta: rızadan önce otomatik olay kaydı ve reklam kimliği toplama yok.
             Meta(doc, app, "com.facebook.sdk.AutoLogAppEventsEnabled", "false");
+            Meta(doc, app, "com.facebook.sdk.AutoInitEnabled", "false");   // FB.Init rızadan sonra
+            var tokenFile = Path.Combine(Directory.GetCurrentDirectory(), "meta_sdk.txt");
+            var token = File.Exists(tokenFile) ? File.ReadAllText(tokenFile).Trim() : "";
+            if (token.Length > 0)
+            {
+                Meta(doc, app, "com.facebook.sdk.ApplicationId", "fb" + BuildScript.MetaAppId);   // "fb" öneki: sayı değil metin okunsun
+                Meta(doc, app, "com.facebook.sdk.ClientToken", token);
+            }
             Meta(doc, app, "com.facebook.sdk.AdvertiserIDCollectionEnabled", "false");
             doc.Save(file);
         }
