@@ -101,6 +101,18 @@ export default {
     try {
       // app-ads.txt (IAB): AdMob'un bu yayıncı hesabını yetkili satıcı olarak doğrulaması için. Mağaza kaydındaki
       // "web sitesi" alanı bu alan adını göstermeli; yoksa AdMob "app-ads.txt bulunamadı" uyarısı verir.
+      // Kök adres: mağaza kaydındaki "web sitesi" burayı gösterir (kısa tanıtım + gizlilik + iletişim).
+      if (req.method === 'GET' && path === '/') {
+        const tr = (req.headers.get('accept-language') ?? '').startsWith('tr');
+        const html = `<!doctype html><html lang="${tr ? 'tr' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kilim</title><style>body{margin:0;font:17px/1.6 system-ui,sans-serif;background:#f6eee3;color:#3a2a20}main{max-width:560px;margin:0 auto;padding:64px 24px;text-align:center}
+h1{font-size:44px;margin:0 0 8px;color:#b8432f}p{margin:12px 0}a{color:#b8432f}</style></head><body><main>
+<h1>Kilim</h1>
+<p>${tr ? 'Renkli parçaları tezgâha yerleştir, kilim desenlerini doku. iOS ve Android için desen bulmacası.' : 'Place the coloured pieces on the loom and weave kilim patterns. A pattern puzzle for iOS and Android.'}</p>
+<p><a href="/privacy">${tr ? 'Gizlilik Politikası' : 'Privacy Policy'}</a> · <a href="mailto:oyunkilim@gmail.com">oyunkilim@gmail.com</a></p>
+</main></body></html>`;
+        return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+      }
       if (req.method === 'GET' && path === '/app-ads.txt')
         return new Response('google.com, pub-4872066441384078, DIRECT, f08c47fec0942fa0\n',
           { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
