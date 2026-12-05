@@ -76,6 +76,38 @@ namespace Kilim.Core
         public bool ZenMode { get; set; }
         /// <summary>Tıkanınca kaybetmek yerine son parça geri alınır (öğrenme bölümleri, Kolay mod).</summary>
         public bool AutoUndoOnStuck { get; set; }
+        /// <summary>
+        /// Bölüm başına bağışlanan tıkanma sayısı: tezgâh tıkanınca kayıp yerine son hamle geri alınır ve hak 1 azalır
+        /// (AutoUndoOnStuck/ZenMode sınırsızdır, hak harcamaz). Hak bitince tıkanma kayıptır.
+        /// </summary>
+        public int StuckForgive { get; set; }
+        /// <summary>Bu oturumda kendiliğinden geri alınan tıkanma sayısı.</summary>
+        public int AutoUndoCount { get; private set; }
+
+        /// <summary>Tezgâhtaki parçalardan kaçı şu an tahtaya sığıyor (uyarı ve soluk gösterim için).</summary>
+        public (int fit, int total) TrayFit()
+        {
+            int fit = 0, total = 0;
+            foreach (var p in _tray)
+            {
+                if (p == null) continue;
+                total++;
+                if (Board.FitsAnyRotation(p.Shape)) fit++;
+            }
+            return (fit, total);
+        }
+
+        /// <summary>Kayıp bağışlandı (Sakin mod kabulü): son hamle geri alınır, oyun sürer.</summary>
+        public bool ForgiveFail()
+        {
+            if (State != SessionState.Failed || _history.Count == 0) return false;
+            var m = _history.Peek();
+            _lastActionWasPlacement = true;
+            if (!Undo()) return false;
+            AutoUndoCount++;
+            AutoUndone?.Invoke(m.Cells);
+            return true;
+        }
 
         /// <summary>Zen modunda otomatik geri alma olunca tetiklenir (geri alınan hücreler).</summary>
         public event Action<IReadOnlyList<Cell>> AutoUndone;
@@ -410,9 +442,12 @@ namespace Kilim.Core
             if (State != SessionState.Playing || Board.IsFull) return;
             foreach (var p in _tray)
                 if (p != null && Board.FitsAnyRotation(p.Shape)) return;
-            if ((ZenMode || AutoUndoOnStuck) && _history.Count > 0)
+            bool unlimited = ZenMode || AutoUndoOnStuck;
+            if ((unlimited || StuckForgive > 0) && _history.Count > 0)
             {
                 var m = _history.Peek();
+                if (!unlimited) StuckForgive--;
+                AutoUndoCount++;
                 _lastActionWasPlacement = true;
                 Undo();
                 AutoUndone?.Invoke(m.Cells);

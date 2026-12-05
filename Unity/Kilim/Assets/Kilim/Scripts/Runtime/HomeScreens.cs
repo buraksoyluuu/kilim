@@ -66,6 +66,8 @@ namespace Kilim.Game
             // Etkinlikler
             var row = Ui.HStack(v, 14, 0, TextAnchor.MiddleCenter, 168);
             Tile(row, "daily", "Günlük", dailyDone ? $"Seri {m.Daily.CurrentStreak(p)} ✓" : "Yeni desen!", () => app.Nav.Show(new DailyScreen()), bDaily);
+            // Serbest Dokuma: süre, can, kayıp yok ("stres atmak için oynuyorum" geri bildirimi). Temel öğrenildikten sonra açılır.
+            if (lvlNow >= FreeWeave.FromLevel) Tile(row, "pattern", "Serbest", "Kayıp yok", () => app.StartFreeWeave(), false);
             if (showRace) _raceTimer = Tile(row, "race", "Yarış", "", () => app.Nav.Show(new RaceScreen()), false);
             if (showPass) Tile(row, "pass", m.Pass.Theme.Name, $"Seviye {m.Pass.Level(p)}/{SeasonPass.Levels}", () => app.Nav.Show(new PassScreen()), bPass);
             if (showPiggy) Tile(row, "piggy", "Kumbara", piggyFull ? "Dolu!" : Fmt.N(m.Wallet.Piggy), () => app.Nav.Show(new PiggyScreen()), bPiggy);

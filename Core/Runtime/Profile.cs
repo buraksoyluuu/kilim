@@ -129,6 +129,11 @@ namespace Kilim.Core
         public string PerkCesmeDay = "", PerkFirinDay = "";
         /// <summary>Günlük ücretsiz Geri Al'ın verildiği gün.</summary>
         public string FreeUndoDay = "";
+        /// <summary>Sakin mod teklifi (ilk kayıpta bir kez) gösterildi mi.</summary>
+        public bool CalmOffered;
+        /// <summary>Serbest Dokuma: günlük ödül sayacı ve toplam biten kilim.</summary>
+        public string FreeWeaveDay = "";
+        public int FreeWeaveToday, FreeWeaveTotal;
         /// <summary>Etkinlik kapısı (kayıt yüklenirken belirlenir): 1 = eski oyuncu (eski eşikler: 15/20/8), 2 = yeni oyuncu (hepsi 30. bölümde).</summary>
         public int MetaGate = 2;
         public int MillWins;
@@ -179,7 +184,7 @@ namespace Kilim.Core
                 { "decorOwned", DecorOwned.Cast<object>().ToList() }, { "roomRewarded", RoomRewarded.Cast<object>().ToList() },
                 { "albumRewarded", AlbumRewarded.Cast<object>().ToList() }, { "decorV", DecorVersion },
                 { "cosmetics", Cosmetics.Cast<object>().ToList() },
-                { "perkCesme", PerkCesmeDay }, { "perkFirin", PerkFirinDay }, { "freeUndo", FreeUndoDay }, { "metaGate", MetaGate }, { "millWins", MillWins },
+                { "perkCesme", PerkCesmeDay }, { "perkFirin", PerkFirinDay }, { "freeUndo", FreeUndoDay }, { "calmOffered", CalmOffered }, { "fwDay", FreeWeaveDay }, { "fwToday", FreeWeaveToday }, { "fwTotal", FreeWeaveTotal }, { "metaGate", MetaGate }, { "millWins", MillWins },
                 { "loomIdx", LoomIndex }, { "loomStage", LoomStage },
             };
             return MiniJson.Serialize(d);
@@ -242,7 +247,8 @@ namespace Kilim.Core
             AddStrs(p.RoomRewarded, Data.List(d, "roomRewarded"));
             AddStrs(p.AlbumRewarded, Data.List(d, "albumRewarded"));
             p.DecorVersion = Data.Int(d, "decorV");
-            p.PerkCesmeDay = Data.Str(d, "perkCesme", ""); p.PerkFirinDay = Data.Str(d, "perkFirin", ""); p.FreeUndoDay = Data.Str(d, "freeUndo", ""); p.MetaGate = Data.Int(d, "metaGate", p.CurrentLevel >= 8 ? 1 : 2);   // alan yoksa: eski kayıt
+            p.PerkCesmeDay = Data.Str(d, "perkCesme", ""); p.PerkFirinDay = Data.Str(d, "perkFirin", ""); p.FreeUndoDay = Data.Str(d, "freeUndo", ""); p.CalmOffered = Data.Bool(d, "calmOffered");
+            p.FreeWeaveDay = Data.Str(d, "fwDay", ""); p.FreeWeaveToday = Data.Int(d, "fwToday"); p.FreeWeaveTotal = Data.Int(d, "fwTotal"); p.MetaGate = Data.Int(d, "metaGate", p.CurrentLevel >= 8 ? 1 : 2);   // alan yoksa: eski kayıt
             p.MillWins = Data.Int(d, "millWins");
             p.LoomIndex = Data.Int(d, "loomIdx"); p.LoomStage = Data.Int(d, "loomStage");
             var fbl = Data.Dict(d, "failsByLevel");

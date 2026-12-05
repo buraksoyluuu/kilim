@@ -11,6 +11,8 @@ namespace Kilim.Core
         public ContinueLadder Ladder { get; internal set; }
         public int Attempt { get; internal set; }
         public bool IsDaily { get; internal set; }
+        /// <summary>Serbest Dokuma: süre, can ve kayıp yok (günlük desenle aynı zen kuralları), küçük ilmek ödülü.</summary>
+        public bool IsFree { get; internal set; }
         public bool IsTutorial { get; internal set; }
         public DateTime StartedUtc { get; internal set; }
         public readonly List<string> BoostersUsed = new List<string>();
@@ -92,6 +94,17 @@ namespace Kilim.Core
 
         public Wallet Wallet => Profile.Wallet;
 
+        /// <summary>
+        /// Serbest Dokuma: bilinen kolay/normal bölümlerden biri, her seferinde farklı yön ve renk düzeniyle (Variant).
+        /// Zen kuralları (tıkanınca son hamle geri alınır; can, süre, düğüm, güve yok). İlerleme ve deneme sayılmaz.
+        /// </summary>
+        public LevelRun StartFree(LevelData level, int variant)
+        {
+            var run = StartLevel(variant > 0 ? level.Variant(variant) : level, isDaily: true);
+            run.IsFree = true;
+            return run;
+        }
+
         public LevelRun StartLevel(LevelData level, bool isDaily = false)
         {
             if (!isDaily)
@@ -107,6 +120,7 @@ namespace Kilim.Core
             {
                 ZenMode = isDaily,
                 AutoUndoOnStuck = !isDaily && (level.Id <= Config.Lives.FreeUntilLevel || Profile.EasyMode || StuckAssist(level.Id)),
+                StuckForgive = isDaily ? 0 : Config.StuckForgive,   // ilk tıkanma kayıp değil: son hamle geri alınır
             };
             // 40+ derinlik: düğümlü karolar (günlük desende yok; kolay mod düğümü 1'e indirir).
             if (!isDaily)

@@ -430,7 +430,7 @@ namespace Kilim.Game
                 Nav.Choice(Loc.T($"Bölüm {level.Id} zorladı mı?"), "Sana yardım edelim: bir ücretsiz ipucu ya da kolay mod (daha uzun süre, daha az düğüm).", new (string, Action)[]
                 {
                     ("Ücretsiz ipucu al", () => { Meta.AcceptChurnHelp(level.Id, "hint"); Save(); Analytics.Track("churn_accept", ("level", level.Id), ("choice", "hint")); then(); }),
-                    ("Kolay modu aç", () => { Meta.AcceptChurnHelp(level.Id, "easy"); Save(); Analytics.Track("churn_accept", ("level", level.Id), ("choice", "easy")); then(); }),
+                    ("Sakin modu aç", () => { Meta.AcceptChurnHelp(level.Id, "easy"); Save(); Analytics.Track("churn_accept", ("level", level.Id), ("choice", "easy")); then(); }),
                     ("Böyle devam", () => { Meta.AcceptChurnHelp(level.Id, "none"); Save(); then(); }),
                 });
                 return true;
@@ -472,6 +472,25 @@ namespace Kilim.Game
             if (run == null || run.IsDaily) return;
             Analytics.Track("level_end", ("level", run.Level.Id), ("tier", LevelData.TierName(run.Level.Tier)), ("attempt", run.Attempt),
                 ("result", result), ("boosters_used", run.BoostersUsed.Count), ("continues", run.Ladder.ContinuesTaken));
+        }
+
+        private readonly System.Random _freeRng = new System.Random();
+        private int _freeLast = -1;
+
+        /// <summary>Serbest Dokuma: kolay/normal bir deseni rastgele yön ve renklerle açar. Süre, can, kayıp yok.</summary>
+        public void StartFreeWeave()
+        {
+            var pool = new List<LevelData>();
+            foreach (var r in new[] { 1, 2 })
+                foreach (var l in Levels.Region(r))
+                    if (l.Id >= 4 && (l.Tier == LevelTier.Easy || l.Tier == LevelTier.Normal) && l.Id != _freeLast) pool.Add(l);
+            if (pool.Count == 0) { foreach (var l in Levels.Region(1)) pool.Add(l); }
+            if (pool.Count == 0) { GoHome(); return; }
+            var level = pool[_freeRng.Next(pool.Count)];
+            _freeLast = level.Id;
+            var run = Meta.StartFree(level, _freeRng.Next(1, 8));
+            Analytics.Track("free_weave_start", ("pattern", level.Id), ("total", Profile.FreeWeaveTotal), ("level", Profile.CurrentLevel));
+            Nav.Show(new GameScreen(run));
         }
 
         public void StartDaily()

@@ -67,6 +67,8 @@ namespace Kilim.Core
         /// <summary>Aynı bölümde N kayıp → ücretsiz ipucu / kolay mod önerisi. Uzak ayar: churn_offer_on, churn_fail_threshold.</summary>
         public bool ChurnOfferOn = true;
         public int ChurnFailThreshold = 2;
+        /// <summary>Bölüm başına bağışlanan tıkanma (kayıp yerine son hamle geri alınır). 0 = kapalı.</summary>
+        public int StuckForgive = 1;
 
         // ---------- Haftalık paket + sonsuz mod (PR3) ----------
         /// <summary>Paket indirme, sonsuz mod, "Yeni bölümler" rozeti. Uzak ayar: packs_on, endless_on, new_levels_badge_on, endless_budget_ms.</summary>
@@ -226,6 +228,7 @@ namespace Kilim.Core
             TierBoosterOfferOn = Data.Int(d, "tier_booster_offer_on", TierBoosterOfferOn ? 1 : 0) == 1;
             ChurnOfferOn = Data.Int(d, "churn_offer_on", ChurnOfferOn ? 1 : 0) == 1;
             ChurnFailThreshold = Math.Max(1, Data.Int(d, "churn_fail_threshold", ChurnFailThreshold));
+            StuckForgive = Math.Max(0, Data.Int(d, "stuck_forgive", StuckForgive));
             PacksOn = Data.Int(d, "packs_on", PacksOn ? 1 : 0) == 1;
             EndlessOn = Data.Int(d, "endless_on", EndlessOn ? 1 : 0) == 1;
             NewLevelsBadgeOn = Data.Int(d, "new_levels_badge_on", NewLevelsBadgeOn ? 1 : 0) == 1;

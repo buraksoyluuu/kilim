@@ -433,6 +433,56 @@ namespace Kilim.Core.Tests
             Assert.True(s.Tray[2] != null, "domino tezgâha döndü");
         }
 
+        [Test("STUCK-FORGIVE")]
+        public static void FirstStuckIsForgivenSecondFails()
+        {
+            var s = new GameSession(ThreeByThree()) { StuckForgive = 1 };
+            int undone = 0;
+            s.AutoUndone += _ => undone++;
+            s.Place(0, new Cell(0, 1));
+            s.Place(2, new Cell(2, 0));
+            Assert.Equal(SessionState.Playing, s.State, "ilk tıkanma kayıp değil");
+            Assert.Equal(1, undone);
+            Assert.Equal(0, s.StuckForgive);
+            Assert.Equal(1, s.AutoUndoCount);
+            var (fit, total) = s.TrayFit();
+            Assert.True(total >= fit && total > 0);
+            s.Place(2, new Cell(2, 0));
+            Assert.Equal(SessionState.Failed, s.State, "ikinci tıkanma kayıp");
+            Assert.True(s.ForgiveFail(), "Sakin mod kabulü kaybı bağışlar");
+            Assert.Equal(SessionState.Playing, s.State);
+            Assert.Equal(2, undone);
+        }
+
+        [Test("STUCK-FORGIVE-2")]
+        public static void NormalLevelsGetOneForgiveDailyNone()
+        {
+            var m = NewMeta(new ManualClock(new DateTime(2026, 11, 13, 8, 0, 0), TimeSpan.FromHours(3)));
+            m.Profile.CurrentLevel = 30;
+            Assert.Equal(m.Config.StuckForgive, m.StartLevel(Region1[1]).Session.StuckForgive);
+            Assert.True(m.Config.StuckForgive >= 1);
+            Assert.Equal(0, m.StartLevel(Region1[1], true).Session.StuckForgive, "günlük desen zaten zen");
+        }
+
+        [Test("FREE-WEAVE")]
+        public static void FreeWeaveIsZenAndRewardIsCappedPerDay()
+        {
+            var m = NewMeta(new ManualClock(new DateTime(2026, 11, 13, 8, 0, 0), TimeSpan.FromHours(3)));
+            int lives = m.Lives.Count, attempts = m.Profile.AttemptsOf(Region1[5].Id);
+            var run = m.StartFree(Region1[5], 3);
+            Assert.True(run.IsFree && run.IsDaily, "zen kuralları");
+            Assert.True(run.Session.ZenMode);
+            Assert.Equal(lives, m.Lives.Count, "can harcanmaz");
+            Assert.Equal(attempts, m.Profile.AttemptsOf(Region1[5].Id), "deneme sayılmaz");
+            int before = m.Profile.Wallet.Ilmek, got = 0;
+            for (int i = 0; i < FreeWeave.DailyIlmek + 4; i++) got += FreeWeave.OnWin(m.Profile, "2026-11-13");
+            Assert.Equal(FreeWeave.DailyIlmek, got, "günlük sınır");
+            Assert.Equal(before + FreeWeave.DailyIlmek, m.Profile.Wallet.Ilmek);
+            Assert.Equal(0, FreeWeave.LeftToday(m.Profile, "2026-11-13"));
+            Assert.Equal(1, FreeWeave.OnWin(m.Profile, "2026-11-14"), "ertesi gün yeniden");
+            Assert.Equal(FreeWeave.DailyIlmek + 5, PlayerProfile.FromJson(m.Profile.ToJson()).FreeWeaveTotal);
+        }
+
         [Test("RACE-FILL")]
         public static void RaceGroupIsFilledWhenServerGroupIsSmall()
         {

@@ -91,14 +91,23 @@ namespace Kilim.Game
             Audio.Track(MusicFor(L, _run.IsDaily));
             _hint = HintPolicy.For(L.Id, App.Profile.EasyMode, _run.IsDaily);
             _rank = Mechanics.RankOf(L.Id);
-            _timerOn = !_run.IsDaily && App.Config.TimerOn && L.Id >= App.Config.TimerFromLevel;   // öğrenme döneminde süre yok
+            _timerOn = !_run.IsDaily && !App.Profile.EasyMode && App.Config.TimerOn && L.Id >= App.Config.TimerFromLevel;   // öğrenme döneminde ve Sakin modda süre yok
             _timeTotal = LevelTimer.Seconds(L, S.Board.Knots.Count, App.Profile.EasyMode, App.Config.TimerMult * (App.Config.TierOn ? App.Config.TierTimerMult[L.Tier] : 1.0));
             _timeLeft = _timeTotal;
             S.StateChanged += OnState;
             S.AutoUndone += _ =>
             {
                 Refresh();
-                if (_run.IsDaily) { App.Nav.Toast("Tezgâh doldu, son parça geri alındı."); return; }
+                Audio.Play("rotate", 0.7f);
+                App.Analytics.Track("stuck_undo", ("level", L.Id), ("count", S.AutoUndoCount), ("daily", _run.IsDaily));
+                // Tıkanma artık bir pencereyle bölünmez: son ilmek sessizce sökülür, kısa bir not çıkar, oyun sürer.
+                // Aynı bölümde üçüncü kez olursa yardım seçenekleri sunulur.
+                if (_run.IsDaily || S.AutoUndoCount < 3)
+                {
+                    App.Nav.Toast(Loc.T("Bir ilmek söktük. Parçayı başka bir yere dene."), 2.4f);
+                    if (!_run.IsDaily && (L.Id <= App.Config.Lives.FreeUntilLevel || App.Profile.EasyMode)) ShowNextMoveGhost(3f);
+                    return;
+                }
                 StuckDecision();
             };
 
@@ -192,7 +201,7 @@ namespace Kilim.Game
                 Fx.PopIn(rib.transform, 0.4f);
                 if (ultra || extreme) Juice.Shake(8f, 0.25f);
             }
-            Ui.Label(card, _run.IsDaily ? "Günün deseni" : "Bu deseni doku", 52, Theme.Ink, TextAnchor.MiddleCenter, true);
+            Ui.Label(card, _run.IsFree ? "Serbest dokuma" : _run.IsDaily ? "Günün deseni" : "Bu deseni doku", 52, Theme.Ink, TextAnchor.MiddleCenter, true);
 
             // Büyük hedef (sağ üstteki kartın aynısı: ahşap çerçeve + açık paspas)
             const float Big = 520f;
@@ -440,7 +449,7 @@ namespace Kilim.Game
 
             var mid = Ui.VStack(top, 8, 0, TextAnchor.MiddleCenter);
             Ui.Size(mid.gameObject, -1, 132, 1);
-            string title = _run.IsDaily ? "Günün Deseni"
+            string title = _run.IsFree ? "Serbest Dokuma" : _run.IsDaily ? "Günün Deseni"
                 : App.Config.TierOn && App.Config.TierBadgeOn && L.Tier == LevelTier.Ultra ? $"Bölüm {L.Id} · Ultra Zor"
                 : App.Config.TierOn && App.Config.TierBadgeOn && L.Tier == LevelTier.Extreme ? $"Bölüm {L.Id} · Ekstra Zor"
                 : App.Config.TierOn && App.Config.TierBadgeOn && L.Tier == LevelTier.Boss ? $"Bölüm {L.Id} · Zorlu"
@@ -1211,9 +1220,9 @@ namespace Kilim.Game
             };
             if (!S.IsOnSolutionPath()) opts.Add((Loc.T($"Yol göster · ● {cost}"), () => { RewindAndGuide(); }));
             opts.Add((lifeCost ? "Yeniden başla · ❤ 1 can" : "Yeniden başla", () => { app.GiveUp(_run, "restart"); app.Save(); app.StartLevel(L.Id); }));
-            app.Nav.Choice("Tezgâh tıkandı", lifeCost
-                ? Loc.T($"Son hamleyi geri aldık. İlerlemen: %{MatchedPercent()}. Yeniden başlarsan 1 can gider (kalan {app.Meta.Lives.Count} olur).")
-                : Loc.T($"Son hamleyi geri aldık. İlerlemen: %{MatchedPercent()}."), opts.ToArray());
+            app.Nav.Choice("Biraz yardım ister misin?", lifeCost
+                ? Loc.T($"Son ilmeği söktük, kaldığın yerden sürdürebilirsin. İlerlemen: %{MatchedPercent()}. Yeniden başlarsan 1 can gider (kalan {app.Meta.Lives.Count} olur).")
+                : Loc.T($"Son ilmeği söktük, kaldığın yerden sürdürebilirsin. İlerlemen: %{MatchedPercent()}."), opts.ToArray());
         }
 
         private int MatchedPercent() => Mathf.RoundToInt((float)S.PatternPercent * 100);
@@ -1681,6 +1690,77 @@ namespace Kilim.Game
             BuildPowers();
             SyncMoths(true);
             UpdateTutorialHint();
+            TightCheck();
+        }
+
+        /// <summary>Serbest Dokuma bitti: yıldız, puan, sıralama yok. Küçük ilmek ödülü (günde sınırlı) ve "bir tane daha".</summary>
+        private void FreeWin()
+        {
+            string today = App.Clock.LocalDate().ToString("yyyy-MM-dd");
+            int got = FreeWeave.OnWin(App.Profile, today);
+            int left = FreeWeave.LeftToday(App.Profile, today);
+            App.Save();
+            App.Analytics.Track("free_weave_win", ("pattern", L.Id), ("ilmek", got), ("total", App.Profile.FreeWeaveTotal), ("level", App.Profile.CurrentLevel));
+            string body = got > 0
+                ? Loc.T("+1 ilmek") + " · " + (left > 0 ? Loc.T($"Bugün {left} ilmek daha kazanabilirsin.") : Loc.T("Bugünün ilmeklerini topladın."))
+                : Loc.T("Bugünün ilmeklerini topladın. Dokumaya istediğin kadar devam edebilirsin.");
+            App.Nav.Choice("Kilim tamamlandı!", body, new (string, System.Action)[]
+            {
+                ("Bir tane daha", () => App.StartFreeWeave()),
+                ("Ana ekran", () => App.GoHome()),
+            });
+        }
+
+        private bool _tightWarned;
+
+        /// <summary>
+        /// İlk kayıpta bir kez: Sakin mod teklifi. Kabul edilirse kayıp bağışlanır (son hamle geri alınır) ve bundan sonra
+        /// süre olmaz, tıkanma hep geri alınır. Reddedilirse normal kayıp kartı açılır.
+        /// </summary>
+        private bool CalmOffer()
+        {
+            var p = App.Profile;
+            if (_run.IsDaily || p.CalmOffered || p.EasyMode) return false;
+            p.CalmOffered = true;
+            App.Save();
+            App.Analytics.Track("calm_offer", ("level", L.Id));
+            App.Nav.Choice("Sakin oynamak ister misin?",
+                "Sakin modda süre olmaz, tezgâh tıkanınca son ilmek kendiliğinden sökülür ve ipucu hep tahtada kalır. Ayarlar'dan istediğin zaman kapatabilirsin.",
+                new (string, System.Action)[]
+                {
+                    ("Sakin oyna", () =>
+                    {
+                        p.EasyMode = true;
+                        App.Save();
+                        App.Analytics.Track("calm_accept", ("level", L.Id));
+                        S.AutoUndoOnStuck = true;
+                        _timerOn = false;
+                        if (_timerBg != null) _timerBg.gameObject.SetActive(false);
+                        if (!S.ForgiveFail()) FailFlow.Show(_run, this); else Resume();
+                    }),
+                    ("Böyle devam edeyim", () => { App.Analytics.Track("calm_decline", ("level", L.Id)); FailFlow.Show(_run, this); }),
+                });
+            return true;
+        }
+
+        /// <summary>
+        /// Tıkanma sürpriz olmasın: şu an hiçbir yere sığmayan parçalar soluk görünür; sığan parça bire düşünce bölümde bir kez
+        /// kısa bir not çıkar. Ceza yok, yalnızca bilgi.
+        /// </summary>
+        private void TightCheck()
+        {
+            bool playing = S.State == SessionState.Playing && !_ending;
+            foreach (var s in _slots)
+            {
+                var p = PieceAt(s.Slot);
+                s.SetDim(playing && p != null && !S.Board.FitsAnyRotation(p.Shape));
+            }
+            if (!playing || _tightWarned || L.Id <= 3) return;
+            var (fit, total) = S.TrayFit();
+            if (total < 2 || fit != 1) return;
+            _tightWarned = true;
+            App.Nav.Toast(Loc.T("Yer daralıyor: soluk parçalar şu an sığmıyor."), 2.6f);
+            App.Analytics.Track("tight_warning", ("level", L.Id), ("pieces_left", S.RemainingPieces));
         }
 
         private void OnState(SessionState st)
@@ -1696,6 +1776,7 @@ namespace Kilim.Game
                 WeaveAnim();
                 App.Delay(1.5f, () =>
                 {
+                    if (_run.IsFree) { FreeWin(); return; }
                     var report = App.Meta.CompleteWin(_run);
                     App.Save();   // ödül tek işlemde kalıcı (UAT WIN-08)
                     if (report.RaceFlag) App.Backend.RaceFlag(L.Id, _run.Attempt);
@@ -1721,11 +1802,16 @@ namespace Kilim.Game
                 if (_swapMode) ExitSwapMode();
                 Refresh();
                 Audio.Stinger("fail", 3.2f);
-                Haptic.Medium();
-                Fx.Shake(_board, 14, 0.4f);
+                Haptic.Light();
+                Fx.Shake(_board, 6, 0.3f);     // sert sarsıntı "ceza" gibi hissettiriyordu
                 App.Analytics.Track("level_fail", ("level", L.Id), ("attempt", _run.Attempt), ("pieces_left", S.RemainingPieces),
                     ("cells_left", S.Board.PlayableCells - S.Board.FilledCount));
-                App.Delay(0.6f, () => { if (S.State == SessionState.Failed && App.Nav.Current == this) FailFlow.Show(_run, this); }); // 600 ms tahta görünür
+                App.Delay(0.6f, () =>
+                {
+                    if (S.State != SessionState.Failed || App.Nav.Current != this) return;
+                    if (CalmOffer()) return;
+                    FailFlow.Show(_run, this);
+                }); // 600 ms tahta görünür
             }
             else if (st == SessionState.Playing)
             {
@@ -1763,12 +1849,13 @@ namespace Kilim.Game
         private void Pause()
         {
             if (_ending) return;
-            App.Nav.Choice("Duraklatıldı", _run.IsDaily ? "Günün deseni kaydedilmez, istediğin zaman yeniden başlayabilirsin." : null, new (string, System.Action)[]
+            App.Nav.Choice("Duraklatıldı", _run.IsFree ? "Serbest dokumada süre ve kayıp yok; istediğin zaman bırakabilirsin." : _run.IsDaily ? "Günün deseni kaydedilmez, istediğin zaman yeniden başlayabilirsin." : null, new (string, System.Action)[]
             {
                 ("Devam", null),
                 (App.Meta.LossIsFree(_run, false) ? "Yeniden başlat" : "Yeniden başlat · ❤ 1 can", () =>
                 {
-                    if (_run.IsDaily) App.StartDaily();
+                    if (_run.IsFree) App.StartFreeWeave();
+                    else if (_run.IsDaily) App.StartDaily();
                     else { App.GiveUp(_run, "restart"); App.Save(); App.StartLevel(L.Id); }
                 }),
                 (App.Meta.LossIsFree(_run, false) ? "Bölüm haritası" : "Bölüm haritası · ❤ 1 can", () =>
@@ -1981,7 +2068,7 @@ namespace Kilim.Game
                 NewThing("Motif taşları", "Art arda 3 tam eşleşme bir motif taşı kazandırır. Taşa dokununca gücü işler:\nKoçboynuzu düğümleri çözer, Nazarlık söküğü onarır, Su Yolu deseni aydınlatır, Bereket coin kazandırır.", Art.Power(MotifPower.Kocboynuzu));
             }
             if (!App.Profile.EasyMode && L.Id == HintPolicy.NoneFrom)
-                NewThing("Ezbere dokuma", "Bundan sonra tahta boş. Desen kartına bak, deseni aklında tut ve doku!\n(Ayarlar › Kolay mod ipuçlarını geri getirir.)", Art.Icon("pattern"));
+                NewThing("Ezbere dokuma", "Bundan sonra tahta boş. Desen kartına bak, deseni aklında tut ve doku!\n(Ayarlar › Sakin mod ipuçlarını geri getirir.)", Art.Icon("pattern"));
         }
 
         /// <summary>Rütbe töreni: tam ekran madalya, rütbe zinciri, konfeti; yeni mekanik bir cümleyle.</summary>
@@ -2087,6 +2174,15 @@ namespace Kilim.Game
         {
             _content.localRotation = Quaternion.Euler(0, 0, 90);
             Fx.To(_content, 0.22f, Ease.OutBack, k => _content.localRotation = Quaternion.Euler(0, 0, 90 * (1 - k)), null, 0, "spin");
+        }
+
+        /// <summary>Şu an tahtada hiçbir yere sığmayan parça soluk görünür (tıkanma sürpriz olmasın).</summary>
+        public void SetDim(bool dim)
+        {
+            if (_content == null) return;
+            var cg = _content.GetComponent<CanvasGroup>();
+            if (cg == null) { if (!dim) return; cg = _content.gameObject.AddComponent<CanvasGroup>(); }
+            cg.alpha = dim ? 0.42f : 1f;
         }
 
         public void SetSwapHighlight(bool on)

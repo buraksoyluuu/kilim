@@ -319,12 +319,12 @@ namespace Kilim.Game
             var card = app.Nav.Modal();
             var icon = Ui.Icon(card, Art.Icon("stuck"), 130, Theme.Primary);
             Fx.PopIn(icon.transform, 0.4f, 0.05f);
-            Ui.Label(card, "Tezgâh doldu", 60, Theme.Ink, TextAnchor.MiddleCenter, true);
+            Ui.Label(card, "Az kaldı!", 60, Theme.Ink, TextAnchor.MiddleCenter, true);
             if (ladder.IsLastChance) Ui.Label(card, "Son şans", 36, Theme.Primary, TextAnchor.MiddleCenter, true);
             int holes = s.Board.PlayableCells - s.Board.FilledCount;
             Ui.Label(card, s.RemainingPieces > 0
-                ? $"Kalan {s.RemainingPieces} parçanın hiçbiri boş yerlere sığmıyor."
-                : $"Parçalar bitti ama {holes} boş hücre kaldı.", 36, Theme.Muted);
+                ? $"Kalan {s.RemainingPieces} parça şimdilik sığmıyor. Bir hamle geri alıp sürdürebilirsin."
+                : $"Parçalar bitti, {holes} boş hücre kaldı. Bir hamle geri alıp sürdürebilirsin.", 36, Theme.Muted);
 
             void Close() => app.Nav.Close(card);
 

@@ -250,4 +250,26 @@ namespace Kilim.Core
             return true;
         }
     }
+
+    /// <summary>
+    /// Serbest Dokuma ödülü: biten her kilim 1 ilmek, günde en çok <see cref="DailyIlmek"/> (ana bölümlerin yerini almasın;
+    /// oyuncu ödül için değil rahatlamak için oynar). Sınırdan sonra dokumaya devam edilir, ödül verilmez.
+    /// </summary>
+    public static class FreeWeave
+    {
+        public const int DailyIlmek = 3;
+        public const int FromLevel = 5;
+
+        public static int LeftToday(PlayerProfile p, string today) => p.FreeWeaveDay == today ? Math.Max(0, DailyIlmek - p.FreeWeaveToday) : DailyIlmek;
+
+        public static int OnWin(PlayerProfile p, string today)
+        {
+            if (p.FreeWeaveDay != today) { p.FreeWeaveDay = today; p.FreeWeaveToday = 0; }
+            p.FreeWeaveTotal++;
+            if (p.FreeWeaveToday >= DailyIlmek) return 0;
+            p.FreeWeaveToday++;
+            p.Wallet.AddIlmek(1);
+            return 1;
+        }
+    }
 }
