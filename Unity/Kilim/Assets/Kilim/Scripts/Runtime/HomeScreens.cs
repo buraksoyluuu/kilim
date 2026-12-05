@@ -28,6 +28,7 @@ namespace Kilim.Game
             app.Score.Refresh();
 
             Ambient.Add(root, 1.6f);
+            app.DelayGlobal(0.9f, app.HomeArrived);   // tarz sorusu / izin penceresi (yalnız gerekiyorsa açılır)
             var v = Ui.VStack(root, 22, 28).Stretch();
             Ui.Band(v);
 

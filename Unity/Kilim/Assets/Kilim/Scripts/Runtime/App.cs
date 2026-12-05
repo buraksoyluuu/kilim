@@ -375,7 +375,17 @@ namespace Kilim.Game
             // Tanıtım hikâyesi ilk bölümden sonra, ana ekrana ilk gelişte (önce: ilk bölümden önce 4 sayfa)
             if (!Profile.IntroSeen && Profile.ConsentDone) { Nav.Show(new IntroScreen(GoHome)); return; }
             Nav.Show(new HomeScreen());
-            Delay(0.9f, () => { if (!StylePrompts()) AskAttOnce(); });
+        }
+
+        /// <summary>
+        /// Ana ekran kurulduktan kısa süre sonra (HomeScreen.Build çağırır): tarz sorusu / Usta teklifi, yoksa iOS izin
+        /// penceresi. Ana ekran ilk saniyede yeniden kurulabildiği için (oda görselleri inince) ekrana bağlı gecikme
+        /// iptal oluyordu; bu yüzden genel gecikme + içeride durum kontrolü.
+        /// </summary>
+        public void HomeArrived()
+        {
+            if (!(Nav.Current is HomeScreen)) return;
+            if (!StylePrompts()) AskAttOnce();
         }
 
         /// <summary>iOS reklam izleme izni (yalnız yetişkin): kendi açıklamamız, sonra sistem penceresi. Bir kez sorulur.</summary>
@@ -384,7 +394,7 @@ namespace Kilim.Game
             var p = Profile;
             if (p.Age != AgeBand.Adult || !p.ConsentDone || p.AttAsked || !Consent.AttSupported) return;
             // Ana ekran yerleşsin; başka pencere (ev tanıtımı, ödül) açıksa bu gelişte sorma, sonrakinde sor.
-            Delay(1.2f, () =>
+            DelayGlobal(1.2f, () =>
             {
                 if (!(Nav.Current is HomeScreen) || Nav.HasModal || Coach.Running || p.AttAsked) return;
                 p.AttAsked = true;
@@ -508,13 +518,17 @@ namespace Kilim.Game
         }
 
         /// <summary>Ana ekrana gelişte: tarz sorusu (bir kez, 3. bölümden sonra) ya da Usta teklifi (üst üste 3 yıldız). Pencere açtıysa true.</summary>
+        private bool _styleAskedNow;
+
         private bool StylePrompts()
         {
             var p = Profile;
             if (Nav.HasModal || Coach.Running || !(Nav.Current is HomeScreen)) return false;
-            if (!p.StyleAsked && p.CurrentLevel >= PlayStyles.AskFromLevel)
+            // Soruldu sayılması için seçim şart (pencere bir ekran yenilemesiyle kapanırsa soru kaybolmasın);
+            // aynı oturumda ikinci kez üstüne gidilmez.
+            if (!p.StyleAsked && !_styleAskedNow && p.CurrentLevel >= PlayStyles.AskFromLevel)
             {
-                p.StyleAsked = true; Save();
+                _styleAskedNow = true;
                 ChoosePlayStyle("first_ask", () => Nav.Show(new HomeScreen()));
                 return true;
             }
