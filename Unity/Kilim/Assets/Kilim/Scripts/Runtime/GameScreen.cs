@@ -58,6 +58,8 @@ namespace Kilim.Game
         private BoosterService _boosters;
 
         public GameScreen(LevelRun run) { _run = run; }
+        /// <summary>Tezgâh sıfırlandıktan sonra: hedef kartı yeniden gösterilmez.</summary>
+        public GameScreen(LevelRun run, bool skipGoalIntro) { _run = run; _goalShown = skipGoalIntro; }
 
         /// <summary>Bölüm başında ayrılan can henüz "kaybedilmedi": gösterge tam sayıyı gösterir, can kayıp anında görünür şekilde düşer.</summary>
         private bool _lifeHeld, _lifeInit;
@@ -436,6 +438,10 @@ namespace Kilim.Game
             var pause = Ui.Button(top, "", Pause, Theme.Panel, Theme.Ink, 112, 40, 112);
             pause.name = "Pause";
             Ui.Icon(pause.transform, Art.Icon("pause"), 52, Theme.Ink);
+            // Tezgâhı sıfırla: menüye girmeden görünür düğme (testçi isteği). İlk 3 hamlede can götürmez.
+            var reset = Ui.Button(top, "", () => ResetBoard(true), Theme.Panel, Theme.Ink, 112, 40, 92);
+            reset.name = "Reset";
+            Ui.Icon(reset.transform, Art.Icon("replay"), 46, Theme.Ink);
             if (_timerOn)
             {
                 _timerBg = Ui.Box(top, "Timer", Theme.Ink, 150, 112);
@@ -1846,18 +1852,43 @@ namespace Kilim.Game
             Refresh();
         }
 
+        /// <summary>
+        /// Tezgâhı sıfırla: parçalar ve tahta başa döner, desen ve düzen aynı kalır; bölüm ilerlemesi silinmez.
+        /// İlk 3 yerleştirmede (ve canın zaten gitmediği bölümlerde) bedava; sonrası 1 can.
+        /// </summary>
+        private void ResetBoard(bool confirm)
+        {
+            if (_ending || S.State == SessionState.Won) return;
+            var app = App;
+            if (S.PlacementCount == 0 && S.State == SessionState.Playing) { app.Nav.Toast(Loc.T("Tezgâh zaten boş.")); return; }
+            bool free = app.Meta.ResetIsFree(_run);
+            void Do()
+            {
+                app.Analytics.Track("board_reset", ("level", L.Id), ("free", free), ("placements", S.PlacementCount), ("daily", _run.IsDaily));
+                if (!free)
+                {
+                    app.GiveUp(_run, "restart");
+                    app.Save();
+                    if (!app.Meta.Lives.CanPlay) { app.StartLevel(L.Id); return; }   // can kalmadı: can penceresi
+                }
+                var run = app.Meta.ResetBoard(_run, !free);
+                app.Save();
+                app.Nav.Show(new GameScreen(run, true));
+            }
+            if (!confirm) { Do(); return; }
+            app.Nav.Choice("Tezgâhı sıfırla?", free
+                ? Loc.T("Parçalar başa döner, desen aynı kalır. Can gitmez.")
+                : Loc.T($"Parçalar başa döner, desen aynı kalır. 1 can gider (kalan {System.Math.Max(0, app.Meta.Lives.Count)} olur)."),
+                new (string, System.Action)[] { (free ? "Sıfırla" : "Sıfırla · ❤ 1 can", Do), ("Vazgeç", null) });
+        }
+
         private void Pause()
         {
             if (_ending) return;
             App.Nav.Choice("Duraklatıldı", _run.IsFree ? "Serbest dokumada süre ve kayıp yok; istediğin zaman bırakabilirsin." : _run.IsDaily ? "Günün deseni kaydedilmez, istediğin zaman yeniden başlayabilirsin." : null, new (string, System.Action)[]
             {
                 ("Devam", null),
-                (App.Meta.LossIsFree(_run, false) ? "Yeniden başlat" : "Yeniden başlat · ❤ 1 can", () =>
-                {
-                    if (_run.IsFree) App.StartFreeWeave();
-                    else if (_run.IsDaily) App.StartDaily();
-                    else { App.GiveUp(_run, "restart"); App.Save(); App.StartLevel(L.Id); }
-                }),
+                (App.Meta.ResetIsFree(_run) ? "Tezgâhı sıfırla" : "Tezgâhı sıfırla · ❤ 1 can", () => ResetBoard(false)),
                 (App.Meta.LossIsFree(_run, false) ? "Bölüm haritası" : "Bölüm haritası · ❤ 1 can", () =>
                 {
                     // Çıkış da kayıptır: can sessizce gitmesin, kural ve geri bildirim tek yerden (App.GiveUp)

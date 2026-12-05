@@ -483,6 +483,31 @@ namespace Kilim.Core.Tests
             Assert.Equal(FreeWeave.DailyIlmek + 5, PlayerProfile.FromJson(m.Profile.ToJson()).FreeWeaveTotal);
         }
 
+        [Test("RESET-BOARD")]
+        public static void ResetBoardKeepsLayoutAndIsFreeInFirstMoves()
+        {
+            var m = NewMeta(new ManualClock(new DateTime(2026, 11, 13, 8, 0, 0), TimeSpan.FromHours(3)));
+            var late = TestLevels.WithId(Region1[11], 25);
+            m.Profile.CurrentLevel = late.Id;
+            var run = m.StartLevel(late);
+            int lives = m.Lives.Count, attempts = m.Profile.AttemptsOf(late.Id);
+            Assert.True(m.ResetIsFree(run), "ilk hamlelerde bedava");
+            var again = m.ResetBoard(run, paid: false);
+            Assert.True(ReferenceEquals(run.Level, again.Level), "aynı düzen (renk ve yön değişmez)");
+            Assert.True(!ReferenceEquals(run.Session, again.Session) && again.Session.PlacementCount == 0, "tezgâh başa döndü");
+            Assert.True(ReferenceEquals(run.Ladder, again.Ladder), "devam merdiveni sıfırlanmaz");
+            Assert.Equal(lives, m.Lives.Count, "can gitmez");
+            Assert.Equal(attempts, m.Profile.AttemptsOf(late.Id), "deneme sayılmaz");
+            Assert.Equal(m.Config.StuckForgive, again.Session.StuckForgive, "bağışlama hakkı yenilenir");
+            Assert.Equal(m.Profile.CurrentLevel, late.Id, "bölüm ilerlemesi silinmez");
+            // ücretli sıfırlama: yeni deneme sayılır
+            m.GiveUp(again);
+            var paid = m.ResetBoard(again, paid: true);
+            Assert.Equal(attempts + 1, m.Profile.AttemptsOf(late.Id));
+            Assert.True(ReferenceEquals(again.Level, paid.Level));
+            Assert.Equal(lives - 1, m.Lives.Count, "kaybedilen can gitti, yenisi tutuluyor");
+        }
+
         [Test("RACE-FILL")]
         public static void RaceGroupIsFilledWhenServerGroupIsSmall()
         {

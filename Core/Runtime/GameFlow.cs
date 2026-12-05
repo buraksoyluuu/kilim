@@ -105,17 +105,9 @@ namespace Kilim.Core
             return run;
         }
 
-        public LevelRun StartLevel(LevelData level, bool isDaily = false)
+        /// <summary>Bölüm oturumu: zen/bağışlama kuralları, düğümler, motif güçleri ve güveler (StartLevel ve ResetBoard ortak).</summary>
+        private GameSession NewSession(LevelData level, bool isDaily)
         {
-            if (!isDaily)
-            {
-                Lives.TryConsume(); // can kontrolü uygulama katmanında (CanPlay); burada harcanır
-                Profile.Attempts[level.Id] = Profile.AttemptsOf(level.Id) + 1;
-                Wallet.UnlockBoostersUpTo(level.Id, Config.Economy);
-                // Tekrar denemede ezber bozulsun: aynı bölüm, farklı yön ve renk düzeni (çözülebilirlik korunur).
-                int attempt = Profile.AttemptsOf(level.Id);
-                if (attempt > 1) level = level.Variant(attempt - 1);
-            }
             var session = new GameSession(level)
             {
                 ZenMode = isDaily,
@@ -135,6 +127,56 @@ namespace Kilim.Core
                 if (Profile.EasyMode) moths = Math.Min(moths, 1);
                 session.SetMoths(Moths.SelectStart(level, moths, session.Board.Knots), Config.MothEvery + (Profile.EasyMode ? 2 : 0));
             }
+            return session;
+        }
+
+        /// <summary>Tezgâhı sıfırlamanın bedava olduğu hamle sayısı ("yanlış başladım" cezasız düzelsin).</summary>
+        public const int FreeResetMoves = 3;
+
+        /// <summary>
+        /// Tezgâhı sıfırlamak can götürür mü: günlük/serbest, kaybın zaten bedava olduğu bölümler ve ilk
+        /// <see cref="FreeResetMoves"/> yerleştirme bedava. Sonrası normal "yeniden başla" kuralı (1 can).
+        /// </summary>
+        public bool ResetIsFree(LevelRun run) =>
+            run.IsDaily || LossIsFree(run, false) || run.Session.PlacementCount <= FreeResetMoves;
+
+        /// <summary>
+        /// Tezgâhı sıfırla: aynı bölüm, AYNI düzen (renk ve yön değişmez); parçalar ve tahta başa döner. Bölüm ilerlemesi
+        /// silinmez. Bedavaysa can, deneme sayısı ve kayıp sayacı değişmez; değilse çağıran önce GiveUp ile kaybı işler,
+        /// burada yeni deneme için can tutulur ve deneme sayısı artar. Devam merdiveni korunur (fiyat sıfırlanmaz).
+        /// </summary>
+        public LevelRun ResetBoard(LevelRun run, bool paid)
+        {
+            if (paid && !run.IsDaily)
+            {
+                Lives.TryConsume();
+                Profile.Attempts[run.Level.Id] = Profile.AttemptsOf(run.Level.Id) + 1;
+            }
+            return new LevelRun
+            {
+                Level = run.Level,
+                Session = NewSession(run.Level, run.IsDaily),
+                Ladder = run.Ladder,
+                Attempt = run.IsDaily ? 1 : Profile.AttemptsOf(run.Level.Id),
+                IsDaily = run.IsDaily,
+                IsFree = run.IsFree,
+                IsTutorial = run.IsTutorial,
+                StartedUtc = Clock.UtcNow,
+            };
+        }
+
+        public LevelRun StartLevel(LevelData level, bool isDaily = false)
+        {
+            if (!isDaily)
+            {
+                Lives.TryConsume(); // can kontrolü uygulama katmanında (CanPlay); burada harcanır
+                Profile.Attempts[level.Id] = Profile.AttemptsOf(level.Id) + 1;
+                Wallet.UnlockBoostersUpTo(level.Id, Config.Economy);
+                // Tekrar denemede ezber bozulsun: aynı bölüm, farklı yön ve renk düzeni (çözülebilirlik korunur).
+                int attempt = Profile.AttemptsOf(level.Id);
+                if (attempt > 1) level = level.Variant(attempt - 1);
+            }
+            var session = NewSession(level, isDaily);
             return new LevelRun
             {
                 Level = level,
