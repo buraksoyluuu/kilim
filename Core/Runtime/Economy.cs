@@ -21,7 +21,7 @@ namespace Kilim.Core
 
         public readonly Dictionary<Booster, int> BoosterPrice = new Dictionary<Booster, int>
         {
-            { Booster.Undo, 300 }, { Booster.Swap, 400 }, { Booster.SingleStitch, 500 },
+            { Booster.Undo, 200 }, { Booster.Swap, 400 }, { Booster.SingleStitch, 500 },
         };
 
         public readonly Dictionary<Booster, int> BoosterUnlockLevel = new Dictionary<Booster, int>

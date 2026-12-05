@@ -68,6 +68,12 @@ namespace Kilim.Game
             var pct = Ui.Label(v, "Desen %0", 48, Theme.Ink, TextAnchor.MiddleCenter, true, 64);
             int target = Mathf.RoundToInt((float)_r.PatternPercent * 100);
             Fx.Count(pct, 0, target, 1.0f, n => Loc.T($"Desen %{n}"), 0.3f);
+            // Az farkla kaçan 3. yıldız: neyin eksik olduğunu söyle (yoksa %97 ile 2 yıldız haksız hissettiriyor)
+            if (_r.Stars == 2 && !_r.IsDaily && target >= 85 && target < 100)
+            {
+                int miss = Mathf.Max(1, Mathf.RoundToInt((1f - (float)_r.PatternPercent) * L.Star3Cells));
+                Ui.Label(v, Loc.T($"3. yıldıza {miss} hücre kaldı: her parça kendi renginin izine"), 30, Theme.Primary, TextAnchor.MiddleCenter, true, 40);
+            }
 
             var card = Ui.Card(v, 14, 36, Theme.Cream);
             if (_r.IsDaily)

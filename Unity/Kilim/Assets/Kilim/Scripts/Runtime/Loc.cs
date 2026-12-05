@@ -563,6 +563,8 @@ namespace Kilim.Game
             { "Güve yakalandı!", "Moth caught!" }, { "Güve söktü!", "The moth unravelled a stitch!" },
             { "{0} taşı!", "{0} stone!" }, { "{0} güve", "{0} moths" },
             // Köy Meydanı + Kilim Tezgâhı
+            { "3. yıldıza {0} hücre kaldı: her parça kendi renginin izine", "{0} cells short of the 3rd star: match each piece to its colour" },
+            { "Başka öneriler", "More suggestions" },
             { "Köyden 2 hediye var!", "2 gifts from the village!" },
             { "Fırından taze hediye var!", "A fresh gift from the bakery!" },
             { "Çeşmeden su iç: canlar dolsun!", "Drink from the fountain: refill your lives!" },

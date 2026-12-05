@@ -383,17 +383,19 @@ namespace Kilim.Game
             if (string.IsNullOrEmpty(p.RaceNickname))
             {
                 Ui.Label(v, "Takma adını seç", 44, Theme.Ink, TextAnchor.MiddleCenter, true);
-                var list = Ui.Scroll(v, 10, 24);
-                foreach (var n in Race.Nicknames)
+                var list = Ui.VStack(v, 12, 28);
+                var rnd = new System.Random();
+                foreach (var n in Race.Nicknames.OrderBy(_ => rnd.Next()).Take(6))
                 {
                     var name = n;
-                    Ui.Button(list, name, () => { p.RaceNickname = name; app.Save(); app.Backend.RaceJoin(name); app.Nav.Show(new RaceScreen()); }, Theme.Panel, Theme.Ink, 100, 38);
+                    Ui.Button(list, name, () => { p.RaceNickname = name; app.Save(); app.Backend.RaceJoin(name); app.Nav.Show(new RaceScreen()); }, Theme.Panel, Theme.Ink, 110, 40);
                 }
+                Ui.Button(list, "Başka öneriler", () => app.Nav.Show(new RaceScreen()), Theme.Neutral, Theme.Ink, 96, 34);
                 return;
             }
             var rows = Ui.Scroll(v, 8, 24);
             if (app.Backend.Online)
-                app.Backend.RaceStandings(list => { if (rows != null) Render(rows, list ?? race.BuildGroup(p)); });
+                app.Backend.RaceStandings(list => { if (rows != null) Render(rows, race.FillGroup(p, list)); });
             else Render(rows, race.BuildGroup(p));
             Ui.Label(v, "Grup eşleşmesi sunucuda; çevrimdışı oynanan bölümler bağlantı gelince sayılır.", 26, Theme.Muted);
             Tick();

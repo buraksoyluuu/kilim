@@ -433,6 +433,25 @@ namespace Kilim.Core.Tests
             Assert.True(s.Tray[2] != null, "domino tezgâha döndü");
         }
 
+        [Test("RACE-FILL")]
+        public static void RaceGroupIsFilledWhenServerGroupIsSmall()
+        {
+            var clock = new ManualClock(new DateTime(2026, 11, 13, 8, 0, 0), TimeSpan.FromHours(3)); // Cuma 11:00 yerel
+            var m = NewMeta(clock);
+            m.Profile.RaceNickname = "Ay Işığı";
+            var server = new System.Collections.Generic.List<RaceEntry>
+            {
+                new RaceEntry { Name = "Ay Işığı", Flags = 0, IsPlayer = true },
+                new RaceEntry { Name = "Gerçek Oyuncu", Flags = 99 },
+            };
+            var g = m.Race.FillGroup(m.Profile, server);
+            Assert.Equal(Race.GroupSize, g.Count, "grup hazır rakiplerle dolar");
+            Assert.Equal(1, g.Count(x => x.IsPlayer), "oyuncu bir kez");
+            Assert.Equal("Gerçek Oyuncu", g[0].Name, "gerçek oyuncular korunur");
+            Assert.Equal(g.Count, g.Select(x => x.Name).Distinct().Count(), "ad tekrarı yok");
+            Assert.Equal(Race.GroupSize, m.Race.FillGroup(m.Profile, null).Count, "sunucu yoksa yerel grup");
+        }
+
         [Test("RACE-01..RACE-07")]
         public static void RaceWindowFlagsAndPrizes()
         {

@@ -1314,7 +1314,7 @@ namespace Kilim.Game
                     var slot = Ui.Box(_powerRow, "PowerSlot", Theme.WithAlpha(Theme.Sand, 0.45f), 300, 104);
                     Ui.Size(slot.gameObject, 300, 104, 0);
                     Ui.Round(slot, 1.2f);
-                    var t = Ui.Label(slot.transform, S.Powers.Count == 0 && i == 0 ? $"Motif taşı: {S.MotifChain}× tam eşleşme" : "Boş taş yuvası", 24, Theme.Muted, TextAnchor.MiddleCenter, false, 104);
+                    var t = Ui.Label(slot.transform, S.Powers.Count == 0 && i == 0 ? $"Motif taşı: {S.MotifChain}× tam eşleşme" : "Boş taş yuvası", 30, Theme.Ink, TextAnchor.MiddleCenter, false, 104);
                     ((RectTransform)t.transform).Stretch(12, 0, 12, 0);
                 }
             }
@@ -1547,7 +1547,7 @@ namespace Kilim.Game
             inner.Stretch(8, 8, 8, 14);
             var ic = Ui.Icon(inner, unlocked ? Art.Icon(icon) : Art.Lock, 64, unlocked ? Theme.Ink : Theme.Muted);
             Ui.Size(ic.gameObject, 64, 64, 0);
-            Ui.Label(inner, name, 30, unlocked ? Theme.Ink : Theme.Muted, TextAnchor.MiddleCenter, true, 36);
+            Ui.Label(inner, name, 34, unlocked ? Theme.Ink : Theme.Muted, TextAnchor.MiddleCenter, true, 40);
             label.text = "";
             if (!unlocked)
             {
@@ -1926,7 +1926,7 @@ namespace Kilim.Game
             else if (!_run.IsDaily && L.Id == 4 && S.PlacementCount < 2) _hintText.text = Loc.T("Nine: \"Büyük parçaları önce yerleştir, küçükleri sona sakla.\"");
             else if (!_run.IsDaily && L.Id == 5 && S.PlacementCount == 0) _hintText.text = Loc.T("Parçaya dokun: saat yönünde döner.");
             else if (_run.IsDaily) _hintText.text = Loc.T("Süre yok, kaybetmek yok.");
-            else if (_hint != HintLevel.Full && S.PlacementCount == 0) _hintText.text = Loc.T("Desen kartına dokun: hedef deseni gör.");
+            else if (_hint != HintLevel.Full && S.PlacementCount == 0 && L.Id <= 30) _hintText.text = Loc.T("Desen kartına dokun: hedef deseni gör.");
             else _hintText.text = "";
         }
 

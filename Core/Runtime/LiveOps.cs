@@ -186,6 +186,27 @@ namespace Kilim.Core
             return Rank(list);
         }
 
+        /// <summary>
+        /// Sunucu grubu küçükse (az oyuncu) hazır rakiplerle GroupSize'a tamamlar: boş sıralama yarışı ölü gösteriyordu.
+        /// Gerçek oyuncular korunur; eklenenler BuildGroup'un haftaya sabit rakipleridir.
+        /// </summary>
+        public List<RaceEntry> FillGroup(PlayerProfile p, List<RaceEntry> server)
+        {
+            if (server == null) return BuildGroup(p);
+            if (server.Count >= GroupSize) return Rank(server);
+            var list = new List<RaceEntry>(server);
+            if (!list.Any(x => x.IsPlayer) && !string.IsNullOrEmpty(p.RaceNickname))
+                list.Add(new RaceEntry { Name = p.RaceNickname, Flags = Flags(p), ReachedMs = p.RaceLastFlagMs, IsPlayer = true });
+            var taken = new HashSet<string>(list.Select(x => x.Name));
+            foreach (var bot in BuildGroup(p))
+            {
+                if (list.Count >= GroupSize) break;
+                if (bot.IsPlayer || !taken.Add(bot.Name)) continue;
+                list.Add(bot);
+            }
+            return Rank(list);
+        }
+
         /// <summary>Sıralama: bayrak çok olan üstte; eşitlikte o sayıya önce ulaşan üstte (UAT RACE-06).</summary>
         public static List<RaceEntry> Rank(IEnumerable<RaceEntry> entries) =>
             entries.OrderByDescending(x => x.Flags).ThenBy(x => x.ReachedMs).ToList();
