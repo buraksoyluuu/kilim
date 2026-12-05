@@ -1,0 +1,23 @@
+# Emülatör testinden geçen AAB'yi Google Play kapalı teste (Alpha) yükler ve incelemeye gönderir.
+# Tarayıcı/bilgisayar gerekmez. Gerekli secret: GOOGLE_PLAY_JSON (Play Console servis hesabı JSON anahtarı).
+name: Play kapalı teste yükle
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { description: 'AAB üreten Beta build run id', required: true }
+permissions: { contents: read, actions: read }
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: kilim-android-aab, run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}", path: aab }
+      - name: Play'e yükle
+        env: { GOOGLE_PLAY_JSON: "${{ secrets.GOOGLE_PLAY_JSON }}" }
+        run: |
+          [ -n "$GOOGLE_PLAY_JSON" ] || { echo "::error::GOOGLE_PLAY_JSON secret yok"; exit 1; }
+          export AAB_PATH="$(ls aab/*.aab | head -1)"
+          sudo gem install fastlane --no-document
+          fastlane android closed

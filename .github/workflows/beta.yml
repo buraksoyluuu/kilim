@@ -2,7 +2,7 @@
 #  - Android: APK (telefona doğrudan kurulum) artifact olarak indirilir; Play anahtarı varsa AAB internal teste de gider.
 #  - iOS: Unity Xcode projesi → macOS'ta otomatik imzalama (App Store Connect API anahtarı) → TestFlight.
 # Secret'lar: UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD; iOS: APPSTORE_P8, APPLE_DIST_CERT;
-# Android: ANDROID_SIGNING (kalıcı yükleme anahtarı), GOOGLE_PLAY_JSON (varsa AAB Play internal teste gider).
+# Android: ANDROID_SIGNING (kalıcı yükleme anahtarı). Play'e yükleme ayrı: play-upload.yml (GOOGLE_PLAY_JSON).
 # ANDROID_SIGNING ve APPLE_DIST_CERT "Setup signing (bir kez)" iş akışıyla üretilir.
 name: Beta build
 on:
@@ -118,12 +118,6 @@ jobs:
       - if: matrix.kind == 'aab'
         uses: actions/upload-artifact@v4
         with: { name: kilim-android-aab, path: build/Android/*.aab, retention-days: 30 }
-      - name: Google Play internal test
-        if: matrix.kind == 'aab' && needs.meta.outputs.play == 'true'
-        env: { GOOGLE_PLAY_JSON: "${{ secrets.GOOGLE_PLAY_JSON }}" }
-        run: |
-          gem install fastlane --no-document
-          fastlane android internal
 
   ios:
     needs: tests
