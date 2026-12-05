@@ -174,7 +174,7 @@ namespace Kilim.Game
                 int houses = early ? 0 : qa == "koy" ? Home.Houses.Count : 4;
                 foreach (var h in Home.Houses.Take(houses)) foreach (var t in h.Tasks) p.HomeTasksDone.Add(t.Id);
                 if (qa == "koy") { foreach (var t in Village.House.Tasks.Take(4)) p.HomeTasksDone.Remove(t.Id); }
-                p.Wallet.AddIlmek(early ? 4 : 60);
+                p.Wallet.AddIlmek(early ? 10 : 60);
                 p.CurrentLevel = System.Math.Max(p.CurrentLevel, early ? Loom.OpenFromLevel : 150);
                 p.IntroSeen = true;     // tanıtım ayrı adımda sınanır; atlanan durumda ana ekranı kapatmasın
                 p.MaxLevelReached = System.Math.Max(p.MaxLevelReached, p.CurrentLevel);

@@ -129,8 +129,8 @@ namespace Kilim.Core
         public string PerkCesmeDay = "", PerkFirinDay = "";
         /// <summary>Günlük ücretsiz Geri Al'ın verildiği gün.</summary>
         public string FreeUndoDay = "";
-        /// <summary>Etkinlik kapısı: 0 = bilinmiyor, 1 = eski oyuncu (eski eşikler: 15/20/8), 2 = yeni oyuncu (hepsi 30. bölümde).</summary>
-        public int MetaGate;
+        /// <summary>Etkinlik kapısı (kayıt yüklenirken belirlenir): 1 = eski oyuncu (eski eşikler: 15/20/8), 2 = yeni oyuncu (hepsi 30. bölümde).</summary>
+        public int MetaGate = 2;
         public int MillWins;
         public int LoomIndex, LoomStage;
         public readonly HashSet<string> Cosmetics = new HashSet<string>();
@@ -242,7 +242,7 @@ namespace Kilim.Core
             AddStrs(p.RoomRewarded, Data.List(d, "roomRewarded"));
             AddStrs(p.AlbumRewarded, Data.List(d, "albumRewarded"));
             p.DecorVersion = Data.Int(d, "decorV");
-            p.PerkCesmeDay = Data.Str(d, "perkCesme", ""); p.PerkFirinDay = Data.Str(d, "perkFirin", ""); p.FreeUndoDay = Data.Str(d, "freeUndo", ""); p.MetaGate = Data.Int(d, "metaGate", 0);
+            p.PerkCesmeDay = Data.Str(d, "perkCesme", ""); p.PerkFirinDay = Data.Str(d, "perkFirin", ""); p.FreeUndoDay = Data.Str(d, "freeUndo", ""); p.MetaGate = Data.Int(d, "metaGate", p.CurrentLevel >= 8 ? 1 : 2);   // alan yoksa: eski kayıt
             p.MillWins = Data.Int(d, "millWins");
             p.LoomIndex = Data.Int(d, "loomIdx"); p.LoomStage = Data.Int(d, "loomStage");
             var fbl = Data.Dict(d, "failsByLevel");

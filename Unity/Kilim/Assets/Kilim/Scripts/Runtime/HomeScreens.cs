@@ -50,7 +50,6 @@ namespace Kilim.Game
             int lvlNow = p.CurrentLevel;
             // Kademeli açılış: yeni oyuncu ilk saatte her sistemi birden görmesin
             // Bu sürümden önce 8. bölümü geçmiş oyuncu gördüğü etkinlikleri kaybetmez (eski eşikler); yeni oyuncuda hepsi 30'da.
-            if (p.MetaGate == 0) { p.MetaGate = lvlNow >= 8 ? 1 : 2; app.Save(); }
             bool legacy = p.MetaGate == 1;
             int raceAt = legacy ? 15 : RaceFromLevel, passAt = legacy ? 20 : PassFromLevel;
             bool showRace = lvlNow >= raceAt, showPass = lvlNow >= passAt;

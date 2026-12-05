@@ -135,6 +135,17 @@ namespace Kilim.Core.Tests
             Assert.Equal("2026-12-06", back.FreeUndoDay);
         }
 
+        [Test("META-GATE")]
+        public static void EventGateNewVsLegacyProfiles()
+        {
+            Assert.Equal(2, new PlayerProfile().MetaGate, "yeni oyuncu: etkinlikler 30'da");
+            var old = new PlayerProfile { CurrentLevel = 18 };
+            var json = old.ToJson().Replace("\"metaGate\":2", "\"metaGate_x\":2");   // eski sürüm kaydı: alan yok
+            Assert.Equal(1, PlayerProfile.FromJson(json).MetaGate, "eski oyuncu gördüğünü kaybetmez");
+            var fresh = new PlayerProfile { CurrentLevel = 18 };
+            Assert.Equal(2, PlayerProfile.FromJson(fresh.ToJson()).MetaGate, "yeni oyuncu 18'e gelince de yeni kuralda kalır");
+        }
+
         [Test("BST-10")]
         public static void DoubleTapContinueChargesOnce()
         {
