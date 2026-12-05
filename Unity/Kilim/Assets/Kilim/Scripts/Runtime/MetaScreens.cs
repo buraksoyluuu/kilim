@@ -370,6 +370,7 @@ namespace Kilim.Game
             var race = app.Meta.Race;
             var v = Ui.VStack(root, 16, 0).Stretch();
             Ui.Header(v, "Tezgâh Yarışı", app.GoHome, app);
+            app.Analytics.Track("race_viewed", ("active", race.IsActive), ("joined", !string.IsNullOrEmpty(p.RaceNickname)), ("flags", race.Flags(p)), ("level", p.CurrentLevel));
             var info = Ui.Card(v, 10, 28);
             Ui.Label(info, "İlk denemede kazandığın her bölüm 1 bayrak. 30 kişilik grubunda ilk 3'e ödül.", 32, Theme.Muted, TextAnchor.MiddleCenter, false, 90);
             Ui.Label(info, "1. 1.500 coin + çerçeve · 2. 800 · 3. 400", 34, Theme.Ink, TextAnchor.MiddleCenter, true);
@@ -388,7 +389,7 @@ namespace Kilim.Game
                 foreach (var n in Race.Nicknames.OrderBy(_ => rnd.Next()).Take(6))
                 {
                     var name = n;
-                    var nb = Ui.Button(list, name, () => { p.RaceNickname = name; app.Save(); app.Backend.RaceJoin(name); app.Nav.Show(new RaceScreen()); }, Theme.Panel, Theme.Ink, 110, 40);
+                    var nb = Ui.Button(list, name, () => { p.RaceNickname = name; app.Save(); app.Analytics.Track("race_join", ("level", p.CurrentLevel)); app.Backend.RaceJoin(name); app.Nav.Show(new RaceScreen()); }, Theme.Panel, Theme.Ink, 110, 40);
                     Ui.ButtonLabel(nb).text = name;   // takma adlar özel addır: çevrilmez (yarı çevrilmiş karışık liste oluyordu)
                 }
                 Ui.Button(list, "Başka öneriler", () => app.Nav.Show(new RaceScreen()), Theme.Neutral, Theme.Ink, 96, 34);
@@ -439,7 +440,7 @@ namespace Kilim.Game
             ConsentScreen.Toggle(list, "Efektler", p.Sfx, on => { p.Sfx = on; app.ApplySettings(); app.Save(); });
             ConsentScreen.Toggle(list, "Titreşim", p.Haptics, on => { p.Haptics = on; app.ApplySettings(); app.Save(); });
             ConsentScreen.Toggle(list, "Sol el modu", p.LeftHanded, on => { p.LeftHanded = on; app.Save(); });
-            ConsentScreen.Toggle(list, "Kolay mod (ipucu hep tahtada, tıkanınca son hamle geri alınır)", p.EasyMode, on => { p.EasyMode = on; app.Save(); });
+            ConsentScreen.Toggle(list, "Kolay mod (ipucu hep tahtada, tıkanınca son hamle geri alınır)", p.EasyMode, on => { p.EasyMode = on; app.Save(); app.Analytics.Track("setting_changed", ("name", "easy_mode"), ("value", on ? "on" : "off"), ("level", p.CurrentLevel)); });
             string[] q = { "Grafik: Düşük", "Grafik: Orta", "Grafik: Yüksek" };
             Ui.Button(list, q[Mats.Quality], () =>
             {
@@ -458,6 +459,7 @@ namespace Kilim.Game
             {
                 int i = System.Array.IndexOf(Loc.Supported, Loc.Lang);
                 p.Language = Loc.Supported[(i + 1) % Loc.Supported.Length];
+                app.Analytics.Track("setting_changed", ("name", "language"), ("value", p.Language), ("level", p.CurrentLevel));
                 Loc.Set(p.Language);
                 app.Save();
                 app.Nav.Show(new SettingsScreen());

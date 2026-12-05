@@ -73,7 +73,7 @@ namespace Kilim.Game
             {
                 // Merak: sıradaki kilitli etkinlik tek bir "yakında" kutusunda
                 int at = !showRace ? raceAt : passAt;
-                Tile(row, !showRace ? "race" : "pass", !showRace ? "Yarış" : m.Pass.Theme.Name, Loc.T($"{at}. bölümde"), () => app.Nav.Toast(Loc.T($"{at}. bölümde açılır")), false, locked: true);
+                Tile(row, !showRace ? "race" : "pass", !showRace ? "Yarış" : m.Pass.Theme.Name, Loc.T($"{at}. bölümde"), () => { app.Analytics.Track("locked_tap", ("what", !showRace ? "race" : "pass"), ("level", lvlNow)); app.Nav.Toast(Loc.T($"{at}. bölümde açılır")); }, false, locked: true);
             }
 
             if (m.Starter.IsVisible(p))
@@ -525,7 +525,8 @@ namespace Kilim.Game
                 {
                     var prev = Home.Houses[Home.Houses.IndexOf(h) - 1];
                     string why = Loc.T($"{h.Name}: {prev.Name} bitince açılır");
-                    var lb = Ui.Button(hs, "🔒 " + Loc.T(h.Name), () => app.Nav.Toast(why, 2.2f), Theme.Neutral, Theme.Muted, 72, 26);
+                    string hid = h.Id;
+                    var lb = Ui.Button(hs, "🔒 " + Loc.T(h.Name), () => { app.Analytics.Track("locked_tap", ("what", "house_" + hid), ("level", p.CurrentLevel)); app.Nav.Toast(why, 2.2f); }, Theme.Neutral, Theme.Muted, 72, 26);
                     Ui.Fit(Ui.ButtonLabel(lb), 0.6f);
                 }
             }
@@ -1431,6 +1432,10 @@ namespace Kilim.Game
         public static void Show(App app, System.Action thenPlay)
         {
             var l = app.Meta.Lives;
+            bool gift = l.Count == 0 && !l.Unlimited && !app.Profile.LivesGiftGiven;
+            // Can penceresi: 20. bölümden sonraki olası bırakma noktası (source: play = bölüme girerken can yoktu, pill = göstergeye dokundu)
+            app.Analytics.Track("lives_modal", ("lives", l.Count), ("empty", l.Count == 0 && !l.Unlimited), ("source", thenPlay != null ? "play" : "pill"),
+                ("level", app.Profile.CurrentLevel), ("gift", gift), ("coins", app.Meta.Wallet.Coins));
             var card = app.Nav.Modal(dimTapCloses: true);
             var hearts = Ui.HStack(card, 14, 0, TextAnchor.MiddleCenter, 130);
             hearts.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
@@ -1488,6 +1493,7 @@ namespace Kilim.Game
                         {
                             l.Add(1);
                             app.Save();
+                            app.Analytics.Track("lives_refill", ("source", "ad"), ("level", app.Profile.CurrentLevel));
                             app.Nav.Close(card);
                             Earned(app, thenPlay);
                         });
@@ -1517,12 +1523,12 @@ namespace Kilim.Game
                 Ui.Button(card, $"{l.Config.Max} can · {app.Iap.LocalizedPrice(Skus.Lives)}", () => app.Buy(Skus.Lives, "lives", Done), Theme.Primary, Color.white, 120, 40);
                 // 3) Coinle doldur
                 if (coinsOk)
-                    Ui.Button(card, $"Hepsini doldur · ● {Fmt.N(l.Config.RefillCoins)}", () => { if (l.TryRefillWithCoins(w)) Done(); }, Theme.Panel, Theme.Ink, 110, 36);
+                    Ui.Button(card, $"Hepsini doldur · ● {Fmt.N(l.Config.RefillCoins)}", () => { if (l.TryRefillWithCoins(w)) { app.Analytics.Track("lives_refill", ("source", "coin"), ("level", app.Profile.CurrentLevel)); Done(); } }, Theme.Panel, Theme.Ink, 110, 36);
                 // 4) Altın Yol: sezon ödülleri + süreli sınırsız can (kalıcı sınırsız can yok)
                 if (!app.Profile.GoldPass)
                     Ui.Button(card, "Altın Yol: sezon boyunca 8 saat sınırsız can + ödüller", () => { app.Nav.Close(card); app.Nav.Show(new PassScreen()); }, Theme.Panel, Theme.Ink, 100, 30);
             }
-            Ui.Button(card, "Tamam", () => app.Nav.Close(card), Theme.Neutral, Theme.Ink);
+            Ui.Button(card, "Tamam", () => { if (empty) app.Analytics.Track("lives_wait", ("level", app.Profile.CurrentLevel), ("source", thenPlay != null ? "play" : "pill")); app.Nav.Close(card); }, Theme.Neutral, Theme.Ink);
         }
 
         /// <summary>Reklamla can kazanıldı: kalp patlaması + onay ("Can aldın!").</summary>

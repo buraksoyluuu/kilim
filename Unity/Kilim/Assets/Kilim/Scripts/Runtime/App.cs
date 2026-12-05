@@ -335,6 +335,41 @@ namespace Kilim.Game
             StartCoroutine(Backend.ReportCrash(message, stack, scene));
         }
 
+        // ---------------------------------------------------------------------------------------------
+        // Para akışı: coin ve ilmek bakiyesindeki her değişim tek yerden kaydedilir (Firebase standart olayları
+        // earn_virtual_currency / spend_virtual_currency). Neden = değişimden sonra aynı karede gönderilen ilk olay
+        // (booster_used, decor_purchased, level_end…); yoksa o an açık olan ekran.
+        // ---------------------------------------------------------------------------------------------
+        private PlayerProfile _econProfile;
+        private int _econCoins, _econIlmek, _econFrame = -1;
+        private bool _econAwait, _econHooked, _econEmitting;
+        private string _econReason, _econLast;
+
+        private void LateUpdate()
+        {
+            if (Meta == null || Analytics == null) return;
+            var p = Profile;
+            if (!_econHooked) { _econHooked = true; Analytics.Tracked += n => { if (_econEmitting) return; if (_econAwait && _econReason == null) _econReason = n; _econLast = n; _econFrame = Time.frameCount; }; }
+            if (p != _econProfile)
+            {
+                // Yeni/yüklenen profil (ilk açılış, buluttan geri yükleme, sıfırlama): fark kazanç sayılmaz
+                _econProfile = p; _econCoins = p.Wallet.Coins; _econIlmek = p.Wallet.Ilmek; _econAwait = false; _econReason = null;
+                p.Wallet.Changed += () => { if (!_econAwait) { _econAwait = true; _econReason = null; } };
+                return;
+            }
+            int dc = p.Wallet.Coins - _econCoins, di = p.Wallet.Ilmek - _econIlmek;
+            if (dc == 0 && di == 0) { _econAwait = false; return; }
+            string why = _econReason ?? (_econFrame == Time.frameCount ? _econLast : null) ?? (Nav?.Current != null ? Nav.Current.GetType().Name : "unknown");
+            _econCoins = p.Wallet.Coins; _econIlmek = p.Wallet.Ilmek; _econAwait = false; _econReason = null;
+            _econEmitting = true;
+            try
+            {
+                if (dc != 0) Analytics.Track(dc > 0 ? "earn_virtual_currency" : "spend_virtual_currency", ("virtual_currency_name", "coin"), ("value", System.Math.Abs(dc)), ("item_name", why), ("balance", p.Wallet.Coins), ("level", p.CurrentLevel));
+                if (di != 0) Analytics.Track(di > 0 ? "earn_virtual_currency" : "spend_virtual_currency", ("virtual_currency_name", "ilmek"), ("value", System.Math.Abs(di)), ("item_name", why), ("balance", p.Wallet.Ilmek), ("level", p.CurrentLevel));
+            }
+            finally { _econEmitting = false; }
+        }
+
         public void GoHome()
         {
             // Tanıtım hikâyesi ilk bölümden sonra, ana ekrana ilk gelişte (önce: ilk bölümden önce 4 sayfa)
@@ -376,7 +411,7 @@ namespace Kilim.Game
             var run = Meta.StartLevel(level);
             Save();
             bool freeUndo = DailyUndo.Grant(Profile, Clock.LocalDate().ToString("yyyy-MM-dd"));
-            if (freeUndo) Save();
+            if (freeUndo) { Save(); Analytics.Track("free_undo_granted", ("level", level.Id)); }
             Analytics.Track("level_start", ("level", level.Id), ("tier", LevelData.TierName(level.Tier)), ("attempt", run.Attempt), ("region", level.Region));
             Nav.Show(new GameScreen(run));
             if (freeUndo) Nav.Toast(Loc.T("Günün ücretsiz Geri Al hakkı eklendi"), 2.2f);

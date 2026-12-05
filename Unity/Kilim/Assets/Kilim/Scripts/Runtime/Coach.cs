@@ -32,6 +32,7 @@ namespace Kilim.Game
             _running = true;
             app.Profile.CoachSeen.Add(key);   // gösterildiği an görüldü: kapatılmasa da bir daha çıkmaz
             app.Save();
+            app.Analytics.Track("coach_shown", ("key", key), ("steps", steps.Count));
             void Finish()
             {
                 _running = false;
@@ -39,10 +40,10 @@ namespace Kilim.Game
                 app.Save();
                 done?.Invoke();
             }
-            ShowStep(app, steps, 0, Finish);
+            ShowStep(app, steps, 0, Finish, key);
         }
 
-        private static void ShowStep(App app, List<Step> steps, int i, Action finish)
+        private static void ShowStep(App app, List<Step> steps, int i, Action finish, string key)
         {
             while (i < steps.Count && (steps[i].Target == null || !steps[i].Target.gameObject.activeInHierarchy)) i++;
             if (i >= steps.Count) { finish(); return; }
@@ -135,12 +136,13 @@ namespace Kilim.Game
             Ui.Label(bubble, st.Body, 34, Theme.Ink);
             var row = Ui.HStack(bubble, 16, 0, TextAnchor.MiddleCenter, 96);
             bool last = i == steps.Count - 1;
-            Ui.Button(row, "Geç", () => { UnityEngine.Object.Destroy(dim.gameObject); finish(); }, Theme.Neutral, Theme.Ink, 90, 32);
+            Ui.Button(row, "Geç", () => { app.Analytics.Track("coach_skip", ("key", key), ("step", i + 1), ("steps", steps.Count)); UnityEngine.Object.Destroy(dim.gameObject); finish(); }, Theme.Neutral, Theme.Ink, 90, 32);
             Ui.Button(row, last ? "Tamam, anladım" : "Anladım", () =>
             {
                 UnityEngine.Object.Destroy(dim.gameObject);
                 Audio.Play("click", 0.6f);
-                ShowStep(app, steps, i + 1, finish);
+                if (last) app.Analytics.Track("coach_done", ("key", key), ("steps", steps.Count));
+                ShowStep(app, steps, i + 1, finish, key);
             }, Theme.Primary, Color.white, 90, 34);
             Fx.PopIn(bubble, 0.3f);
         }

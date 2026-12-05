@@ -117,6 +117,7 @@ namespace Kilim.Game
 
         private void Finish()
         {
+            if (!App.Profile.IntroSeen) App.Analytics.Track("intro_done", ("page", _page + 1), ("pages", Pages.Length), ("skipped", _page < Pages.Length - 1));
             App.Profile.IntroSeen = true;
             App.Save();
             _done?.Invoke();

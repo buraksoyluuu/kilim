@@ -167,6 +167,7 @@ namespace Kilim.Game
             var gate = Loom.GatedBy(p);
             if (gate != null)
             {
+                app.Analytics.Track("locked_tap", ("what", "loom_next"), ("level", p.CurrentLevel), ("kilim", p.LoomIndex));
                 app.Nav.Toast(Loc.T($"Sıradaki kilim {gate.Name} bitince açılır. Önce evi onaralım!"), 2.4f);
                 return;
             }

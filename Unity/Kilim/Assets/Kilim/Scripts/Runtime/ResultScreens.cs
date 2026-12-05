@@ -447,6 +447,9 @@ namespace Kilim.Game
     {
         public static void Show(App app, int missing, Action after)
         {
+            // Coin yetmedi: ekonominin nerede sıkıştığını gösteren ana sinyal
+            app.Analytics.Track("coin_short", ("missing", missing), ("coins", app.Meta.Wallet.Coins), ("level", app.Profile.CurrentLevel),
+                ("screen", app.Nav.Current != null ? app.Nav.Current.GetType().Name : ""));
             var card = app.Nav.Modal(dimTapCloses: true);
             Ui.Icon(card, Art.Coin, 120);
             Ui.Label(card, "Coin yetmiyor", 56, Theme.Ink, TextAnchor.MiddleCenter, true);

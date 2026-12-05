@@ -233,8 +233,12 @@ namespace Kilim.Game
             foreach (var s in _sinks.ToArray()) Safe(() => s.ConsentChanged(c), s);
         }
 
+        /// <summary>Her olayda çağrılır (para akışı kaydı, harcamanın nedenini aynı karedeki olaydan okur).</summary>
+        public event Action<string> Tracked;
+
         public void Track(string name, params (string k, object v)[] props)
         {
+            try { Tracked?.Invoke(name); } catch (Exception) { }
             var p = _profile();
             var ctx = Context();
             bool ageKnown = p != null && (p.Age == AgeBand.Adult || p.Age == AgeBand.Teen);
