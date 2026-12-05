@@ -18,6 +18,6 @@ jobs:
         env: { GOOGLE_PLAY_JSON: "${{ secrets.GOOGLE_PLAY_JSON }}" }
         run: |
           [ -n "$GOOGLE_PLAY_JSON" ] || { echo "::error::GOOGLE_PLAY_JSON secret yok"; exit 1; }
-          export AAB_PATH="$(ls aab/*.aab | head -1)"
+          export AAB_PATH="$PWD/$(ls aab/*.aab | head -1)"
           sudo gem install fastlane --no-document
           fastlane android closed
