@@ -99,6 +99,11 @@ export default {
     const path = url.pathname.replace(/\/+$/, '') || '/';
     const store = new D1Store(env.DB);
     try {
+      // app-ads.txt (IAB): AdMob'un bu yayıncı hesabını yetkili satıcı olarak doğrulaması için. Mağaza kaydındaki
+      // "web sitesi" alanı bu alan adını göstermeli; yoksa AdMob "app-ads.txt bulunamadı" uyarısı verir.
+      if (req.method === 'GET' && path === '/app-ads.txt')
+        return new Response('google.com, pub-4872066441384078, DIRECT, f08c47fec0942fa0\n',
+          { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
       if (req.method === 'GET' && (path === '/privacy' || path === '/gizlilik'))
         return privacyPage(url.searchParams.get('lang') ?? (path === '/privacy' && !(req.headers.get('accept-language') ?? '').startsWith('tr') ? 'en' : 'tr'));
       if (req.method === 'GET' && (path === '/support' || path === '/destek'))
