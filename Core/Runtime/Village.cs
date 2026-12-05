@@ -146,11 +146,11 @@ namespace Kilim.Core
         /// <summary>Kaçıncı tur (0 = ilk renkler).</summary>
         public static int Round(PlayerProfile p) => p.LoomIndex / Kilims.Length;
 
-        /// <summary>Kilimin aşama sayısı: 4 → 6 (ilerledikçe artar).</summary>
-        public static int Stages(int index) => Math.Min(6, 4 + index / 4);
+        /// <summary>Kilimin aşama sayısı: 4 → 5 (ilerledikçe artar).</summary>
+        public static int Stages(int index) => Math.Min(5, 4 + index / 6);
 
-        /// <summary>Aşama maliyeti (Düğün meydanı indirimi öncesi): 5 → 12 ilmek.</summary>
-        public static int BaseCost(int index) => Math.Min(12, 5 + index / 2);
+        /// <summary>Aşama maliyeti (Düğün meydanı indirimi öncesi): 5 → 10 ilmek.</summary>
+        public static int BaseCost(int index) => Math.Min(10, 5 + index / 3);   // kilim başına en çok 50 ilmek (~17–20 bölüm); önce 72
 
         public static int StageCost(PlayerProfile p) => Village.LoomCost(p, BaseCost(p.LoomIndex));
 
