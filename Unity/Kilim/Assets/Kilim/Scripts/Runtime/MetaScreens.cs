@@ -98,18 +98,35 @@ namespace Kilim.Game
             var titles = Ui.VStack(head, 2, 0, TextAnchor.MiddleLeft);
             Ui.Size(titles.gameObject, -1, 120, 1);
             Ui.Label(titles, $"Seviye {cur} / {SeasonPass.Levels}", 50, Color.white, TextAnchor.MiddleLeft, true, 62);
-            Ui.Label(titles, $"Makara {pass.SpoolsInLevel(p)}/{SeasonPass.SpoolsPerLevel}", 32, Theme.WithAlpha(Color.white, 0.85f), TextAnchor.MiddleLeft, false, 40);
+            int spoolsLeft = SeasonPass.SpoolsPerLevel - pass.SpoolsInLevel(p);
+            Ui.Label(titles, cur >= SeasonPass.Levels ? Loc.T("Sezon tamamlandı!") : Loc.T($"Sıradaki seviyeye {spoolsLeft} bölüm kaldı"), 32, Color.white, TextAnchor.MiddleLeft, true, 40);
             var timer = Ui.Box(head, "Timer", Theme.WithAlpha(Theme.Ink, 0.55f), 210, 64);
             Ui.Round(timer, 1f, Art.Pill);
             Ui.Size(timer.gameObject, 210, 64, 0);
             var tt = Ui.Label(timer.transform, "⏱ " + Fmt.Span(pass.Remaining), 30, Color.white, TextAnchor.MiddleCenter, true);
             ((RectTransform)tt.transform).Stretch(0, 0, 0, 2);
-            var setBar = Ui.Bar(banner, 34, Theme.Gold, Theme.WithAlpha(Theme.Ink, 0.4f));
+            var setBar = Ui.Bar(banner, 44, Color.white, Theme.WithAlpha(Theme.Ink, 0.45f));
             setBar((float)pass.SpoolsInLevel(p) / SeasonPass.SpoolsPerLevel);
-            Ui.Label(banner, "Her kazanılan bölüm 1 makara, 10 makara 1 seviye. Sezon bitince alınmamış ödüller kaybolur.", 26, Theme.WithAlpha(Color.white, 0.85f), TextAnchor.MiddleCenter, false, 70);
+            Ui.Label(banner, "Kazandığın her bölüm seni ilerletir: 10 bölüm 1 seviye. Sezon bitince alınmamış ödüller kaybolur.", 30, Color.white, TextAnchor.MiddleCenter, false, 84);
+            // Sezonun büyük ödülü hep görünür (oyuncuyu sezon sonuna çeken hedef)
+            var grand = SeasonPass.GoldReward(SeasonPass.Levels, theme);
+            var grandRow = Ui.Box(banner, "Grand", Theme.WithAlpha(Theme.Ink, 0.5f), 0, 64);
+            Ui.Round(grandRow, 1f, Art.Pill);
+            var gl = Ui.Label(grandRow.transform, "", 28, Theme.Gold, TextAnchor.MiddleCenter, true);
+            gl.text = "★ " + Loc.T("Büyük ödül") + " (30): " + Loc.T(grand.Label);
+            ((RectTransform)gl.transform).Stretch(16, 0, 16, 2);
+            Ui.Fit(gl, 0.6f);
             if (!p.GoldPass)
             {
-                var gold = Ui.Button(pad, $"Altın Yol · 8 saat sınırsız can + ödüller · {app.Iap.LocalizedPrice(Skus.GoldPass)}", () => app.Buy(Skus.GoldPass, "pass", () => app.Nav.Show(new PassScreen())), Theme.Gold, Theme.Ink, 112, 40);
+                // Düğme ne aldığını söyler: Altın Yol'un toplam değeri (ödül tablosundan hesaplanır, elle yazılmaz)
+                int tCoins = 0, tBoost = 0, tMin = 0, tCos = 0;
+                for (int i = 1; i <= SeasonPass.Levels; i++)
+                {
+                    var gr = SeasonPass.GoldReward(i, theme);
+                    tCoins += gr.Coins; tBoost += gr.BoosterCount; tMin += gr.UnlimitedMinutes; if (!string.IsNullOrEmpty(gr.Cosmetic)) tCos++;
+                }
+                Ui.Label(pad, Loc.T($"Altın Yol'da: {tCoins.ToString("N0")} coin · {tBoost} güçlendirici · {tMin / 60} saat sınırsız can · {tCos} özel süs"), 28, Theme.Ink, TextAnchor.MiddleCenter, true, 40);
+                var gold = Ui.Button(pad, $"Altın Yol'u aç · {app.Iap.LocalizedPrice(Skus.GoldPass)}", () => app.Buy(Skus.GoldPass, "pass", () => app.Nav.Show(new PassScreen())), Theme.Gold, Theme.Ink, 112, 40);
                 Fx.Shimmer(gold.targetGraphic, 2.2f, 0.6f);
             }
 
@@ -179,9 +196,12 @@ namespace Kilim.Game
             bool reached = lvl <= pass.Level(p);
             bool goldLocked = gold && !p.GoldPass;
 
-            Color bg = claimed ? Theme.WithAlpha(Theme.Ok, 0.16f)
+            // Üç durum net ayrılır: alınan (yeşil, dolu) · alınabilir/sıradaki (parlak) · kilitli (gri, soluk değil)
+            bool milestone = lvl % 10 == 0;
+            Color bg = claimed ? Color.Lerp(Theme.Cream, Theme.Ok, 0.42f)
                      : can ? (gold ? Theme.Gold : Theme.Cream)
-                     : gold ? Theme.WithAlpha(Theme.Gold, 0.28f) : Theme.WithAlpha(Theme.Neutral, 0.75f);
+                     : gold ? (goldLocked && reached ? Color.Lerp(Theme.Cream, Theme.Gold, 0.75f) : Color.Lerp(Theme.Neutral, Theme.Gold, milestone ? 0.5f : 0.3f))
+                     : Theme.Neutral;
             Button b = null;
             b = Ui.Button(row, "", () =>
             {
@@ -203,11 +223,21 @@ namespace Kilim.Game
             var inner = Ui.HStack(b.transform, 14, 0, TextAnchor.MiddleLeft);
             inner.Stretch(20, 10, 16, 18);
             inner.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
-            var icon = Ui.Icon(inner, RewardIcon(r), 84, claimed || !reached && !can ? new Color(1, 1, 1, 0.55f) : Color.white);
+            var icon = Ui.Icon(inner, RewardIcon(r), 84, !claimed && !reached && !can ? new Color(1, 1, 1, 0.7f) : Color.white);
             Ui.Size(icon.gameObject, 84, 84, 0);
-            var t = Ui.Label(inner, r.Label, 28, claimed ? Theme.Muted : Theme.Ink, TextAnchor.MiddleLeft, true);
+            var t = Ui.Label(inner, r.Label, milestone ? 30 : 28, !claimed && !can && !reached ? Theme.WithAlpha(Theme.Ink, 0.7f) : Theme.Ink, TextAnchor.MiddleLeft, true);
             Ui.Size(t.gameObject, -1, 120, 1);
 
+            if (milestone && !claimed)
+            {
+                // 10/20/30: büyük ödül etiketi (kartın içinde, sağ altta)
+                var mb = Ui.Badge(b.transform, "Büyük ödül", Theme.Primary);
+                mb.fontSize = 20;
+                var mbr = (RectTransform)mb.transform.parent;
+                mbr.anchorMin = mbr.anchorMax = mbr.pivot = new Vector2(1, 0);
+                mbr.sizeDelta = new Vector2(150, 36);
+                mbr.anchoredPosition = new Vector2(-10, 12);
+            }
             if (claimed) Ui.Badge(b.transform, "✓", Theme.Ok);
             else if (can)
             {

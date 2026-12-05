@@ -145,13 +145,32 @@ namespace Kilim.Game
             }
         }
 
+        /// <summary>
+        /// Bildirimin dikey yeri (dünya Y). Oyun ekranı tahta ile tezgâh arasındaki boş alanı verir: bildirim alttaki
+        /// güçlendirici düğmelerini kapatmasın. Ekran değişince sıfırlanır (varsayılan: alt kenarın biraz üstü).
+        /// </summary>
+        public Func<float?> ToastWorldY;
+
         public void Toast(string text, float seconds = 2.2f)
         {
             Ui.Clear(_toastLayer); // üst üste binmesin
             var box = Ui.Box(_toastLayer, "Toast", new Color(0.17f, 0.12f, 0.09f, 0.94f));
             var rt = (RectTransform)box.transform;
-            rt.anchorMin = new Vector2(0.08f, 0.12f);
-            rt.anchorMax = new Vector2(0.92f, 0.12f);
+            float ay = 0.12f;
+            try
+            {
+                float? wy = ToastWorldY?.Invoke();
+                if (wy.HasValue)
+                {
+                    var c = new Vector3[4];
+                    ((RectTransform)_toastLayer).GetWorldCorners(c);
+                    float h = c[1].y - c[0].y;
+                    if (h > 1f) ay = Mathf.Clamp((wy.Value - c[0].y) / h, 0.1f, 0.9f);
+                }
+            }
+            catch (Exception) { ay = 0.12f; }
+            rt.anchorMin = new Vector2(0.08f, ay);
+            rt.anchorMax = new Vector2(0.92f, ay);
             rt.sizeDelta = new Vector2(0, 130);
             box.raycastTarget = false;
             Ui.Soft(box, 8);

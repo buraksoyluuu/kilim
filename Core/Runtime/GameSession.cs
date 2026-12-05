@@ -248,10 +248,20 @@ namespace Kilim.Core
                 && _powers.Count < MotifRules.MaxHeld)
             {
                 var p = MotifRules.Effective(MotifRules.FromColor(piece.Color), Board.Knots.Count, _moths.Count, Board.Eaten.Count);
-                _powers.Add(p);
+                // Boşa giden taş verilmez: Bereket zaten işliyorsa (ya da elde bir Bereket varsa) Su Yolu'na döner;
+                // Su Yolu yol gösterecek hamle kalmadıysa (son parça) Bereket'e döner, o da olmuyorsa taş verilmez.
+                int left = RemainingPieces;
+                bool bereketUseless = BereketActive || _powers.Contains(MotifPower.Bereket);
+                if (p == MotifPower.Bereket && bereketUseless) p = MotifPower.SuYolu;
+                if (p == MotifPower.SuYolu && left < 2 && !bereketUseless) p = MotifPower.Bereket;
+                bool useless = left < 1 || (p == MotifPower.SuYolu && left < 2);
+                if (!useless)
+                {
+                    _powers.Add(p);
+                    LastEarned = p;
+                    LastEarnedAt = cells[cells.Count / 2];
+                }
                 _lastEarnAt = PlacementCount;
-                LastEarned = p;
-                LastEarnedAt = cells[cells.Count / 2];
             }
 
             // Güve turu (tahta dolduysa güve kalmamıştır: hep boş hücrededir).

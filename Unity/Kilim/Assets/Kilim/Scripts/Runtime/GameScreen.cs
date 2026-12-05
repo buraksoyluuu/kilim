@@ -336,6 +336,9 @@ namespace Kilim.Game
             _hintBubble.sizeDelta = new Vector2(0, 116);
             _hintGroup = bub.gameObject.AddComponent<CanvasGroup>();
             _hintGroup.alpha = 0;
+            // Bildirimler bu boş alanda çıksın (altta güçlendirici düğmelerini kapatıyordu)
+            var zoneRt = zone;
+            App.Nav.ToastWorldY = () => zoneRt != null && !Closed ? zoneRt.position.y : (float?)null;
             var face = Ui.Icon(bub.transform, Art.Nine, 96);
             var frt = (RectTransform)face.transform;
             frt.anchorMin = frt.anchorMax = frt.pivot = new Vector2(0, 0.5f);
@@ -1356,7 +1359,7 @@ namespace Kilim.Game
             Fx.Flash(_board, Vector2.zero, BoardSize * 1.2f, Theme.WithAlpha(PowerColor(p), 0.45f), 0.6f);
             string msg = p == MotifPower.Kocboynuzu ? "Koçboynuzu: düğümler çözüldü!"
                 : p == MotifPower.Nazarlik ? "Nazarlık: sökükler onarıldı!"
-                : p == MotifPower.SuYolu ? "Su Yolu: 3 hamle yol gösterir!"
+                : p == MotifPower.SuYolu ? "Su Yolu: parlayan parçayı parlayan yere koy (3 hamle)"
                 : $"Bereket: kazanınca +%{App.Config.MotifBereketPct} coin!";
             Fx.FloatText(_board, new Vector2(0, 80), msg, Theme.Gold, 56);
             if (p == MotifPower.Kocboynuzu) { Unknot(); CatchFx(); }
@@ -1692,12 +1695,16 @@ namespace Kilim.Game
             {
                 var mv = HintPolicy.NextMove(L, S);
                 _ghost.Clear();
-                if (mv != null && S.Tray[mv.Slot] != null) { _ghostColor = S.Tray[mv.Slot].Color; foreach (var c in mv.Cells) _ghost.Add(c); }
+                _guideSlot = -1;
+                if (mv != null && S.Tray[mv.Slot] != null) { _ghostColor = S.Tray[mv.Slot].Color; foreach (var c in mv.Cells) _ghost.Add(c); _guideSlot = mv.Slot; }
+                else if (!_suNoPath) { _suNoPath = true; App.Nav.Toast(Loc.T("Su Yolu bu dizilimde yol bulamadı. Son hamleyi geri al, yeniden göstersin."), 3f); }
                 _suGuide = true;
             }
-            else if (_suGuide) { _suGuide = false; _ghost.Clear(); }
+            else if (_suGuide) { _suGuide = false; _guideSlot = -1; _ghost.Clear(); }
             RefreshBoard();
             foreach (var s in _slots) s.Render();
+            // Su Yolu: yalnız yer değil, oraya konacak parça da tezgâhta altın çerçeveyle yanıp söner
+            if (!_swapMode) foreach (var s in _slots) s.SetGuide(_suGuide && s.Slot == _guideSlot);
             int left = S.RemainingPieces;
             _remaining.text = Loc.T(left == 0 ? "Parça kalmadı" : $"Kalan {left} parça");
             float pct = (float)S.PatternPercent;
@@ -1731,6 +1738,8 @@ namespace Kilim.Game
 
         private bool _tightWarned;
         private bool _suGuide;
+        private int _guideSlot = -1;
+        private bool _suNoPath;
 
         /// <summary>
         /// İlk kayıpta bir kez: Sakin mod teklifi. Kabul edilirse kayıp bağışlanır (son hamle geri alınır) ve bundan sonra
@@ -2226,6 +2235,38 @@ namespace Kilim.Game
             var cg = _content.GetComponent<CanvasGroup>();
             if (cg == null) { if (!dim) return; cg = _content.gameObject.AddComponent<CanvasGroup>(); }
             cg.alpha = dim ? 0.42f : 1f;
+            // Açık renkli parçada solukluk fark edilmiyordu: yuvanın köşesine küçük "sığmıyor" işareti
+            if (dim && _noFit == null)
+            {
+                var badge = Ui.Box(transform, "NoFit", new Color(0.17f, 0.12f, 0.09f, 0.82f), 46, 46);
+                badge.raycastTarget = false;
+                Ui.Round(badge, 1f, Art.Pill);
+                var brt = (RectTransform)badge.transform;
+                brt.anchorMin = brt.anchorMax = brt.pivot = new Vector2(1, 1);
+                brt.anchoredPosition = new Vector2(-6, -6);
+                brt.sizeDelta = new Vector2(46, 46);
+                var le = badge.gameObject.GetComponent<LayoutElement>() ?? badge.gameObject.AddComponent<LayoutElement>();
+                le.ignoreLayout = true;
+                var x = Ui.Label(badge.transform, "✕", 28, Color.white, TextAnchor.MiddleCenter, true);
+                x.raycastTarget = false;
+                ((RectTransform)x.transform).Stretch(0, 0, 0, 2);
+                _noFit = badge.gameObject;
+            }
+            if (_noFit != null) _noFit.SetActive(dim);
+        }
+
+        private GameObject _noFit;
+
+        private bool _guide;
+
+        /// <summary>Su Yolu rehberi: bu yuvadaki parça sıradaki doğru hamle; yuva altın renkte yanıp söner.</summary>
+        public void SetGuide(bool on)
+        {
+            if (_bg == null || on == _guide) return;
+            _guide = on;
+            Fx.Kill(_bg);
+            if (on) Fx.Pulse(_bg, Theme.WithAlpha(Theme.Sand, 0.85f), Theme.Gold, 0.7f);
+            else _bg.color = Theme.WithAlpha(Theme.Sand, 0.85f);
         }
 
         public void SetSwapHighlight(bool on)

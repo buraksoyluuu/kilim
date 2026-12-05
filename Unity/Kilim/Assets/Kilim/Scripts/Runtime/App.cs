@@ -479,6 +479,7 @@ namespace Kilim.Game
             if (run.IsDaily || Meta.Lives.Unlimited) return;
             // Can kaybı görünür olsun: oyun ekranında −1 animasyonu + her yoldan (sonuç ekranı dahil) kısa bildirim
             if (Nav.Current is GameScreen g) g.OnLifeResolved(free);
+            if (!free) LifeFx.Lost(this);
             Nav.Toast(free ? Loc.T("Bu bölümde can gitmedi") : Loc.T($"−1 ❤ · Kalan can: {Meta.Lives.Count}"));
         }
 

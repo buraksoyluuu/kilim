@@ -28,6 +28,7 @@ namespace Kilim.Game
             app.Score.Refresh();
 
             Ambient.Add(root, 1.6f);
+            app.DelayGlobal(0.5f, () => { if (app.Nav.Current is HomeScreen) LifeFx.Sync(app); });   // can arttıysa kutla
             app.DelayGlobal(0.9f, app.HomeArrived);   // tarz sorusu / izin penceresi (yalnız gerekiyorsa açılır)
             var v = Ui.VStack(root, 22, 28).Stretch();
             Ui.Band(v);
@@ -42,11 +43,22 @@ namespace Kilim.Game
             // Oyun tarzı etiketi: seçim hep görünür, tek dokunuşla değişir (soru yalnız bir kez sorulur).
             if (p.StyleAsked || p.CurrentLevel >= PlayStyles.AskFromLevel)
             {
-                var sb = Ui.Button(top, Loc.T(PlayStyles.Name(PlayStyles.Of(p))) + " ›", () => app.ChoosePlayStyle("home_chip", () => app.Nav.Show(new HomeScreen())),
-                    Theme.Panel, Theme.Ink, 84, 30, 200);
+                // Renkli ve iki satırlı: "Oyun tarzı" başlığı + seçim. Renk tarzı anlatır (Sakin yeşil, Dengeli altın, Usta kırmızı);
+                // hafif nefes animasyonu göze çarpsın diye (düz krem düğme fark edilmiyordu).
+                var style = PlayStyles.Of(p);
+                Color sc = style == PlayStyle.Calm ? Theme.Ok : style == PlayStyle.Master ? Theme.Primary : Theme.Gold;
+                Color fg = style == PlayStyle.Balanced ? Theme.Ink : Color.white;
+                var sb = Ui.Button(top, "", () => app.ChoosePlayStyle("home_chip", () => app.Nav.Show(new HomeScreen())), sc, fg, 92, 30, 200);
                 sb.name = "StyleChip";
-                Ui.ButtonLabel(sb).text = Loc.T(PlayStyles.Name(PlayStyles.Of(p))) + " ›";
-                Ui.Fit(Ui.ButtonLabel(sb), 0.6f);
+                Ui.ButtonLabel(sb).text = "";
+                var sv = Ui.VStack(sb.transform, 0, 0, TextAnchor.MiddleCenter);
+                sv.Stretch(8, 8, 8, 14);
+                var cap = Ui.Label(sv, "Oyun tarzı", 20, Theme.WithAlpha(fg, 0.85f), TextAnchor.MiddleCenter, false, 24);
+                cap.raycastTarget = false;
+                var nm = Ui.Label(sv, "", 32, fg, TextAnchor.MiddleCenter, true, 38);
+                nm.text = Loc.T(PlayStyles.Name(style)) + " ›";
+                nm.raycastTarget = false;
+                Fx.Breathe(sb.transform, 0.035f, 1.8f);
             }
             IconButton(top, "settings", () => app.Nav.Show(new SettingsScreen()), 96);
 
@@ -1493,7 +1505,7 @@ namespace Kilim.Game
             {
                 var w = app.Meta.Wallet;
                 bool coinsOk = w.Coins >= l.Config.RefillCoins;
-                void Done() { app.Save(); app.Nav.Close(card); Audio.Play("unlock"); if (thenPlay != null) thenPlay(); else app.Nav.Toast("Canlar doldu!"); }
+                void Done() { app.Save(); app.Nav.Close(card); LifeFx.Sync(app); if (thenPlay != null) thenPlay(); }
                 // 1) Reklam izle → +1 can (onaylı, kutlamalı). Her zaman görünür: reklam yüklenene kadar "hazırlanıyor".
                 if (app.RewardedOffer(RvPlacement.Lives))
                 {
@@ -1673,6 +1685,83 @@ namespace Kilim.Game
                 app.Delay(Mathf.Max(minSeconds, full.Length * 0.06f), Close);
             }
             Type();
+        }
+    }
+
+    /// <summary>
+    /// Can kaybı ve kazanımı ekranın ortasında, kaçırılmayacak biçimde gösterilir (testçi: "can geliştirmemizin önemi belli
+    /// olmuyor, kullanıcı farkında değil"). Kayıpta kalp kırmızı çıkar ve düşer; kazanımda parlar ve can göstergesine uçar.
+    /// Katman ekranlar arası kalıcıdır (Nav.Overlay): ekran değişse de animasyon yarıda kesilmez.
+    /// </summary>
+    public static class LifeFx
+    {
+        public static void Lost(App app)
+        {
+            Show(app, -1, false);
+            app.Profile.LivesSeen = app.Meta.Lives.Count;
+        }
+
+        /// <summary>Son gösterilenden bu yana can arttıysa (süre doldu, çeşme, coin, hediye) kutlar. Azaldıysa sessizce eşitler.</summary>
+        public static void Sync(App app)
+        {
+            var l = app.Meta.Lives;
+            var p = app.Profile;
+            if (l.Unlimited) return;
+            int now = l.Count, seen = p.LivesSeen;
+            if (now == seen) return;
+            p.LivesSeen = now;
+            app.Save();
+            if (seen >= 0 && now > seen) Show(app, now - seen, now >= l.Config.Max);
+        }
+
+        private static void Show(App app, int delta, bool full)
+        {
+            var layer = app.Nav.Overlay;
+            if (layer == null) return;
+            bool loss = delta < 0;
+            var holder = Ui.Rect(layer, "LifeFx");
+            holder.anchorMin = holder.anchorMax = new Vector2(0.5f, 0.6f);
+            holder.pivot = new Vector2(0.5f, 0.5f);
+            holder.sizeDelta = new Vector2(640, 460);
+            var cg = holder.gameObject.AddComponent<CanvasGroup>();
+            cg.blocksRaycasts = false; cg.interactable = false;
+            var heart = Ui.Icon(holder, Art.Icon("heart"), 280, loss ? Theme.Hex("C9302C") : Theme.Hex("E0453A"));
+            heart.raycastTarget = false;
+            var hrt = heart.rectTransform;
+            hrt.anchorMin = hrt.anchorMax = hrt.pivot = new Vector2(0.5f, 0.5f);
+            hrt.anchoredPosition = new Vector2(0, 60);
+            hrt.sizeDelta = new Vector2(280, 280);
+            var num = Ui.Label(heart.transform, loss ? "−1" : "+" + delta, 110, Color.white, TextAnchor.MiddleCenter, true);
+            num.raycastTarget = false;
+            ((RectTransform)num.transform).Stretch(0, 0, 0, 14);
+            var capBox = Ui.Box(holder, "Cap", new Color(0.17f, 0.12f, 0.09f, 0.9f));
+            capBox.raycastTarget = false;
+            Ui.Round(capBox, 1f, Art.Pill);
+            var crt = (RectTransform)capBox.transform;
+            crt.anchorMin = crt.anchorMax = crt.pivot = new Vector2(0.5f, 0);
+            crt.anchoredPosition = new Vector2(0, 10);
+            crt.sizeDelta = new Vector2(560, 84);
+            var cap = Ui.Label(capBox.transform, "", 40, Color.white, TextAnchor.MiddleCenter, true);
+            cap.raycastTarget = false;
+            cap.text = loss ? Loc.T($"Kalan can: {app.Meta.Lives.Count}") : full ? Loc.T("Canların doldu!") : Loc.T($"Can kazandın · {app.Meta.Lives.Count} can");
+            ((RectTransform)cap.transform).Stretch(16, 0, 16, 2);
+
+            Fx.PopIn(holder, loss ? 0.3f : 0.45f);
+            if (loss) { Fx.Shake(hrt, 22, 0.45f); Haptic.Medium(); Audio.Play("invalid"); }
+            else { Haptic.Success(); Audio.Play("unlock"); Particles.Emit(Burst.Stars, hrt, Vector2.zero, 18, Theme.Hex("E0453A"), 1.2f); }
+
+            // Bekle, sonra: kayıpta kalp düşer ve solar; kazanımda sol üstteki can göstergesine doğru uçar.
+            var lr = layer.rect;
+            Vector2 from = Vector2.zero;
+            Vector2 to = loss ? new Vector2(0, -lr.height * 0.25f) : new Vector2(-lr.width * 0.36f, lr.height * 0.32f);
+            Fx.To(holder, loss ? 0.55f : 0.6f, loss ? Ease.OutQuad : Ease.OutCubic, k =>
+            {
+                if (holder == null) return;
+                holder.anchoredPosition = Vector2.Lerp(from, to, k);
+                holder.localScale = Vector3.one * Mathf.Lerp(1f, loss ? 0.8f : 0.25f, k);
+                if (loss) holder.localRotation = Quaternion.Euler(0, 0, -18 * k);
+                cg.alpha = 1 - k * k;
+            }, () => { if (holder != null) UnityEngine.Object.Destroy(holder.gameObject); }, loss ? 1.0f : 1.2f, "lifefx");
         }
     }
 }

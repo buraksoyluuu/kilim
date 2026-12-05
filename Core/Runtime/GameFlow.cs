@@ -142,7 +142,7 @@ namespace Kilim.Core
         /// <see cref="FreeResetMoves"/> yerleştirme bedava. Sonrası normal "yeniden başla" kuralı (1 can).
         /// </summary>
         public bool ResetIsFree(LevelRun run) =>
-            run.IsDaily || LossIsFree(run, false) || run.Session.PlacementCount <= FreeResetMoves;
+            run.IsDaily || Profile.EasyMode || LossIsFree(run, false) || run.Session.PlacementCount <= FreeResetMoves;   // Sakin tarzda hep bedava
 
         /// <summary>
         /// Tezgâhı sıfırla: aynı bölüm, AYNI düzen (renk ve yön değişmez); parçalar ve tahta başa döner. Bölüm ilerlemesi
