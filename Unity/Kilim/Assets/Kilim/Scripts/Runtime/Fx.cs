@@ -192,21 +192,35 @@ namespace Kilim.Game
             Loop();
         }
 
-        /// <summary>Yükselip kaybolan yazı ("+3", "Desen!").</summary>
+        private static int _floating;
+
+        /// <summary>
+        /// Yükselip kaybolan yazı ("+3", "Düğüm çözüldü!"). Test geri bildirimi: sarı yazı krem tahtada okunmuyor ve çok hızlı
+        /// kayboluyordu → koyu hap zemin üstünde açık renk yazı, ~1,7 sn ekranda; aynı anda çıkanlar üst üste binmez (kaydırılır).
+        /// </summary>
         public static void FloatText(Transform layer, Vector2 anchoredPos, string text, Color color, int size = 56)
         {
             if (layer == null) return;
-            var t = Ui.Label(layer, text, size, color, TextAnchor.MiddleCenter, true);
-            var rt = (RectTransform)t.transform;
+            int slot = _floating++ % 4;
+            anchoredPos += new Vector2(0, slot * (size + 34));
+            var bg = Ui.Box(layer, "Float", new Color(0.16f, 0.10f, 0.07f, 0.88f));
+            bg.raycastTarget = false;
+            Ui.Round(bg, 1f, Art.Pill);
+            var rt = (RectTransform)bg.transform;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(600, 100);
-            var sh = t.gameObject.AddComponent<Shadow>();
-            sh.effectColor = new Color(0, 0, 0, 0.35f);
-            sh.effectDistance = new Vector2(0, -4);
-            var g = t.gameObject.AddComponent<CanvasGroup>();
-            Move(rt, anchoredPos, anchoredPos + new Vector2(0, 140), 0.9f, Ease.OutCubic);
+            var le = bg.gameObject.AddComponent<LayoutElement>();
+            le.ignoreLayout = true;
+            var t = Ui.Label(bg.transform, text, size, Color.Lerp(color, Color.white, 0.6f), TextAnchor.MiddleCenter, true);
+            t.raycastTarget = false;
+            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            ((RectTransform)t.transform).Stretch();
+            float w = Mathf.Clamp(t.preferredWidth + 70, 160, 960);
+            rt.sizeDelta = new Vector2(w, size + 30);
+            var g = bg.gameObject.AddComponent<CanvasGroup>();
+            g.blocksRaycasts = false;
+            Move(rt, anchoredPos, anchoredPos + new Vector2(0, 90), 1.7f, Ease.OutCubic);
             Scale(rt, 0.6f, 1f, 0.3f, Ease.OutBack);
-            Fade(g, 1, 0, 0.35f, 0.6f, () => { if (t != null) Destroy(t.gameObject); });
+            Fade(g, 1, 0, 0.45f, 1.25f, () => { _floating = Mathf.Max(0, _floating - 1); if (bg != null) Destroy(bg.gameObject); });
         }
 
         /// <summary>Yıldız parıltısı: dört köşeli ışıltılar merkezden saçılıp döner ve söner (yerleştirme, ödül).</summary>

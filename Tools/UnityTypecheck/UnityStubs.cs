@@ -297,7 +297,7 @@ namespace UnityEngine.UI
         public FillMethod fillMethod; public int fillOrigin; public float fillAmount;
     }
     public sealed class Text : MaskableGraphic
-    {
+    { public float preferredWidth => 0; public float preferredHeight => 0;
         public string text; public Font font; public int fontSize; public TextAnchor alignment; public FontStyle fontStyle;
         public HorizontalWrapMode horizontalOverflow; public VerticalWrapMode verticalOverflow; public float lineSpacing;
         public bool resizeTextForBestFit; public int resizeTextMinSize, resizeTextMaxSize;
