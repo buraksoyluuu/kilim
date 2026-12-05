@@ -38,6 +38,15 @@ namespace Kilim.Game
             Ui.IlmekPill(top, app);
             var gap = Ui.Rect(top, "Gap");
             Ui.Size(gap.gameObject, -1, 10, 1);
+            // Oyun tarzı etiketi: seçim hep görünür, tek dokunuşla değişir (soru yalnız bir kez sorulur).
+            if (p.StyleAsked || p.CurrentLevel >= PlayStyles.AskFromLevel)
+            {
+                var sb = Ui.Button(top, Loc.T(PlayStyles.Name(PlayStyles.Of(p))) + " ›", () => app.ChoosePlayStyle("home_chip", () => app.Nav.Show(new HomeScreen())),
+                    Theme.Panel, Theme.Ink, 84, 30, 200);
+                sb.name = "StyleChip";
+                Ui.ButtonLabel(sb).text = Loc.T(PlayStyles.Name(PlayStyles.Of(p))) + " ›";
+                Ui.Fit(Ui.ButtonLabel(sb), 0.6f);
+            }
             IconButton(top, "settings", () => app.Nav.Show(new SettingsScreen()), 96);
 
             // Rozet bütçesi: aynı anda en fazla 2 "!" (her şey önemliyse hiçbiri önemli görünmez). Öncelik sırası:

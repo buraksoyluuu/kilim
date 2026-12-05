@@ -69,6 +69,8 @@ namespace Kilim.Core
         public int ChurnFailThreshold = 2;
         /// <summary>Bölüm başına bağışlanan tıkanma (kayıp yerine son hamle geri alınır). 0 = kapalı.</summary>
         public int StuckForgive = 1;
+        /// <summary>Usta tarzında kazanılan coin'e eklenen yüzde. 0 = kapalı.</summary>
+        public int MasterCoinBonusPct = 25;
 
         // ---------- Haftalık paket + sonsuz mod (PR3) ----------
         /// <summary>Paket indirme, sonsuz mod, "Yeni bölümler" rozeti. Uzak ayar: packs_on, endless_on, new_levels_badge_on, endless_budget_ms.</summary>
@@ -229,6 +231,7 @@ namespace Kilim.Core
             ChurnOfferOn = Data.Int(d, "churn_offer_on", ChurnOfferOn ? 1 : 0) == 1;
             ChurnFailThreshold = Math.Max(1, Data.Int(d, "churn_fail_threshold", ChurnFailThreshold));
             StuckForgive = Math.Max(0, Data.Int(d, "stuck_forgive", StuckForgive));
+            MasterCoinBonusPct = Math.Max(0, Math.Min(100, Data.Int(d, "master_coin_bonus_pct", MasterCoinBonusPct)));
             PacksOn = Data.Int(d, "packs_on", PacksOn ? 1 : 0) == 1;
             EndlessOn = Data.Int(d, "endless_on", EndlessOn ? 1 : 0) == 1;
             NewLevelsBadgeOn = Data.Int(d, "new_levels_badge_on", NewLevelsBadgeOn ? 1 : 0) == 1;

@@ -440,7 +440,9 @@ namespace Kilim.Game
             ConsentScreen.Toggle(list, "Efektler", p.Sfx, on => { p.Sfx = on; app.ApplySettings(); app.Save(); });
             ConsentScreen.Toggle(list, "Titreşim", p.Haptics, on => { p.Haptics = on; app.ApplySettings(); app.Save(); });
             ConsentScreen.Toggle(list, "Sol el modu", p.LeftHanded, on => { p.LeftHanded = on; app.Save(); });
-            ConsentScreen.Toggle(list, "Sakin mod (süre yok, ipucu hep tahtada, tıkanınca son ilmek sökülür)", p.EasyMode, on => { p.EasyMode = on; app.Save(); app.Analytics.Track("setting_changed", ("name", "easy_mode"), ("value", on ? "on" : "off"), ("level", p.CurrentLevel)); });
+            // Oyun tarzı (Sakin / Dengeli / Usta): eski "Kolay mod" anahtarının yerini aldı
+            var styleBtn = Ui.Button(list, "", () => app.ChoosePlayStyle("settings", () => app.Nav.Show(new SettingsScreen())), Theme.Panel, Theme.Ink, 96, 32);
+            Ui.ButtonLabel(styleBtn).text = Loc.T("Oyun tarzı") + ": " + Loc.T(PlayStyles.Name(PlayStyles.Of(p))) + " ›";
             string[] q = { "Grafik: Düşük", "Grafik: Orta", "Grafik: Yüksek" };
             Ui.Button(list, q[Mats.Quality], () =>
             {

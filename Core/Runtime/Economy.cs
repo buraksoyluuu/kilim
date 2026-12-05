@@ -272,4 +272,30 @@ namespace Kilim.Core
             return 1;
         }
     }
+
+    /// <summary>Oyun tarzı: bölümler ve ilerleme herkes için aynı, yalnız kurallar değişir.</summary>
+    public enum PlayStyle { Calm, Balanced, Master }
+
+    /// <summary>
+    /// Sakin: süre yok, tıkanınca hep geri alınır, ipucu tahtada, daha az düğüm/güve (eski Kolay mod).
+    /// Dengeli: varsayılan; süre var, bölüm başına tıkanma bağışı.
+    /// Usta: bağışlama ve ipucu yok, süre daha sıkı; karşılığında kazanılan coin'e bonus.
+    /// </summary>
+    public static class PlayStyles
+    {
+        public const int AskFromLevel = 4;          // oyuncu oyunu gördükten sonra sorulur
+        public const int MasterOfferStreak = 5;     // üst üste ilk denemede 3 yıldız → Usta teklifi
+        public const double MasterTimerMult = 0.85;
+
+        public static PlayStyle Of(PlayerProfile p) => p.EasyMode ? PlayStyle.Calm : p.MasterMode ? PlayStyle.Master : PlayStyle.Balanced;
+
+        public static void Set(PlayerProfile p, PlayStyle s)
+        {
+            p.EasyMode = s == PlayStyle.Calm;
+            p.MasterMode = s == PlayStyle.Master;
+        }
+
+        public static string Key(PlayStyle s) => s == PlayStyle.Calm ? "calm" : s == PlayStyle.Master ? "master" : "balanced";
+        public static string Name(PlayStyle s) => s == PlayStyle.Calm ? "Sakin" : s == PlayStyle.Master ? "Usta" : "Dengeli";
+    }
 }

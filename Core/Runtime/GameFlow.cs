@@ -34,6 +34,8 @@ namespace Kilim.Core
         public int BereketCoins;
         public int MothsCaught, CellsEaten;
         /// <summary>Kahvehane avantajı (Coins'e dahil) ve Değirmen bonus ilmeği (Ilmek'e dahil).</summary>
+        /// <summary>Usta tarzı coin bonusu (Coins içinde).</summary>
+        public int MasterCoins;
         public int PerkCoins, PerkIlmek;
         /// <summary>Kazançtan sonra sıradaki ilmek hedefi (null = yok).</summary>
         public SpendGoal Goal;
@@ -111,8 +113,10 @@ namespace Kilim.Core
             var session = new GameSession(level)
             {
                 ZenMode = isDaily,
-                AutoUndoOnStuck = !isDaily && (level.Id <= Config.Lives.FreeUntilLevel || Profile.EasyMode || StuckAssist(level.Id)),
-                StuckForgive = isDaily ? 0 : Config.StuckForgive,   // ilk tıkanma kayıp değil: son hamle geri alınır
+                // Usta tarzı: eğitim bölümleri dışında tıkanma bağışlanmaz (ne öğrenme dönemi ne 2 kayıp yardımı ne bölüm bağışı).
+                AutoUndoOnStuck = !isDaily && (Profile.MasterMode ? level.Id <= Config.TutorialLastLevel
+                    : level.Id <= Config.Lives.FreeUntilLevel || Profile.EasyMode || StuckAssist(level.Id)),
+                StuckForgive = isDaily || Profile.MasterMode ? 0 : Config.StuckForgive,   // ilk tıkanma kayıp değil: son hamle geri alınır
             };
             // 40+ derinlik: düğümlü karolar (günlük desende yok; kolay mod düğümü 1'e indirir).
             if (!isDaily)
@@ -223,6 +227,13 @@ namespace Kilim.Core
                     int extra = Math.Max(1, coins * Config.MotifBereketPct / 100);
                     Wallet.AddCoins(extra); coins += extra; r.BereketCoins = extra;
                 }
+                if (Profile.MasterMode && Config.MasterCoinBonusPct > 0)
+                {
+                    int extra = Math.Max(1, coins * Config.MasterCoinBonusPct / 100);
+                    Wallet.AddCoins(extra); coins += extra; r.MasterCoins = extra;
+                }
+                // Usta teklifi için: üst üste ilk denemede 3 yıldız (tekrar oynamalar sayılmaz)
+                if (!r.IsReplay) Profile.ThreeStarStreak = stars >= 3 && run.Attempt <= 1 ? Profile.ThreeStarStreak + 1 : 0;
                 int perkCoins = Village.CoinBonus(Profile, coins);
                 coins += perkCoins; r.PerkCoins = perkCoins;
                 if (!r.IsReplay) { int mill = Village.OnNewLevelWon(Profile); ilmek += mill; r.PerkIlmek = mill; }
@@ -265,7 +276,7 @@ namespace Kilim.Core
         {
             Profile.ChurnOffered.Add(levelId);
             if (choice == "hint") Profile.FreeHints++;
-            else if (choice == "easy") Profile.EasyMode = true;
+            else if (choice == "easy") PlayStyles.Set(Profile, PlayStyle.Calm);
         }
 
         /// <summary>Kazandın "coin ×2" (ödüllü reklam izlendi). Bölüm başına bir kez.</summary>

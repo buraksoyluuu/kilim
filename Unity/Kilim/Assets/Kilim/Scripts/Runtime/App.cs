@@ -375,7 +375,7 @@ namespace Kilim.Game
             // Tanıtım hikâyesi ilk bölümden sonra, ana ekrana ilk gelişte (önce: ilk bölümden önce 4 sayfa)
             if (!Profile.IntroSeen && Profile.ConsentDone) { Nav.Show(new IntroScreen(GoHome)); return; }
             Nav.Show(new HomeScreen());
-            AskAttOnce();
+            Delay(0.9f, () => { if (!StylePrompts()) AskAttOnce(); });
         }
 
         /// <summary>iOS reklam izleme izni (yalnız yetişkin): kendi açıklamamız, sonra sistem penceresi. Bir kez sorulur.</summary>
@@ -386,7 +386,7 @@ namespace Kilim.Game
             // Ana ekran yerleşsin; başka pencere (ev tanıtımı, ödül) açıksa bu gelişte sorma, sonrakinde sor.
             Delay(1.2f, () =>
             {
-                if (!(Nav.Current is HomeScreen) || Nav.HasModal || p.AttAsked) return;
+                if (!(Nav.Current is HomeScreen) || Nav.HasModal || Coach.Running || p.AttAsked) return;
                 p.AttAsked = true;
                 Save();
                 Nav.Confirm("Reklam deneyimin", "Sana daha alakalı reklamlar gösterebilmemiz için bir sonraki adımda izin istenecek. Reddetmek hiçbir özelliği kapatmaz.",
@@ -412,7 +412,8 @@ namespace Kilim.Game
             Save();
             bool freeUndo = DailyUndo.Grant(Profile, Clock.LocalDate().ToString("yyyy-MM-dd"));
             if (freeUndo) { Save(); Analytics.Track("free_undo_granted", ("level", level.Id)); }
-            Analytics.Track("level_start", ("level", level.Id), ("tier", LevelData.TierName(level.Tier)), ("attempt", run.Attempt), ("region", level.Region));
+            Analytics.Track("level_start", ("level", level.Id), ("tier", LevelData.TierName(level.Tier)), ("attempt", run.Attempt), ("region", level.Region),
+                ("style", PlayStyles.Key(PlayStyles.Of(Profile))));
             Nav.Show(new GameScreen(run));
             if (freeUndo) Nav.Toast(Loc.T("Günün ücretsiz Geri Al hakkı eklendi"), 2.2f);
         }
@@ -470,8 +471,69 @@ namespace Kilim.Game
         public void TrackLevelEnd(LevelRun run, string result)
         {
             if (run == null || run.IsDaily) return;
-            Analytics.Track("level_end", ("level", run.Level.Id), ("tier", LevelData.TierName(run.Level.Tier)), ("attempt", run.Attempt),
+            Analytics.Track("level_end", ("level", run.Level.Id), ("tier", LevelData.TierName(run.Level.Tier)), ("attempt", run.Attempt), ("style", PlayStyles.Key(PlayStyles.Of(Profile))),
                 ("result", result), ("boosters_used", run.BoostersUsed.Count), ("continues", run.Ladder.ContinuesTaken));
+        }
+
+        // ---------------------------------------------------------------------------------------------
+        // Oyun tarzı (Sakin / Dengeli / Usta): bölümler aynı, kurallar değişir. 3. bölümden sonra bir kez sorulur,
+        // ana ekrandaki etiketten ve Ayarlar'dan her zaman değişir. Değişiklik bir sonraki bölümden itibaren geçerlidir.
+        // ---------------------------------------------------------------------------------------------
+        public void SetPlayStyle(PlayStyle s, string source)
+        {
+            PlayStyles.Set(Profile, s);
+            Profile.StyleAsked = true;
+            Save();
+            Analytics.Track("play_style_set", ("style", PlayStyles.Key(s)), ("source", source), ("level", Profile.CurrentLevel));
+        }
+
+        public void ChoosePlayStyle(string source, Action then = null)
+        {
+            var cur = PlayStyles.Of(Profile);
+            Analytics.Track("play_style_ask", ("source", source), ("current", PlayStyles.Key(cur)), ("level", Profile.CurrentLevel));
+            string Mark(PlayStyle s, string label) => (s == cur && Profile.StyleAsked ? "✓ " : "") + Loc.T(label);
+            void Pick(PlayStyle s) { SetPlayStyle(s, source); Nav.Toast(Loc.T($"Oyun tarzı: {Loc.T(PlayStyles.Name(s))}"), 2f); then?.Invoke(); }
+            int pct = Config.MasterCoinBonusPct;
+            Nav.Choice("Nasıl oynamak istersin?",
+                Loc.T("Bölümler aynı, kurallar değişir. İstediğin zaman ana ekrandan değiştirebilirsin.") + "\n\n"
+                + Loc.T("Sakin: süre yok, tıkanınca son ilmek sökülür, ipucu hep tahtada.") + "\n"
+                + Loc.T("Dengeli: süre var, bölüm başına bir tıkanma bağışlanır.") + "\n"
+                + (pct > 0 ? Loc.T($"Usta: ipucu ve bağışlama yok, süre daha sıkı; kazanılan coin +%{pct}.") : Loc.T("Usta: ipucu ve bağışlama yok, süre daha sıkı.")),
+                new (string, Action)[]
+                {
+                    (Mark(PlayStyle.Calm, "Sakin"), () => Pick(PlayStyle.Calm)),
+                    (Mark(PlayStyle.Balanced, "Dengeli"), () => Pick(PlayStyle.Balanced)),
+                    (Mark(PlayStyle.Master, "Usta"), () => Pick(PlayStyle.Master)),
+                });
+        }
+
+        /// <summary>Ana ekrana gelişte: tarz sorusu (bir kez, 3. bölümden sonra) ya da Usta teklifi (üst üste 3 yıldız). Pencere açtıysa true.</summary>
+        private bool StylePrompts()
+        {
+            var p = Profile;
+            if (Nav.HasModal || Coach.Running || !(Nav.Current is HomeScreen)) return false;
+            if (!p.StyleAsked && p.CurrentLevel >= PlayStyles.AskFromLevel)
+            {
+                p.StyleAsked = true; Save();
+                ChoosePlayStyle("first_ask", () => Nav.Show(new HomeScreen()));
+                return true;
+            }
+            if (p.StyleAsked && !p.MasterOffered && PlayStyles.Of(p) == PlayStyle.Balanced && p.ThreeStarStreak >= PlayStyles.MasterOfferStreak)
+            {
+                p.MasterOffered = true; Save();
+                Analytics.Track("master_offer", ("level", p.CurrentLevel), ("streak", p.ThreeStarStreak));
+                int pct = Config.MasterCoinBonusPct;
+                Nav.Choice("Usta tarzı denemek ister misin?",
+                    pct > 0 ? Loc.T($"Üst üste {p.ThreeStarStreak} bölümü 3 yıldızla geçtin! Usta tarzında ipucu ve bağışlama yok, süre daha sıkı; kazandığın coin +%{pct}.")
+                            : Loc.T($"Üst üste {p.ThreeStarStreak} bölümü 3 yıldızla geçtin! Usta tarzında ipucu ve bağışlama yok, süre daha sıkı."),
+                    new (string, Action)[]
+                    {
+                        ("Usta oyna", () => { SetPlayStyle(PlayStyle.Master, "master_offer"); Nav.Show(new HomeScreen()); }),
+                        ("Böyle devam edeyim", null),
+                    });
+                return true;
+            }
+            return false;
         }
 
         private readonly System.Random _freeRng = new System.Random();

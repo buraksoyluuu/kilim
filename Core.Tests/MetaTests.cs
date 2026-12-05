@@ -508,6 +508,30 @@ namespace Kilim.Core.Tests
             Assert.Equal(lives - 1, m.Lives.Count, "kaybedilen can gitti, yenisi tutuluyor");
         }
 
+        [Test("PLAY-STYLE")]
+        public static void PlayStylesChangeRulesNotLevels()
+        {
+            var m = NewMeta(new ManualClock(new DateTime(2026, 11, 13, 8, 0, 0), TimeSpan.FromHours(3)));
+            var late = TestLevels.WithId(Region1[11], 25);
+            m.Profile.CurrentLevel = 25;
+            Assert.Equal(PlayStyle.Balanced, PlayStyles.Of(m.Profile));
+            var bal = m.StartLevel(late).Session;
+            Assert.True(!bal.AutoUndoOnStuck && bal.StuckForgive == m.Config.StuckForgive, "dengeli: bir bağış");
+            PlayStyles.Set(m.Profile, PlayStyle.Calm);
+            Assert.True(m.Profile.EasyMode && !m.Profile.MasterMode);
+            Assert.True(m.StartLevel(late).Session.AutoUndoOnStuck, "sakin: hep geri alınır");
+            PlayStyles.Set(m.Profile, PlayStyle.Master);
+            Assert.True(!m.Profile.EasyMode && m.Profile.MasterMode);
+            var mas = m.StartLevel(late).Session;
+            Assert.True(!mas.AutoUndoOnStuck && mas.StuckForgive == 0, "usta: bağışlama yok");
+            Assert.True(!m.StartLevel(Region1[11]).Session.AutoUndoOnStuck, "usta: öğrenme dönemi yardımı da yok");
+            Assert.True(m.StartLevel(Region1[1]).Session.AutoUndoOnStuck, "eğitim bölümleri herkese yardımlı");
+            var back = PlayerProfile.FromJson(m.Profile.ToJson());
+            Assert.Equal(PlayStyle.Master, PlayStyles.Of(back));
+            m.AcceptChurnHelp(25, "easy");
+            Assert.Equal(PlayStyle.Calm, PlayStyles.Of(m.Profile), "sakin teklifi ustayı kapatır");
+        }
+
         [Test("RACE-FILL")]
         public static void RaceGroupIsFilledWhenServerGroupIsSmall()
         {

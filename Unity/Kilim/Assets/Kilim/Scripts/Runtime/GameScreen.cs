@@ -92,9 +92,11 @@ namespace Kilim.Game
             _boosters = new BoosterService(App.Meta.Wallet, App.Config.Economy);
             Audio.Track(MusicFor(L, _run.IsDaily));
             _hint = HintPolicy.For(L.Id, App.Profile.EasyMode, _run.IsDaily);
+            bool master = App.Profile.MasterMode && !_run.IsDaily;
+            if (master && L.Id > App.Config.TutorialLastLevel) _hint = HintLevel.None;   // Usta: eğitimden sonra ipucu yok
             _rank = Mechanics.RankOf(L.Id);
             _timerOn = !_run.IsDaily && !App.Profile.EasyMode && App.Config.TimerOn && L.Id >= App.Config.TimerFromLevel;   // öğrenme döneminde ve Sakin modda süre yok
-            _timeTotal = LevelTimer.Seconds(L, S.Board.Knots.Count, App.Profile.EasyMode, App.Config.TimerMult * (App.Config.TierOn ? App.Config.TierTimerMult[L.Tier] : 1.0));
+            _timeTotal = LevelTimer.Seconds(L, S.Board.Knots.Count, App.Profile.EasyMode, App.Config.TimerMult * (App.Config.TierOn ? App.Config.TierTimerMult[L.Tier] : 1.0) * (master ? PlayStyles.MasterTimerMult : 1.0));
             _timeLeft = _timeTotal;
             S.StateChanged += OnState;
             S.AutoUndone += _ =>
@@ -1726,7 +1728,7 @@ namespace Kilim.Game
         private bool CalmOffer()
         {
             var p = App.Profile;
-            if (_run.IsDaily || p.CalmOffered || p.EasyMode) return false;
+            if (_run.IsDaily || p.CalmOffered || p.EasyMode || p.MasterMode) return false;
             p.CalmOffered = true;
             App.Save();
             App.Analytics.Track("calm_offer", ("level", L.Id));
@@ -1736,8 +1738,7 @@ namespace Kilim.Game
                 {
                     ("Sakin oyna", () =>
                     {
-                        p.EasyMode = true;
-                        App.Save();
+                        App.SetPlayStyle(PlayStyle.Calm, "calm_offer");
                         App.Analytics.Track("calm_accept", ("level", L.Id));
                         S.AutoUndoOnStuck = true;
                         _timerOn = false;
@@ -2084,7 +2085,7 @@ namespace Kilim.Game
             }
             if (_timerOn && L.Id == App.Config.TimerFromLevel && Mechanics.RankOf(L.Id).FromLevel != L.Id)
                 NewThing("Süreli bölümler başladı", "Artık her bölümün bir süresi var. Süre ilk dokunuşunda başlar; süre biterse ek süre alabilirsin.", Art.Icon("pattern"));
-            if (!App.Profile.EasyMode && L.Id == HintPolicy.GlyphFrom)
+            if (!App.Profile.EasyMode && !App.Profile.MasterMode && L.Id == HintPolicy.GlyphFrom)
                 NewThing("Usta dokumacı", "Tahtada renkler soldu, motifler duruyor. Renkleri sağ üstteki desen kartından oku. Bu bölümde can harcanmaz!", Art.Icon("pattern"));
             if (S.Moths.Count > 0 && !Coach.Seen(App, "moth_intro"))
             {
@@ -2098,7 +2099,7 @@ namespace Kilim.Game
                 App.Save();
                 NewThing("Motif taşları", "Art arda 3 tam eşleşme bir motif taşı kazandırır. Taşa dokununca gücü işler:\nKoçboynuzu düğümleri çözer, Nazarlık söküğü onarır, Su Yolu deseni aydınlatır, Bereket coin kazandırır.", Art.Power(MotifPower.Kocboynuzu));
             }
-            if (!App.Profile.EasyMode && L.Id == HintPolicy.NoneFrom)
+            if (!App.Profile.EasyMode && !App.Profile.MasterMode && L.Id == HintPolicy.NoneFrom)
                 NewThing("Ezbere dokuma", "Bundan sonra tahta boş. Desen kartına bak, deseni aklında tut ve doku!\n(Ayarlar › Sakin mod ipuçlarını geri getirir.)", Art.Icon("pattern"));
         }
 

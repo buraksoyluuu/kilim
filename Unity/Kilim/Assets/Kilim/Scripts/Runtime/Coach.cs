@@ -20,6 +20,10 @@ namespace Kilim.Game
         }
 
         private static bool _running;
+
+        /// <summary>Bir rehber şu an ekranda mı (başka pencere üstüne açılmasın).</summary>
+
+        public static bool Running => _running;
         /// <summary>Rehber ekrandayken süre ve otomatik ipucu bekler.</summary>
         public static bool Active => _running;
 
