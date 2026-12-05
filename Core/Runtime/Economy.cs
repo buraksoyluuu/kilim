@@ -15,7 +15,7 @@ namespace Kilim.Core
         public int PiggyPerWin = 20;
         public int PiggyCap = 2000;
         public int FreeBoostersOnUnlock = 3;
-        public int[] ContinueLadder = { 600, 1200, 1800 };
+        public int[] ContinueLadder = { 300, 900, 1800 };   // ilk devam ucuz (önce 600): ilk kayıpta bırakma azalsın
         public int ContinueGrantSingleStitch = 2;
         public int ContinueGrantSwap = 1;
 
@@ -232,6 +232,22 @@ namespace Kilim.Core
             w.AddBooster(Booster.Swap, _cfg.ContinueGrantSwap);
             ContinuesTaken++;
             s.ContinueAfterFail();
+        }
+    }
+
+    /// <summary>
+    /// Günlük ücretsiz Geri Al: Geri Al açıksa ve hak kalmadıysa günde bir kez 1 hak verilir (bölüm başında).
+    /// Stoğu olan oyuncuya verilmez; birikmez.
+    /// </summary>
+    public static class DailyUndo
+    {
+        public static bool Grant(PlayerProfile p, string today)
+        {
+            if (p.FreeUndoDay == today) return false;
+            if (!p.Wallet.IsUnlocked(Booster.Undo) || p.Wallet.BoosterCount(Booster.Undo) > 0) return false;
+            p.FreeUndoDay = today;
+            p.Wallet.AddBooster(Booster.Undo, 1);
+            return true;
         }
     }
 }

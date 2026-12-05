@@ -106,14 +106,33 @@ namespace Kilim.Core.Tests
             var w = new Wallet(10000);
             var ladder = new ContinueLadder(Cfg);
             var s = FailedSession();
-            Assert.Equal(600, ladder.CurrentPrice);
+            Assert.Equal(300, ladder.CurrentPrice);
             Assert.True(ladder.TryContinueWithCoins(w, s));
-            Assert.Equal(9400, w.Coins);
+            Assert.Equal(9700, w.Coins);
             Assert.Equal(SessionState.Playing, s.State);
             Assert.Equal(2, w.BoosterCount(Booster.SingleStitch));
             Assert.Equal(1, w.BoosterCount(Booster.Swap));
-            Assert.Equal(1200, ladder.CurrentPrice);
+            Assert.Equal(900, ladder.CurrentPrice);
             Assert.False(ladder.CanUseAd, "reklam yalnızca 1. basamakta");
+        }
+
+        [Test("UNDO-DAILY")]
+        public static void DailyFreeUndoOncePerDayOnlyWhenEmpty()
+        {
+            var p = new PlayerProfile();
+            Assert.False(DailyUndo.Grant(p, "2026-12-05"), "Geri Al açılmadan verilmez");
+            p.Wallet.UnlockBoostersUpTo(999, Cfg);
+            int stock = p.Wallet.BoosterCount(Booster.Undo);
+            Assert.True(stock > 0);
+            Assert.False(DailyUndo.Grant(p, "2026-12-05"), "stok varken verilmez");
+            for (int i = 0; i < stock; i++) p.Wallet.TryConsumeBooster(Booster.Undo);
+            Assert.True(DailyUndo.Grant(p, "2026-12-05"));
+            Assert.Equal(1, p.Wallet.BoosterCount(Booster.Undo));
+            p.Wallet.TryConsumeBooster(Booster.Undo);
+            Assert.False(DailyUndo.Grant(p, "2026-12-05"), "günde bir kez");
+            Assert.True(DailyUndo.Grant(p, "2026-12-06"), "ertesi gün yeniden");
+            var back = PlayerProfile.FromJson(p.ToJson());
+            Assert.Equal("2026-12-06", back.FreeUndoDay);
         }
 
         [Test("BST-10")]
@@ -124,7 +143,7 @@ namespace Kilim.Core.Tests
             var s = FailedSession();
             Assert.True(ladder.TryContinueWithCoins(w, s));
             Assert.False(ladder.TryContinueWithCoins(w, s), "oturum artık kayıpta değil");
-            Assert.Equal(1400, w.Coins);
+            Assert.Equal(1700, w.Coins);
         }
 
         [Test("FAIL-07, ADS-12")]
@@ -142,11 +161,11 @@ namespace Kilim.Core.Tests
         [Test("FAIL-08")]
         public static void NotEnoughCoinsKeepsFailed()
         {
-            var w = new Wallet(500);
+            var w = new Wallet(200);
             var ladder = new ContinueLadder(Cfg);
             var s = FailedSession();
             Assert.False(ladder.TryContinueWithCoins(w, s));
-            Assert.Equal(500, w.Coins);
+            Assert.Equal(200, w.Coins);
             Assert.Equal(SessionState.Failed, s.State);
         }
     }

@@ -178,7 +178,10 @@ namespace Kilim.Core
             long startMs = Data.ToMs(s - _clock.LocalOffset);
             foreach (var n in names)
             {
-                int target = rng.Next(2, 45);
+                // Gerçek gruplardaki gibi: üçte biri neredeyse hiç oynamaz, üçte biri ara sıra, kalanı düzenli.
+                // (Önce herkes 2–44 hedefliyordu; yeni katılan oyuncu 0 bayrakla hep en sonda kalıyordu.)
+                int kind = rng.Next(100);
+                int target = kind < 35 ? rng.Next(0, 2) : kind < 70 ? rng.Next(2, 11) : rng.Next(10, 31);
                 int flags = (int)Math.Round(target * progress);
                 list.Add(new RaceEntry { Name = n, Flags = flags, ReachedMs = startMs + rng.Next(1, 100000) * 1000L });
             }

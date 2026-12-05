@@ -388,7 +388,8 @@ namespace Kilim.Game
                 foreach (var n in Race.Nicknames.OrderBy(_ => rnd.Next()).Take(6))
                 {
                     var name = n;
-                    Ui.Button(list, name, () => { p.RaceNickname = name; app.Save(); app.Backend.RaceJoin(name); app.Nav.Show(new RaceScreen()); }, Theme.Panel, Theme.Ink, 110, 40);
+                    var nb = Ui.Button(list, name, () => { p.RaceNickname = name; app.Save(); app.Backend.RaceJoin(name); app.Nav.Show(new RaceScreen()); }, Theme.Panel, Theme.Ink, 110, 40);
+                    Ui.ButtonLabel(nb).text = name;   // takma adlar özel addır: çevrilmez (yarı çevrilmiş karışık liste oluyordu)
                 }
                 Ui.Button(list, "Başka öneriler", () => app.Nav.Show(new RaceScreen()), Theme.Neutral, Theme.Ink, 96, 34);
                 return;
@@ -410,7 +411,8 @@ namespace Kilim.Game
                 var row = Ui.HStack(rows, 12, 16, TextAnchor.MiddleLeft, 90);
                 row.gameObject.AddComponent<Image>().color = e.IsPlayer ? Theme.WithAlpha(Theme.Gold, 0.45f) : Theme.Panel;
                 Ui.Label(row, $"{i + 1}", 36, Theme.Ink, TextAnchor.MiddleLeft, true);
-                Ui.Label(row, e.IsPlayer ? $"{e.Name} (sen)" : e.Name, 36, Theme.Ink, TextAnchor.MiddleLeft, e.IsPlayer);
+                var nl = Ui.Label(row, "", 36, Theme.Ink, TextAnchor.MiddleLeft, e.IsPlayer);
+                nl.text = e.IsPlayer ? e.Name + " " + Loc.T("(sen)") : e.Name;   // adlar çevrilmez
                 Ui.Label(row, $"⚑ {e.Flags}", 36, Theme.Ink, TextAnchor.MiddleRight, true);
             }
         }

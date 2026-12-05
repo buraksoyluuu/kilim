@@ -1532,6 +1532,8 @@ namespace Kilim.Game
             Fx.Shimmer(btn.targetGraphic, 3.2f, 0.45f);
         }
 
+        private static readonly int[] FunnelLevels = { 1, 3, 5, 10, 15, 20, 30, 50, 80 };
+
         private void BoosterButton(Booster b, string name, string icon)
         {
             var w = App.Meta.Wallet;
@@ -1699,6 +1701,8 @@ namespace Kilim.Game
                     if (report.RaceFlag) App.Backend.RaceFlag(L.Id, _run.Attempt);
                     App.Score.SubmitWin(_run, report.Stars);
                     App.TrackLevelEnd(_run, "win");
+                    // Huni: ilk kez geçilen kilometre taşı bölümleri ayrı olay adıyla (Firebase'de huni tek tıkla kurulsun)
+                    if (!report.IsReplay && !_run.IsDaily && System.Array.IndexOf(FunnelLevels, L.Id) >= 0) App.Analytics.Track("reach_l" + L.Id);
                     App.Analytics.Track("level_win", ("level", L.Id), ("stars", report.Stars), ("motif_pct", Mathf.RoundToInt((float)report.PatternPercent * 100)),
                         ("duration_s", report.DurationSeconds), ("attempts", _run.Attempt), ("boosters_used", _run.BoostersUsed.Count),
                         ("moths_caught", report.MothsCaught), ("cells_eaten", report.CellsEaten), ("bereket_coins", report.BereketCoins));

@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace Kilim.Game
 {
     /// <summary>
-    /// Kilim Tezgâhı: Kasaba Konağı'ndan sonra hiç bitmeyen ilmek harcama alanı. Kilim aşama aşama aşağıdan yukarı dokunur;
+    /// Kilim Tezgâhı: 12. bölümde açılır (Konak bitene kadar her mekân bir kilim açar), sonra hiç bitmeyen ilmek harcama alanı. Kilim aşama aşama aşağıdan yukarı dokunur;
     /// desen adı ilk aşamada, anlamı kilim bitince açılır (merak). Biten kilimler müze şeridinde, sıradaki "?" olarak görünür.
     /// </summary>
     public sealed class LoomScreen : UiScreen
@@ -126,8 +126,11 @@ namespace Kilim.Game
             }
             _stageText.text = Loc.T($"Aşama {p.LoomStage}/{stages}");
 
-            bool can = p.Wallet.Ilmek >= cost;
-            Ui.ButtonLabel(_weave).text = can ? Loc.T($"Dokumaya devam · {cost} ilmek") : Loc.T($"{cost - p.Wallet.Ilmek} ilmek daha gerekli");
+            var gate = Loom.GatedBy(p);
+            bool can = gate == null && p.Wallet.Ilmek >= cost;
+            Ui.ButtonLabel(_weave).text = gate != null ? Loc.T($"Sıradaki kilim: {gate.Name} bitince")
+                : can ? Loc.T($"Dokumaya devam · {cost} ilmek") : Loc.T($"{cost - p.Wallet.Ilmek} ilmek daha gerekli");
+            Ui.Fit(Ui.ButtonLabel(_weave), 0.6f);
             _weave.targetGraphic.color = can ? Theme.Primary : Theme.Neutral;
             if (can) Fx.Breathe(_weave.transform, 0.03f, 1.6f);
 
@@ -161,6 +164,12 @@ namespace Kilim.Game
             var app = App;
             var p = app.Profile;
             int cost = Loom.StageCost(p);
+            var gate = Loom.GatedBy(p);
+            if (gate != null)
+            {
+                app.Nav.Toast(Loc.T($"Sıradaki kilim {gate.Name} bitince açılır. Önce evi onaralım!"), 2.4f);
+                return;
+            }
             if (p.Wallet.Ilmek < cost)
             {
                 app.Nav.Toast(Loc.T($"{cost - p.Wallet.Ilmek} ilmek daha gerekli. Bölüm kazanarak ilmek topla!"));

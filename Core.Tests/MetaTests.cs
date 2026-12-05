@@ -452,6 +452,25 @@ namespace Kilim.Core.Tests
             Assert.Equal(Race.GroupSize, m.Race.FillGroup(m.Profile, null).Count, "sunucu yoksa yerel grup");
         }
 
+        [Test("RACE-MID")]
+        public static void NewRacerIsNotLastMidRace()
+        {
+            // Cumartesi öğlen katılan, 0 bayraklı oyuncu grubun sonunda başlamaz (önce 30/30'du)
+            int worst = 0;
+            for (int seed = 0; seed < 20; seed++)
+            {
+                var clock = new ManualClock(new DateTime(2026, 11, 14, 9, 0, 0), TimeSpan.FromHours(3));
+                var m = NewMeta(clock);
+                m.Profile.PlayerId = "p" + seed;
+                m.Profile.RaceNickname = "Ay Işığı";
+                var g = m.Race.BuildGroup(m.Profile);
+                int rank = g.FindIndex(x => x.IsPlayer) + 1;
+                worst = Math.Max(worst, rank);
+                Assert.True(g[0].Flags >= 3, "yine de yarışılacak rakip var");
+            }
+            Assert.True(worst <= 27, "0 bayrakla en sonda değil: " + worst);
+        }
+
         [Test("RACE-01..RACE-07")]
         public static void RaceWindowFlagsAndPrizes()
         {

@@ -30,12 +30,9 @@ namespace Kilim.Game
             if (p.Age == AgeBand.Blocked) { app.Nav.Show(new BlockedScreen()); return; }
             if (!p.ConsentDone) { app.Nav.Show(new ConsentScreen()); return; }
             app.InitSdksAfterConsent(p.UmpDone);
+            // Yeni oyuncu doğrudan 1. bölüme girer (ilk hamle öne alındı); tanıtım hikâyesi ilk kez ana ekrana
+            // gelirken gösterilir (App.GoHome). Oynanışı 1. bölümdeki rehber anlatır.
             bool fresh = p.CurrentLevel == 1 && p.AttemptsOf(1) == 0;
-            if (!p.IntroSeen)
-            {
-                app.Nav.Show(new IntroScreen(() => { if (fresh) app.StartLevel(1); else app.GoHome(); }));
-                return;
-            }
             if (fresh) app.StartLevel(1);
             else app.GoHome();
         }
@@ -129,27 +126,27 @@ namespace Kilim.Game
     }
 
     /// <summary>
-    /// 8.2 Yaş: doğum yılı iki adımda seçilir (önce on yıl, sonra yıl). Varsayılan seçim yok; seçimsiz "Devam" pasif.
-    /// Uzun liste kaydırma yok, her şey tek ekranda.
+    /// 8.2 Yaş + 8.3 Rıza tek ekranda: doğum yılı iki adımda seçilir (önce on yıl, sonra yıl); yıl seçilince altta rıza
+    /// düğmeleri belirir (yetişkin: "Kabul et" / "Yalnızca gerekli"; 18 altı: analitik kapalı, tek "Devam").
+    /// Varsayılan seçim ve önceden işaretli onay yok. Uzun liste kaydırma yok.
     /// </summary>
     public sealed class AgeGateScreen : UiScreen
     {
         private int _selected;
         private int _decade;
-        private Button _continue;
+        private RectTransform _bottom;
         private RectTransform _years;
         private Text _display;
 
         public override void Build(RectTransform root)
         {
-            var v = Ui.VStack(root, 26, 56).Stretch();
-            Ui.Spacer(v, 30);
+            var v = Ui.VStack(root, 20, 56).Stretch();
             var hi = Ui.Label(v, "Hoş geldin!", 80, Theme.Primary, TextAnchor.MiddleCenter, true, 110);
             Fx.PopIn(hi.transform, 0.5f);
             Ui.Label(v, "Deneyimini yaşına göre ayarlamak için doğum yılını seç. Bu bilgi yalnızca cihazında saklanır.", 36, Theme.Muted, TextAnchor.MiddleCenter, false, 120);
 
-            var shown = Ui.Card(v, 0, 18, Theme.Cream);
-            _display = Ui.Label(shown, "— — — —", 96, Theme.Ink, TextAnchor.MiddleCenter, true, 130);
+            var shown = Ui.Card(v, 0, 14, Theme.Cream);
+            _display = Ui.Label(shown, "— — — —", 84, Theme.Ink, TextAnchor.MiddleCenter, true, 110);
 
             Ui.Label(v, "On yıl", 34, Theme.Ink, TextAnchor.MiddleLeft, true, 46);
             int thisYear = App.Clock.UtcNow.Year;
@@ -168,8 +165,30 @@ namespace Kilim.Game
             _years = Ui.VStack(v, 12, 0);
             Ui.Size(_years.gameObject, -1, 224);
             Ui.Spacer(v);
-            _continue = Ui.Button(v, "Devam", Submit);
-            Ui.SetEnabled(_continue, false);
+            Ui.Label(v, "İsteğe bağlı: oyunu geliştirmek için anonim kullanım verisi. Hiçbir seçim oyunu kısıtlamaz.", 30, Theme.Muted, TextAnchor.MiddleCenter, false, 84);
+            Ui.Button(v, "KVKK aydınlatma metnini oku", () => ConsentScreen.KvkkText(App), Theme.Neutral, Theme.Ink, 70, 28);
+            _bottom = Ui.VStack(v, 12, 0);
+            Ui.Size(_bottom.gameObject, -1, 238);
+            BuildBottom();
+        }
+
+        /// <summary>Alt düğmeler: yıl seçilmeden pasif "Devam"; yetişkinde iki belirgin rıza seçeneği; 18 altında tek "Devam".</summary>
+        private void BuildBottom()
+        {
+            Ui.Clear(_bottom);
+            var band = _selected == 0 ? AgeBand.Unknown : AgePolicy.BandFor(_selected, App.Clock.LocalDate());
+            if (band == AgeBand.Adult)
+            {
+                var accept = Ui.Button(_bottom, "Kabul et ve devam et", () => Submit(true), Theme.Primary, Color.white, 130, 44);
+                Fx.Shimmer(accept.targetGraphic, 2.6f, 0.5f);
+                Ui.Button(_bottom, "Yalnızca gerekli olanlar", () => Submit(false), Theme.Panel, Theme.Ink, 96, 32);
+            }
+            else
+            {
+                Ui.Spacer(_bottom, 96);
+                var go = Ui.Button(_bottom, "Devam", () => Submit(false));
+                Ui.SetEnabled(go, _selected != 0);
+            }
         }
 
         private void PickDecade(int dec)
@@ -195,10 +214,10 @@ namespace Kilim.Game
             _display.text = year.ToString();
             Fx.Pop(_display.transform, 1.15f);
             PickDecade(_decade);
-            Ui.SetEnabled(_continue, true);
+            BuildBottom();
         }
 
-        private void Submit()
+        private void Submit(bool analytics)
         {
             if (_selected == 0) return;
             var p = App.Profile;
@@ -206,7 +225,8 @@ namespace Kilim.Game
             p.Age = AgePolicy.BandFor(_selected, App.Clock.LocalDate());
             App.Analytics.Track("age_gate", ("band", AgePolicy.AnalyticsBand(p.Age)));
             App.Save();
-            SplashScreen.Route();
+            if (p.Age == AgeBand.Blocked || p.Age == AgeBand.Unknown) { SplashScreen.Route(); return; }
+            ConsentScreen.Complete(App, analytics && p.Age == AgeBand.Adult);
         }
     }
 
@@ -223,10 +243,9 @@ namespace Kilim.Game
         }
     }
 
-    /// <summary>8.3 Rıza: KVKK aydınlatma + analitik anahtarı (varsayılan kapalı). Ardından UMP (AB/UK) ve ATT ön ekranı (iOS yetişkin).</summary>
+    /// <summary>8.3 Rıza (yaşı önceki sürümde girmiş ama rızası eksik oyuncu için; yeni oyuncuda rıza yaş ekranındadır). Ardından UMP (AB/UK).</summary>
     public sealed class ConsentScreen : UiScreen
     {
-        private bool _analytics;
 
         public override void Build(RectTransform root)
         {
@@ -247,11 +266,11 @@ namespace Kilim.Game
             bool minor = App.Profile.Age != AgeBand.Adult;
             if (!minor)
             {
-                var accept = Ui.Button(v, "Kabul et ve devam et", () => { _analytics = true; Submit(); }, Theme.Primary, Color.white, 130, 44);
+                var accept = Ui.Button(v, "Kabul et ve devam et", () => Complete(App, true), Theme.Primary, Color.white, 130, 44);
                 Fx.Shimmer(accept.targetGraphic, 2.6f, 0.5f);
-                Ui.Button(v, "Yalnızca gerekli olanlar", () => { _analytics = false; Submit(); }, Theme.Panel, Theme.Ink, 96, 32);
+                Ui.Button(v, "Yalnızca gerekli olanlar", () => Complete(App, false), Theme.Panel, Theme.Ink, 96, 32);
             }
-            else Ui.Button(v, "Devam", () => { _analytics = false; Submit(); });
+            else Ui.Button(v, "Devam", () => Complete(App, false));
         }
 
         public static void KvkkText(App app)
@@ -305,35 +324,27 @@ namespace Kilim.Game
             return b;
         }
 
-        private void Submit()
+        /// <summary>
+        /// Rıza seçimini kaydeder ve akışı sürdürür. UMP (AB/UK) burada; iOS ATT izni ilk bölümden sonra, ana ekrana ilk
+        /// gelişte sorulur (App.GoHome) — ilk hamleden önce araya iki pencere girmesin.
+        /// </summary>
+        public static void Complete(App app, bool analytics)
         {
-            var app = App;
             var p = app.Profile;
-            p.AnalyticsConsent = _analytics;
-            app.Analytics.Track("consent", ("kvkk_analytics", _analytics));
+            p.AnalyticsConsent = analytics;
+            app.Analytics.Track("consent", ("kvkk_analytics", analytics));
 
             void Finish(bool umpPersonalized)
             {
+                p.UmpDone = umpPersonalized;
                 p.ConsentDone = true;
                 app.Analytics.RefreshConsent();
                 app.Save();
                 SplashScreen.Route();
             }
 
-            void AfterUmp(bool personalized)
-            {
-                p.UmpDone = personalized;
-                if (p.Age == AgeBand.Adult && app.Consent.AttSupported && !p.AttAsked)
-                {
-                    // ATT ön ekranı: kendi açıklamamız, sonra OS izni (Spec 2 §5). Gençte ATT istenmez.
-                    app.Nav.Confirm("Reklam deneyimin", "Sana daha alakalı reklamlar gösterebilmemiz için bir sonraki adımda izin istenecek. Reddetmek hiçbir özelliği kapatmaz.",
-                        "Devam", () => app.Consent.RequestAtt(_ => { p.AttAsked = true; Finish(personalized); }), null, null);
-                }
-                else Finish(personalized);
-            }
-
-            if (p.Age == AgeBand.Adult && app.Consent.UmpRequired) app.Consent.ShowUmpForm(AfterUmp);
-            else AfterUmp(p.Age == AgeBand.Adult);
+            if (p.Age == AgeBand.Adult && app.Consent.UmpRequired) app.Consent.ShowUmpForm(Finish);
+            else Finish(p.Age == AgeBand.Adult);
         }
     }
 }

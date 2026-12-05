@@ -49,7 +49,12 @@ namespace Kilim.Game
             bool piggyFull = m.Wallet.Piggy >= app.Config.Economy.PiggyCap;
             int lvlNow = p.CurrentLevel;
             // Kademeli açılış: yeni oyuncu ilk saatte her sistemi birden görmesin
-            bool showRace = lvlNow >= RaceFromLevel, showPass = lvlNow >= PassFromLevel, showPiggy = lvlNow >= PiggyFromLevel || m.Wallet.Piggy > 0;
+            // Bu sürümden önce 8. bölümü geçmiş oyuncu gördüğü etkinlikleri kaybetmez (eski eşikler); yeni oyuncuda hepsi 30'da.
+            if (p.MetaGate == 0) { p.MetaGate = lvlNow >= 8 ? 1 : 2; app.Save(); }
+            bool legacy = p.MetaGate == 1;
+            int raceAt = legacy ? 15 : RaceFromLevel, passAt = legacy ? 20 : PassFromLevel;
+            bool showRace = lvlNow >= raceAt, showPass = lvlNow >= passAt;
+            bool showPiggy = legacy ? lvlNow >= 8 || m.Wallet.Piggy > 0 : lvlNow >= PiggyFromLevel;
             int budget = 2;
             bool B(bool want) { if (!want || budget <= 0) return false; budget--; return true; }
             bool bTask = B(nextT != null && m.Wallet.Ilmek >= Home.CostOf(nextT));
@@ -68,7 +73,7 @@ namespace Kilim.Game
             if (!showRace || !showPass)
             {
                 // Merak: sıradaki kilitli etkinlik tek bir "yakında" kutusunda
-                int at = !showRace ? RaceFromLevel : PassFromLevel;
+                int at = !showRace ? raceAt : passAt;
                 Tile(row, !showRace ? "race" : "pass", !showRace ? "Yarış" : m.Pass.Theme.Name, Loc.T($"{at}. bölümde"), () => app.Nav.Toast(Loc.T($"{at}. bölümde açılır")), false, locked: true);
             }
 
@@ -112,12 +117,13 @@ namespace Kilim.Game
             // Köy hediyeleri (Fırın/Çeşme): görünür, dokununca alınır — kendiliğinden verilip kaçırılmaz
             VillageGifts(v);
 
-            // Kilim Tezgâhı (Konak'tan sonra): ikincil düğme; ana eylem her zaman "Bölüm X"
+            // Kilim Tezgâhı (12. bölümden itibaren): ikincil düğme; ana eylem her zaman "Bölüm X"
             if (Loom.Unlocked(p))
             {
                 bool canWeave = Loom.CanWeave(p);
                 int cost = Loom.StageCost(p);
-                string sub = canWeave ? Loc.T("Dokumaya hazır!") : Loc.T($"Sıradaki aşama {cost} ilmek");
+                var gate = Loom.GatedBy(p);
+                string sub = gate != null ? Loc.T($"{gate.Name} bitince yeni kilim") : canWeave ? Loc.T("Dokumaya hazır!") : Loc.T($"Sıradaki aşama {cost} ilmek");
                 var lb = Ui.Button(v, Loc.T("Kilim Tezgâhı") + " · " + sub, () => app.Nav.Show(new LoomScreen()), Theme.Panel, Theme.Ink, 84, 30);
                 if (bLoom) Ui.Badge(lb.transform, "!", Theme.Primary);
             }
@@ -163,7 +169,7 @@ namespace Kilim.Game
         }
 
         /// <summary>Etkinliklerin kademeli açılışı (yeni oyuncuya ilk saatte tek seferde her sistem gösterilmez).</summary>
-        public const int RaceFromLevel = 15, PassFromLevel = 20, PiggyFromLevel = 8;
+        public const int RaceFromLevel = 30, PassFromLevel = 30, PiggyFromLevel = 30;   // ilk 30 bölüm: yalnız bulmaca, ev, tezgâh
 
         /// <summary>
         /// Köy Meydanı günlük hediyeleri (Fırın güçlendiricisi, Çeşme can doldurma): ana ekranda görünür bir şerit; dokununca alınır.
@@ -501,15 +507,27 @@ namespace Kilim.Game
             Ui.Size(body.gameObject, -1, -1, -1, 1);
 
             // Mekân seçici (açılmış olanlar)
+            // + merak: sıradaki kilitli mekân ve en sondaki Köy Meydanı kilitli olarak görünür (hedef göster, gizleme).
             var unlocked = Home.Houses.Where(h => Home.IsUnlocked(p, h)).ToList();
-            if (unlocked.Count > 1)
+            var teased = new System.Collections.Generic.List<House>();
+            if (unlocked.Count < Home.Houses.Count) teased.Add(Home.Houses[unlocked.Count]);
+            var village = Home.Houses.FirstOrDefault(h => h.Id == Village.HouseId);
+            if (village != null && !unlocked.Contains(village) && !teased.Contains(village)) teased.Add(village);
             {
                 var hs = Ui.HStack(body, 10, 0, TextAnchor.MiddleCenter, 72);
                 foreach (var h in unlocked)
                 {
                     var hh = h;
-                    Ui.Button(hs, Home.IsComplete(p, h) ? $"{h.Name} ✓" : h.Name, () => app.Nav.Show(new DecorScreen(hh)),
+                    var hb = Ui.Button(hs, Home.IsComplete(p, h) ? $"{h.Name} ✓" : h.Name, () => app.Nav.Show(new DecorScreen(hh)),
                         h == _house ? Theme.Gold : Theme.Panel, Theme.Ink, 72, 26);
+                    Ui.Fit(Ui.ButtonLabel(hb), 0.6f);
+                }
+                foreach (var h in teased)
+                {
+                    var prev = Home.Houses[Home.Houses.IndexOf(h) - 1];
+                    string why = Loc.T($"{h.Name}: {prev.Name} bitince açılır");
+                    var lb = Ui.Button(hs, "🔒 " + Loc.T(h.Name), () => app.Nav.Toast(why, 2.2f), Theme.Neutral, Theme.Muted, 72, 26);
+                    Ui.Fit(Ui.ButtonLabel(lb), 0.6f);
                 }
             }
 

@@ -101,6 +101,30 @@ namespace Kilim.Core.Tests
             Assert.True(Loom.BaseCost(p.LoomIndex) <= 12, "maliyet tavanı");
         }
 
+        [Test("LOOM-EARLY")]
+        public static void LoomOpensAtLevel12AndHousesGateNextKilims()
+        {
+            var p = new PlayerProfile();
+            p.CurrentLevel = Loom.OpenFromLevel - 1;
+            Assert.False(Loom.Unlocked(p));
+            p.CurrentLevel = Loom.OpenFromLevel;
+            Assert.True(Loom.Unlocked(p));
+            Assert.True(Loom.GatedBy(p) == null, "ilk kilim hemen dokunur");
+            Assert.Equal(3, Loom.Stages(0));
+            p.Wallet.AddIlmek(1000);
+            int spent = 0;
+            while (p.LoomIndex == 0) { int c = Loom.StageCost(p); Assert.True(Loom.Weave(p).Ok); spent += c; }
+            Assert.True(spent <= 6, "ilk kilim ucuz");
+            Assert.True(Loom.GatedBy(p) == Home.Houses[0], "ikinci kilim ilk ev bitince");
+            Assert.False(Loom.CanWeave(p));
+            Assert.False(Loom.Weave(p).Ok, "kilitliyken ilmek harcanmaz");
+            Assert.Equal(1000 - spent, p.Wallet.Ilmek);
+            Assert.True(Goals.Next(p) != null && Goals.Next(p).Kind == "task", "hedef evde kalır");
+            FinishHouses(p, 1);
+            Assert.True(Loom.GatedBy(p) == null);
+            Assert.True(Loom.Weave(p).Ok);
+        }
+
         [Test("LOOM-02")]
         public static void LoomSpendsAndRespectsWallet()
         {

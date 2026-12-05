@@ -157,7 +157,7 @@ namespace Kilim.Game
 #if KILIM_QA && UNITY_ANDROID && !UNITY_EDITOR
         /// <summary>
         /// Yalnız test APK'sında (Play'e giden AAB'de derlenmez): emülatör testi "adb shell am start ... --es qa konak"
-        /// ile ileri bir oyun durumuna atlar. konak = ilk 4 ev bitti (Köy + Tezgâh açık) + 60 ilmek; koy = köy de bitti.
+        /// ile ileri bir oyun durumuna atlar. early = 12. bölüm (tezgâh yeni açık); konak = ilk 4 ev bitti + 60 ilmek; koy = köy de bitti.
         /// </summary>
         private void QaHook()
         {
@@ -169,11 +169,14 @@ namespace Kilim.Game
                 var qa = intent.Call<string>("getStringExtra", "qa");
                 if (string.IsNullOrEmpty(qa)) return;
                 var p = Meta.Profile;
-                int houses = qa == "koy" ? Home.Houses.Count : 4;
+                // early = yeni oyuncunun 12. bölümü (tezgâh yeni açıldı, etkinlikler kilitli); ev ilerlemesi yok.
+                bool early = qa == "early";
+                int houses = early ? 0 : qa == "koy" ? Home.Houses.Count : 4;
                 foreach (var h in Home.Houses.Take(houses)) foreach (var t in h.Tasks) p.HomeTasksDone.Add(t.Id);
                 if (qa == "koy") { foreach (var t in Village.House.Tasks.Take(4)) p.HomeTasksDone.Remove(t.Id); }
-                p.Wallet.AddIlmek(60);
-                p.CurrentLevel = System.Math.Max(p.CurrentLevel, 150);
+                p.Wallet.AddIlmek(early ? 4 : 60);
+                p.CurrentLevel = System.Math.Max(p.CurrentLevel, early ? Loom.OpenFromLevel : 150);
+                p.IntroSeen = true;     // tanıtım ayrı adımda sınanır; atlanan durumda ana ekranı kapatmasın
                 p.MaxLevelReached = System.Math.Max(p.MaxLevelReached, p.CurrentLevel);
                 Save();
                 intent.Call("removeExtra", "qa");
@@ -332,7 +335,29 @@ namespace Kilim.Game
             StartCoroutine(Backend.ReportCrash(message, stack, scene));
         }
 
-        public void GoHome() => Nav.Show(new HomeScreen());
+        public void GoHome()
+        {
+            // Tanıtım hikâyesi ilk bölümden sonra, ana ekrana ilk gelişte (önce: ilk bölümden önce 4 sayfa)
+            if (!Profile.IntroSeen && Profile.ConsentDone) { Nav.Show(new IntroScreen(GoHome)); return; }
+            Nav.Show(new HomeScreen());
+            AskAttOnce();
+        }
+
+        /// <summary>iOS reklam izleme izni (yalnız yetişkin): kendi açıklamamız, sonra sistem penceresi. Bir kez sorulur.</summary>
+        private void AskAttOnce()
+        {
+            var p = Profile;
+            if (p.Age != AgeBand.Adult || !p.ConsentDone || p.AttAsked || !Consent.AttSupported) return;
+            // Ana ekran yerleşsin; başka pencere (ev tanıtımı, ödül) açıksa bu gelişte sorma, sonrakinde sor.
+            Delay(1.2f, () =>
+            {
+                if (!(Nav.Current is HomeScreen) || Nav.HasModal || p.AttAsked) return;
+                p.AttAsked = true;
+                Save();
+                Nav.Confirm("Reklam deneyimin", "Sana daha alakalı reklamlar gösterebilmemiz için bir sonraki adımda izin istenecek. Reddetmek hiçbir özelliği kapatmaz.",
+                    "Devam", () => Consent.RequestAtt(_ => { Analytics.RefreshConsent(); }), null, null);
+            });
+        }
 
         public void StartLevel(int levelId) => StartLevel(levelId, false);
 
@@ -350,8 +375,11 @@ namespace Kilim.Game
             if (!preDone && PreLevel(level, () => StartLevel(levelId, true))) return;
             var run = Meta.StartLevel(level);
             Save();
+            bool freeUndo = DailyUndo.Grant(Profile, Clock.LocalDate().ToString("yyyy-MM-dd"));
+            if (freeUndo) Save();
             Analytics.Track("level_start", ("level", level.Id), ("tier", LevelData.TierName(level.Tier)), ("attempt", run.Attempt), ("region", level.Region));
             Nav.Show(new GameScreen(run));
+            if (freeUndo) Nav.Toast(Loc.T("Günün ücretsiz Geri Al hakkı eklendi"), 2.2f);
         }
 
         /// <summary>

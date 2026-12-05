@@ -134,11 +134,30 @@ namespace Kilim.Core
             new KilimDef("bukagi", "Denizli", "Bukağı", "Ailenin birliği, beraberlik."),
         };
 
-        /// <summary>Kasaba Konağı (4. mekân) bitince açılır.</summary>
-        public static bool Unlocked(PlayerProfile p)
+        /// <summary>Tezgâhın açıldığı bölüm (ilmek harcama merakı erken hissedilsin; önce yalnız Konak'tan sonraydı).</summary>
+        public const int OpenFromLevel = 12;
+
+        /// <summary>Kasaba Konağı (4. mekân) bitti mi: tezgâh sınırsız dokur.</summary>
+        public static bool Free(PlayerProfile p)
         {
             var konak = Home.Houses.FirstOrDefault(h => h.Id == "konak");
             return konak != null && Home.IsComplete(p, konak);
+        }
+
+        /// <summary>12. bölümde (ya da Konak bitince) açılır.</summary>
+        public static bool Unlocked(PlayerProfile p) =>
+            p.CurrentLevel >= OpenFromLevel || p.LoomIndex > 0 || p.LoomStage > 0 || Free(p);
+
+        /// <summary>
+        /// Konak bitene kadar tezgâh evlerin önüne geçmez: biten her mekân bir kilim daha açar (ilk kilim hemen).
+        /// Kilitliyse sıradaki kilimi açacak mekânı döndürür; değilse null.
+        /// </summary>
+        public static House GatedBy(PlayerProfile p)
+        {
+            if (Free(p)) return null;
+            int done = Home.Houses.Count(h => Home.IsComplete(p, h));
+            if (p.LoomIndex <= done) return null;
+            return Home.Houses.FirstOrDefault(h => !Home.IsComplete(p, h));
         }
 
         public static KilimDef Current(PlayerProfile p) => Kilims[p.LoomIndex % Kilims.Length];
@@ -147,22 +166,22 @@ namespace Kilim.Core
         public static int Round(PlayerProfile p) => p.LoomIndex / Kilims.Length;
 
         /// <summary>Kilimin aşama sayısı: 4 → 5 (ilerledikçe artar).</summary>
-        public static int Stages(int index) => Math.Min(5, 4 + index / 6);
+        public static int Stages(int index) => index < 2 ? 3 : Math.Min(5, 4 + index / 6);   // ilk iki kilim kısa (erken tat)
 
         /// <summary>Aşama maliyeti (Düğün meydanı indirimi öncesi): 5 → 10 ilmek.</summary>
-        public static int BaseCost(int index) => Math.Min(10, 5 + index / 3);   // kilim başına en çok 50 ilmek (~17–20 bölüm); önce 72
+        public static int BaseCost(int index) => index == 0 ? 2 : index == 1 ? 3 : Math.Min(10, 5 + index / 3);   // kilim başına en çok 50 ilmek (~17–20 bölüm); önce 72
 
         public static int StageCost(PlayerProfile p) => Village.LoomCost(p, BaseCost(p.LoomIndex));
 
         public static int CompletedCount(PlayerProfile p) => p.LoomIndex;
 
-        public static bool CanWeave(PlayerProfile p) => Unlocked(p) && p.Wallet.Ilmek >= StageCost(p);
+        public static bool CanWeave(PlayerProfile p) => Unlocked(p) && GatedBy(p) == null && p.Wallet.Ilmek >= StageCost(p);
 
         /// <summary>Bir aşama dokur. Kilim biterse ödül verir ve sıradaki kilime geçer.</summary>
         public static LoomStep Weave(PlayerProfile p, int completeCoins = 200)
         {
             var r = new LoomStep { Kilim = Current(p) };
-            if (!Unlocked(p) || !p.Wallet.TrySpendIlmek(StageCost(p))) return r;
+            if (!Unlocked(p) || GatedBy(p) != null || !p.Wallet.TrySpendIlmek(StageCost(p))) return r;
             r.Ok = true;
             p.LoomStage++;
             if (p.LoomStage < Stages(p.LoomIndex)) return r;
@@ -199,7 +218,7 @@ namespace Kilim.Core
             var t = Home.NextTask(p);
             if (t != null)
                 return new SpendGoal { Kind = "task", Title = t.Title, Place = t.Area, Cost = Home.CostOf(t), Have = p.Wallet.Ilmek };
-            if (Loom.Unlocked(p))
+            if (Loom.Unlocked(p) && Loom.GatedBy(p) == null)
                 return new SpendGoal { Kind = "loom", Title = Loom.Current(p).Motif, Place = "Kilim Tezgâhı", Cost = Loom.StageCost(p), Have = p.Wallet.Ilmek };
             return null;
         }
