@@ -1,6 +1,6 @@
 // Gizlilik politikası (mağazalar, AdMob/UMP için kalıcı adres): /privacy  (TR + EN)
 const CONTACT = 'oyunkilim@gmail.com';
-const UPDATED = '26 Kasım 2026 / November 26, 2026';
+const UPDATED = '6 Aralık 2026 / December 6, 2026';
 
 const tr = `
 <h1>Kilim – Gizlilik Politikası</h1>
@@ -11,7 +11,8 @@ const tr = `
 <li><b>Anonim oyuncu kimliği:</b> Hesap açmanız gerekmez. Firebase Anonymous Authentication ile rastgele bir kimlik oluşturulur; adınız, e-postanız veya telefonunuz alınmaz.</li>
 <li><b>Oyun ilerlemesi:</b> bölüm, yıldız, coin/ilmek, ev dekorasyonu, ayarlar. Cihazınızda ve buluta yedek olarak sunucumuzda (Cloudflare) saklanır.</li>
 <li><b>Satın almalar:</b> App Store / Google Play makbuzu yalnızca satın almayı doğrulamak ve iade/sahtecilik kontrolü için işlenir. Ödeme bilgilerinizi biz görmeyiz; ödemeyi Apple veya Google alır.</li>
-<li><b>Oyun içi analitik:</b> bölüm başlama/bitirme, mağaza açma gibi olaylar; oyunu iyileştirmek için, anonim kimlikle.</li>
+<li><b>Oyun içi analitik:</b> bölüm başlama/bitirme, mağaza açma gibi olaylar; oyunu iyileştirmek için, anonim kimlikle. Google Analytics for Firebase ile işlenir.</li>
+<li><b>Kampanya ölçümü (Meta):</b> yalnızca 18 yaş ve üzeri olduğunu belirten ve analitiğe izin veren oyuncularda, Meta (Facebook) SDK'sı üzerinden sınırlı oyun olayları (uygulama açılışı, bölüm başlama/bitirme, eğitim tamamlama, mağaza görüntüleme ve satın alma, ödüllü reklam ve reklam gösterimi, ev dekorasyonu) cihaz bilgisi ve, izin verdiyseniz, reklam kimliğiyle birlikte Meta'ya iletilir. Amaç, oyunun reklam kampanyalarının etkisini ölçmektir. 18 yaş altı oyuncularda ve izin vermeyenlerde bu olaylar gönderilmez.</li>
 <li><b>Reklam verileri:</b> Google AdMob; cihazınızın reklam kimliği (IDFA/AAID), IP adresi, cihaz bilgisi. Ayrıntı aşağıda.</li>
 <li><b>Haftalık yarış:</b> yarışa katılırsanız sıralamada oyun içinde seçilen takma ad ve puan diğer oyunculara görünür.</li>
 <li><b>Usta Sıralaması:</b> kazandığınız bölümlerin puanı sunucuda tutulur; sıralamada yalnızca sistemin atadığı takma ad (ör. "Elibelinde #4821") ve puan görünür. 18 yaşından küçük oyuncuların adı başkalarına "Gizli oyuncu" olarak gösterilir. Hesap silindiğinde puan kayıtları da silinir.</li>
@@ -22,7 +23,7 @@ const tr = `
 <h2>3. Bildirimler</h2>
 <p>Bildirimler cihazınızda yerel olarak planlanır (can doldu, günün deseni vb.); bunun için sunucuya veri gönderilmez. Oyunda <i>Ayarlar › Bildirimler</i> veya telefon ayarlarından kapatabilirsiniz.</p>
 <h2>4. Verileri kimlerle paylaşıyoruz</h2>
-<p>Verilerinizi satmayız. Hizmet sağlayıcılar: Google (Firebase, AdMob), Apple ve Google (mağaza/ödeme), Cloudflare (sunucu barındırma). Veriler bu sağlayıcıların Türkiye dışındaki sunucularında işlenebilir.</p>
+<p>Verilerinizi satmayız. Hizmet sağlayıcılar: Google (Firebase, Google Analytics, AdMob), Meta Platforms (kampanya ölçümü), Apple ve Google (mağaza/ödeme), Cloudflare (sunucu barındırma). Veriler bu sağlayıcıların Türkiye dışındaki sunucularında işlenebilir.</p>
 <h2>5. Saklama süresi</h2>
 <p>Oyun verileri hesabınızı silene kadar saklanır. Silme talebinden sonra 30 gün içinde sunucudan kalıcı olarak kaldırılır; yasal zorunluluk gereği satın alma kayıtları ilgili mevzuatın öngördüğü süre boyunca tutulabilir.</p>
 <h2 id="silme">6. Verilerinizi silme</h2>
@@ -43,7 +44,8 @@ const en = `
 <li><b>Anonymous player ID:</b> no sign-up required. Firebase Anonymous Authentication creates a random ID; we do not collect your name, email or phone number.</li>
 <li><b>Game progress:</b> levels, stars, coins, home decoration, settings — stored on your device and backed up on our server (Cloudflare).</li>
 <li><b>Purchases:</b> App Store / Google Play receipts are processed only to verify purchases and handle refunds/fraud. We never see your payment details; Apple or Google process the payment.</li>
-<li><b>In-game analytics:</b> events such as level start/finish, linked to the anonymous ID, to improve the Game.</li>
+<li><b>In-game analytics:</b> events such as level start/finish, linked to the anonymous ID, to improve the Game. Processed with Google Analytics for Firebase.</li>
+<li><b>Campaign measurement (Meta):</b> only for players who state they are 18 or older and who allow analytics, a limited set of game events (app open, level start/finish, tutorial completion, store views and purchases, rewarded ads and ad impressions, home decoration) is sent to Meta through the Meta (Facebook) SDK together with device information and, if you allowed it, the advertising ID. The purpose is to measure the effect of the Game's ad campaigns. These events are not sent for players under 18 or for those who do not allow analytics.</li>
 <li><b>Advertising data:</b> Google AdMob may process your device advertising ID (IDFA/AAID), IP address and device information. See below.</li>
 <li><b>Weekly race:</b> if you join, your in-game nickname and score are visible to other players.</li>
 <li><b>Master Ranking:</b> points from levels you win are stored on our server; the ranking shows only a system-assigned nickname (e.g. "Elibelinde #4821") and points. Players under 18 appear to others as "Hidden player". Deleting your account deletes your score records.</li>
@@ -54,7 +56,7 @@ const en = `
 <h2>3. Notifications</h2>
 <p>Notifications are scheduled locally on your device (lives refilled, daily pattern, etc.); no data is sent to our server for this. Turn them off in <i>Settings › Notifications</i> or in your phone settings.</p>
 <h2>4. Sharing</h2>
-<p>We do not sell your data. Service providers: Google (Firebase, AdMob), Apple and Google (stores/payments), Cloudflare (hosting). Data may be processed on servers outside Türkiye.</p>
+<p>We do not sell your data. Service providers: Google (Firebase, Google Analytics, AdMob), Meta Platforms (campaign measurement), Apple and Google (stores/payments), Cloudflare (hosting). Data may be processed on servers outside Türkiye.</p>
 <h2>5. Retention</h2>
 <p>Game data is kept until you delete your account; after a deletion request it is permanently removed from our server within 30 days. Purchase records may be retained as required by law.</p>
 <h2 id="delete">6. Deleting your data</h2>
