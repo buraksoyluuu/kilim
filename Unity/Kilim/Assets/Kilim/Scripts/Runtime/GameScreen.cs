@@ -1356,7 +1356,7 @@ namespace Kilim.Game
             Fx.Flash(_board, Vector2.zero, BoardSize * 1.2f, Theme.WithAlpha(PowerColor(p), 0.45f), 0.6f);
             string msg = p == MotifPower.Kocboynuzu ? "Koçboynuzu: düğümler çözüldü!"
                 : p == MotifPower.Nazarlik ? "Nazarlık: sökükler onarıldı!"
-                : p == MotifPower.SuYolu ? "Su Yolu: desen 3 hamle aydınlık!"
+                : p == MotifPower.SuYolu ? "Su Yolu: 3 hamle yol gösterir!"
                 : $"Bereket: kazanınca +%{App.Config.MotifBereketPct} coin!";
             Fx.FloatText(_board, new Vector2(0, 80), msg, Theme.Gold, 56);
             if (p == MotifPower.Kocboynuzu) { Unknot(); CatchFx(); }
@@ -1686,6 +1686,16 @@ namespace Kilim.Game
         public void Refresh()
         {
             if (_board == null) return;
+            // Su Yolu: 3 hamle boyunca sıradaki doğru yer tahtada parlar (desen zaten görünürken "aydınlatma" hiçbir şey
+            // yapmıyordu; 31. bölümden önce ve Sakin tarzda taş işe yaramıyordu).
+            if (S.LightMoves > 0 && S.State == SessionState.Playing)
+            {
+                var mv = HintPolicy.NextMove(L, S);
+                _ghost.Clear();
+                if (mv != null && S.Tray[mv.Slot] != null) { _ghostColor = S.Tray[mv.Slot].Color; foreach (var c in mv.Cells) _ghost.Add(c); }
+                _suGuide = true;
+            }
+            else if (_suGuide) { _suGuide = false; _ghost.Clear(); }
             RefreshBoard();
             foreach (var s in _slots) s.Render();
             int left = S.RemainingPieces;
@@ -1720,6 +1730,7 @@ namespace Kilim.Game
         }
 
         private bool _tightWarned;
+        private bool _suGuide;
 
         /// <summary>
         /// İlk kayıpta bir kez: Sakin mod teklifi. Kabul edilirse kayıp bağışlanır (son hamle geri alınır) ve bundan sonra
@@ -2097,7 +2108,7 @@ namespace Kilim.Game
             {
                 App.Profile.CoachSeen.Add("motif_intro");
                 App.Save();
-                NewThing("Motif taşları", "Art arda 3 tam eşleşme bir motif taşı kazandırır. Taşa dokununca gücü işler:\nKoçboynuzu düğümleri çözer, Nazarlık söküğü onarır, Su Yolu deseni aydınlatır, Bereket coin kazandırır.", Art.Power(MotifPower.Kocboynuzu));
+                NewThing("Motif taşları", "Art arda 3 tam eşleşme bir motif taşı kazandırır. Taşa dokununca gücü işler:\nKoçboynuzu düğümleri çözer, Nazarlık söküğü onarır, Su Yolu 3 hamle yol gösterir, Bereket coin kazandırır.", Art.Power(MotifPower.Kocboynuzu));
             }
             if (!App.Profile.EasyMode && !App.Profile.MasterMode && L.Id == HintPolicy.NoneFrom)
                 NewThing("Ezbere dokuma", "Bundan sonra tahta boş. Desen kartına bak, deseni aklında tut ve doku!\n(Ayarlar › Sakin mod ipuçlarını geri getirir.)", Art.Icon("pattern"));

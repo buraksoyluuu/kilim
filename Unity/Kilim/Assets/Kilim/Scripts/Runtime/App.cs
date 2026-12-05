@@ -382,9 +382,13 @@ namespace Kilim.Game
         /// penceresi. Ana ekran ilk saniyede yeniden kurulabildiği için (oda görselleri inince) ekrana bağlı gecikme
         /// iptal oluyordu; bu yüzden genel gecikme + içeride durum kontrolü.
         /// </summary>
-        public void HomeArrived()
+        public void HomeArrived() => HomeArrived(0);
+
+        private void HomeArrived(int tries)
         {
             if (!(Nav.Current is HomeScreen)) return;
+            // Rehber ya da başka pencere açıksa bitmesini bekle (en çok ~30 sn), sonra sor
+            if ((Coach.Running || Nav.HasModal) && tries < 15) { DelayGlobal(2f, () => HomeArrived(tries + 1)); return; }
             if (!StylePrompts()) AskAttOnce();
         }
 

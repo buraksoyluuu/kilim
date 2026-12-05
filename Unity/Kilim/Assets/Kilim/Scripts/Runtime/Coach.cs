@@ -20,19 +20,29 @@ namespace Kilim.Game
         }
 
         private static bool _running;
+        private static GameObject _dimGo;
 
-        /// <summary>Bir rehber şu an ekranda mı (başka pencere üstüne açılmasın).</summary>
-
-        public static bool Running => _running;
+        /// <summary>
+        /// Bir rehber şu an ekranda mı. Rehberin katmanı yok edildiyse (ekran yenilenince olabiliyor) çalışıyor sayılmaz:
+        /// eskiden bayrak takılı kalıyor, oturum boyunca süre ve diğer pencereler bekliyordu.
+        /// </summary>
+        public static bool Running
+        {
+            get
+            {
+                if (_running && _dimGo == null) _running = false;
+                return _running;
+            }
+        }
         /// <summary>Rehber ekrandayken süre ve otomatik ipucu bekler.</summary>
-        public static bool Active => _running;
+        public static bool Active => Running;
 
         public static bool Seen(App app, string key) => app.Profile.CoachSeen.Contains(key);
 
         /// <summary>Tur daha önce görülmediyse (ve ekranda başka pencere yoksa) gösterir.</summary>
         public static void Run(App app, string key, List<Step> steps, Action done = null)
         {
-            if (_running || Seen(app, key) || steps == null || steps.Count == 0) { done?.Invoke(); return; }
+            if (Running || Seen(app, key) || steps == null || steps.Count == 0) { done?.Invoke(); return; }
             _running = true;
             app.Profile.CoachSeen.Add(key);   // gösterildiği an görüldü: kapatılmasa da bir daha çıkmaz
             app.Save();
@@ -55,6 +65,7 @@ namespace Kilim.Game
             var overlay = app.Nav.Overlay;
 
             var dim = Ui.Box(overlay, "Coach", new Color(0, 0, 0, 0.001f));   // dokunuşu tutar; karartma deliklidir (aşağıda)
+            _dimGo = dim.gameObject;
             var drt = (RectTransform)dim.transform;
             drt.Stretch();
             var le = dim.GetComponent<LayoutElement>() ?? dim.gameObject.AddComponent<LayoutElement>();
