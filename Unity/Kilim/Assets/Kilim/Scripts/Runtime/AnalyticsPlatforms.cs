@@ -63,7 +63,13 @@ namespace Kilim.Game
 
         private void Apply(AnalyticsContext c)
         {
+#if KILIM_QA
+            // Test APK'sı (CI emülatörü): SDK başlar ve tüm çağrılar çalışır (çökme kapsamı korunur) ama veri yüklenmez;
+            // emülatör koşuları gerçek oyuncu gibi sayılıp raporları kirletmesin. AAB ve iOS'ta bu tanım yok.
+            Firebase.Analytics.FirebaseAnalytics.SetAnalyticsCollectionEnabled(false);
+#else
             Firebase.Analytics.FirebaseAnalytics.SetAnalyticsCollectionEnabled(c.AgeKnown && (c.Consent || _anonymousOn()));
+#endif
             Firebase.Analytics.FirebaseAnalytics.SetConsent(new Dictionary<Firebase.Analytics.ConsentType, Firebase.Analytics.ConsentStatus>
             {
                 { Firebase.Analytics.ConsentType.AnalyticsStorage, c.Consent ? Firebase.Analytics.ConsentStatus.Granted : Firebase.Analytics.ConsentStatus.Denied },
@@ -153,7 +159,9 @@ namespace Kilim.Game
                 Facebook.Unity.FB.Mobile.SetAutoLogAppEventsEnabled(false);   // satın almaları biz gönderiyoruz (çift sayılmasın)
                 Facebook.Unity.FB.Mobile.SetAdvertiserIDCollectionEnabled(ctx.AdPersonalization);
                 // iOS'ta izleme izni SDK tarafından ATT durumundan okunur (SetAdvertiserTrackingEnabled SDK 17+ yok).
-                Facebook.Unity.FB.ActivateApp();
+#if !KILIM_QA
+                Facebook.Unity.FB.ActivateApp();     // test APK'sında kurulum/oturum Meta'ya bildirilmez
+#endif
             }
             if (Facebook.Unity.FB.IsInitialized) { Configure(); return; }
             if (_initStarted) return;
@@ -169,6 +177,9 @@ namespace Kilim.Game
         public void Send(string name, Dictionary<string, object> props, AnalyticsContext ctx)
         {
             if (!_allowed || !ctx.Adult || !ctx.Consent || !Facebook.Unity.FB.IsInitialized) return;
+#if KILIM_QA
+            return;     // test APK'sı: Meta SDK başlar (çökme kapsamı) ama olay gönderilmez
+#else
             if (StandardEvents.IsSuccessfulPurchase(name, props))
             {
                 Facebook.Unity.FB.LogPurchase((decimal)StandardEvents.Num(props, "value"), StandardEvents.Str(props, "currency"),
@@ -196,6 +207,7 @@ namespace Kilim.Game
                     Facebook.Unity.FB.LogAppEvent(name, null, d);    // kitle ve optimizasyon için seçili özel olaylar
                     break;
             }
+#endif
         }
     }
 #endif
