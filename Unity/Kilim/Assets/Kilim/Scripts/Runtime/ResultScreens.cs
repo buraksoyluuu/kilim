@@ -21,11 +21,46 @@ namespace Kilim.Game
 
         private LevelData L => _run.Level;
 
+        /// <summary>Tamamlanan kilimin küçük resmi: ahşap çerçevede desen (oyun ekranındaki hedef kartıyla aynı çizim).</summary>
+        private static void Kilim(Transform parent, LevelData level, float size)
+        {
+            var holder = Ui.Rect(parent, "KilimHolder");
+            Ui.Size(holder.gameObject, -1, size);
+            var card = Ui.Box(holder, "Kilim", Color.white);
+            if (Art.FrameWood != null) { card.sprite = Art.FrameWood; card.type = Image.Type.Sliced; card.pixelsPerUnitMultiplier = 3.2f; }
+            else card.color = Theme.BoardBg;
+            card.raycastTarget = false;
+            var crt = (RectTransform)card.transform;
+            crt.anchorMin = crt.anchorMax = crt.pivot = new Vector2(0.5f, 0.5f);
+            crt.sizeDelta = new Vector2(size, size);
+            var mat = Ui.Box(card.transform, "Mat", Theme.Hex("FBF4E6"));
+            mat.raycastTarget = false;
+            ((RectTransform)mat.transform).Stretch(12, 12, 12, 12);
+            int n = level.Size;
+            float pad = 18, pitch = (size - 2 * pad) / n;
+            for (int r = 0; r < n; r++)
+                for (int c = 0; c < n; c++)
+                {
+                    if (!level.IsPlayable(r, c)) continue;
+                    var img = Ui.Box(card.transform, "P", Theme.Motif(level.Motif[r, c].Split('|')[0]));
+                    img.sprite = Art.TileFlat;
+                    img.raycastTarget = false;
+                    var rt = (RectTransform)img.transform;
+                    rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0, 1);
+                    rt.sizeDelta = new Vector2(pitch - 2, pitch - 2);
+                    rt.anchoredPosition = new Vector2(pad + c * pitch + 1, -(pad + r * pitch + 1));
+                }
+            Fx.PopIn(card.transform, 0.5f);
+            Fx.Breathe(card.transform, 0.02f, 2.4f);
+        }
+
         public override void Build(RectTransform root)
         {
             var app = App;
             var v = Ui.VStack(root, 22, 56, TextAnchor.MiddleCenter).Stretch();
             Ui.Spacer(v);
+            // Dokunan kilim, kazanma anının ortasında (yalnız uzun ekranlarda: kısa ekranda düğmelere yer kalmıyor)
+            if ((float)Screen.height / Mathf.Max(1, Screen.width) >= 1.95f) Kilim(v, L, 230);
             bool record = _r.IsReplay && _r.Stars > _r.PreviousBest;
             string title = record ? "Yeni rekor!" : _r.Stars == 3 ? "Muhteşem!" : _r.Stars == 2 ? "Çok güzel!" : "Tamamlandı!";
             var t = Ui.Label(v, title, 96, Theme.Primary, TextAnchor.MiddleCenter, true, 130);
@@ -72,7 +107,12 @@ namespace Kilim.Game
             if (_r.Stars == 2 && !_r.IsDaily && target >= 85 && target < 100)
             {
                 int miss = Mathf.Max(1, Mathf.RoundToInt((1f - (float)_r.PatternPercent) * L.Star3Cells));
-                Ui.Label(v, Loc.T($"3. yıldıza {miss} hücre kaldı: her parça kendi renginin izine"), 30, Theme.Primary, TextAnchor.MiddleCenter, true, 40);
+                // Okunur boyutta ve nötr renkte (küçük kırmızı satır fark edilmiyordu)
+                var hint = Ui.Box(v, "Star3Hint", Theme.Cream, 0, 64);
+                Ui.Round(hint, 1f, Art.Pill);
+                var ht = Ui.Label(hint.transform, Loc.T($"3. yıldıza {miss} hücre kaldı: her parça kendi renginin izine"), 34, Theme.Ink, TextAnchor.MiddleCenter, true);
+                ((RectTransform)ht.transform).Stretch(20, 0, 20, 2);
+                Ui.Fit(ht, 0.6f);
             }
 
             var card = Ui.Card(v, 14, 36, Theme.Cream);
@@ -101,7 +141,7 @@ namespace Kilim.Game
                     var nb = Ui.Button(card, $"YENİ ÖDÜL · Sezon kartı seviye {_r.PassLevelAfter} ›", () => app.Nav.Show(new PassScreen()), Theme.Ok, Color.white, 70, 30);
                     Fx.Pulse(nb.targetGraphic, Theme.Ok, Theme.WithAlpha(Theme.Gold, 0.9f), 1.2f);
                 }
-                Fx.PopIn(card, 0.4f, 1.0f);
+                Fx.PopIn(card, 0.4f, 0.5f);   // önce 1,0 sn: ekranın ortası uzun süre boş kalıyordu
 
                 if (_r.UnlocksNext.HasValue) Unlock(v, Art.Icon(_r.UnlocksNext.Value == Booster.Undo ? "undo" : _r.UnlocksNext.Value == Booster.Swap ? "swap" : "stitch"),
                     $"Yeni güçlendirici: {GameScreen.BoosterName(_r.UnlocksNext.Value)}", "Sıradaki bölümde 3 tane hediye!", null);
@@ -145,7 +185,7 @@ namespace Kilim.Game
             if (app.Levels.Get(next) != null)
             {
                 var play = Ui.Button(v, _r.IsReplay ? $"Bölüm {next}'e dön" : $"Bölüm {next} ▶", () => app.LeaveWin(L.Id, () => app.StartLevel(next)), Theme.Primary, Color.white, 150, 52);
-                Fx.PopIn(play.transform, 0.4f, 1.3f);
+                Fx.PopIn(play.transform, 0.4f, 0.9f);
                 App.Delay(1.8f, () => { if (play != null) Fx.Breathe(play.transform, 0.03f, 1.5f); });
             }
             var row2 = Ui.HStack(v, 16, 0, TextAnchor.MiddleCenter, 120);

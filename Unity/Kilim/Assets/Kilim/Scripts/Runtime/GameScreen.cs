@@ -1705,6 +1705,7 @@ namespace Kilim.Game
             foreach (var s in _slots) s.Render();
             // Su Yolu: yalnız yer değil, oraya konacak parça da tezgâhta altın çerçeveyle yanıp söner
             if (!_swapMode) foreach (var s in _slots) s.SetGuide(_suGuide && s.Slot == _guideSlot);
+            DrawGuide();
             int left = S.RemainingPieces;
             _remaining.text = Loc.T(left == 0 ? "Parça kalmadı" : $"Kalan {left} parça");
             float pct = (float)S.PatternPercent;
@@ -1738,6 +1739,58 @@ namespace Kilim.Game
 
         private bool _tightWarned;
         private bool _suGuide;
+        private readonly List<GameObject> _guideFx = new List<GameObject>();
+
+        /// <summary>
+        /// Su Yolu hedefi: hedef hücreler altın renkte yanıp söner ve parçadan hedefe altın bir çizgi iner ("mat bir ton"
+        /// fark edilmiyordu). Hayalet hücrelerden bağımsız bir katmandır: oyuncu parçayı sürüklerken de hedef görünür kalır.
+        /// </summary>
+        private void DrawGuide()
+        {
+            foreach (var go in _guideFx) if (go != null) UnityEngine.Object.Destroy(go);
+            _guideFx.Clear();
+            if (!_suGuide || _guideSlot < 0 || _ghost.Count == 0 || _board == null || S.State != SessionState.Playing) return;
+            float cell = _pitch - CellGap;
+            Vector3 sum = Vector3.zero;
+            int n = 0;
+            foreach (var c in _ghost)
+            {
+                var box = Ui.Box(_board, "Guide", Theme.WithAlpha(Theme.Gold, 0.9f));
+                if (Art.WeaveFlat != null) { box.sprite = Art.WeaveFlat; box.type = Image.Type.Simple; }
+                box.raycastTarget = false;
+                var rt = (RectTransform)box.transform;
+                rt.anchorMin = rt.anchorMax = new Vector2(0, 1);
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.sizeDelta = new Vector2(cell, cell);
+                rt.anchoredPosition = new Vector2(BoardPad + c.Col * _pitch + cell / 2, -(BoardPad + c.Row * _pitch + cell / 2));
+                var o = box.gameObject.AddComponent<Outline>();
+                o.effectColor = Color.white; o.effectDistance = new Vector2(4, -4);
+                Fx.Pulse(box, Theme.WithAlpha(Theme.Gold, 0.35f), Theme.WithAlpha(Theme.Gold, 0.95f), 0.9f);
+                _guideFx.Add(box.gameObject);
+                sum += rt.position; n++;
+            }
+            // Parçadan hedefe çizgi
+            TraySlotView from = null;
+            foreach (var s in _slots) if (s.Slot == _guideSlot) from = s;
+            if (from == null || n == 0 || Root == null) return;
+            Vector2 a = Root.InverseTransformPoint(from.transform.position);
+            Vector2 b = Root.InverseTransformPoint(sum * (1f / n));
+            Vector2 d = b - a;
+            float len = (float)System.Math.Sqrt(d.x * d.x + d.y * d.y);
+            if (len < 40f) return;
+            var line = Ui.Box(Root, "GuideLine", Theme.WithAlpha(Theme.Gold, 0.8f));
+            line.sprite = null; line.raycastTarget = false;
+            var lrt = (RectTransform)line.transform;
+            lrt.anchorMin = lrt.anchorMax = new Vector2(0.5f, 0.5f);
+            lrt.pivot = new Vector2(0, 0.5f);
+            lrt.sizeDelta = new Vector2(len, 12);
+            lrt.anchoredPosition = a;
+            lrt.localRotation = Quaternion.Euler(0, 0, (float)(System.Math.Atan2(d.y, d.x) * 180.0 / System.Math.PI));
+            var lle = line.gameObject.GetComponent<LayoutElement>() ?? line.gameObject.AddComponent<LayoutElement>();
+            lle.ignoreLayout = true;
+            Fx.Pulse(line, Theme.WithAlpha(Theme.Gold, 0.25f), Theme.WithAlpha(Theme.Gold, 0.85f), 0.9f);
+            _guideFx.Add(line.gameObject);
+        }
         private int _guideSlot = -1;
         private bool _suNoPath;
 
