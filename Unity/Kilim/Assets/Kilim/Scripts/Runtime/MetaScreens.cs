@@ -126,7 +126,7 @@ namespace Kilim.Game
                     tCoins += gr.Coins; tBoost += gr.BoosterCount; tMin += gr.UnlimitedMinutes; if (!string.IsNullOrEmpty(gr.Cosmetic)) tCos++;
                 }
                 Ui.Label(pad, Loc.T($"Altın Yol'da: {tCoins.ToString("N0")} coin · {tBoost} güçlendirici · {tMin / 60} saat sınırsız can · {tCos} özel süs"), 28, Theme.Ink, TextAnchor.MiddleCenter, true, 40);
-                var gold = Ui.Button(pad, $"Altın Yol'u aç · {app.Iap.LocalizedPrice(Skus.GoldPass)}", () => app.Buy(Skus.GoldPass, "pass", () => app.Nav.Show(new PassScreen())), Theme.Gold, Theme.Ink, 112, 40);
+                var gold = Ui.Button(pad, Loc.T("Altın Yol'u aç") + " · " + app.Iap.LocalizedPrice(Skus.GoldPass), () => app.Buy(Skus.GoldPass, "pass", () => app.Nav.Show(new PassScreen())), Theme.Gold, Theme.Ink, 112, 40);
                 Fx.Shimmer(gold.targetGraphic, 2.2f, 0.6f);
             }
 

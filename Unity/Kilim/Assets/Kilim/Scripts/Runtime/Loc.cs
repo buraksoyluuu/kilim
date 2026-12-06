@@ -628,7 +628,7 @@ namespace Kilim.Game
             { "Az kaldı!", "So close!" },
             { "Kalan can: {0}", "Lives left: {0}" }, { "Su Yolu bu dizilimde yol bulamadı. Son hamleyi geri al, yeniden göstersin.", "Water Path found no way in this layout. Undo the last move and it will show again." }, { "Can kazandın · {0} can", "Life gained · {0} lives" },
             { "Altın Yol'da: {0} coin · {1} güçlendirici · {2} saat sınırsız can · {3} özel süs", "Gold Path: {0} coins · {1} boosters · {2} h unlimited lives · {3} special items" },
-            { "Sıradaki seviyeye {0} bölüm kaldı", "{0} levels to the next tier" }, { "Sezon tamamlandı!", "Season complete!" }, { "Büyük ödül", "Grand prize" },
+            { "Sıradaki seviyeye {0} bölüm kaldı", "{0} levels to the next tier" }, { "Sezon tamamlandı!", "Season complete!" }, { "Büyük ödül", "Grand prize" }, { "Altın Yol'u aç", "Unlock Gold Path" },
             { "Kazandığın her bölüm seni ilerletir: 10 bölüm 1 seviye. Sezon bitince alınmamış ödüller kaybolur.", "Every level you win moves you forward: 10 levels = 1 tier. Unclaimed rewards are lost when the season ends." },
             { "Nasıl oynamak istersin?", "How do you want to play?" }, { "Sakin", "Calm" }, { "Dengeli", "Balanced" },
             { "Oyun tarzı", "Play style" }, { "Oyun tarzı: {0}", "Play style: {0}" },
