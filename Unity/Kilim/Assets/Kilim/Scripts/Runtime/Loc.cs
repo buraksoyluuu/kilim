@@ -465,7 +465,7 @@ namespace Kilim.Game
             { "Bu arada Günün Deseni ve Tezgâh Yarışı açık.", "Meanwhile, Pattern of the Day and the Loom Race are open." },
             { "Bölüm {0}'i 3★ yap", "Get 3★ on level {0}" }, { "Ev •", "Home •" },             { "Tezgâh Yarışı bitti", "Loom Race finished" }, { "{0}. oldun! +{1} coin", "You placed #{0}! +{1} coins" },
             { "Reklamsız", "Ad-free" }, { "Tam ekran reklamlar kapanır; ödüllü reklamlar isteğe bağlı kalır.", "Full-screen ads turn off; rewarded ads stay optional." },
-            { "En popüler", "Most popular" }, { "Ev süsleri, güçlendiriciler ve ipuçları için.", "For home decor, boosters and hints." }, { "En avantajlı", "Best value" },
+            { "En popüler", "Most popular" }, { "Mağazaya bağlanılıyor…", "Connecting to the store…" }, { "Ev süsleri, güçlendiriciler ve ipuçları için.", "For home decor, boosters and hints." }, { "En avantajlı", "Best value" },
             { "Satın alımları geri yükle", "Restore purchases" }, { "Kullanım koşulları · Gizlilik", "Terms of use · Privacy" },
             { "Ganimet kutusu ve rastgele ödüllü satın alma yoktur.", "No loot boxes or randomised paid rewards." },
             { "Kazandığın her bölüm kumbaraya {0} coin atar. Dolunca {1} ile kırıp hepsini alabilirsin.", "Every level you win drops {0} coins in. When it's full, break it for {1} and keep them all." },

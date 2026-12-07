@@ -151,6 +151,26 @@ namespace Kilim.Game
         /// </summary>
         public Func<float?> ToastWorldY;
 
+        private GameObject _busy;
+
+        /// <summary>Satın alma penceresi gelene kadar ekranı kilitler ve "bağlanılıyor" gösterir (çift dokunmayı da engeller).</summary>
+        public void Busy(bool on, string text = "Mağazaya bağlanılıyor…")
+        {
+            if (_busy != null) { UnityEngine.Object.Destroy(_busy); _busy = null; }
+            if (!on) return;
+            var bg = Ui.Box(_toastLayer, "Busy", new Color(0f, 0f, 0f, 0.45f));
+            ((RectTransform)bg.transform).Stretch();
+            bg.raycastTarget = true;
+            var t = Ui.Label(bg.transform, text, 42, Color.white, TextAnchor.MiddleCenter, true);
+            ((RectTransform)t.transform).Stretch(40, 0, 40, 0);
+            var g = bg.gameObject.AddComponent<CanvasGroup>();
+            Fx.Fade(g, 0, 1, 0.15f);
+            var me = bg.gameObject;
+            _busy = me;
+            // güvenlik: mağaza hiç yanıt vermezse 20 sn sonra kilidi kaldır
+            Fx.To(g, 0.01f, Ease.OutQuad, k => { }, () => { if (_busy == me) Busy(false); }, 20f, "busy");
+        }
+
         public void Toast(string text, float seconds = 2.2f)
         {
             Ui.Clear(_toastLayer); // üst üste binmesin

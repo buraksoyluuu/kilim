@@ -211,6 +211,9 @@ namespace Kilim.Game
             Loc.Set(Profile.Language);
         }
 
+        // Sistem satın alma penceresi açılınca uygulama odağı kaybeder: bekleme katmanını kaldır.
+        private void OnApplicationFocus(bool focused) { if (!focused && Nav != null) Nav.Busy(false); }
+
         private void OnApplicationPause(bool paused)
         {
             if (paused && Meta != null) { Save(); Backend?.CloudSave(force: true); Push.Reschedule(Meta); }
@@ -677,9 +680,11 @@ namespace Kilim.Game
         {
             if (_purchaseInFlight) return; // çift dokunma (UAT IAP-11)
             _purchaseInFlight = true;
+            Nav.Busy(true);
             Iap.Purchase(sku, (status, tx) =>
             {
                 _purchaseInFlight = false;
+                Nav.Busy(false);
                 if (status == IapStatus.Success && Iap.TryPrice(sku, out var price, out var cur))
                     Analytics.Track("iap_result", ("sku", sku), ("source", source), ("result", status.ToString()),
                         ("value", (double)price), ("currency", cur), ("tx", tx ?? ""));
