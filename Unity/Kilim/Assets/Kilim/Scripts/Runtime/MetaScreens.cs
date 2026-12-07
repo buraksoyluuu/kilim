@@ -15,12 +15,17 @@ namespace Kilim.Game
             var v = Ui.VStack(root, 0, 0).Stretch();
             Ui.Header(v, "Mağaza", app.GoHome, app);
             var list = Ui.Scroll(v);
-            if (app.Meta.Starter.IsVisible(app.Profile))
+            // Bütün satın alınabilir ürünler mağazada bulunur (App Review 2.1(b): can, sınırsız can, başlangıç paketi ve kumbara
+            // yalnız belirli anlarda/ileri bölümlerde çıktığı için incelemede bulunamamıştı).
+            if (!app.Profile.StarterBought)
                 Item(list, "Başlangıç paketi · bir kez", "2.000 coin + 3'er güçlendirici + 24 sa reklamsız", Skus.Starter);
             if (!app.Profile.NoAds)
                 Item(list, "Reklamsız", "Tam ekran reklamlar kapanır; ödüllü reklamlar isteğe bağlı kalır.", Skus.NoAds);
+            Item(list, "Canları doldur", "Tüm canlar hemen dolar. Canların doluysa 1 saat sınırsız can verir.", Skus.Lives);
+            Item(list, "7 gün sınırsız can", "7 gün boyunca can harcamadan oyna.", Skus.Lives7);
             foreach (var p in Skus.CoinPacks)
                 Item(list, $"{Fmt.N(p.coins)} coin", p.badge, p.sku);
+            Ui.Button(list, "Sezon kartı · Altın Yol", () => app.Nav.Show(new PassScreen()), Theme.Neutral, Theme.Ink);
             Ui.Button(list, "Kumbara", () => app.Nav.Show(new PiggyScreen()), Theme.Neutral, Theme.Ink);
             Ui.Button(list, "Satın alımları geri yükle", app.RestorePurchases, Theme.Neutral, Theme.Ink);
             Ui.Label(list, "Kullanım koşulları · Gizlilik", 30, Theme.Muted);
@@ -52,11 +57,16 @@ namespace Kilim.Game
             Ui.Label(c, $"{Fmt.N(w.Piggy)} / {Fmt.N(cap)}", 64, Theme.Ink, TextAnchor.MiddleCenter, true);
             Ui.Bar(c, 40, Theme.Gold, Theme.Neutral)((float)w.Piggy / cap);
             Ui.Label(c, $"Kazandığın her bölüm kumbaraya {app.Config.Economy.PiggyPerWin} coin atar. Dolunca {app.Iap.LocalizedPrice(Skus.Piggy)} ile kırıp hepsini alabilirsin.", 34, Theme.Muted, TextAnchor.MiddleCenter, false, 120);
-            if (w.Piggy >= cap)
-                Ui.Button(c, $"Kır · {app.Iap.LocalizedPrice(Skus.Piggy)}", () => app.Buy(Skus.Piggy, "piggy", () => app.Nav.Show(new PiggyScreen())));
+            // İçinde coin varsa her zaman kırılabilir (dolmasını beklemek zorunlu değil); boşken kırılamaz.
+            if (w.Piggy > 0)
+            {
+                var kb = Ui.Button(c, "", () => app.Buy(Skus.Piggy, "piggy", () => app.Nav.Show(new PiggyScreen())));
+                Ui.ButtonLabel(kb).text = Loc.T("Kır") + " · " + app.Iap.LocalizedPrice(Skus.Piggy) + " (" + Fmt.N(w.Piggy) + " coin)";
+                if (w.Piggy < cap) Ui.Label(c, Loc.T($"Dolmasına {Fmt.N(cap - w.Piggy)} coin kaldı; beklersen daha çok coin alırsın."), 28, Theme.Muted, TextAnchor.MiddleCenter, false, 70);
+            }
             else
             {
-                var b = Ui.Button(c, $"{Fmt.N(cap - w.Piggy)} coin daha", null, Theme.Neutral, Theme.Ink);
+                var b = Ui.Button(c, "Önce bir bölüm kazan", null, Theme.Neutral, Theme.Ink);
                 Ui.SetEnabled(b, false);
             }
             App.Analytics.Track("piggy_state", ("coins", w.Piggy));

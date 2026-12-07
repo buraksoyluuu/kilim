@@ -327,7 +327,7 @@ namespace Kilim.Game
 
         /// <summary>
         /// Rıza seçimini kaydeder ve akışı sürdürür. UMP (AB/UK) burada; iOS ATT izni ilk bölümden sonra, ana ekrana ilk
-        /// gelişte sorulur (App.GoHome) — ilk hamleden önce araya iki pencere girmesin.
+        /// gelişte sorulur — DEĞİŞTİ: ATT yine burada, rızadan hemen sonra sorulur (App Review 2.1).
         /// </summary>
         public static void Complete(App app, bool analytics)
         {
@@ -341,6 +341,15 @@ namespace Kilim.Game
                 p.ConsentDone = true;
                 app.Analytics.RefreshConsent();
                 app.Save();
+                // iOS izleme izni (ATT) yetişkinde burada, ilk açılışta ve hiçbir veri toplanmadan önce sorulur
+                // (App Review 2.1: ilk bölümden sonraya alınınca incelemede bulunamamıştı). Sistem penceresi doğrudan açılır.
+                if (p.Age == AgeBand.Adult && app.Consent.AttSupported && !p.AttAsked)
+                {
+                    p.AttAsked = true;
+                    app.Save();
+                    app.Consent.RequestAtt(_ => { app.Analytics.RefreshConsent(); SplashScreen.Route(); });
+                    return;
+                }
                 SplashScreen.Route();
             }
 

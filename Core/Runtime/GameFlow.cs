@@ -354,7 +354,9 @@ namespace Kilim.Core
             switch (sku)
             {
                 case Skus.Lives:
-                    Lives.Refill();
+                    // Canlar zaten doluyken alınırsa boşa gitmez: 1 saat sınırsız can (mağazadan her zaman alınabilir)
+                    if (Lives.IsFull && !Lives.Unlimited) Lives.GrantUnlimited(TimeSpan.FromHours(1));
+                    else Lives.Refill();
                     break;
                 case Skus.Lives7:
                     Lives.GrantUnlimited(TimeSpan.FromDays(7));
