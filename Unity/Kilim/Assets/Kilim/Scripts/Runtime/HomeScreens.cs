@@ -132,13 +132,27 @@ namespace Kilim.Game
             HouseView.Card(v, app, house, () => app.Nav.Show(new DecorScreen()), flex: true);
 
             // Nine konuşma balonu
-            string note = next != null ? next.NineNote : "Bütün köy pırıl pırıl oldu! Şimdi tezgâhta yeni kilimler dokuyalım.";
+            string upKey = next == null ? Village.Upgradable(p) : null;
+            string note = next != null ? next.NineNote
+                : upKey != null ? "Köy büyüyor! Yapıları geliştirirsek avantajları da büyür."
+                : Village.Keys.All(k => Village.Level(p, k) >= Village.MaxLevel) ? "Köyümüz bütün yörede dillere destan! Tezgâhta yeni kilimler dokuyalım."
+                : "Bütün köy pırıl pırıl oldu! Coin biriktir, yapıları geliştirelim; tezgâhta da kilim dokuyalım.";
             if (next != null && next.House == Village.HouseId && Home.DoneInArea(p, Home.HouseOf(next), System.Array.IndexOf(Home.HouseOf(next).Areas, next.Area)) == 0)
                 note = Village.PerkText[Home.HouseOf(next).AreaArt[System.Array.IndexOf(Home.HouseOf(next).Areas, next.Area)]];   // merak: yapının avantajı önceden söylenir
             NineSays(v, note);
 
             // Köy hediyeleri (Fırın/Çeşme): görünür, dokununca alınır — kendiliğinden verilip kaçırılmaz
             VillageGifts(v);
+
+            // Köy bitti ama gelişim sürüyor: geliştirilebilir yapı varsa doğrudan oraya götür
+            if (upKey != null)
+            {
+                int ui = Village.AreaIndex(upKey);
+                var vh = Village.House;
+                var ub = Ui.Button(v, "↑ " + Loc.T($"Köyü geliştir: {vh.Areas[ui]} seviye {Village.Level(p, upKey) + 1}"),
+                    () => app.Nav.Show(new DecorScreen(vh, ui)), Theme.WithAlpha(Theme.Gold, 0.95f), Theme.Ink, 84, 30);
+                Fx.Breathe(ub.transform, 0.02f, 1.6f);
+            }
 
             // Kilim Tezgâhı (12. bölümden itibaren): ikincil düğme; ana eylem her zaman "Bölüm X"
             if (Loom.Unlocked(p))
@@ -205,7 +219,7 @@ namespace Kilim.Game
             var m = app.Meta;
             string today = m.Clock.LocalDate().ToString("yyyy-MM-dd");
             bool firin = Village.FirinReady(p, today);
-            bool cesme = Village.CesmeReady(p, today) && !m.Lives.IsFull;
+            bool cesme = Village.CesmeReady(p, today) && (!m.Lives.IsFull || Village.CesmeUnlimitedMin(p) > 0);
             if (!firin && !cesme) return;
             string label = firin && cesme ? Loc.T("Köyden 2 hediye var!") : firin ? Loc.T("Fırından taze hediye var!") : Loc.T("Çeşmeden su iç: canlar dolsun!");
             var b = Ui.Button(v, "🎁 " + label, null, Theme.WithAlpha(Theme.Gold, 0.95f), Theme.Ink, 84, 30);
@@ -221,6 +235,8 @@ namespace Kilim.Game
                 Fx.Confetti(app.Nav.Overlay, Vector2.zero, 40, 0.8f);
                 string msg = gift != null ? Loc.T($"Fırından taze hediye: {GameScreen.BoosterName(gift.Value)}") : "";
                 if (lives) msg += (msg.Length > 0 ? "\n" : "") + Loc.T("Çeşmeden su içtin: canların doldu!");
+                if (lives && Village.CesmeUnlimitedMin(p) > 0) msg += "\n" + Loc.T($"+{Village.CesmeUnlimitedMin(p)} dk sınırsız can");
+                if (gift != null && Village.Level(p, Village.Firin) > 1) msg += "\n" + Loc.T($"Fırın seviye {Village.Level(p, Village.Firin)}: +{Village.Level(p, Village.Firin) - 1} güçlendirici daha");
                 app.Nav.Confirm(Loc.T("Köyden hediye"), msg, Loc.T("Teşekkürler Nine!"), () => app.GoHome(), null, null);
             });
         }
@@ -712,8 +728,38 @@ namespace Kilim.Game
             // Köy Meydanı: yapının kalıcı avantajı (kilitliyken de görünür: neden ilmek biriktireyim?)
             if (_house.Id == Village.HouseId && Village.PerkText.TryGetValue(_house.AreaArt[_area], out var perk))
             {
-                var pl = Ui.Label(_card, (doneCount == 4 ? "✓ " : Loc.T("Bitince açılır") + ": ") + Loc.T(perk), 28, doneCount == 4 ? Theme.Ok : Theme.Primary, TextAnchor.MiddleCenter, true, 40);
+                string key = _house.AreaArt[_area];
+                int lvl = Village.Level(p, key);
+                string shown = lvl >= 1 ? Loc.T(Village.LevelText(key, lvl)) : Loc.T(perk);
+                string head = lvl >= 1 ? "✓ " + Loc.T($"Seviye {lvl}") + " · " : Loc.T("Bitince açılır") + ": ";
+                var pl = Ui.Label(_card, head + shown, 28, lvl >= 1 ? Theme.Ok : Theme.Primary, TextAnchor.MiddleCenter, true, 40);
                 Ui.Fit(pl, 0.6f);
+                // Köy bitince de hedef sürsün: yapı coinle seviye 3'e kadar gelişir
+                int cost = Village.NextCost(p, key);
+                if (cost > 0)
+                {
+                    var nl = Ui.Label(_card, Loc.T("Sonraki seviye") + ": " + Loc.T(Village.LevelText(key, lvl + 1)), 26, Theme.Muted, TextAnchor.MiddleCenter, false, 36);
+                    Ui.Fit(nl, 0.6f);
+                    bool can = Village.CanUpgrade(p, key);
+                    var ub = Ui.Button(_card, Loc.T($"Geliştir · Seviye {lvl + 1}") + " · " + Fmt.N(cost) + " coin", () =>
+                    {
+                        if (!Village.CanUpgrade(p, key)) { app.Nav.Toast(Loc.T($"{Fmt.N(cost)} coin gerekli")); return; }
+                        app.Nav.Confirm(Loc.T("Yapıyı geliştir"), Loc.T(Village.LevelText(key, lvl + 1)) + "\n" + Fmt.N(cost) + " coin", Loc.T("Geliştir"), () =>
+                        {
+                            if (!Village.Upgrade(p, key)) return;
+                            app.Save();
+                            app.Analytics.Track("village_upgrade", ("perk", key), ("level", Village.Level(p, key)), ("coins", cost));
+                            Audio.Play("unlock");
+                            Haptic.Light();
+                            Fx.Confetti(app.Nav.Overlay, Vector2.zero, 50, 0.9f);
+                            app.Nav.Toast(Loc.T($"Seviye {Village.Level(p, key)}") + "!");
+                            BuildCard();
+                        }, Loc.T("Vazgeç"), null);
+                    }, can ? Theme.Gold : Theme.Hex("E6DAC4"), Theme.Ink, 84, 32);
+                    if (can) Fx.Breathe(ub.transform, 0.02f, 1.6f);
+                }
+                else if (lvl >= Village.MaxLevel)
+                    Ui.Label(_card, Loc.T("En yüksek seviye"), 26, Theme.Gold, TextAnchor.MiddleCenter, true, 34);
             }
 
             bool fDone = p.HomeTasksDone.Contains(focus.Id);

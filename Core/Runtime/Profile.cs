@@ -120,6 +120,8 @@ namespace Kilim.Core
         /// <summary>Gösterilmiş ilk açılış rehberi turları (her biri bir kez).</summary>
         public readonly HashSet<string> CoachSeen = new HashSet<string>();
         public readonly Dictionary<string, string> HomeStyles = new Dictionary<string, string>();
+        /// <summary>Köy yapılarının ek seviyesi (0 = seviye 1).</summary>
+        public readonly Dictionary<string, int> VillageLv = new Dictionary<string, int>();
         /// <summary>Sahip olunan dekor varyantları ("görev:index"), ödül alınan odalar ("ev:alan"), albümü biten evler, dekor kayıt sürümü.</summary>
         public readonly HashSet<string> DecorOwned = new HashSet<string>();
         public readonly HashSet<string> RoomRewarded = new HashSet<string>();
@@ -188,6 +190,7 @@ namespace Kilim.Core
                 { "homeDone", HomeTasksDone.Cast<object>().ToList() },
                 { "coach", CoachSeen.Cast<object>().ToList() },
                 { "homeStyles", HomeStyles.ToDictionary(k => k.Key, k => (object)k.Value) },
+                { "villageLv", VillageLv.ToDictionary(k => k.Key, k => (object)k.Value) },
                 { "decorOwned", DecorOwned.Cast<object>().ToList() }, { "roomRewarded", RoomRewarded.Cast<object>().ToList() },
                 { "albumRewarded", AlbumRewarded.Cast<object>().ToList() }, { "decorV", DecorVersion },
                 { "cosmetics", Cosmetics.Cast<object>().ToList() },
@@ -241,6 +244,7 @@ namespace Kilim.Core
             foreach (var kv in Data.Dict(d, "attempts")) p.Attempts[int.Parse(kv.Key)] = Convert.ToInt32(kv.Value);
             foreach (var kv in Data.Dict(d, "grantedBySku")) p.GrantedCoinsBySku[kv.Key] = Convert.ToInt32(kv.Value);
             foreach (var kv in Data.Dict(d, "homeStyles")) p.HomeStyles[kv.Key] = (string)kv.Value;
+            foreach (var kv in Data.Dict(d, "villageLv")) p.VillageLv[kv.Key] = Math.Max(0, Math.Min(2, Convert.ToInt32(kv.Value)));
             AddInts(p.FreeUndoGiftGiven, Data.List(d, "undoGift"));
             AddInts(p.PassClaimedFree, Data.List(d, "passFree"));
             AddInts(p.PassClaimedGold, Data.List(d, "passGold"));
@@ -293,6 +297,9 @@ namespace Kilim.Core
             foreach (var k in other.DecorOwned) main.DecorOwned.Add(k);
             foreach (var k in other.RoomRewarded) main.RoomRewarded.Add(k);
             foreach (var k in other.AlbumRewarded) main.AlbumRewarded.Add(k);
+            // Coinle geliştirilen köy yapıları da kaybolmasın (yüksek olan kalır)
+            foreach (var kv in other.VillageLv)
+                if (!main.VillageLv.TryGetValue(kv.Key, out var v) || kv.Value > v) main.VillageLv[kv.Key] = kv.Value;
             return main;
         }
     }

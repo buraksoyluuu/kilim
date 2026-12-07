@@ -368,7 +368,9 @@ namespace Kilim.Game
         }
 
         /// <summary>Haritada gösterilecek bölüm sayısı: bilinenler; sonsuz modda oyuncunun 10 ilerisi.</summary>
-        public int MapCount(int currentLevel) => EndlessOn ? Math.Max(KnownCount, currentLevel + 10) : KnownCount;
+        /// <summary>Haritada gösterilecek bölüm sayısı. Sonsuz modda önde uzun bir yol görünür (geri bildirim: 10'ar açılınca "bitti" sanılıyordu).</summary>
+        public int MapCount(int currentLevel) => EndlessOn ? Math.Max(KnownCount, currentLevel + MapAhead) : KnownCount;
+        public const int MapAhead = 60;
 
         private LevelData GetExtended(int id)
         {

@@ -160,13 +160,13 @@ namespace Kilim.Game
 
             if (!_r.IsDaily && _r.CanDoubleCoins && !_r.Doubled && app.Ads.RewardedReady && app.RewardedOffer(RvPlacement.WinDouble))
             {
-                _double = Ui.Button(v, "Reklam izle · coin ×2", () =>
+                _double = Ui.Button(v, app.Config.WinDoubleMax > 0 && _r.Coins > app.Config.WinDoubleMax ? Loc.T($"Reklam izle · +{app.Config.WinDoubleMax} coin") : "Reklam izle · coin ×2", () =>
                     app.ShowRewarded(RvPlacement.WinDouble, () =>
                     {
                         if (App.Meta.DoubleWinCoins(_run))
                         {
                             App.Save();
-                            Fx.Count(_coins, _coinsShown, _r.Coins * 2, 0.6f, n => $"+{n}");
+                            Fx.Count(_coins, _coinsShown, _r.Coins + _r.DoubledExtra, 0.6f, n => $"+{n}");
                             Fx.Pop(_coins.transform.parent, 1.2f);
                             Audio.Play("coin");
                             _double.gameObject.SetActive(false);

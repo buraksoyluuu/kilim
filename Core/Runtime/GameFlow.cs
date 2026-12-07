@@ -46,6 +46,8 @@ namespace Kilim.Core
         public int PassLevelBefore, PassLevelAfter;
         public bool IsDaily;
         public bool CanDoubleCoins;
+        /// <summary>Reklamla eklenen coin (tavanla sınırlı).</summary>
+        public int DoubledExtra;
         public bool Doubled;
         public bool BoostersUnlockedNext;
         /// <summary>Daha önce kazanılmış bölümün tekrarı (ilerleme ilerlemez).</summary>
@@ -285,7 +287,9 @@ namespace Kilim.Core
             var r = run.Report;
             if (r == null || r.Doubled || !r.CanDoubleCoins) return false;
             r.Doubled = true;
-            Wallet.AddCoins(r.Coins);
+            int extra = Config.WinDoubleMax > 0 ? Math.Min(r.Coins, Config.WinDoubleMax) : r.Coins;
+            Wallet.AddCoins(extra);
+            r.DoubledExtra = extra;
             // Ödüllü reklam sayımı reklamı gösteren katmanda (App.ShowRewarded) tek yerden yapılır.
             return true;
         }

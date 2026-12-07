@@ -81,6 +81,55 @@ namespace Kilim.Core.Tests
             Assert.Equal(2, p.Wallet.Ilmek);
         }
 
+        [Test("VIL-05")]
+        public static void BuildingsUpgradeWithCoinsAndPerksGrow()
+        {
+            var p = new PlayerProfile();
+            Assert.Equal(0, Village.Level(p, Village.Kahve), "bitmemiş yapı seviye 0");
+            Assert.False(Village.Upgrade(p, Village.Kahve), "bitmemiş yapı geliştirilemez");
+            FinishArea(p, Village.Kahve);
+            Assert.Equal(1, Village.Level(p, Village.Kahve));
+            Assert.Equal(6000, Village.NextCost(p, Village.Kahve));
+            p.Wallet.TrySpend(p.Wallet.Coins);   // başlangıç coin'ini sıfırla
+            p.Wallet.AddCoins(5999);
+            Assert.False(Village.Upgrade(p, Village.Kahve), "coin yetmezse olmaz");
+            p.Wallet.AddCoins(1);
+            Assert.True(Village.Upgrade(p, Village.Kahve));
+            Assert.Equal(0, p.Wallet.Coins, "bedel düşüldü");
+            Assert.Equal(2, Village.Level(p, Village.Kahve));
+            Assert.Equal(20, Village.CoinBonus(p, 100), "kahvehane %20");
+            p.Wallet.AddCoins(15000);
+            Assert.True(Village.Upgrade(p, Village.Kahve));
+            Assert.Equal(3, Village.Level(p, Village.Kahve));
+            Assert.Equal(0, Village.NextCost(p, Village.Kahve), "en yüksek seviye");
+            p.Wallet.AddCoins(20000);
+            Assert.False(Village.Upgrade(p, Village.Kahve), "seviye 3'ten öte yok");
+
+            FinishArea(p, Village.Pazar); p.VillageLv[Village.Pazar] = 2;
+            Assert.Equal(60, Village.DecorPrice(p, 100), "pazar seviye 3: %40");
+            FinishArea(p, Village.Degirmen); p.VillageLv[Village.Degirmen] = 2;
+            Assert.Equal(1, Village.OnNewLevelWon(p), "değirmen seviye 3: her bölüm");
+
+            // Kayıt ve bulut birleştirmede seviye kaybolmaz
+            var back = PlayerProfile.FromJson(p.ToJson());
+            Assert.Equal(3, Village.Level(back, Village.Kahve));
+            var fresh = new PlayerProfile(); FinishArea(fresh, Village.Kahve); fresh.MaxLevelReached = 999;
+            var merged = PlayerProfile.Merge(fresh, p);
+            Assert.Equal(3, Village.Level(merged, Village.Kahve));
+        }
+
+        [Test("VIL-06")]
+        public static void UpgradedCesmeGivesUnlimitedEvenWhenFull()
+        {
+            var p = new PlayerProfile();
+            var clock = new ManualClock(new System.DateTime(2026, 12, 4, 9, 0, 0, System.DateTimeKind.Utc));
+            var lives = new Lives(p, clock, new LivesConfig());
+            FinishArea(p, Village.Cesme); p.VillageLv[Village.Cesme] = 1;
+            Assert.True(lives.IsFull);
+            Assert.True(Village.ClaimCesme(p, "2026-12-04", lives), "seviye 2: doluyken de sınırsız can");
+            Assert.True(lives.Unlimited);
+        }
+
         [Test("LOOM-01")]
         public static void LoomUnlocksAfterKonakAndNeverEnds()
         {

@@ -42,15 +42,73 @@ namespace Kilim.Core
 
         public static IEnumerable<string> Keys => House?.AreaArt ?? Array.Empty<string>();
 
+        // --- Yapı seviyeleri (köy bitince de hedef sürsün; biriken coin'e anlamlı harcama) ---
+
+        public const int MaxLevel = 3;
+
+        /// <summary>Seviyeye çıkma bedeli (coin): [2] = seviye 2, [3] = seviye 3.</summary>
+        public static readonly int[] UpgradeCost = { 0, 0, 6000, 15000 };
+
+        /// <summary>0 = yapı bitmedi; 1..3 = yapı seviyesi.</summary>
+        public static int Level(PlayerProfile p, string key)
+        {
+            if (p == null || !Has(p, key)) return 0;
+            int extra = p.VillageLv.TryGetValue(key, out var v) ? v : 0;
+            return Math.Max(1, Math.Min(MaxLevel, 1 + extra));
+        }
+
+        /// <summary>Sıradaki seviyenin bedeli; geliştirilemiyorsa 0.</summary>
+        public static int NextCost(PlayerProfile p, string key)
+        {
+            int l = Level(p, key);
+            return l >= 1 && l < MaxLevel ? UpgradeCost[l + 1] : 0;
+        }
+
+        public static bool CanUpgrade(PlayerProfile p, string key) => NextCost(p, key) > 0 && p.Wallet.Coins >= NextCost(p, key);
+
+        /// <summary>Yapıyı bir seviye geliştirir (coin harcar).</summary>
+        public static bool Upgrade(PlayerProfile p, string key)
+        {
+            int cost = NextCost(p, key);
+            if (cost <= 0 || !p.Wallet.TrySpend(cost)) return false;
+            p.VillageLv[key] = Level(p, key);   // ek seviye = mevcut seviye (1 → 1 ek = seviye 2)
+            return true;
+        }
+
+        /// <summary>Herhangi bir yapı geliştirilebilir mi (ana ekran dürtmesi).</summary>
+        public static string Upgradable(PlayerProfile p) => Keys.FirstOrDefault(k => CanUpgrade(p, k));
+
+        /// <summary>Yapının verilen seviyedeki avantajı.</summary>
+        public static string LevelText(string key, int level)
+        {
+            level = Math.Max(1, Math.Min(MaxLevel, level));
+            switch (key)
+            {
+                case Cesme: return level == 1 ? "Çeşme: her gün canların ücretsiz dolar" : level == 2 ? "Çeşme: her gün canlar dolar + 30 dk sınırsız can" : "Çeşme: her gün canlar dolar + 1 saat sınırsız can";
+                case Firin: return level == 1 ? "Fırın: her gün bir güçlendirici hediye" : level == 2 ? "Fırın: her gün 2 güçlendirici hediye" : "Fırın: her gün 3 güçlendirici hediye";
+                case Degirmen: return level == 1 ? "Değirmen: her 3 yeni bölümde +1 ilmek" : level == 2 ? "Değirmen: her 2 yeni bölümde +1 ilmek" : "Değirmen: her yeni bölümde +1 ilmek";
+                case Kahve: return level == 1 ? "Kahvehane: bölüm coinine +%10" : level == 2 ? "Kahvehane: bölüm coinine +%20" : "Kahvehane: bölüm coinine +%30";
+                case Pazar: return level == 1 ? "Pazar: dekor stilleri %20 indirimli" : level == 2 ? "Pazar: dekor stilleri %30 indirimli" : "Pazar: dekor stilleri %40 indirimli";
+                case Dugun: return level == 1 ? "Düğün meydanı: kilim dokuma %20 ucuz" : level == 2 ? "Düğün meydanı: kilim dokuma %30 ucuz" : "Düğün meydanı: kilim dokuma %40 ucuz";
+            }
+            return PerkText.TryGetValue(key, out var t) ? t : key;
+        }
+
+        /// <summary>Çeşme seviyesinin verdiği sınırsız can (dakika).</summary>
+        public static int CesmeUnlimitedMin(PlayerProfile p) => Level(p, Cesme) >= 3 ? 60 : Level(p, Cesme) == 2 ? 30 : 0;
+
         // --- Günlük avantajlar (yerel gün anahtarı "yyyy-MM-dd") ---
 
         public static bool CesmeReady(PlayerProfile p, string today) => Has(p, Cesme) && p.PerkCesmeDay != today;
 
+        /// <summary>Canları doldurur; seviye 2–3'te ayrıca sınırsız can verir (o zaman canlar doluyken de içilebilir).</summary>
         public static bool ClaimCesme(PlayerProfile p, string today, Lives lives)
         {
-            if (!CesmeReady(p, today) || lives.IsFull) return false;
+            int unl = CesmeUnlimitedMin(p);
+            if (!CesmeReady(p, today) || (lives.IsFull && unl == 0)) return false;
             p.PerkCesmeDay = today;
             lives.Refill();
+            if (unl > 0) lives.GrantUnlimited(TimeSpan.FromMinutes(unl));
             return true;
         }
 
@@ -66,6 +124,7 @@ namespace Kilim.Core
             foreach (var ch in today) seed = seed * 31 + ch;
             var b = all[Math.Abs(seed) % all.Length];
             p.Wallet.AddBooster(b, 1);
+            for (int i = 1; i < Level(p, Firin); i++) p.Wallet.AddBooster(all[(Math.Abs(seed) + i) % all.Length], 1);   // seviye 2–3: ek hediye
             return b;
         }
 
@@ -76,7 +135,8 @@ namespace Kilim.Core
         {
             if (!Has(p, Degirmen)) return 0;
             p.MillWins++;
-            if (p.MillWins % 3 != 0) return 0;
+            int every = Math.Max(1, 4 - Level(p, Degirmen));   // 3 → 2 → 1
+            if (p.MillWins % every != 0) return 0;
             p.Wallet.AddIlmek(1);
             return 1;
         }
@@ -85,16 +145,16 @@ namespace Kilim.Core
         public static int CoinBonus(PlayerProfile p, int coins)
         {
             if (!Has(p, Kahve) || coins <= 0) return 0;
-            int extra = Math.Max(1, coins / 10);
+            int extra = Math.Max(1, coins * 10 * Level(p, Kahve) / 100);
             p.Wallet.AddCoins(extra);
             return extra;
         }
 
         /// <summary>Pazar: dekor fiyat çarpanı.</summary>
-        public static int DecorPrice(PlayerProfile p, int price) => p != null && Has(p, Pazar) ? price * 80 / 100 : price;
+        public static int DecorPrice(PlayerProfile p, int price) => p != null && Has(p, Pazar) ? price * (90 - 10 * Level(p, Pazar)) / 100 : price;
 
         /// <summary>Düğün meydanı: dokuma maliyet çarpanı.</summary>
-        public static int LoomCost(PlayerProfile p, int cost) => Has(p, Dugun) ? Math.Max(1, cost * 80 / 100) : cost;
+        public static int LoomCost(PlayerProfile p, int cost) => Has(p, Dugun) ? Math.Max(1, cost * (90 - 10 * Level(p, Dugun)) / 100) : cost;
     }
 
     public sealed class KilimDef

@@ -101,6 +101,8 @@ namespace Kilim.Core
         public int StarterPackHours = 48;
         public int NoAdsOfferAfterInterstitials = 3;
         public int WinDoubleFromLevel = 5;
+        /// <summary>"Reklam izle · coin ×2" ile tek bölümde eklenen en çok coin (uzak ayar: win_double_max). Coin şişmesini sınırlar.</summary>
+        public int WinDoubleMax = 1000;
         public int TutorialLastLevel = 4;
         public bool RaceEnabled = true;
         public string SeasonId = "s7-fas";
@@ -253,6 +255,7 @@ namespace Kilim.Core
             WeeklyChestOn = Data.Int(d, "weekly_chest_on", WeeklyChestOn ? 1 : 0) == 1;
             WeeklyChestCoins = Math.Max(0, Data.Int(d, "weekly_chest_coins", WeeklyChestCoins));
             StarterPackLevel = Data.Int(d, "starter_pack_level", StarterPackLevel);
+            WinDoubleMax = Data.Int(d, "win_double_max", WinDoubleMax);
             RaceEnabled = Data.Bool(d, "race_enabled", RaceEnabled);
             SeasonId = Data.Str(d, "season_id", SeasonId);
             SeasonPass.ApplyThemes(Data.Str(d, "season_themes", null));
