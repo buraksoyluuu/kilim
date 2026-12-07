@@ -238,6 +238,11 @@ namespace Kilim.EditorTools
             // Test APK'sı (Play'e gitmez) emülatörde de çalışsın diye x86_64 de içerir; AAB yalnız ARM64.
             if (target == BuildTarget.Android && !EditorUserBuildSettings.buildAppBundle)
                 PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.X86_64;
+            // Oyun kendi build numarasını bilsin (zorunlu güncelleme). iOS'ta CFBundleVersion'ı fastlane TestFlight
+            // sırasına göre değiştirdiği için oradan okunmaz; CI sıra numarası iki platformda da aynıdır.
+            int ciBuild = int.TryParse(Environment.GetEnvironmentVariable("KILIM_BUILD"), out var kb) ? kb : PlayerSettings.Android.bundleVersionCode;
+            File.WriteAllText("Assets/Kilim/Resources/build_info.txt", ciBuild.ToString());
+            AssetDatabase.ImportAsset("Assets/Kilim/Resources/build_info.txt");
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {

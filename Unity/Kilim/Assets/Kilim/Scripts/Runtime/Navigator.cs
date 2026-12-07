@@ -34,6 +34,9 @@ namespace Kilim.Game
         public RectTransform Overlay => _overlay;
         /// <summary>Ekran katmanı (Juice.Shake bunu sarsar).</summary>
         public RectTransform ScreenLayer => _screenLayer;
+        /// <summary>Her şeyin üstünde kalan, ekran geçişlerinde silinmeyen katman (zorunlu güncelleme kilidi).</summary>
+        public RectTransform LockLayer => _lockLayer;
+        private RectTransform _lockLayer;
 
         public Navigator(App app, RectTransform safeRoot, RectTransform canvasRoot)
         {
@@ -42,6 +45,7 @@ namespace Kilim.Game
             _overlay = Ui.Rect(canvasRoot, "Overlay").Stretch();
             _modalLayer = Ui.Rect(canvasRoot, "Modals").Stretch();
             _toastLayer = Ui.Rect(canvasRoot, "Toasts").Stretch();
+            _lockLayer = Ui.Rect(canvasRoot, "Lock").Stretch();   // en üstte; ekran değişince temizlenmez (zorunlu güncelleme)
             app.gameObject.AddComponent<NavigatorTicker>().Nav = this;
         }
 

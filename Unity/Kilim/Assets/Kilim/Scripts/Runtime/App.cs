@@ -395,6 +395,73 @@ namespace Kilim.Game
         /// penceresi. Ana ekran ilk saniyede yeniden kurulabildiği için (oda görselleri inince) ekrana bağlı gecikme
         /// iptal oluyordu; bu yüzden genel gecikme + içeride durum kontrolü.
         /// </summary>
+        // ------------------------------------------------------------ güncelleme (zorunlu / isteğe bağlı)
+
+        /// <summary>CI build numarası (BuildScript yazar). Bilinmiyorsa 0: hiçbir güncelleme sorulmaz.</summary>
+        public static int BuildNumber
+        {
+            get
+            {
+                if (_buildNumber < 0)
+                {
+                    var t = Resources.Load<TextAsset>("build_info");
+                    _buildNumber = t != null && int.TryParse(t.text.Trim(), out var n) ? n : 0;
+                }
+                return _buildNumber;
+            }
+        }
+        private static int _buildNumber = -1;
+        private bool _softUpdatePending, _forceShown;
+        private const string SoftUpdateDayKey = "soft_update_day";
+
+        private bool IsIos => Application.platform == RuntimePlatform.IPhonePlayer;
+        private string StoreUrl => IsIos ? Config.StoreUrlIos : Config.StoreUrlAndroid;
+
+        /// <summary>Sunucu config'i geldikten sonra çağrılır. Zorunluysa kapatılamayan kilit; isteğe bağlıysa ana ekranda günde bir pencere.</summary>
+        public void CheckUpdate()
+        {
+            var need = AppUpdate.Decide(BuildNumber, Config, IsIos);
+            if (need == UpdateNeed.Force) ShowForceUpdate();
+            else if (need == UpdateNeed.Soft) _softUpdatePending = true;
+        }
+
+        private void ShowForceUpdate()
+        {
+            if (_forceShown) return;
+            _forceShown = true;
+            Analytics.Track("update_prompt", ("kind", "force"), ("build", BuildNumber));
+            var dim = Ui.Panel(Nav.LockLayer, "ForceUpdate", Theme.Dim);   // Image dokunuşları yutar: alttaki oyun oynanmaz
+            var card = Ui.Card(dim, 28, 52, Theme.Cream);
+            card.anchorMin = new Vector2(0.06f, 0.5f);
+            card.anchorMax = new Vector2(0.94f, 0.5f);
+            card.pivot = new Vector2(0.5f, 0.5f);
+            card.anchoredPosition = Vector2.zero;
+            card.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            Ui.Label(card, "Güncelleme gerekli", 52, Theme.Ink, TextAnchor.MiddleCenter, true);
+            Ui.Label(card, "Kilim'in yeni sürümü hazır. Oynamaya devam etmek için lütfen güncelle; ilerlemen korunur.", 38, Theme.Muted, TextAnchor.MiddleCenter, false, -1);
+            Ui.Button(card, "Güncelle", OpenStore);
+        }
+
+        private bool SoftUpdatePrompt()
+        {
+            if (!_softUpdatePending) return false;
+            var today = Clock.LocalDate().ToString("yyyy-MM-dd");
+            if (!AppUpdate.SoftDue(PlayerPrefs.GetString(SoftUpdateDayKey, null), today)) { _softUpdatePending = false; return false; }
+            _softUpdatePending = false;
+            PlayerPrefs.SetString(SoftUpdateDayKey, today);
+            PlayerPrefs.Save();
+            Analytics.Track("update_prompt", ("kind", "soft"), ("build", BuildNumber));
+            Nav.Confirm("Yeni sürüm hazır", "Kilim'e yeni bölümler ve düzeltmeler geldi. Şimdi güncellemek ister misin?",
+                "Güncelle", OpenStore, "Sonra", () => Analytics.Track("update_later", ("build", BuildNumber)));
+            return true;
+        }
+
+        private void OpenStore()
+        {
+            Analytics.Track("update_tap", ("build", BuildNumber));
+            Application.OpenURL(StoreUrl);
+        }
+
         public void HomeArrived() => HomeArrived(0);
 
         private void HomeArrived(int tries)
@@ -402,6 +469,7 @@ namespace Kilim.Game
             if (!(Nav.Current is HomeScreen)) return;
             // Rehber ya da başka pencere açıksa bitmesini bekle (en çok ~30 sn), sonra sor
             if ((Coach.Running || Nav.HasModal) && tries < 15) { DelayGlobal(2f, () => HomeArrived(tries + 1)); return; }
+            if (SoftUpdatePrompt()) return;
             if (!StylePrompts()) AskAttOnce();
         }
 

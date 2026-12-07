@@ -71,6 +71,10 @@ namespace Kilim.Core
         public int StuckForgive = 1;
         /// <summary>Usta tarzında kazanılan coin'e eklenen yüzde. 0 = kapalı.</summary>
         public int MasterCoinBonusPct = 25;
+        /// <summary>Zorunlu / isteğe bağlı güncelleme eşikleri (CI build numarası; 0 = kapalı). Bkz. AppUpdate.</summary>
+        public int MinBuildIos, MinBuildAndroid, SoftBuildIos, SoftBuildAndroid;
+        public string StoreUrlIos = "https://apps.apple.com/app/id6838868701";
+        public string StoreUrlAndroid = "https://play.google.com/store/apps/details?id=com.kilimgames.kilim";
 
         // ---------- Haftalık paket + sonsuz mod (PR3) ----------
         /// <summary>Paket indirme, sonsuz mod, "Yeni bölümler" rozeti. Uzak ayar: packs_on, endless_on, new_levels_badge_on, endless_budget_ms.</summary>
@@ -234,6 +238,14 @@ namespace Kilim.Core
             ChurnFailThreshold = Math.Max(1, Data.Int(d, "churn_fail_threshold", ChurnFailThreshold));
             StuckForgive = Math.Max(0, Data.Int(d, "stuck_forgive", StuckForgive));
             MasterCoinBonusPct = Math.Max(0, Math.Min(100, Data.Int(d, "master_coin_bonus_pct", MasterCoinBonusPct)));
+            // Platforma özel anahtar ortak olanı ezer: min_build_ios > min_build
+            int minAll = Data.Int(d, "min_build", 0), softAll = Data.Int(d, "soft_build", 0);
+            MinBuildIos = Math.Max(0, Data.Int(d, "min_build_ios", minAll > 0 ? minAll : MinBuildIos));
+            MinBuildAndroid = Math.Max(0, Data.Int(d, "min_build_android", minAll > 0 ? minAll : MinBuildAndroid));
+            SoftBuildIos = Math.Max(0, Data.Int(d, "soft_build_ios", softAll > 0 ? softAll : SoftBuildIos));
+            SoftBuildAndroid = Math.Max(0, Data.Int(d, "soft_build_android", softAll > 0 ? softAll : SoftBuildAndroid));
+            StoreUrlIos = Data.Str(d, "store_url_ios", StoreUrlIos);
+            StoreUrlAndroid = Data.Str(d, "store_url_android", StoreUrlAndroid);
             PacksOn = Data.Int(d, "packs_on", PacksOn ? 1 : 0) == 1;
             EndlessOn = Data.Int(d, "endless_on", EndlessOn ? 1 : 0) == 1;
             NewLevelsBadgeOn = Data.Int(d, "new_levels_badge_on", NewLevelsBadgeOn ? 1 : 0) == 1;

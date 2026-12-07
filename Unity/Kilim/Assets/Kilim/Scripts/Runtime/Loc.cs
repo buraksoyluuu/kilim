@@ -502,6 +502,9 @@ namespace Kilim.Game
             // Ayarlar
             { "Bildirimler", "Notifications" }, { "İpucu", "Hint" }, { "Dokun → döner ↻", "Tap → rotate ↻" }, { "Tezgâh tıkandı, son parçayı geri aldık. Parçaya dokunup döndürmeyi dene!", "The loom got stuck, we undid your last piece. Tap a piece to rotate it!" }, { "İpucu için {0} coin gerekli.", "You need {0} coins for a hint." },
             { "Önce bir hamleyi geri al, sonra ipucu iste.", "Undo a move first, then ask for a hint." }, { "Parlayan parçayı işaretli yere koy (gerekirse döndür).", "Place the glowing piece on the marked spot (rotate if needed)." }, { "Can, günlük desen ve yarış hatırlatmaları", "Lives, daily pattern and race reminders" },
+            { "Güncelleme gerekli", "Update required" }, { "Güncelle", "Update" }, { "Yeni sürüm hazır", "A new version is ready" },
+            { "Kilim'in yeni sürümü hazır. Oynamaya devam etmek için lütfen güncelle; ilerlemen korunur.", "A new version of Kilim is ready. Please update to keep playing; your progress is kept." },
+            { "Kilim'e yeni bölümler ve düzeltmeler geldi. Şimdi güncellemek ister misin?", "Kilim has new levels and fixes. Would you like to update now?" },
             { "Canların doldu!", "Your lives are full!" }, { "Nine tezgâhta seni bekliyor, bir kilim daha dokuyalım.", "Grandma is waiting at the loom — let's weave another kilim." },
             { "Günün deseni hazır", "Today's pattern is ready" }, { "Bugünün kilim deseni seni bekliyor.", "Today's kilim pattern is waiting for you." },
             { "{0} günlük serin bozulmasın!", "Don't break your {0}-day streak!" }, { "Günün desenini dokuyarak serini koru.", "Weave today's pattern to keep your streak." },

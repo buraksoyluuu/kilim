@@ -49,6 +49,7 @@ namespace Kilim.Game
             if (!Online) { _app.StartCoroutine(SyncPacks()); yield break; }
             yield return Call("GET", "/config", null, r => _app.Config.Apply(MiniJson.Serialize(r)));
             _app.ApplyLevelConfig();
+            _app.CheckUpdate();
             _app.StartCoroutine(SyncPacks());
             yield return Call("GET", "/save", null, r =>
             {
