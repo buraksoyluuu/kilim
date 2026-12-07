@@ -693,8 +693,7 @@ namespace Kilim.Game
                 switch (status)
                 {
                     case IapStatus.Success:
-                        Grant(sku, tx);
-                        onGranted?.Invoke();
+                        Grant(sku, tx, onGranted); // ekran, içerik gerçekten eklendikten SONRA yenilenir
                         break;
                     case IapStatus.Pending:
                         Nav.Toast("Ödeme onay bekliyor. Onaylanınca içerik eklenecek.");
@@ -713,13 +712,14 @@ namespace Kilim.Game
         }
 
         /// <summary>Sunucu doğrulaması (backend varsa) → teslim. Doğrulanamayan makbuz teslim edilmez.</summary>
-        private void Grant(string sku, string tx)
+        private void Grant(string sku, string tx, Action onGranted = null)
         {
             Backend.VerifyPurchase(sku, tx, (valid, granted) =>
             {
                 if (!valid) { Nav.Toast("Satın alma doğrulanamadı. Destek ile iletişime geç."); return; }
                 if (!granted) { Nav.Toast("Bu satın alma zaten teslim edilmiş."); return; }
                 GrantLocal(sku, tx);
+                onGranted?.Invoke();
             });
         }
 
