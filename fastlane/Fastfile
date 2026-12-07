@@ -78,7 +78,9 @@ platform :ios do
           end
         end
       POD
-      sh("cd '#{dir}' && pod install --repo-update")
+      # Git'teki dev Specs deposunu klonlamak ~13 dk sürüyordu; CDN aynı içeriği saniyeler içinde verir.
+      File.write(podfile, File.read(podfile).gsub(%r{^\s*source\s+['"]https://github\.com/CocoaPods/Specs(\.git)?/?['"]\s*$}i, "source 'https://cdn.cocoapods.org/'"))
+      sh("cd '#{dir}' && pod install")
       workspace = Dir[File.join(dir, "*.xcworkspace")].first
     end
     build_app(workspace: workspace, project: (workspace ? nil : project), scheme: "Unity-iPhone", configuration: "Release", export_method: "app-store",

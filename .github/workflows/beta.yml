@@ -164,6 +164,8 @@ jobs:
 
   testflight:
     needs: ios
+    # Aynı anda iki yükleme aynı build numarasını almasın (sırayla çalışır)
+    concurrency: { group: testflight-upload, cancel-in-progress: false }
     if: always() && inputs.platforms != 'android' && (needs.ios.result == 'success' || inputs.ios_run_id != '')
     runs-on: macos-latest
     permissions: { contents: read, actions: read }
