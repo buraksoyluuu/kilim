@@ -37,6 +37,9 @@ namespace Kilim.Core
         /// <summary>Usta tarzı coin bonusu (Coins içinde).</summary>
         public int MasterCoins;
         public int PerkCoins, PerkIlmek;
+        /// <summary>Kapadokya avantajı: peri bacaları coini, güvercinin getirdiği güçlendirici.</summary>
+        public int KapCoins;
+        public Booster? KapBooster;
         /// <summary>Kazançtan sonra sıradaki ilmek hedefi (null = yok).</summary>
         public SpendGoal Goal;
         public int Ilmek;
@@ -239,6 +242,11 @@ namespace Kilim.Core
                 int perkCoins = Village.CoinBonus(Profile, coins);
                 coins += perkCoins; r.PerkCoins = perkCoins;
                 if (!r.IsReplay) { int mill = Village.OnNewLevelWon(Profile); ilmek += mill; r.PerkIlmek = mill; }
+                if (!r.IsReplay)
+                {
+                    var kap = Cappadocia.OnNewLevelWon(Profile, stars);
+                    coins += kap.coins; r.KapCoins = kap.coins; r.KapBooster = kap.booster;
+                }
                 r.MothsCaught = run.Session.MothsCaught;
                 r.CellsEaten = run.Session.CellsEaten;
                 Profile.FailsByLevel.Remove(run.Level.Id);

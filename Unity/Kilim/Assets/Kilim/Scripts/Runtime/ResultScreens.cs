@@ -146,6 +146,9 @@ namespace Kilim.Game
                 if (_r.UnlocksNext.HasValue) Unlock(v, Art.Icon(_r.UnlocksNext.Value == Booster.Undo ? "undo" : _r.UnlocksNext.Value == Booster.Swap ? "swap" : "stitch"),
                     $"Yeni güçlendirici: {GameScreen.BoosterName(_r.UnlocksNext.Value)}", "Sıradaki bölümde 3 tane hediye!", null);
                 if (_r.MasterCoins > 0) Ui.Label(card, Loc.T($"Uzman bonusu +{_r.MasterCoins} coin"), 28, Theme.Primary, TextAnchor.MiddleCenter, true);
+                if (_r.KapCoins > 0 || _r.KapBooster != null)
+                    Ui.Label(card, (_r.KapCoins > 0 ? Loc.T($"Peri bacaları +{_r.KapCoins} coin") : "") + (_r.KapCoins > 0 && _r.KapBooster != null ? " · " : "")
+                        + (_r.KapBooster != null ? Loc.T($"Güvercin getirdi: {GameScreen.BoosterName(_r.KapBooster.Value)}") : ""), 30, Theme.Ok);
                 if (_r.PerkCoins > 0 || _r.PerkIlmek > 0)
                     Ui.Label(card, (_r.PerkCoins > 0 ? Loc.T($"Kahvehane +{_r.PerkCoins} coin") : "") + (_r.PerkCoins > 0 && _r.PerkIlmek > 0 ? " · " : "") + (_r.PerkIlmek > 0 ? Loc.T($"Değirmen +{_r.PerkIlmek} ilmek") : ""), 30, Theme.Ok);
                 if (_r.Goal != null) GoalStrip(v, _r.Goal);
@@ -154,6 +157,7 @@ namespace Kilim.Game
                     var task = Home.NextTask(App.Profile);
                     if (task != null) Unlock(v, Art.Icon("home"), "Evde yeni görev yapılabilir!", task.Title, () => App.Nav.Show(new DecorScreen()));
                 }
+                JourneyUi.WinCard(v, App);   // Hatice teyzeden mektup (Kapadokya yolculuğu)
             }
 
             if (app.Score.On) ScoreCard(v);

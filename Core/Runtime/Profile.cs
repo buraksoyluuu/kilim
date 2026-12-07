@@ -129,6 +129,9 @@ namespace Kilim.Core
         public int DecorVersion;
         // Köy Meydanı avantajları + Kilim Tezgâhı
         public string PerkCesmeDay = "", PerkFirinDay = "";
+        /// <summary>Kapadokya avantajları (Cappadocia) ve Hatice teyzenin mektupları (Journey).</summary>
+        public string PerkMagaraDay = "", PerkBalonDay = "";
+        public int DoveWins, LettersRead;
         /// <summary>Günlük ücretsiz Geri Al'ın verildiği gün.</summary>
         public string FreeUndoDay = "";
         /// <summary>Sakin mod teklifi (ilk kayıpta bir kez) gösterildi mi.</summary>
@@ -194,7 +197,7 @@ namespace Kilim.Core
                 { "decorOwned", DecorOwned.Cast<object>().ToList() }, { "roomRewarded", RoomRewarded.Cast<object>().ToList() },
                 { "albumRewarded", AlbumRewarded.Cast<object>().ToList() }, { "decorV", DecorVersion },
                 { "cosmetics", Cosmetics.Cast<object>().ToList() },
-                { "perkCesme", PerkCesmeDay }, { "perkFirin", PerkFirinDay }, { "freeUndo", FreeUndoDay }, { "calmOffered", CalmOffered }, { "livesSeen", LivesSeen }, { "master", MasterMode }, { "styleAsked", StyleAsked }, { "masterOffered", MasterOffered }, { "star3Streak", ThreeStarStreak }, { "fwDay", FreeWeaveDay }, { "fwToday", FreeWeaveToday }, { "fwTotal", FreeWeaveTotal }, { "metaGate", MetaGate }, { "millWins", MillWins },
+                { "perkCesme", PerkCesmeDay }, { "perkFirin", PerkFirinDay }, { "freeUndo", FreeUndoDay }, { "calmOffered", CalmOffered }, { "livesSeen", LivesSeen }, { "master", MasterMode }, { "styleAsked", StyleAsked }, { "masterOffered", MasterOffered }, { "star3Streak", ThreeStarStreak }, { "fwDay", FreeWeaveDay }, { "fwToday", FreeWeaveToday }, { "fwTotal", FreeWeaveTotal }, { "metaGate", MetaGate }, { "millWins", MillWins }, { "perkMagara", PerkMagaraDay }, { "perkBalon", PerkBalonDay }, { "doveWins", DoveWins }, { "lettersRead", LettersRead },
                 { "loomIdx", LoomIndex }, { "loomStage", LoomStage },
             };
             return MiniJson.Serialize(d);
@@ -262,6 +265,8 @@ namespace Kilim.Core
             p.StyleAsked = Data.Bool(d, "styleAsked"); p.MasterOffered = Data.Bool(d, "masterOffered"); p.ThreeStarStreak = Data.Int(d, "star3Streak");
             p.FreeWeaveDay = Data.Str(d, "fwDay", ""); p.FreeWeaveToday = Data.Int(d, "fwToday"); p.FreeWeaveTotal = Data.Int(d, "fwTotal"); p.MetaGate = Data.Int(d, "metaGate", p.CurrentLevel >= 8 ? 1 : 2);   // alan yoksa: eski kayıt
             p.MillWins = Data.Int(d, "millWins");
+            p.PerkMagaraDay = Data.Str(d, "perkMagara", ""); p.PerkBalonDay = Data.Str(d, "perkBalon", "");
+            p.DoveWins = Data.Int(d, "doveWins"); p.LettersRead = Data.Int(d, "lettersRead");
             p.LoomIndex = Data.Int(d, "loomIdx"); p.LoomStage = Data.Int(d, "loomStage");
             var fbl = Data.Dict(d, "failsByLevel");
             if (fbl != null) foreach (var kv in fbl) if (int.TryParse(kv.Key, out var lid)) p.FailsByLevel[lid] = Data.Int(fbl, kv.Key);

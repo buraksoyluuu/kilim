@@ -1488,6 +1488,11 @@ def peri_backdrop(cx, balloons=False):
         for (x, y, z, col, col2, k) in [(2.2, -1.5, 5.4, '#D9452E', '#F2C94C', 0.9), (6.4, -2.0, 6.0, '#2F6FA8', '#F6EFE3', 0.75),
                                         (-1.6, 4.0, 5.0, '#3E8E5A', '#F2C94C', 0.65), (9.5, -3.0, 6.2, '#B23A6E', '#F6EFE3', 0.55)]:
             balloon(cx, x, y, z, k, col, col2)
+    if not o:   # onarılmış hâl: vadide kavaklar ve kayısı bahçeleri yeşerir
+        for (x, y, h) in ((2.2, 1.0, 3.2), (6.0, 0.9, 3.6), (8.2, 1.2, 3.0)):
+            _poplar(cx, x, y, h, int(x * 10))
+        for (x, y) in ((1.0, 3.4), (1.1, 6.0)):
+            cx.bush(x, y, 0, 0.7, '#6FA03A', flowers='#F2A03A', seed=int(y * 10))
     for (x, y, h, r) in [(1.2, 0.3, 4.2, 0.8), (3.0, 0.2, 5.4, 0.95), (4.7, 0.3, 3.6, 0.7), (7.4, 0.25, 4.8, 0.9), (9.0, 0.4, 3.4, 0.7),
                          (0.3, 2.4, 4.6, 0.8), (0.25, 4.6, 3.4, 0.7), (0.35, 7.0, 4.4, 0.85)]:
         peri(cx, x, y, h, r, TUF if (x + y) % 2 > 1 else TUF2, seed=int(x * 10 + y))
@@ -1806,8 +1811,123 @@ LIFE = {
     'kahve': lambda cx: (_cat(cx, 8.2, 8.4), _pot(cx, 1.0, 1.4, '#E04A6A'), _pot(cx, 8.8, 3.2, '#B38BE0')),
     'pazar': lambda cx: (_chicken(cx, 5.6, 8.0), _chicken(cx, 6.4, 8.6, '#C98A4A'), _pot(cx, 8.6, 8.8, '#F2C94C')),
     'dugun': lambda cx: (_pot(cx, 1.4, 8.6, '#E04A6A'), _pot(cx, 8.6, 8.6, '#E04A6A'), _cat(cx, 1.8, 2.4)),
+    'peri': lambda cx: _grass_tufts(cx, 1),
+    'comlek': lambda cx: _grass_tufts(cx, 2, 8),
+    'guvercin': lambda cx: _grass_tufts(cx, 3),
+    'balon': lambda cx: _grass_tufts(cx, 4, 10),
 }
 
+
+# ---- Kapadokya'yı canlandır: onarıldıkça yeşeren bağ-bahçe, atlar ("Güzel atlar diyarı"), güvercin sürüleri ----
+def _horse(cx, x, y, col='#8A5A32', mane='#3a2618', facing=1, k=1.6):
+    cx.shadow(x, y, 0.7 * k, 0.3 * k)
+    f = facing
+    for dx in (-0.35, 0.35):   # bacaklar
+        for dy in (-0.08, 0.08):
+            cx.box(x + dx * k - 0.05, y + dy * k - 0.05, 0, 0.1, 0.1, 0.62 * k, shade(col, 0.8), edge=False)
+    cx.ell(x, y, 0.85 * k, 0.55 * k, 0.26 * k, col)                                     # gövde
+    cx.ell(x + 0.5 * f * k, y, 1.15 * k, 0.13 * k, 0.22 * k, col)                      # boyun
+    cx.ell(x + 0.66 * f * k, y, 1.3 * k, 0.2 * k, 0.11 * k, shade(col, 1.05))          # baş
+    cx.ell(x + 0.42 * f * k, y, 1.25 * k, 0.06 * k, 0.18 * k, mane)                    # yele
+    a, b = P(x - 0.52 * f * k, y, 0.95 * k), P(x - 0.75 * f * k, y, 0.45 * k)
+    cx.add(f'<path d="M{a[0]:.1f} {a[1]:.1f} Q{(a[0] + b[0]) / 2 - 8 * f:.1f} {(a[1] + b[1]) / 2:.1f} {b[0]:.1f} {b[1]:.1f}" stroke="{cx.c(mane)}" stroke-width="{7 * k:.1f}" fill="none" stroke-linecap="round"/>')
+
+
+def _apricot(cx, x, y, h=2.4, seed=1):
+    cx.tree(x, y, h, '#6FA03A', seed=seed, trunk='#6B4426')
+    rnd = random.Random(seed + 9)
+    for k in range(9):
+        a = rnd.random() * math.pi * 2
+        cx.ell(x + math.cos(a) * 0.5, y - math.cos(a) * 0.5, h * 0.75 + math.sin(a) * 0.4, 0.08, 0.08, '#F2A03A')
+
+
+def _poplar(cx, x, y, h=3.6, seed=1):
+    cx.shadow(x, y, 0.5)
+    cx.cyl(x, y, 0, 0.1, h * 0.25, '#6B4426')
+    for k in range(6):
+        z = h * 0.25 + k * h * 0.12
+        cx.ell(x, y, z + 0.2, 0.34 - k * 0.04, 0.42, shade('#5E8A36', 0.9 + (k % 2) * 0.15))
+
+
+def _flock(cx, x, y, z, n=6, seed=1):
+    rnd = random.Random(seed)
+    bx, by = P(x, y, z)
+    for k in range(n):
+        dx, dy = rnd.uniform(-90, 90), rnd.uniform(-40, 40)
+        w = rnd.uniform(9, 14)
+        cx.add(f'<path d="M{bx + dx - w:.1f} {by + dy:.1f} q{w / 2:.1f} {-w * 0.6:.1f} {w:.1f} 0 q{w / 2:.1f} {-w * 0.6:.1f} {w:.1f} 0" stroke="#F6F1E6" stroke-width="3.2" fill="none" stroke-linecap="round"/>')
+
+
+def _grass_tufts(cx, seed=1, n=14):
+    rnd = random.Random(seed)
+    for k in range(n):
+        x, y = rnd.uniform(0.6, 9.4), rnd.uniform(0.8, 9.4)
+        cx.bush(x, y, 0, rnd.uniform(0.18, 0.3), '#7FA84A', flowers=rnd.choice([None, '#F2C94C', '#E04A6A', '#F6F1E6']), seed=seed * 50 + k)
+
+
+def _dried(cx):
+    """Duvarda kurutmalık biber ve üzüm dizileri."""
+    for i, y in enumerate((8.0, 8.6, 9.2)):
+        a = P(0.04, y, 5.0)
+        cx.add(f'<path d="M{a[0]:.1f} {a[1]:.1f} l0 80" stroke="#8A5A32" stroke-width="2"/>')
+        for k in range(5):
+            cx.ell(0.06, y, 4.8 - k * 0.3, 0.09, 0.14, '#C9452E' if i != 1 else '#5A2E4E')
+
+
+KAP_BONUS = {
+    'peri': {'kb-at': lambda cx: (_horse(cx, 2.4, 6.6, '#8A5A32'), _horse(cx, 3.6, 7.6, '#E8E0D0', '#8a7a66', -1)),
+             'kb-agac': lambda cx: (_apricot(cx, 8.6, 7.6, 2.4, 3), _apricot(cx, 9.0, 5.8, 2.0, 4)),
+             'kb-kus': lambda cx: _flock(cx, 4.0, 2.0, 6.4, 7, 2)},
+    'magara': {'kb-kurut': lambda cx: _dried(cx), 'kb-kedi': lambda cx: _cat(cx, 1.0, 4.2)},
+    'comlek': {'kb-agac': lambda cx: (_apricot(cx, 1.4, 8.6, 2.3, 5), _poplar(cx, 9.0, 8.8, 3.4, 6)),
+               'kb-kuruyan': lambda cx: [(cx.shadow(2.6 + k * 0.6, 8.0, 0.25), cx.cyl(2.6 + k * 0.6, 8.0, 0, 0.22, 0.42, '#C98A5E', top='#8A4A22')) for k in range(5)],
+               'kb-at': lambda cx: _horse(cx, 8.6, 7.4, '#5a3a22', '#2a1a10', -1)},
+    'guvercin': {'kb-kus': lambda cx: (_flock(cx, 4.2, 1.0, 6.8, 9, 7), _flock(cx, 7.0, 2.0, 5.6, 5, 8)),
+                 'kb-agac': lambda cx: (_poplar(cx, 9.0, 2.0, 3.8, 1), _poplar(cx, 9.2, 3.4, 3.4, 2), _apricot(cx, 8.4, 9.0, 2.2, 6))},
+    'balon': {'kb-balon': lambda cx: (balloon(cx, 8.6, 1.0, 3.6, 0.55, '#F2C94C', '#D9452E'), balloon(cx, 1.0, 2.0, 4.6, 0.5, '#6E3A5E', '#F6EFE3')),
+              'kb-at': lambda cx: _horse(cx, 2.0, 4.2, '#E8E0D0', '#8a7a66'),
+              'kb-cicek': lambda cx: [_pot(cx, x, y, c) for (x, y, c) in ((8.4, 8.6, '#E04A6A'), (8.9, 7.8, '#F2C94C'), (2.6, 8.8, '#B38BE0'))]},
+}
+
+# Köy yapısı seviyeleri: seviye 2 çiçekli fıçılar + bayrak dizisi, seviye 3 altın sancaklar + fenerler + nazarlık
+def _barrel_flowers(cx, x, y, col):
+    cx.shadow(x, y, 0.45)
+    cx.cyl(x, y, 0, 0.34, 0.55, '#8A5A32', top='#5a3a22', rim='#C9A04A')
+    cx.bush(x, y, 0.55, 0.36, '#4F7E2E', flowers=col, seed=int(x * 7 + y))
+
+
+def _bunting(cx, y0=9.6):
+    a, b = P(0.4, y0, 2.4), P(9.6, y0, 2.4)
+    cx.add(f'<path d="M{a[0]:.1f} {a[1]:.1f} Q{(a[0] + b[0]) / 2:.1f} {(a[1] + b[1]) / 2 + 30:.1f} {b[0]:.1f} {b[1]:.1f}" stroke="#5a3a22" stroke-width="2" fill="none"/>')
+    cols = [K, SAF, L, '#3E8E5A', '#6E3A5E']
+    for k in range(11):
+        t = (k + 0.5) / 11
+        px = a[0] + (b[0] - a[0]) * t
+        py = a[1] + (b[1] - a[1]) * t + 30 * 4 * t * (1 - t) * 0.5 * 2
+        cx.add(f'<polygon points="{px - 9:.1f},{py:.1f} {px + 9:.1f},{py:.1f} {px:.1f},{py + 20:.1f}" fill="{cols[k % 5]}"/>')
+
+
+def _banner(cx, x, y):
+    cx.shadow(x, y, 0.3)
+    cx.box(x - 0.05, y - 0.05, 0, 0.1, 0.1, 3.0, '#C9A04A', edge=False)
+    bx, by = P(x, y, 3.0)
+    cx.add(f'<circle cx="{bx:.1f}" cy="{by - 6:.1f}" r="9" fill="#F2C94C"/>')
+    cx.add(f'<path d="M{bx:.1f} {by:.1f} l46 10 l-10 20 l10 20 l-46 -6Z" fill="{K}"/>')
+    cx.add(f'<path d="M{bx + 12:.1f} {by + 22:.1f} l8 -8 l8 8 l-8 8Z" fill="{SAF}"/>')
+
+
+def _golden_lantern(cx, x, y):
+    cx.box(x - 0.04, y - 0.04, 0, 0.08, 0.08, 1.8, '#5a3a22', edge=False)
+    bx, by = P(x, y, 1.95)
+    cx.add(f'<ellipse cx="{bx:.1f}" cy="{by:.1f}" rx="36" ry="36" fill="#FFE08A" opacity=".4" filter="url(#blur8)"/>')
+    cx.add(f'<rect x="{bx - 9:.1f}" y="{by - 13:.1f}" width="18" height="22" rx="5" fill="#C9A04A"/>')
+    cx.add(f'<rect x="{bx - 5:.1f}" y="{by - 8:.1f}" width="10" height="12" rx="3" fill="#FFF1B0"/>')
+
+
+VILLAGE_LV = {
+    'lv2': {'lv2': lambda cx: (_barrel_flowers(cx, 9.0, 8.2, '#E04A6A'), _barrel_flowers(cx, 1.2, 9.2, '#F2C94C'), _bunting(cx))},
+    'lv3': {'lv3': lambda cx: (_banner(cx, 9.4, 6.6), _banner(cx, 6.6, 9.4), _golden_lantern(cx, 9.4, 4.6), _golden_lantern(cx, 4.6, 9.4))},
+}
 
 def with_life(key, fixed):
     def f(cx):
@@ -2027,6 +2147,25 @@ def build(key):
             'x': x0 / RENDER, 'y': 1 - y1 / RENDER, 'w': (x1 - x0) / RENDER, 'h': (y1 - y0) / RENDER,
             'depth': depth, 'anim': anim, 'styles': variants,
         }
+    sections = {}
+    if key in KAP_BONUS:
+        sections['bonus'] = KAP_BONUS[key]
+    if key in ('cesme', 'firin', 'degirmen', 'kahve', 'pazar', 'dugun'):
+        sections.update(VILLAGE_LV)
+    for sec, items in sections.items():
+        meta.setdefault(sec, {})
+        for bid, fn in items.items():
+            cx = Ctx(old=False)
+            fn(cx)
+            img = render(cx)
+            bb = img.split()[3].getbbox() or (0, 0, 1, 1)
+            pad = 14
+            bb = (max(0, bb[0] - pad), max(0, bb[1] - pad), min(RENDER, bb[2] + pad), min(RENDER, bb[3] + pad))
+            img = ao_layer(grade(img, False, True))
+            img.crop(bb).save(os.path.join(d, f'{bid}.png'), optimize=True)
+            x0, y0, x1, y1 = bb
+            meta[sec][bid] = {'x': x0 / RENDER, 'y': 1 - y1 / RENDER, 'w': (x1 - x0) / RENDER, 'h': (y1 - y0) / RENDER,
+                              'depth': y1 / RENDER, 'anim': 'pop', 'styles': 1}
     with open(os.path.join(d, 'meta.json'), 'w') as f:
         json.dump(meta, f, indent=1)
     print('ok', key)

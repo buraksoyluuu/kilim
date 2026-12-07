@@ -123,36 +123,14 @@ namespace Kilim.Game
                 else img.gameObject.SetActive(false);
             }
 
-            // Oda tamamlanınca köy evi süsleri (nazarlık, duvar tabağı, yastıklar, sini…): bitmiş oda sade kalmasın
-            if (preview || done >= tasks.Count)
+            // Oda tamamlanınca köy evi süsleri (nazarlık, duvar tabağı, yastıklar, sini…; Kapadokya'da atlar, ağaçlar, güvercinler)
+            if (preview || done >= tasks.Count) v.AddSection("bonus", preview);
+            // Köy yapısı seviyesi görünür olsun: seviye 2 çiçek + bayrak dizisi, seviye 3 altın sancak + fenerler
+            if (house.Id == Village.HouseId && p != null)
             {
-                int bi = 0;
-                foreach (var kv in LoadMeta(v._key, "bonus").OrderBy(kv => kv.Value.Depth))
-                {
-                    var tex = Tex($"rooms/{v._key}/{kv.Key}");
-                    if (tex == null) continue;
-                    var m = kv.Value;
-                    var bimg = Ui.Rect(v._cam, "Bonus:" + kv.Key).gameObject.AddComponent<RawImage>();
-                    bimg.raycastTarget = false;
-                    bimg.texture = tex;
-                    var brt = bimg.rectTransform;
-                    brt.anchorMin = new Vector2(m.X, m.Y);
-                    brt.anchorMax = new Vector2(m.X + m.W, m.Y + m.H);
-                    brt.offsetMin = brt.offsetMax = Vector2.zero;
-                    brt.pivot = new Vector2(0.5f, 0.1f);
-                    // derinliğe göre doğru sıraya: önce gelen arkada kalır
-                    int idx = 0;
-                    for (int c = 0; c < v._cam.childCount; c++)
-                    {
-                        var ch = v._cam.GetChild(c);
-                        if (ch.name.StartsWith("Obj:") && v._meta.TryGetValue(ch.name.Substring(4), out var om) && om.Depth > m.Depth) { idx = c; break; }
-                        idx = c + 1;
-                    }
-                    bimg.transform.SetSiblingIndex(Mathf.Min(idx, v._cam.childCount - 1));
-                    var dr = bimg.gameObject.AddComponent<ParallaxDrift>();
-                    dr.Amount = 2f; dr.Depth = Mathf.Clamp01(m.Depth);
-                    if (!preview) Fx.PopIn(brt, 0.4f, 0.12f * bi++);
-                }
+                int lvl = Village.Level(p, v._key);
+                if (lvl >= 2) v.AddSection("lv2", preview);
+                if (lvl >= 3) v.AddSection("lv3", preview);
             }
 
             if (interactive && next != null && tasks.Contains(next)) v.ShowHotspot(next);
@@ -164,6 +142,37 @@ namespace Kilim.Game
             // yavaş "nefes alan kamera": sahne canlı dursun
             Fx.Breathe(v._cam, 0.008f, 6f);
             return v;
+        }
+
+        private void AddSection(string section, bool preview)
+        {
+            int bi = 0;
+            foreach (var kv in LoadMeta(_key, section).OrderBy(kv => kv.Value.Depth))
+            {
+                var tex = Tex($"rooms/{_key}/{kv.Key}");
+                if (tex == null) continue;
+                var m = kv.Value;
+                var bimg = Ui.Rect(_cam, section + ":" + kv.Key).gameObject.AddComponent<RawImage>();
+                bimg.raycastTarget = false;
+                bimg.texture = tex;
+                var brt = bimg.rectTransform;
+                brt.anchorMin = new Vector2(m.X, m.Y);
+                brt.anchorMax = new Vector2(m.X + m.W, m.Y + m.H);
+                brt.offsetMin = brt.offsetMax = Vector2.zero;
+                brt.pivot = new Vector2(0.5f, 0.1f);
+                // derinliğe göre doğru sıraya: önce gelen arkada kalır
+                int idx = 0;
+                for (int c = 0; c < _cam.childCount; c++)
+                {
+                    var ch = _cam.GetChild(c);
+                    if (ch.name.StartsWith("Obj:") && _meta.TryGetValue(ch.name.Substring(4), out var om) && om.Depth > m.Depth) { idx = c; break; }
+                    idx = c + 1;
+                }
+                bimg.transform.SetSiblingIndex(Mathf.Min(idx, _cam.childCount - 1));
+                var dr = bimg.gameObject.AddComponent<ParallaxDrift>();
+                dr.Amount = 2f; dr.Depth = Mathf.Clamp01(m.Depth);
+                if (!preview) Fx.PopIn(brt, 0.4f, 0.12f * bi++);
+            }
         }
 
         private static RawImage Layer(Transform parent, string path, string name)

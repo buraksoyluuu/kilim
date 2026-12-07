@@ -141,6 +141,9 @@ namespace Kilim.Game
                 note = Village.PerkText[Home.HouseOf(next).AreaArt[System.Array.IndexOf(Home.HouseOf(next).Areas, next.Area)]];   // merak: yapının avantajı önceden söylenir
             NineSays(v, note);
 
+            // Kapadokya yolu: Hatice teyzenin mektupları + kalan görev (oyuncunun uzun vadeli hedefi)
+            JourneyUi.RoadStrip(v, app);
+
             // Köy hediyeleri (Fırın/Çeşme): görünür, dokununca alınır — kendiliğinden verilip kaçırılmaz
             VillageGifts(v);
 
@@ -149,7 +152,7 @@ namespace Kilim.Game
             {
                 int ui = Village.AreaIndex(upKey);
                 var vh = Village.House;
-                var ub = Ui.Button(v, "↑ " + Loc.T($"Köyü geliştir: {vh.Areas[ui]} seviye {Village.Level(p, upKey) + 1}"),
+                var ub = Ui.Button(v, "★ " + Loc.T($"Köyü geliştir: {vh.Areas[ui]} seviye {Village.Level(p, upKey) + 1}"),
                     () => app.Nav.Show(new DecorScreen(vh, ui)), Theme.WithAlpha(Theme.Gold, 0.95f), Theme.Ink, 84, 30);
                 Fx.Breathe(ub.transform, 0.02f, 1.6f);
             }
@@ -186,7 +189,7 @@ namespace Kilim.Game
 
             var bottom = Ui.HStack(v, 16, 0, TextAnchor.MiddleCenter, 150);
             NavTile(bottom, "map", "Harita", () => app.Nav.Show(new LevelMapScreen()), bMap);
-            NavTile(bottom, "home", next != null && next.House == Village.HouseId ? "Köy" : "Ev", () => app.Nav.Show(new DecorScreen()), bTask);
+            NavTile(bottom, "home", next != null && next.House == Village.HouseId ? "Köy" : next != null && next.House == Cappadocia.HouseId ? "Kapadokya" : "Ev", () => app.Nav.Show(new DecorScreen()), bTask);
             NavTile(bottom, "shop", "Mağaza", () => app.Nav.Show(new ShopScreen()), false);
             Tick();
 
@@ -220,14 +223,19 @@ namespace Kilim.Game
             string today = m.Clock.LocalDate().ToString("yyyy-MM-dd");
             bool firin = Village.FirinReady(p, today);
             bool cesme = Village.CesmeReady(p, today) && (!m.Lives.IsFull || Village.CesmeUnlimitedMin(p) > 0);
-            if (!firin && !cesme) return;
-            string label = firin && cesme ? Loc.T("Köyden 2 hediye var!") : firin ? Loc.T("Fırından taze hediye var!") : Loc.T("Çeşmeden su iç: canlar dolsun!");
+            bool magara = Cappadocia.MagaraReady(p, today), balon = Cappadocia.BalonReady(p, today);
+            int gifts = (firin ? 1 : 0) + (cesme ? 1 : 0) + (magara ? 1 : 0) + (balon ? 1 : 0);
+            if (gifts == 0) return;
+            string label = gifts > 1 ? Loc.T($"{gifts} hediye seni bekliyor!") : firin ? Loc.T("Fırından taze hediye var!") : cesme ? Loc.T("Çeşmeden su iç: canlar dolsun!")
+                : magara ? Loc.T("Mağara evde bugünün ipucu hazır!") : Loc.T("Balon turu hazır: hadi uç!");
             var b = Ui.Button(v, "🎁 " + label, null, Theme.WithAlpha(Theme.Gold, 0.95f), Theme.Ink, 84, 30);
             Fx.Breathe(b.transform, 0.025f, 1.5f);
             b.onClick.AddListener(() =>
             {
                 var gift = firin ? Village.ClaimFirin(p, today) : null;
                 bool lives = cesme && Village.ClaimCesme(p, today, m.Lives);
+                bool hint = magara && Cappadocia.ClaimMagara(p, today);
+                bool ride = balon && Cappadocia.ClaimBalon(p, today);
                 app.Save();
                 if (gift != null) app.Analytics.Track("perk_claim", ("perk", Village.Firin));
                 if (lives) app.Analytics.Track("perk_claim", ("perk", Village.Cesme));
@@ -235,6 +243,8 @@ namespace Kilim.Game
                 Fx.Confetti(app.Nav.Overlay, Vector2.zero, 40, 0.8f);
                 string msg = gift != null ? Loc.T($"Fırından taze hediye: {GameScreen.BoosterName(gift.Value)}") : "";
                 if (lives) msg += (msg.Length > 0 ? "\n" : "") + Loc.T("Çeşmeden su içtin: canların doldu!");
+                if (hint) msg += (msg.Length > 0 ? "\n" : "") + Loc.T("Mağara ev: +1 ücretsiz ipucu");
+                if (ride) msg += (msg.Length > 0 ? "\n" : "") + Loc.T($"Balon turu: +{Cappadocia.BalonCoins} coin, +1 ilmek");
                 if (lives && Village.CesmeUnlimitedMin(p) > 0) msg += "\n" + Loc.T($"+{Village.CesmeUnlimitedMin(p)} dk sınırsız can");
                 if (gift != null && Village.Level(p, Village.Firin) > 1) msg += "\n" + Loc.T($"Fırın seviye {Village.Level(p, Village.Firin)}: +{Village.Level(p, Village.Firin) - 1} güçlendirici daha");
                 app.Nav.Confirm(Loc.T("Köyden hediye"), msg, Loc.T("Teşekkürler Nine!"), () => app.GoHome(), null, null);
@@ -760,6 +770,11 @@ namespace Kilim.Game
                 }
                 else if (lvl >= Village.MaxLevel)
                     Ui.Label(_card, Loc.T("En yüksek seviye"), 26, Theme.Gold, TextAnchor.MiddleCenter, true, 34);
+            }
+            else if (_house.Id == Cappadocia.HouseId && Cappadocia.PerkText.TryGetValue(_house.AreaArt[_area], out var kperk))
+            {
+                var kl = Ui.Label(_card, (doneCount == 4 ? "✓ " : Loc.T("Bitince açılır") + ": ") + Loc.T(kperk), 28, doneCount == 4 ? Theme.Ok : Theme.Primary, TextAnchor.MiddleCenter, true, 40);
+                Ui.Fit(kl, 0.6f);
             }
 
             bool fDone = p.HomeTasksDone.Contains(focus.Id);

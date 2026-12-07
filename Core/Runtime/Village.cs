@@ -249,6 +249,7 @@ namespace Kilim.Core
             r.Completed = true;
             int idx = p.LoomIndex;
             r.Coins = completeCoins + 25 * Math.Min(idx, 20);
+            r.Coins += Cappadocia.LoomBonus(p, r.Coins);   // Avanos: kilime +%50
             p.Wallet.AddCoins(r.Coins);
             var all = (Booster[])Enum.GetValues(typeof(Booster));
             r.Boosters = idx % 4 == 3 ? all : new[] { all[idx % all.Length] };   // her 4. kilimde tam set

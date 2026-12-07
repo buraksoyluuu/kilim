@@ -171,11 +171,14 @@ namespace Kilim.Game
                 var p = Meta.Profile;
                 // early = yeni oyuncunun 12. bölümü (tezgâh yeni açıldı, etkinlikler kilitli); ev ilerlemesi yok.
                 bool early = qa == "early";
-                int houses = early ? 0 : qa == "koy" ? Home.Houses.Count : 4;
+                // kap = köy bitti, Kapadokya yeni açık (+ coin: yapı geliştirme); kapdone = Kapadokya da bitti (canlı sahneler)
+                int vi = Home.Houses.IndexOf(Village.House);
+                int houses = early ? 0 : qa == "koy" ? vi + 1 : qa == "kap" ? vi + 1 : qa == "kapdone" ? Home.Houses.Count : 4;
                 foreach (var h in Home.Houses.Take(houses)) foreach (var t in h.Tasks) p.HomeTasksDone.Add(t.Id);
                 if (qa == "koy") { foreach (var t in Village.House.Tasks.Take(4)) p.HomeTasksDone.Remove(t.Id); }
+                if (qa == "kap" || qa == "kapdone") { p.Wallet.AddCoins(45000); p.VillageLv[Village.Cesme] = 1; }
                 p.Wallet.AddIlmek(early ? 10 : 60);
-                p.CurrentLevel = System.Math.Max(p.CurrentLevel, early ? Loom.OpenFromLevel : 150);
+                p.CurrentLevel = System.Math.Max(p.CurrentLevel, early ? Loom.OpenFromLevel : qa == "kap" || qa == "kapdone" ? 210 : 150);
                 p.IntroSeen = true;     // tanıtım ayrı adımda sınanır; atlanan durumda ana ekranı kapatmasın
                 p.MaxLevelReached = System.Math.Max(p.MaxLevelReached, p.CurrentLevel);
                 Save();

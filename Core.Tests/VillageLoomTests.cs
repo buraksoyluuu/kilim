@@ -144,6 +144,66 @@ namespace Kilim.Core.Tests
             Assert.True(Home.IsUnlocked(p, kap));
         }
 
+        private static void FinishKap(PlayerProfile p, string key)
+        {
+            var h = Cappadocia.House;
+            int i = System.Array.IndexOf(h.AreaArt, key);
+            foreach (var t in h.Tasks.Skip(i * 4).Take(4)) p.HomeTasksDone.Add(t.Id);
+        }
+
+        [Test("KAP-02")]
+        public static void CappadociaPerksWork()
+        {
+            var p = new PlayerProfile();
+            foreach (var k in Cappadocia.House.AreaArt) Assert.True(Cappadocia.PerkText.ContainsKey(k), "avantaj metni " + k);
+            Assert.Equal(0, Cappadocia.OnNewLevelWon(p, 3).coins, "alan bitmeden avantaj yok");
+            FinishKap(p, Cappadocia.Peri);
+            Assert.Equal(Cappadocia.PeriCoins, Cappadocia.OnNewLevelWon(p, 3).coins);
+            Assert.Equal(0, Cappadocia.OnNewLevelWon(p, 2).coins, "yalnız 3 yıldızda");
+            FinishKap(p, Cappadocia.Guvercin);
+            int gifts = 0;
+            for (int i = 0; i < 10; i++) if (Cappadocia.OnNewLevelWon(p, 1).booster != null) gifts++;
+            Assert.Equal(2, gifts, "her 5 bölümde bir");
+            Assert.False(Cappadocia.ClaimMagara(p, "2026-12-08"));
+            FinishKap(p, Cappadocia.Magara);
+            int h0 = p.FreeHints;
+            Assert.True(Cappadocia.ClaimMagara(p, "2026-12-08"));
+            Assert.Equal(h0 + 1, p.FreeHints);
+            Assert.False(Cappadocia.ClaimMagara(p, "2026-12-08"), "günde bir");
+            FinishKap(p, Cappadocia.Balon);
+            int c0 = p.Wallet.Coins;
+            Assert.True(Cappadocia.ClaimBalon(p, "2026-12-08"));
+            Assert.Equal(c0 + Cappadocia.BalonCoins, p.Wallet.Coins);
+            Assert.Equal(0, Cappadocia.LoomBonus(p, 200));
+            FinishKap(p, Cappadocia.Comlek);
+            Assert.Equal(100, Cappadocia.LoomBonus(p, 200));
+            var back = PlayerProfile.FromJson(p.ToJson());
+            Assert.Equal(p.DoveWins, back.DoveWins);
+            Assert.Equal("2026-12-08", back.PerkMagaraDay);
+        }
+
+        [Test("KAP-03")]
+        public static void LettersFlowWithLevelsAndArrive()
+        {
+            var p = new PlayerProfile();
+            Assert.Equal(0, Journey.Earned(p).Count, "başta mektup yok");
+            p.CurrentLevel = Journey.FirstLevel;
+            Assert.Equal(1, Journey.Earned(p).Count);
+            Assert.Equal(Journey.FirstLevel + Journey.Every, Journey.NextLetterLevel(p));
+            p.CurrentLevel = 300;   // çok ileride: yol mektuplarının hepsi, tek tek okunur
+            Assert.Equal(Journey.Road.Length, Journey.Unread(p));
+            Assert.Equal(1, Journey.NextUnread(p).No);
+            Journey.MarkRead(p);
+            Assert.Equal(2, Journey.NextUnread(p).No);
+            Assert.True(Cappadocia.TasksLeft(p) > 0);
+            FinishHouses(p, Home.Houses.IndexOf(Cappadocia.House));
+            Assert.Equal(0, Cappadocia.TasksLeft(p));
+            Assert.Equal(Journey.Road.Length + 1, Journey.Earned(p).Count, "Kapadokya açılınca karşılama mektubu");
+            FinishKap(p, Cappadocia.Peri);
+            Assert.Equal(Journey.Road.Length + 2, Journey.Earned(p).Count, "alan bitince teyzeden mektup");
+            Assert.Equal(1f, Cappadocia.RoadProgress(p));
+        }
+
         [Test("LOOM-01")]
         public static void LoomUnlocksAfterKonakAndNeverEnds()
         {
