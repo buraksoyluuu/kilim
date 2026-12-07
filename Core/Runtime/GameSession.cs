@@ -264,6 +264,8 @@ namespace Kilim.Core
                 _lastEarnAt = PlacementCount;
             }
 
+            NormalizePowers();
+
             // Güve turu (tahta dolduysa güve kalmamıştır: hep boş hücrededir).
             if (_moths.Count > 0 && PlacementCount % MothEvery == 0 && PlacementCount > _mothActedAt && !Board.IsFull)
             {
@@ -307,9 +309,27 @@ namespace Kilim.Core
         }
 
         /// <summary>Elde tutulan taşı kullanır. Başarılıysa taş harcanır ve etkisi uygulanır.</summary>
+        /// <summary>
+        /// Eldeki taşlardan o an tahtada işi olmayanı işe yarar bir taşa çevirir (Koçboynuzu düğüm/güve yokken, Nazarlık
+        /// güve/sökük yokken → Su Yolu; Su Yolu için hamle kalmadıysa → Bereket). Oyuncu elinde "işi yok" diyen taş görmez.
+        /// </summary>
+        public void NormalizePowers()
+        {
+            for (int i = 0; i < _powers.Count; i++)
+            {
+                var p = _powers[i];
+                bool useless = (p == MotifPower.Kocboynuzu && Board.Knots.Count == 0 && _moths.Count == 0)
+                            || (p == MotifPower.Nazarlik && _moths.Count == 0 && Board.Eaten.Count == 0);
+                if (useless) p = MotifPower.SuYolu;
+                if (p == MotifPower.SuYolu && RemainingPieces < 2 && !BereketActive && !_powers.Contains(MotifPower.Bereket)) p = MotifPower.Bereket;
+                _powers[i] = p;
+            }
+        }
+
         public bool UsePower(int index)
         {
             if (State == SessionState.Won || index < 0 || index >= _powers.Count) return false;
+            NormalizePowers();
             var p = _powers[index];
             LastCaught.Clear();
             switch (p)

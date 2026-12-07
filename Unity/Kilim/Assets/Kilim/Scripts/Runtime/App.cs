@@ -513,12 +513,12 @@ namespace Kilim.Game
                 Loc.T("Bölümler aynı, kurallar değişir. İstediğin zaman ana ekrandan değiştirebilirsin.") + "\n\n"
                 + Loc.T("Sakin: süre yok, tıkanınca son ilmek sökülür, ipucu hep tahtada.") + "\n"
                 + Loc.T("Dengeli: süre var, bölüm başına bir tıkanma bağışlanır.") + "\n"
-                + (pct > 0 ? Loc.T($"Usta: ipucu ve bağışlama yok, süre daha sıkı; kazanılan coin +%{pct}.") : Loc.T("Usta: ipucu ve bağışlama yok, süre daha sıkı.")),
+                + (pct > 0 ? Loc.T($"Uzman: ipucu ve bağışlama yok, süre daha sıkı; kazanılan coin +%{pct}.") : Loc.T("Uzman: ipucu ve bağışlama yok, süre daha sıkı.")),
                 new (string, Action)[]
                 {
                     (Mark(PlayStyle.Calm, "Sakin"), () => Pick(PlayStyle.Calm)),
                     (Mark(PlayStyle.Balanced, "Dengeli"), () => Pick(PlayStyle.Balanced)),
-                    (Mark(PlayStyle.Master, "Usta"), () => Pick(PlayStyle.Master)),
+                    (Mark(PlayStyle.Master, "Uzman"), () => Pick(PlayStyle.Master)),
                 });
         }
 
@@ -542,12 +542,12 @@ namespace Kilim.Game
                 p.MasterOffered = true; Save();
                 Analytics.Track("master_offer", ("level", p.CurrentLevel), ("streak", p.ThreeStarStreak));
                 int pct = Config.MasterCoinBonusPct;
-                Nav.Choice("Usta tarzı denemek ister misin?",
-                    pct > 0 ? Loc.T($"Üst üste {p.ThreeStarStreak} bölümü 3 yıldızla geçtin! Usta tarzında ipucu ve bağışlama yok, süre daha sıkı; kazandığın coin +%{pct}.")
-                            : Loc.T($"Üst üste {p.ThreeStarStreak} bölümü 3 yıldızla geçtin! Usta tarzında ipucu ve bağışlama yok, süre daha sıkı."),
+                Nav.Choice("Uzman tarzını denemek ister misin?",
+                    pct > 0 ? Loc.T($"Üst üste {p.ThreeStarStreak} bölümü 3 yıldızla geçtin! Uzman tarzda ipucu ve bağışlama yok, süre daha sıkı; kazandığın coin +%{pct}.")
+                            : Loc.T($"Üst üste {p.ThreeStarStreak} bölümü 3 yıldızla geçtin! Uzman tarzda ipucu ve bağışlama yok, süre daha sıkı."),
                     new (string, Action)[]
                     {
-                        ("Usta oyna", () => { SetPlayStyle(PlayStyle.Master, "master_offer"); Nav.Show(new HomeScreen()); }),
+                        ("Uzman oyna", () => { SetPlayStyle(PlayStyle.Master, "master_offer"); Nav.Show(new HomeScreen()); }),
                         ("Böyle devam edeyim", null),
                     });
                 return true;

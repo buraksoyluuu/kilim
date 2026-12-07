@@ -106,7 +106,7 @@ namespace Kilim.Game
                 App.Analytics.Track("stuck_undo", ("level", L.Id), ("count", S.AutoUndoCount), ("daily", _run.IsDaily));
                 // Tıkanma artık bir pencereyle bölünmez: son ilmek sessizce sökülür, kısa bir not çıkar, oyun sürer.
                 // Aynı bölümde üçüncü kez olursa yardım seçenekleri sunulur.
-                if (_run.IsDaily || S.AutoUndoCount < 3)
+                if (_run.IsDaily || App.Profile.EasyMode || S.AutoUndoCount < 3)   // Sakin tarzda pencere hiç açılmaz
                 {
                     App.Nav.Toast(Loc.T("Bir ilmek söktük. Parçayı başka bir yere dene."), 2.4f);
                     if (!_run.IsDaily && (L.Id <= App.Config.Lives.FreeUntilLevel || App.Profile.EasyMode)) ShowNextMoveGhost(3f);
@@ -1230,7 +1230,7 @@ namespace Kilim.Game
                 ("Devam et", () => { ShowNextMoveGhost(3f); }),
             };
             if (!S.IsOnSolutionPath()) opts.Add((Loc.T($"Yol göster · ● {cost}"), () => { RewindAndGuide(); }));
-            opts.Add((lifeCost ? "Yeniden başla · ❤ 1 can" : "Yeniden başla", () => { app.GiveUp(_run, "restart"); app.Save(); app.StartLevel(L.Id); }));
+            opts.Add((app.Meta.ResetIsFree(_run) ? "Tezgâhı sıfırla" : "Tezgâhı sıfırla · ❤ 1 can", () => ResetBoard(false)));   // aynı düzen, "Tezgâhı sıfırla" ile aynı akış
             app.Nav.Choice("Biraz yardım ister misin?", lifeCost
                 ? Loc.T($"Son ilmeği söktük, kaldığın yerden sürdürebilirsin. İlerlemen: %{MatchedPercent()}. Yeniden başlarsan 1 can gider (kalan {app.Meta.Lives.Count} olur).")
                 : Loc.T($"Son ilmeği söktük, kaldığın yerden sürdürebilirsin. İlerlemen: %{MatchedPercent()}."), opts.ToArray());
@@ -1344,7 +1344,9 @@ namespace Kilim.Game
         {
             StartTimer();
             if (index >= S.Powers.Count) return;
+            S.NormalizePowers();    // işi olmayan taş kullanılmadan önce işe yarar taşa döner
             var p = S.Powers[index];
+            var usedAs = p;
             int knots = S.Board.Knots.Count, moths = S.Moths.Count, eaten = S.Board.Eaten.Count;
             if (!S.UsePower(index))
             {
@@ -1357,11 +1359,23 @@ namespace Kilim.Game
             Haptic.Medium();
             Juice.Impact(0.8f, Color.Lerp(PowerColor(p), Color.white, 0.6f));
             Fx.Flash(_board, Vector2.zero, BoardSize * 1.2f, Theme.WithAlpha(PowerColor(p), 0.45f), 0.6f);
-            string msg = p == MotifPower.Kocboynuzu ? "Koçboynuzu: düğümler çözüldü!"
-                : p == MotifPower.Nazarlik ? "Nazarlık: sökükler onarıldı!"
-                : p == MotifPower.SuYolu ? "Su Yolu: parlayan parçayı parlayan yere koy (3 hamle)"
-                : $"Bereket: kazanınca +%{App.Config.MotifBereketPct} coin!";
-            Fx.FloatText(_board, new Vector2(0, 80), msg, Theme.Gold, 56);
+            p = usedAs;
+            if (p == MotifPower.SuYolu)
+            {
+                // Su Yolu ücretli "Yol göster"in yaptığını yapar: dizilim çözülemiyorsa yanlış giden parçaları kendisi geri alır,
+                // sonra yolu gösterir (eskiden "yol bulamadım, geri al" deyip oyuncuyu 100 coin'lik ipucuna bırakıyordu).
+                int undone = HintPolicy.NextMove(L, S) == null ? HintPolicy.RewindUntilSolvable(L, S) : 0;
+                if (undone > 0) App.Analytics.Track("suyolu_rewind", ("level", L.Id), ("undone", undone));
+                // Uzun not tahtanın üstünde kenarlardan taşıyordu: tahta ile tezgâh arasındaki bildirim alanında, iki satıra sığar
+                App.Nav.Toast(undone > 0 ? Loc.T($"Su Yolu yanlış giden {undone} parçayı geri aldı ve yolu gösteriyor.") : Loc.T("Su Yolu: parlayan parçayı parlayan yere koy"), 3.2f);
+            }
+            else
+            {
+                string msg = p == MotifPower.Kocboynuzu ? "Koçboynuzu: düğümler çözüldü!"
+                    : p == MotifPower.Nazarlik ? "Nazarlık: sökükler onarıldı!"
+                    : $"Bereket: kazanınca +%{App.Config.MotifBereketPct} coin!";
+                Fx.FloatText(_board, new Vector2(0, 80), msg, Theme.Gold, 56);
+            }
             if (p == MotifPower.Kocboynuzu) { Unknot(); CatchFx(); }
             Refresh();
         }
@@ -1697,7 +1711,14 @@ namespace Kilim.Game
                 _ghost.Clear();
                 _guideSlot = -1;
                 if (mv != null && S.Tray[mv.Slot] != null) { _ghostColor = S.Tray[mv.Slot].Color; foreach (var c in mv.Cells) _ghost.Add(c); _guideSlot = mv.Slot; }
-                else if (!_suNoPath) { _suNoPath = true; App.Nav.Toast(Loc.T("Su Yolu bu dizilimde yol bulamadı. Son hamleyi geri al, yeniden göstersin."), 3f); }
+                else if (!_suNoPath && HintPolicy.RewindUntilSolvable(L, S) > 0)
+                {
+                    // Rehber sürerken oyuncu yoldan çıktıysa: yanlış parça geri alınır, yol yeniden gösterilir
+                    _suNoPath = true;
+                    mv = HintPolicy.NextMove(L, S);
+                    if (mv != null && S.Tray[mv.Slot] != null) { _ghostColor = S.Tray[mv.Slot].Color; foreach (var c in mv.Cells) _ghost.Add(c); _guideSlot = mv.Slot; }
+                    App.Nav.Toast(Loc.T("Su Yolu: parlayan parçayı parlayan yere koy"), 2.6f);
+                }
                 _suGuide = true;
             }
             else if (_suGuide) { _suGuide = false; _guideSlot = -1; _ghost.Clear(); }
@@ -1783,13 +1804,27 @@ namespace Kilim.Game
             var lrt = (RectTransform)line.transform;
             lrt.anchorMin = lrt.anchorMax = new Vector2(0.5f, 0.5f);
             lrt.pivot = new Vector2(0, 0.5f);
-            lrt.sizeDelta = new Vector2(len, 12);
+            lrt.sizeDelta = new Vector2(len, 22);
             lrt.anchoredPosition = a;
             lrt.localRotation = Quaternion.Euler(0, 0, (float)(System.Math.Atan2(d.y, d.x) * 180.0 / System.Math.PI));
             var lle = line.gameObject.GetComponent<LayoutElement>() ?? line.gameObject.AddComponent<LayoutElement>();
             lle.ignoreLayout = true;
-            Fx.Pulse(line, Theme.WithAlpha(Theme.Gold, 0.25f), Theme.WithAlpha(Theme.Gold, 0.85f), 0.9f);
+            Ui.Round(line, 1f, Art.Pill);
+            Fx.Pulse(line, Theme.WithAlpha(Theme.Gold, 0.45f), Theme.WithAlpha(Theme.Gold, 0.95f), 0.9f);
             _guideFx.Add(line.gameObject);
+            // Çizginin ucunda hedefi gösteren dolu nokta (ok ucu yerine: yön, parçadan hedefe doğru büyüyen nokta ile okunur)
+            var dot = Ui.Box(Root, "GuideDot", Color.white);
+            Ui.Round(dot, 1f, Art.Pill);
+            dot.raycastTarget = false;
+            var drt = (RectTransform)dot.transform;
+            drt.anchorMin = drt.anchorMax = drt.pivot = new Vector2(0.5f, 0.5f);
+            drt.sizeDelta = new Vector2(54, 54);
+            drt.anchoredPosition = b;
+            var dle = dot.gameObject.GetComponent<LayoutElement>() ?? dot.gameObject.AddComponent<LayoutElement>();
+            dle.ignoreLayout = true;
+            Fx.Pulse(dot, Theme.WithAlpha(Theme.Gold, 0.6f), Color.white, 0.9f);
+            Fx.Breathe(dot.transform, 0.18f, 0.9f);
+            _guideFx.Add(dot.gameObject);
         }
         private int _guideSlot = -1;
         private bool _suNoPath;
@@ -2259,6 +2294,23 @@ namespace Kilim.Game
             // Parça yuvanın ~%75'ini doldursun (küçük parçalar okunmuyordu)
             float cell = Mathf.Min((size - 24) / Mathf.Max(p.Shape.Width, p.Shape.Height), size / 2.5f);
             _renderedW = w;
+            if (p.IsSingleStitch)
+            {
+                // Yama parçası: minik gri kare ne olduğu anlaşılmıyordu → daha büyük, yanında ne yapılacağını söyleyen etiket
+                cell = Mathf.Min(size - 36, 76);
+                PieceRenderer.Draw(_content, p.Shape, p.Color, cell, cell * 0.08f);
+                var tip = Ui.Label(_content, Loc.T("Yama parçası: boş hücreye sürükle"), 24, Theme.Ink, TextAnchor.MiddleLeft, true);
+                tip.raycastTarget = false;
+                var trt = (RectTransform)tip.transform;
+                trt.anchorMin = trt.anchorMax = new Vector2(0.5f, 0.5f);
+                trt.pivot = new Vector2(0, 0.5f);
+                trt.sizeDelta = new Vector2(Mathf.Max(120, w / 2 - cell / 2 - 16), 80);
+                trt.anchoredPosition = new Vector2(cell / 2 + 12, 0);
+                var tle = tip.gameObject.GetComponent<LayoutElement>() ?? tip.gameObject.AddComponent<LayoutElement>();
+                tle.ignoreLayout = true;
+                Ui.Fit(tip, 0.6f);
+            }
+            else
             PieceRenderer.Draw(_content, p.Shape, p.Color, cell, cell * 0.08f);
             if (_last != null && !ReferenceEquals(_last, p)) PopIn(); // yeni gelen parça
             _last = p;

@@ -296,6 +296,7 @@ namespace Kilim.Core
         }
 
         public static string Key(PlayStyle s) => s == PlayStyle.Calm ? "calm" : s == PlayStyle.Master ? "master" : "balanced";
-        public static string Name(PlayStyle s) => s == PlayStyle.Calm ? "Sakin" : s == PlayStyle.Master ? "Usta" : "Dengeli";
+        // "Usta" bölüm kademesinin de adı (Bölüm 42 · Usta); "Zorlu" da zorlu (boss) bölümlerin etiketi; karışmasın diye zor tarzın adı "Uzman".
+        public static string Name(PlayStyle s) => s == PlayStyle.Calm ? "Sakin" : s == PlayStyle.Master ? "Uzman" : "Dengeli";
     }
 }

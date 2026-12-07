@@ -145,7 +145,7 @@ namespace Kilim.Game
 
                 if (_r.UnlocksNext.HasValue) Unlock(v, Art.Icon(_r.UnlocksNext.Value == Booster.Undo ? "undo" : _r.UnlocksNext.Value == Booster.Swap ? "swap" : "stitch"),
                     $"Yeni güçlendirici: {GameScreen.BoosterName(_r.UnlocksNext.Value)}", "Sıradaki bölümde 3 tane hediye!", null);
-                if (_r.MasterCoins > 0) Ui.Label(card, Loc.T($"Usta bonusu +{_r.MasterCoins} coin"), 28, Theme.Primary, TextAnchor.MiddleCenter, true);
+                if (_r.MasterCoins > 0) Ui.Label(card, Loc.T($"Uzman bonusu +{_r.MasterCoins} coin"), 28, Theme.Primary, TextAnchor.MiddleCenter, true);
                 if (_r.PerkCoins > 0 || _r.PerkIlmek > 0)
                     Ui.Label(card, (_r.PerkCoins > 0 ? Loc.T($"Kahvehane +{_r.PerkCoins} coin") : "") + (_r.PerkCoins > 0 && _r.PerkIlmek > 0 ? " · " : "") + (_r.PerkIlmek > 0 ? Loc.T($"Değirmen +{_r.PerkIlmek} ilmek") : ""), 30, Theme.Ok);
                 if (_r.Goal != null) GoalStrip(v, _r.Goal);
