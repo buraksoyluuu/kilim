@@ -67,7 +67,17 @@ namespace Kilim.Game
         public static void RoadStrip(Transform v, App app)
         {
             var p = app.Profile;
-            if (Cappadocia.House == null || Cappadocia.Unlocked(p) || Journey.Earned(p).Count == 0) return;
+            if (Cappadocia.House == null || Journey.Earned(p).Count == 0) return;
+            if (Cappadocia.Unlocked(p))
+            {
+                // Kapadokya'dayken de teyzenin mektupları kaybolmasın: okunmamış varsa küçük bir mektup düğmesi
+                int un = Journey.Unread(p);
+                if (un <= 0) return;
+                var lb = Ui.Button(v, Loc.T("Hatice teyzeden mektup") + " · " + Loc.T($"{un} mektup"), () => { var l = Journey.NextUnread(p); if (l != null) ShowLetter(app, l, () => app.GoHome()); },
+                    Theme.WithAlpha(Theme.Gold, 0.95f), Theme.Ink, 84, 30);
+                Fx.Breathe(lb.transform, 0.02f, 1.6f);
+                return;
+            }
             int unread = Journey.Unread(p);
             var row = Ui.HStack(v, 14, 0, TextAnchor.MiddleLeft, 100, "KapadokyaRoad");
             var hg = row.GetComponent<HorizontalLayoutGroup>();

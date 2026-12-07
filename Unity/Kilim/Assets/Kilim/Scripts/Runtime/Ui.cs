@@ -365,6 +365,8 @@ namespace Kilim.Game
             var t = Label(bar, title, 52, Theme.Ink, TextAnchor.MiddleLeft, true);
             Size(t.gameObject, -1, 100, 1);
             if (t.text.Length > 13) t.fontSize = 40;   // uzun başlık ("Village Square", "Kilim Tezgâhı") tek satırda kalsın
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            Fit(t, 0.5f);   // dar başlıkta (albüm + coin + ilmek) "Cappadoci/a" gibi bölünmesin: tek satıra küçülür
             if (app != null) CoinPill(bar, app);
             return bar;
         }
