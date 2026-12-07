@@ -64,3 +64,20 @@ builds = get(f'/v1/builds?filter[app]={aid}&sort=-uploadedDate&limit=3').get('da
 for b in builds:
     ba = b['attributes']
     print('BUILD', ba.get('version'), ba.get('processingState'), 'encryption', ba.get('usesNonExemptEncryption'), 'expired', ba.get('expired'))
+
+# İnceleme gönderimleri ve içindeki öğeler (ret durumunda neyin bağlı olduğu)
+for s in get(f'/v1/reviewSubmissions?filter[app]={aid}&limit=10').get('data', []):
+    print('SUBMISSION', s['id'], s['attributes'])
+    for it in get(f'/v1/reviewSubmissions/{s["id"]}/items?include=appStoreVersion,inAppPurchaseV2').get('data', []):
+        rel = {k: (v.get('data') or {}).get('id') for k, v in it.get('relationships', {}).items() if isinstance(v, dict) and v.get('data')}
+        print('  ITEM', it['attributes'], rel)
+# Satın alma ürünlerinin inceleme ekran görüntüsü ve gönderime hazırlığı
+for i in get(f'/v1/apps/{aid}/inAppPurchasesV2?limit=50').get('data', []):
+    shot = get(f'/v2/inAppPurchases/{i["id"]}/appStoreReviewScreenshot').get('data')
+    print('IAPDETAIL', i['attributes']['productId'], i['attributes'].get('state'), 'reviewShot', bool(shot), 'note', bool(i['attributes'].get('reviewNote')))
+# Sürüme bağlı inceleme ekleri (ekran kaydı)
+for v in get(f'/v1/apps/{aid}/appStoreVersions?limit=3').get('data', []):
+    rd = get(f'/v1/appStoreVersions/{v["id"]}/appStoreReviewDetail').get('data')
+    if rd:
+        for a in get(f'/v1/appStoreReviewDetails/{rd["id"]}/appStoreReviewAttachments').get('data', []):
+            print('ATTACHMENT', v['attributes']['versionString'], a['attributes'].get('fileName'), a['attributes'].get('fileSize'), (a['attributes'].get('assetDeliveryState') or {}).get('state'))
