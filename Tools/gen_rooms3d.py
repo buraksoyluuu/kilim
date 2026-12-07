@@ -288,7 +288,7 @@ def shell_indoor(cx, wall='#EED9B6', wall2='#E3C99E', floor=('planks', '#B8804C'
 
 
 def shell_outdoor(cx, ground=('grass', '#8DB255', '#5E8A36', '#C9D98A'), back='hills', edge='#7A5534', fence=False,
-                  backwall=None, path=None, trees=True):
+                  backwall=None, path=None, trees=True, balloons=False):
     """Havada süzülen diorama adası: zemin + kalın toprak kenar + arka plan (tepe/duvar)."""
     o = cx.old
     # arka plan: gök ve tepeler (sağ/sol arka kenarlar boyunca yükselen)
@@ -302,6 +302,8 @@ def shell_outdoor(cx, ground=('grass', '#8DB255', '#5E8A36', '#C9D98A'), back='h
             cx.add(f'<path d="M{P(0, 0, 0)[0]:.1f} {P(0, 0, 0)[1]:.1f} '
                    + ' '.join(f'L{P(0, t, h * (0.6 + 0.4 * math.sin(t * 0.8 + i + 2)))[0]:.1f} {P(0, t, h * (0.6 + 0.4 * math.sin(t * 0.8 + i + 2)))[1]:.1f}' for t in [k * 0.5 for k in range(21)])
                    + f' L{P(0, N, 0)[0]:.1f} {P(0, N, 0)[1]:.1f}Z" fill="{shade(colc, 0.94)}"/>')
+    if back == 'peri':
+        peri_backdrop(cx, balloons)
     if backwall:
         col, kind = backwall
         cx.wallR_rect(0, 0, N, 3.2, cx.c(col))
@@ -1439,6 +1441,333 @@ def bride_kilim(cx, s):
     cx.floor_rect(3.15, 3.15, 3.3, 4.1, cx.pattern('kilim', 'floor', (3.15, 3.15, 0.02), 0.75, cols), z=0.02)
 
 
+# =====================================================================================
+# Kapadokya (6. mekân): peri bacaları, mağara ev, Avanos çömlekçisi, güvercinlik, balon tepesi
+# Tüf rengi: pembe-bej; peri bacalarının tepesinde koyu bazalt "şapka".
+# =====================================================================================
+TUF, TUF2, TUF3, BAZALT = '#EBCFA8', '#D9B48A', '#F4E2C4', '#6E5A4A'
+
+
+def peri(cx, x, y, h, r, col=TUF, cap=True, seed=1):
+    """Peri bacası: tabanı geniş, yukarı incelen tüf konisi + bazalt şapka."""
+    col = cx.c(col)
+    bx, by = P(x, y, 0)
+    tx, ty = P(x, y, h)
+    rx, ry = r * S, r * S * 0.5
+    gid = cx.uid('pg')
+    cx.defs.append(f'<linearGradient id="{gid}" x1="0" x2="1"><stop offset="0" stop-color="{shade(col, 1.08)}"/>'
+                   f'<stop offset=".5" stop-color="{col}"/><stop offset="1" stop-color="{shade(col, 0.7)}"/></linearGradient>')
+    neck = r * 0.32 * S
+    # gövde: taban elipsinden boyna kavisli koni
+    cx.add(f'<path d="M{bx - rx:.1f} {by:.1f} C{bx - rx * 0.85:.1f} {by - (by - ty) * 0.45:.1f} {tx - neck * 1.1:.1f} {ty + (by - ty) * 0.2:.1f} {tx - neck:.1f} {ty:.1f} '
+           f'L{tx + neck:.1f} {ty:.1f} C{tx + neck * 1.1:.1f} {ty + (by - ty) * 0.2:.1f} {bx + rx * 0.85:.1f} {by - (by - ty) * 0.45:.1f} {bx + rx:.1f} {by:.1f} '
+           f'A{rx:.1f} {ry:.1f} 0 0 1 {bx - rx:.1f} {by:.1f}Z" fill="url(#{gid})"/>')
+    # erozyon çizgileri
+    rnd = random.Random(seed)
+    for k in range(3):
+        t = rnd.uniform(-0.5, 0.5)
+        x0 = bx + t * rx * 0.8
+        cx.add(f'<path d="M{x0:.1f} {by - 4:.1f} Q{x0 + t * 10:.1f} {(by + ty) / 2:.1f} {tx + t * neck:.1f} {ty + 6:.1f}" stroke="{shade(col, 0.82)}" stroke-width="2" fill="none" opacity=".5"/>')
+    if cap:
+        capc = cx.c(BAZALT)
+        cx.add(f'<ellipse cx="{tx:.1f}" cy="{ty:.1f}" rx="{neck * 1.9:.1f}" ry="{neck * 0.8:.1f}" fill="{shade(capc, 0.8)}"/>')
+        cx.add(f'<path d="M{tx - neck * 1.9:.1f} {ty:.1f} Q{tx:.1f} {ty - neck * 2.6:.1f} {tx + neck * 1.9:.1f} {ty:.1f}Z" fill="{capc}"/>')
+
+
+def peri_backdrop(cx, balloons=False):
+    """Arka kenar boyunca tüf sırtı + peri bacaları; istenirse gün doğumunda balonlar."""
+    o = cx.old
+    for i, (h, col) in enumerate([(3.2, '#F0D7B4'), (2.2, '#E2BE94')]):
+        colc = cx.c(col)
+        f = lambda t: h * (0.55 + 0.25 * math.sin(t * 1.3 + i) + 0.2 * (1 if int(t * 1.7 + i) % 3 == 0 else 0))
+        cx.add(f'<path d="M{P(0, 0, 0)[0]:.1f} {P(0, 0, 0)[1]:.1f} ' + ' '.join(f'L{P(t, 0, f(t))[0]:.1f} {P(t, 0, f(t))[1]:.1f}' for t in [k * 0.5 for k in range(21)])
+               + f' L{P(N, 0, 0)[0]:.1f} {P(N, 0, 0)[1]:.1f}Z" fill="{colc}"/>')
+        cx.add(f'<path d="M{P(0, 0, 0)[0]:.1f} {P(0, 0, 0)[1]:.1f} ' + ' '.join(f'L{P(0, t, f(t + 3))[0]:.1f} {P(0, t, f(t + 3))[1]:.1f}' for t in [k * 0.5 for k in range(21)])
+               + f' L{P(0, N, 0)[0]:.1f} {P(0, N, 0)[1]:.1f}Z" fill="{shade(colc, 0.94)}"/>')
+    if balloons and not o:   # balonlar uzakta: sırtın ve bacaların arkasında
+        for (x, y, z, col, col2, k) in [(2.2, -1.5, 5.4, '#D9452E', '#F2C94C', 0.9), (6.4, -2.0, 6.0, '#2F6FA8', '#F6EFE3', 0.75),
+                                        (-1.6, 4.0, 5.0, '#3E8E5A', '#F2C94C', 0.65), (9.5, -3.0, 6.2, '#B23A6E', '#F6EFE3', 0.55)]:
+            balloon(cx, x, y, z, k, col, col2)
+    for (x, y, h, r) in [(1.2, 0.3, 4.2, 0.8), (3.0, 0.2, 5.4, 0.95), (4.7, 0.3, 3.6, 0.7), (7.4, 0.25, 4.8, 0.9), (9.0, 0.4, 3.4, 0.7),
+                         (0.3, 2.4, 4.6, 0.8), (0.25, 4.6, 3.4, 0.7), (0.35, 7.0, 4.4, 0.85)]:
+        peri(cx, x, y, h, r, TUF if (x + y) % 2 > 1 else TUF2, seed=int(x * 10 + y))
+
+
+def balloon(cx, x, y, z, k, col, col2, kilim=False, rainbow=False):
+    """Sıcak hava balonu: zarf + dikey dilimler + sepet."""
+    bx, by = P(x, y, z)
+    R = 1.2 * k * S
+    gid = cx.uid('bl')
+    cx.defs.append(f'<radialGradient id="{gid}" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="{shade(col, 1.25)}"/>'
+                   f'<stop offset=".6" stop-color="{col}"/><stop offset="1" stop-color="{shade(col, 0.6)}"/></radialGradient>')
+    env = (f'M{bx - R:.1f} {by:.1f} C{bx - R:.1f} {by - R * 1.4:.1f} {bx + R:.1f} {by - R * 1.4:.1f} {bx + R:.1f} {by:.1f} '
+           f'C{bx + R:.1f} {by + R * 0.6:.1f} {bx + R * 0.3:.1f} {by + R * 1.0:.1f} {bx + R * 0.22:.1f} {by + R * 1.15:.1f} '
+           f'L{bx - R * 0.22:.1f} {by + R * 1.15:.1f} C{bx - R * 0.3:.1f} {by + R * 1.0:.1f} {bx - R:.1f} {by + R * 0.6:.1f} {bx - R:.1f} {by:.1f}Z')
+    cx.add(f'<path d="{env}" fill="url(#{gid})"/>')
+    cols = ['#D9452E', '#F2C94C', '#3E8E5A', '#2F6FA8', '#6E3A5E'] if rainbow else [col2]
+    for i, t in enumerate((-0.55, 0.0, 0.55) if not rainbow else (-0.7, -0.35, 0.0, 0.35, 0.7)):
+        c2 = cols[i % len(cols)]
+        cx.add(f'<path d="M{bx + t * R * 0.2:.1f} {by - R * 1.05:.1f} Q{bx + t * R * 1.35:.1f} {by:.1f} {bx + t * R * 0.25:.1f} {by + R * 1.12:.1f}" '
+               f'stroke="{cx.c(c2)}" stroke-width="{R * (0.16 if not rainbow else 0.2):.1f}" fill="none" opacity=".85"/>')
+    if kilim:
+        for j in range(5):
+            yy = by - R * 0.2 + j * 0.0
+            xx = bx - R * 0.6 + j * R * 0.3
+            cx.add(f'<path d="M{xx:.1f} {by - R * 0.05:.1f} l{R * 0.12:.1f} {-R * 0.16:.1f} l{R * 0.12:.1f} {R * 0.16:.1f} l{-R * 0.12:.1f} {R * 0.16:.1f}Z" fill="{cx.c(SAF)}"/>')
+        cx.add(f'<rect x="{bx - R * 0.9:.1f}" y="{by + R * 0.28:.1f}" width="{R * 1.8:.1f}" height="{R * 0.1:.1f}" fill="{cx.c(L)}" opacity=".8"/>')
+    # ipler + sepet
+    for t in (-0.2, 0.2):
+        cx.add(f'<line x1="{bx + t * R:.1f}" y1="{by + R * 1.15:.1f}" x2="{bx + t * R * 0.8:.1f}" y2="{by + R * 1.55:.1f}" stroke="#5a3a22" stroke-width="{max(1.0, 2 * k):.1f}"/>')
+    cx.add(f'<rect x="{bx - R * 0.2:.1f}" y="{by + R * 1.52:.1f}" width="{R * 0.4:.1f}" height="{R * 0.28:.1f}" rx="{R * 0.05:.1f}" fill="{cx.c("#8A5A32")}"/>')
+
+
+# --- Peri bacaları ---
+def peri_path(cx, s):
+    rnd = random.Random(7)
+    for k in range(14):
+        t = k / 13
+        x, y = 1.0 + t * 8.0, 8.8 - t * 4.2 + math.sin(t * 5) * 0.8
+        cx.ell(x, y, 0.02, rnd.uniform(0.35, 0.5), rnd.uniform(0.18, 0.24), rnd.choice(['#F4E2C4', '#E9D3B0', '#F8EBD3']))
+
+
+def peri_house(cx, s):
+    x, y = 6.2, 3.4
+    cx.shadow(x, y, 2.0)
+    peri(cx, x, y, 6.6, 1.9, TUF, seed=11)
+    # oyma kapı (kemerli) ve pencereler — ön sol yüze düşer
+    dx, dy = P(x - 0.2, y + 1.5, 0.0)
+    cx.add(f'<path d="M{dx - 22:.1f} {dy:.1f} L{dx - 22:.1f} {dy - 70:.1f} Q{dx:.1f} {dy - 100:.1f} {dx + 22:.1f} {dy - 70:.1f} L{dx + 22:.1f} {dy:.1f}Z" fill="{cx.c("#7C4E2A")}"/>')
+    cx.add(f'<path d="M{dx - 16:.1f} {dy:.1f} L{dx - 16:.1f} {dy - 66:.1f} Q{dx:.1f} {dy - 90:.1f} {dx + 16:.1f} {dy - 66:.1f} L{dx + 16:.1f} {dy:.1f}Z" fill="{cx.c("#A8703F")}"/>')
+    for (ox, oz) in ((-0.5, 3.0), (0.6, 3.4), (0.0, 4.6)):
+        wx, wy = P(x + ox * 0.6, y + 1.1 - abs(ox) * 0.2, oz)
+        cx.add(f'<path d="M{wx - 11:.1f} {wy:.1f} L{wx - 11:.1f} {wy - 18:.1f} Q{wx:.1f} {wy - 30:.1f} {wx + 11:.1f} {wy - 18:.1f} L{wx + 11:.1f} {wy:.1f}Z" fill="{cx.c("#3a2618")}"/>')
+        cx.add(f'<rect x="{wx - 11:.1f}" y="{wy - 3:.1f}" width="22" height="4" fill="{cx.c("#F4E2C4")}"/>')
+
+
+def rock_stairs(cx, s):
+    x, y = 3.4, 5.0
+    for k in range(6):
+        cx.box(x + k * 0.45, y - k * 0.2, k * 0.32, 0.9, 1.6, 0.32, '#E2C49C', top='#F2DDBA')
+    cx.box(x - 0.6, y + 1.6, 0, 0.25, 0.25, 1.1, '#8A5A32', edge=False)
+    cx.box(x + 2.4, y + 0.6, 0, 0.25, 0.25, 2.6, '#8A5A32', edge=False)
+    a, b = P(x - 0.48, y + 1.72, 1.1), P(x + 2.52, y + 0.72, 2.6)
+    cx.add(f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}" stroke="{cx.c("#7C4E2A")}" stroke-width="6" stroke-linecap="round"/>')
+
+
+def peri_lamps(cx, s):
+    cols = [('#C47A3A', '#FFD98A'), ('#9BC4D9', '#FFF1B0'), ('#B8693A', '#FFC56E')][s % 3]
+    for (x, y) in ((2.0, 8.2), (5.2, 6.8), (8.6, 5.4)):
+        cx.shadow(x, y, 0.3)
+        cx.box(x - 0.06, y - 0.06, 0, 0.12, 0.12, 1.9, '#5a3a22', edge=False)
+        bx, by = P(x, y, 2.05)
+        cx.add(f'<ellipse cx="{bx:.1f}" cy="{by:.1f}" rx="34" ry="34" fill="{cols[1]}" opacity=".35" filter="url(#blur8)"/>')
+        cx.add(f'<rect x="{bx - 10:.1f}" y="{by - 14:.1f}" width="20" height="24" rx="6" fill="{cx.c(cols[0])}"/>')
+        cx.add(f'<rect x="{bx - 6:.1f}" y="{by - 9:.1f}" width="12" height="14" rx="3" fill="{cols[1]}"/>')
+
+
+# --- Mağara ev ---
+def cave_fixed(cx):
+    """Kayaya oyulmuş oda: kemerli geçit, oyma pencere, keski izleri, tavana doğru yuvarlanan köşe."""
+    o = cx.old
+    # sağ duvarda kemerli geçit (arka odaya)
+    a, b = P(7.2, 0.02, 0), P(9.0, 0.02, 0)
+    t = P(8.1, 0.02, 3.6)
+    cx.add(f'<path d="M{a[0]:.1f} {a[1]:.1f} L{P(7.2, 0.02, 2.6)[0]:.1f} {P(7.2, 0.02, 2.6)[1]:.1f} Q{t[0]:.1f} {t[1] - 30:.1f} {P(9.0, 0.02, 2.6)[0]:.1f} {P(9.0, 0.02, 2.6)[1]:.1f} L{b[0]:.1f} {b[1]:.1f}Z" fill="{cx.c("#5a3e2a")}"/>')
+    # sol duvarda oyma pencere (ışık)
+    w0, w1, wt = P(0.02, 1.0, 3.0), P(0.02, 2.2, 3.0), P(0.02, 1.6, 4.4)
+    cx.add(f'<path d="M{w0[0]:.1f} {w0[1]:.1f} L{P(0.02, 1.0, 3.8)[0]:.1f} {P(0.02, 1.0, 3.8)[1]:.1f} Q{wt[0]:.1f} {wt[1] - 14:.1f} {P(0.02, 2.2, 3.8)[0]:.1f} {P(0.02, 2.2, 3.8)[1]:.1f} L{w1[0]:.1f} {w1[1]:.1f}Z" fill="{"#F6E3B8" if not o else "#b8ad9c"}"/>')
+    rnd = random.Random(31)
+    for k in range(40):   # keski izleri
+        wall = k % 2
+        u, z = rnd.uniform(0.5, 9.5), rnd.uniform(0.6, 5.4)
+        p0 = P(0.02, u, z) if wall == 0 else P(u, 0.02, z)
+        cx.add(f'<path d="M{p0[0]:.1f} {p0[1]:.1f} l{8 if wall else -8} 3" stroke="{cx.c("#B8946A")}" stroke-width="2" opacity=".55"/>')
+
+
+def cave_niches(cx, s):
+    for (yy, zz) in ((2.0, 2.4), (4.4, 2.4), (6.8, 2.4)):
+        cx.wallL_rect(yy, zz, 1.4, 1.6, cx.c('#B8946A'))
+        cx.wallL_rect(yy + 0.1, zz + 0.1, 1.2, 1.3, cx.c('#8E6E4E'))
+        a = P(0.02, yy + 0.1, zz + 1.4); b = P(0.02, yy + 1.3, zz + 1.4); t = P(0.02, yy + 0.7, zz + 1.9)
+        cx.add(f'<path d="M{a[0]:.1f} {a[1]:.1f} Q{t[0]:.1f} {t[1]:.1f} {b[0]:.1f} {b[1]:.1f}Z" fill="{cx.c("#8E6E4E")}"/>')
+        cx.cyl(0.5, yy + 0.7, zz + 0.1, 0.26, 0.6, '#B8693A', top='#8a4a24')
+    for (xx, zz) in ((2.4, 2.6), (6.6, 2.6)):
+        cx.wallR_rect(xx, zz, 1.6, 1.4, cx.c('#A88660'))
+        cx.wallR_rect(xx + 0.1, zz + 0.1, 1.4, 1.1, cx.c('#7E6044'))
+        cx.cyl(xx + 0.8, 0.5, zz + 0.1, 0.22, 0.45, '#D9A23A', top='#8a6a24')
+
+
+def tandir(cx, s):
+    x, y = 6.0, 6.0
+    cx.ell(x, y, 0.01, 1.1, 0.55, cx.c('#9C7A56'))
+    cx.ell(x, y, 0.02, 0.8, 0.4, cx.c('#3a2010'))
+    bx, by = P(x, y, 0.1)
+    cx.add(f'<ellipse cx="{bx:.1f}" cy="{by:.1f}" rx="40" ry="18" fill="#FF8A2A" opacity=".85"/>')
+    cx.add(f'<ellipse cx="{bx:.1f}" cy="{by - 6:.1f}" rx="60" ry="40" fill="#FFB24A" opacity=".35" filter="url(#blur8)"/>')
+    for k in range(3):
+        cx.add(f'<path d="M{bx - 18 + k * 18:.1f} {by:.1f} q-6 -20 0 -36 q6 16 0 36Z" fill="#FFD36A" opacity=".9"/>')
+    cx.cyl(x + 1.6, y + 0.4, 0, 0.35, 0.5, '#7A4A2A', top='#3a2010')
+
+
+def cave_bench(cx, s):
+    cols = [[K, SAF, L, CR], ['#6E3A5E', '#E8C77A', '#2F6FA8', CR], ['#B85C2E', '#F2E2C0', '#3E6E4A', '#2a1a10']][s % 3]
+    cx.box(0.2, 1.0, 0, 1.6, 7.2, 1.1, '#E2C49C', top='#EED7B4')
+    cx.poly([P(0.2, 1.0, 1.1), P(1.8, 1.0, 1.1), P(1.8, 8.2, 1.1), P(0.2, 8.2, 1.1)], cx.pattern('kilim', 'floor', (0.2, 1.0, 1.1), 0.8, cols))
+    for k in range(4):
+        cx.box(0.3, 1.4 + k * 1.7, 1.1, 0.5, 1.2, 0.8, cols[0], top=shade(cols[0], 1.15))
+
+
+def cave_lamps(cx, s):
+    for (x, y) in ((8.4, 1.6), (8.4, 3.2)):
+        cx.shadow(x, y, 0.4)
+        cx.cyl(x, y, 0, 0.36, 1.0, '#B8693A', top='#8a4a24')
+        cx.cyl(x, y, 1.0, 0.18, 0.3, '#B8693A')
+    for (yy) in (3.0, 5.6):
+        bx, by = P(0.4, yy, 4.6)
+        cx.add(f'<ellipse cx="{bx:.1f}" cy="{by:.1f}" rx="44" ry="44" fill="#FFD98A" opacity=".3" filter="url(#blur8)"/>')
+        cx.add(f'<path d="M{bx - 16:.1f} {by:.1f} q16 14 32 0 q-16 -6 -32 0Z" fill="{cx.c("#9A6A3E")}"/>')
+        cx.add(f'<path d="M{bx + 12:.1f} {by - 2:.1f} q4 -14 0 -20 q-4 8 0 20Z" fill="#FFD36A"/>')
+
+
+# --- Avanos çömlekçisi ---
+def potter_wheel(cx, s):
+    x, y = 4.6, 4.4
+    cx.shadow(x, y, 1.4)
+    cx.box(x - 1.0, y - 1.0, 0, 2.0, 2.0, 0.3, '#8A5A32')
+    cx.cyl(x, y, 0.3, 0.12, 1.1, '#5a3a22')
+    cx.cyl(x, y, 0.35, 0.75, 0.12, '#6E4628', top='#8A5A32')
+    cx.cyl(x, y, 1.4, 0.5, 0.1, '#8A5A32', top='#A8703F')
+    cx.cyl(x, y, 1.5, 0.3, 0.45, '#C46E3A', top='#8A4A22')
+    cx.box(x + 1.1, y - 0.5, 0, 0.9, 1.0, 0.7, '#8A5A32')
+
+
+def red_clay(cx, s):
+    x, y = 7.2, 6.8
+    cx.shadow(x, y, 1.6)
+    cx.box(x - 1.3, y - 0.8, 0, 2.6, 1.6, 0.6, '#7C4E2A')
+    for k in range(3):
+        cx.ell(x - 0.7 + k * 0.7, y, 0.75, 0.42, 0.3, '#B5532E')
+        cx.ell(x - 0.75 + k * 0.7, y - 0.05, 0.85, 0.24, 0.16, '#C9673E')
+    cx.cyl(x + 1.8, y + 0.6, 0, 0.35, 0.6, '#9A6A3E', top='#5aa0c8')   # su kovası
+
+
+def jug_shelf(cx, s):
+    glaze = [('#B5532E', None), ('#C46E3A', '#F4E2C4'), ('#2F7A8A', '#F2C94C')][s % 3]
+    cx.box(0.3, 2.0, 0, 1.0, 5.0, 0.15, '#8A5A32')
+    for zz in (1.0, 2.0):
+        cx.box(0.3, 2.0, zz, 1.0, 5.0, 0.12, '#8A5A32')
+    for zz in (0.15, 1.12, 2.12):
+        for k in range(4):
+            yy = 2.6 + k * 1.15
+            cx.cyl(0.8, yy, zz, 0.28, 0.55, glaze[0], top=shade(glaze[0], 0.6))
+            cx.cyl(0.8, yy, zz + 0.55, 0.13, 0.2, glaze[0])
+            if glaze[1]:
+                bx, by = P(0.8, yy, zz + 0.3)
+                cx.add(f'<ellipse cx="{bx:.1f}" cy="{by:.1f}" rx="15" ry="3" fill="{cx.c(glaze[1])}" opacity=".9"/>')
+
+
+def pottery_kiln(cx, s):
+    x, y = 7.4, 2.4
+    cx.shadow(x, y, 1.9)
+    cx.cyl(x, y, 0, 1.5, 1.1, '#C98A5E', top='#D9A27A')
+    cx.ell(x, y, 1.6, 1.4, 1.0, '#D9A27A')
+    cx.ell(x - 0.2, y + 0.2, 1.95, 0.8, 0.45, '#E3B48C')
+    bx, by = P(x, y + 1.45, 0.5)
+    cx.add(f'<path d="M{bx - 22:.1f} {by + 14:.1f} L{bx - 22:.1f} {by - 10:.1f} Q{bx:.1f} {by - 34:.1f} {bx + 22:.1f} {by - 10:.1f} L{bx + 22:.1f} {by + 14:.1f}Z" fill="#2a1408"/>')
+    cx.add(f'<ellipse cx="{bx:.1f}" cy="{by:.1f}" rx="16" ry="12" fill="#FF8A2A"/>')
+    cx.add(f'<ellipse cx="{bx:.1f}" cy="{by:.1f}" rx="46" ry="36" fill="#FFB24A" opacity=".35" filter="url(#blur8)"/>')
+
+
+# --- Güvercinlik ---
+def dove_rock(cx, s):
+    x, y = 4.0, 2.8
+    cx.shadow(x, y, 2.4)
+    peri(cx, x, y, 5.6, 2.3, TUF2, cap=False, seed=21)
+    peri(cx, x + 2.2, y - 0.8, 4.2, 1.3, TUF, seed=22)
+
+
+def dove_paint(cx, s):
+    x, y = 4.0, 2.8
+    # beyaza boyanmış bantlar + güvercin delikleri (kayanın ön yüzü)
+    for row, zz in enumerate((1.8, 2.8, 3.8)):
+        bx, by = P(x, y + 1.9 - row * 0.35, zz)
+        w = 70 - row * 12
+        cx.add(f'<path d="M{bx - w:.1f} {by:.1f} Q{bx:.1f} {by - 14:.1f} {bx + w:.1f} {by:.1f} L{bx + w:.1f} {by + 12:.1f} Q{bx:.1f} {by - 2:.1f} {bx - w:.1f} {by + 12:.1f}Z" fill="{cx.c("#FBF6EC")}"/>')
+        for k in range(-2, 3):
+            hx = bx + k * w * 0.36
+            cx.add(f'<ellipse cx="{hx:.1f}" cy="{by + 18:.1f}" rx="6" ry="8" fill="#2a1a10"/>')
+            cx.add(f'<path d="M{hx - 9:.1f} {by + 18:.1f} q9 -14 18 0" stroke="{cx.c("#C9452E")}" stroke-width="2.5" fill="none"/>')
+
+
+def _pigeon(cx, x, y, z=0.0):
+    cx.shadow(x, y, 0.2) if z == 0 else None
+    cx.ell(x, y, z + 0.22, 0.24, 0.15, '#9AA3AE')
+    cx.ell(x + 0.15, y, z + 0.36, 0.1, 0.09, '#7E8794')
+    cx.ell(x + 0.1, y, z + 0.3, 0.07, 0.05, '#5E9A8A')
+    a = P(x + 0.24, y, z + 0.36)
+    cx.add(f'<polygon points="{a[0]:.1f},{a[1] - 2:.1f} {a[0] + 6:.1f},{a[1]:.1f} {a[0]:.1f},{a[1] + 2:.1f}" fill="#E6A23A"/>')
+
+
+def pigeons(cx, s):
+    for (x, y) in ((6.4, 6.0), (7.0, 6.6), (5.8, 7.0), (7.6, 5.6), (6.8, 7.6)):
+        _pigeon(cx, x, y)
+    cx.box(6.2, 6.3, 0, 1.2, 0.5, 0.25, '#8A5A32')
+    for k in range(5):
+        cx.ell(6.4 + k * 0.2, 6.55, 0.27, 0.05, 0.03, SAF)
+    for (x, y, z) in ((4.2, 4.6, 3.2), (3.4, 4.6, 2.2)):
+        _pigeon(cx, x, y, z)
+
+
+def dove_vines(cx, s):
+    grape = ['#4A2A4E', '#7E9A3A', '#7A2E3E'][s % 3]
+    for r in range(3):
+        y = 6.6 + r * 1.0
+        for k in range(5):
+            x = 1.0 + k * 1.0
+            cx.shadow(x, y, 0.35)
+            cx.box(x - 0.05, y - 0.05, 0, 0.1, 0.1, 0.9, '#6B4426', edge=False)
+            cx.bush(x, y, 0.4, 0.42, '#5E8A36', seed=r * 10 + k)
+            cx.ell(x + 0.15, y + 0.2, 0.6, 0.12, 0.16, grape)
+
+
+# --- Balon tepesi ---
+def terrace(cx, s):
+    x, y, w, d = 3.0, 3.0, 5.0, 4.4
+    cx.box(x, y, 0, w, d, 0.3, '#A8703F', pat_top=cx.pattern('planks', 'floor', (x, y, 0.3), 1.0, ['#B8804C', '#7A4E2C', '#D9A56E', '#fff']))
+    for (px, py) in ((x, y + d), (x + w, y + d), (x + w, y)):
+        cx.box(px - 0.08, py - 0.08, 0.3, 0.16, 0.16, 1.0, '#7C4E2A', edge=False)
+    a, b, c2 = P(x, y + d, 1.2), P(x + w, y + d, 1.2), P(x + w, y, 1.2)
+    cx.add(f'<polyline points="{pts(a, b, c2)}" fill="none" stroke="{cx.c("#7C4E2A")}" stroke-width="6"/>')
+
+
+def terrace_cushions(cx, s):
+    cols = [K, '#2F6FA8', SAF, '#6E3A5E']
+    cx.poly([P(3.4, 3.4, 0.31), P(7.6, 3.4, 0.31), P(7.6, 5.0, 0.31), P(3.4, 5.0, 0.31)], cx.pattern('kilim', 'floor', (3.4, 3.4, 0.31), 0.8))
+    for k in range(4):
+        cx.box(3.5 + k * 1.05, 3.45, 0.31, 0.9, 0.7, 0.35, cols[k], top=shade(cols[k], 1.15))
+
+
+def tea_samovar(cx, s):
+    x, y = 6.8, 6.2
+    cx.box(x - 0.6, y - 0.5, 0.3, 1.2, 1.0, 0.5, '#7C4E2A')
+    cx.cyl(x, y, 0.8, 0.32, 0.8, '#C9A04A', top='#E3C27A')
+    cx.cyl(x, y, 1.6, 0.16, 0.25, '#C9A04A')
+    cx.cyl(x, y, 1.85, 0.2, 0.18, '#E8E2D6', top='#F6F1E6')
+    for k in range(3):
+        cx.cyl(x - 0.9 + k * 0.3, y + 0.8, 0.3, 0.08, 0.18, '#C9452E', top='#7A2A1A')
+    bx, by = P(x, y, 2.2)
+    cx.add(f'<path d="M{bx:.1f} {by:.1f} q-10 -20 4 -36 q-8 18 6 30" stroke="#ffffff" stroke-width="4" fill="none" opacity=".6"/>')
+
+
+def big_balloon(cx, s):
+    col, col2, kil, rb = [('#D9452E', '#F2C94C', False, False), ('#B23A2E', '#F6EFE3', True, False), ('#2F6FA8', '#F2C94C', False, True)][s % 3]
+    cx.shadow(2.0, 7.6, 1.2, 0.5, 0.2)
+    balloon(cx, 2.0, 7.6, 5.2, 1.35, col, col2, kilim=kil, rainbow=rb)
+    for (dx, dy) in ((-0.9, 0.5), (0.9, -0.5)):
+        a, b = P(2.0 + dx * 0.3, 7.6 + dy * 0.3, 2.3), P(2.0 + dx, 7.6 + dy, 0)
+        cx.add(f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}" stroke="#5a3a22" stroke-width="2"/>')
+
+
 # ---- Köy hayatı: alan onarıldıkça (base_new belirdikçe) görünen kedi, tavuk, ördek, saksı ----
 def _cat(cx, x, y):
     cx.shadow(x, y, 0.5)
@@ -1557,11 +1886,22 @@ AREAS = {
         'r5-paz-1': (market_stalls, 'drop'), 'r5-paz-2': (market_awnings, 'swing'), 'r5-paz-3': (fruit_baskets, 'pop'), 'r5-paz-4': (kilim_stand, 'drop')}, None),
     'dugun': (S_out(ground=('grass', '#8DBB58', '#5E8A36', '#D2E08A'), back='hills'), {
         'r5-dug-1': (square_swept, 'floor'), 'r5-dug-2': (flags_lanterns, 'swing'), 'r5-dug-3': (drum_zurna, 'pop'), 'r5-dug-4': (bride_kilim, 'floor')}, None),
+    # ---- Kapadokya ----
+    'peri': (S_out(ground=('earth', '#E2C49C', '#C9A67A', '#EED7B4'), back='peri', edge='#B88A5E', trees=False), {
+        'r6-per-1': (peri_path, 'floor'), 'r6-per-2': (peri_house, 'drop'), 'r6-per-3': (rock_stairs, 'drop'), 'r6-per-4': (peri_lamps, 'glow')}, None),
+    'magara': (S_in(wall='#EBCFA8', wall2='#DDB98E', floor=('stone', '#D9BE98', '#B89A74', '#E8D2B0'), trim='#B8946A', window=False, beams=False), {
+        'r6-mag-1': (cave_niches, 'wall'), 'r6-mag-2': (tandir, 'glow'), 'r6-mag-3': (cave_bench, 'drop'), 'r6-mag-4': (cave_lamps, 'glow')}, cave_fixed),
+    'comlek': (S_out(ground=('earth', '#D9A27A', '#B87A52', '#E8BE98'), back='peri', edge='#9A5E3A', trees=False), {
+        'r6-com-1': (potter_wheel, 'drop'), 'r6-com-2': (red_clay, 'pop'), 'r6-com-3': (jug_shelf, 'drop'), 'r6-com-4': (pottery_kiln, 'glow')}, None),
+    'guvercin': (S_out(ground=('earth', '#E2C49C', '#C9A67A', '#EED7B4'), back='peri', edge='#B88A5E', trees=False), {
+        'r6-guv-1': (dove_rock, 'drop'), 'r6-guv-2': (dove_paint, 'wall'), 'r6-guv-3': (pigeons, 'pop'), 'r6-guv-4': (dove_vines, 'pop')}, None),
+    'balon': (S_out(ground=('earth', '#E8CCA4', '#CDAA80', '#F2DCBA'), back='peri', edge='#B88A5E', trees=False, balloons=True), {
+        'r6-bal-1': (terrace, 'floor'), 'r6-bal-2': (terrace_cushions, 'pop'), 'r6-bal-3': (tea_samovar, 'glow'), 'r6-bal-4': (big_balloon, 'swing')}, None),
 }
 
 # Çizim sırası: meta 'depth' küçük olan önce çizilir. Varsayılan = kutunun alt kenarı; bu eşyalar sabitlenir.
 BASE_LAYER = {'r1-avl-1', 'r2-yol-1', 'r2-sek-1', 'r3-oba-2', 'r3-kay-1', 'r4-hay-1', 'r4-bas-3', 'r4-hav-1',
-              'r5-deg-1', 'r5-dug-1', 'r5-dug-4'}
+              'r5-deg-1', 'r5-dug-1', 'r5-dug-4', 'r6-per-1', 'r6-bal-1'}
 DEPTH_OVERRIDE = {
     'r4-kap-1': 0.99,   # tokmak kapı kanadının üstünde
     'r4-kap-3': 0.98,   # tabela kemerin üstünde
@@ -1576,13 +1916,17 @@ DEPTH_OVERRIDE = {
     'r5-paz-3': 0.93,   # sepetler tezgâhların üstünde
     'r5-paz-2': 0.97,   # gölgelikler en üstte
     'r5-dug-2': 0.2,    # bayrak dizisi arka kenarda
+    'r6-guv-2': 0.9,    # boya bantları kayanın üstünde
+    'r6-bal-2': 0.5,    # minderler terasın üstünde
+    'r6-bal-3': 0.6,    # semaver terasın üstünde
 }
 
 # Stil sayısı (Home.cs ile aynı sıra)
 STYLES = {'r1-oda-2': 3, 'r1-mut-3': 3, 'r1-avl-4': 3, 'r1-tez-3': 3, 'r1-bah-1': 3, 'r2-yol-3': 3, 'r2-bag-4': 3,
           'r2-sek-2': 3, 'r2-amb-4': 3, 'r3-oba-2': 3, 'r3-ahi-4': 3, 'r3-cay-2': 3, 'r3-kay-4': 3, 'r4-hay-3': 3,
           'r4-bas-3': 3, 'r4-sel-3': 3, 'r4-kap-3': 3, 'r4-hav-3': 3,
-          'r5-ces-4': 3, 'r5-fir-4': 3, 'r5-deg-4': 3, 'r5-kah-4': 3, 'r5-paz-2': 3, 'r5-dug-4': 3}
+          'r5-ces-4': 3, 'r5-fir-4': 3, 'r5-deg-4': 3, 'r5-kah-4': 3, 'r5-paz-2': 3, 'r5-dug-4': 3,
+          'r6-per-4': 3, 'r6-mag-3': 3, 'r6-com-3': 3, 'r6-guv-4': 3, 'r6-bal-4': 3}
 
 
 # =====================================================================================

@@ -130,6 +130,20 @@ namespace Kilim.Core.Tests
             Assert.True(lives.Unlimited);
         }
 
+        [Test("KAP-01")]
+        public static void CappadociaFollowsVillageAndCostsMore()
+        {
+            var kap = Home.Houses.FirstOrDefault(h => h.Id == "kapadokya");
+            Assert.True(kap != null, "Kapadokya var");
+            Assert.Equal(Home.Houses.IndexOf(Village.House) + 1, Home.Houses.IndexOf(kap), "köyden sonra gelir");
+            Assert.Equal(20, kap.Tasks.Count);
+            Assert.True(kap.Tasks.Min(t => Home.CostOf(t)) > Village.House.Tasks.Max(t => Home.CostOf(t)) - 1, "köyden pahalı");
+            var p = new PlayerProfile();
+            FinishHouses(p, Home.Houses.IndexOf(kap));
+            Assert.Equal(kap.Tasks[0], Home.NextTask(p), "köy bitince Kapadokya görevi gelir");
+            Assert.True(Home.IsUnlocked(p, kap));
+        }
+
         [Test("LOOM-01")]
         public static void LoomUnlocksAfterKonakAndNeverEnds()
         {

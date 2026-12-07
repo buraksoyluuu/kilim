@@ -173,6 +173,33 @@ namespace Kilim.Core
                     T("r5-dug-3", "Davul zurnayı getir", 2, null, "Davul sesi dağları aşar."),
                     T("r5-dug-4", "Gelin kilimini ser", 2, new[] { "Al", "Yeşil", "Altın" }, "Bütün köy seninle gurur duyuyor!"),
                 }),
+            // Köy bitince (≈200. bölüm) yeni yöre: daha pahalı görevler, gerçek Kapadokya mekânları
+            H("kapadokya", "Kapadokya", "Kız kardeşim Kapadokya'da, peri bacalarının arasında yaşardı. Evi yıllardır boş... Hadi oraya gidelim!",
+                new[] { "Peri bacaları", "Mağara ev", "Avanos çömlekçisi", "Güvercinlik", "Balon tepesi" },
+                new[] { "peri", "magara", "comlek", "guvercin", "balon" },
+                new[]
+                {
+                    T("r6-per-1", "Peri bacalarına patika aç", 1, null, "Göreme'de her bacanın bir masalı vardır."),
+                    T("r6-per-2", "Peri bacası evinin kapısını onar", 2, null, "Bu bacayı dedelerimiz elle oydu."),
+                    T("r6-per-3", "Kaya merdivenini onar", 2, null, "Yukarıdaki odadan bütün vadi görünür."),
+                    T("r6-per-4", "Patikaya kandiller as", 2, new[] { "Bakır", "Cam", "Çömlek" }, "Akşam vadide ışıklar yanınca masal gibi olur."),
+                    T("r6-mag-1", "Oyma nişleri temizle", 1, null, "Tüf yumuşaktır; nişleri kaşıkla bile oyarlardı."),
+                    T("r6-mag-2", "Tandırı yak", 2, null, "Kışın tandırın başında masal anlatılırdı."),
+                    T("r6-mag-3", "Taş sekiye kilim ser", 2, new[] { "Kapadokya", "Yahyalı", "Avanos" }, "Kilimsiz seki, tuzsuz aş gibidir."),
+                    T("r6-mag-4", "Kandil ve küpleri diz", 2, null, "Mağara yazın serin, kışın sıcak tutar."),
+                    T("r6-com-1", "Çömlek çarkını kur", 2, null, "Avanos'ta çarkı ayakla çevirirler."),
+                    T("r6-com-2", "Kızılırmak kilini getir", 1, null, "Bu kırmızı kil Kızılırmak'ın armağanı."),
+                    T("r6-com-3", "Testi rafını diz", 2, new[] { "Kırmızı kil", "Desenli", "Sırlı" }, "Her testinin bir sahibi olacak."),
+                    T("r6-com-4", "Çömlek fırınını yak", 2, null, "Fırından çıkan testi çınlarsa sağlamdır."),
+                    T("r6-guv-1", "Güvercinlik kayasını temizle", 2, null, "Kayadaki her delik bir güvercin yuvası."),
+                    T("r6-guv-2", "Yuvaları beyaza boya", 2, null, "Beyaz boya güvercinleri çeker, derlerdi."),
+                    T("r6-guv-3", "Güvercinleri çağır", 1, null, "Gübreleri bağları bereketlendirir."),
+                    T("r6-guv-4", "Bağa asma dik", 2, new[] { "Emir", "Narince", "Öküzgözü" }, "Kapadokya üzümü güneşten tatlanır."),
+                    T("r6-bal-1", "Seyir terasını kur", 2, null, "Gün doğarken vadi pembeye boyanır."),
+                    T("r6-bal-2", "Terasa minder ve kilim ser", 1, null, "Sabah çayı burada içilir."),
+                    T("r6-bal-3", "Semaverde çay demle", 2, null, "İnce belli bardakta, tavşan kanı."),
+                    T("r6-bal-4", "Balonu şişir", 2, new[] { "Al", "Kilim desenli", "Gökkuşağı" }, "Bütün Kapadokya'yı yukarıdan görelim!"),
+                }),
         };
 
         private static int _built;
@@ -192,7 +219,7 @@ namespace Kilim.Core
             for (int i = 0; i < tasks.Length; i++)
             {
                 // İlk alan (4 görev) ucuz: hızlı bağlanma. Sonrası ev başına artar: 3–4, 4–5, 5–6, 6–7.
-                tasks[i].Cost = houseIndex == 0 && i < 4 ? Math.Min(tasks[i].Cost, 2) : 3 + houseIndex + (Math.Min(tasks[i].Cost, 2) - 1);
+                tasks[i].Cost = houseIndex == 0 && i < 4 ? Math.Min(tasks[i].Cost, 2) : 3 + houseIndex + (houseIndex >= 5 ? 1 : 0) + (Math.Min(tasks[i].Cost, 2) - 1);   // Kapadokya: bir kademe daha pahalı (9–10)
                 tasks[i].House = id;
                 tasks[i].Area = areas[i / 4];
                 house.Tasks.Add(tasks[i]);

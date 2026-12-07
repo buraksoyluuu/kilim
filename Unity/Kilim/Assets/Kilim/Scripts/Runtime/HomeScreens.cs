@@ -132,7 +132,7 @@ namespace Kilim.Game
             HouseView.Card(v, app, house, () => app.Nav.Show(new DecorScreen()), flex: true);
 
             // Nine konuşma balonu
-            string upKey = next == null ? Village.Upgradable(p) : null;
+            string upKey = Home.IsComplete(p, Village.House) ? Village.Upgradable(p) : null;
             string note = next != null ? next.NineNote
                 : upKey != null ? "Köy büyüyor! Yapıları geliştirirsek avantajları da büyür."
                 : Village.Keys.All(k => Village.Level(p, k) >= Village.MaxLevel) ? "Köyümüz bütün yörede dillere destan! Tezgâhta yeni kilimler dokuyalım."
