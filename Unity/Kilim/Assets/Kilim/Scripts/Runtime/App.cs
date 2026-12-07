@@ -177,6 +177,13 @@ namespace Kilim.Game
                 foreach (var h in Home.Houses.Take(houses)) foreach (var t in h.Tasks) p.HomeTasksDone.Add(t.Id);
                 if (qa == "koy") { foreach (var t in Village.House.Tasks.Take(4)) p.HomeTasksDone.Remove(t.Id); }
                 if (qa == "kap" || qa == "kapdone") { p.Wallet.AddCoins(45000); p.VillageLv[Village.Cesme] = 1; }
+                if (qa != "early")
+                {
+                    // ileri durum testleri yaş/izin/tanıtım/rehber ekranlarına takılmasın (bunlar ayrı adımlarda sınanır)
+                    p.BirthYear = 1990; p.Age = AgeBand.Adult; p.ConsentDone = true; p.StyleAsked = true; p.MasterOffered = true; p.FirstSessionDone = true;
+                    foreach (var c in new[] { "home_basic", "loom_intro" }) p.CoachSeen.Add(c);
+                    foreach (var h in Home.Houses) if (!(qa == "kap" && h.Id == Cappadocia.HouseId)) p.HousesIntroduced.Add(h.Id);   // kap: Kapadokya karşılaması görünsün
+                }
                 p.Wallet.AddIlmek(early ? 10 : 60);
                 p.CurrentLevel = System.Math.Max(p.CurrentLevel, early ? Loom.OpenFromLevel : qa == "kap" || qa == "kapdone" ? 210 : 150);
                 p.IntroSeen = true;     // tanıtım ayrı adımda sınanır; atlanan durumda ana ekranı kapatmasın
