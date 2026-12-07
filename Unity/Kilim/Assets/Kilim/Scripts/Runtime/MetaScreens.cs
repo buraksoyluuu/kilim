@@ -24,13 +24,15 @@ namespace Kilim.Game
             Item(list, "Canları doldur", "Tüm canlar hemen dolar. Canların doluysa 1 saat sınırsız can verir.", Skus.Lives);
             Item(list, "7 gün sınırsız can", "7 gün boyunca can harcamadan oyna.", Skus.Lives7);
             foreach (var p in Skus.CoinPacks)
-                Item(list, $"{Fmt.N(p.coins)} coin", p.badge, p.sku);
+                Item(list, $"{Fmt.N(p.coins)} coin", p.badge == null ? Loc.T(CoinUse) : Loc.T(p.badge) + " · " + Loc.T(CoinUse), p.sku);
             Ui.Button(list, "Sezon kartı · Altın Yol", () => app.Nav.Show(new PassScreen()), Theme.Neutral, Theme.Ink);
             Ui.Button(list, "Kumbara", () => app.Nav.Show(new PiggyScreen()), Theme.Neutral, Theme.Ink);
             Ui.Button(list, "Satın alımları geri yükle", app.RestorePurchases, Theme.Neutral, Theme.Ink);
             Ui.Label(list, "Kullanım koşulları · Gizlilik", 30, Theme.Muted);
             Ui.Label(list, "Ganimet kutusu ve rastgele ödüllü satın alma yoktur.", 28, Theme.Muted);
         }
+
+        private const string CoinUse = "Ev süsleri, güçlendiriciler ve ipuçları için.";
 
         private void Item(Transform parent, string title, string sub, string sku)
         {
