@@ -144,6 +144,7 @@ namespace Kilim.Core
         public bool AnalyticsAnonymousOn = true;
 
         public static GameConfig Default => new GameConfig();
+        private static int Clamp(int v, int lo, int hi) => v < lo ? lo : v > hi ? hi : v;
 
         /// <summary>Uzak JSON'u uygular. Bilinmeyen anahtarlar yok sayılır; hatalı JSON varsayılanları bozmaz.</summary>
         public void Apply(string json)
@@ -175,9 +176,15 @@ namespace Kilim.Core
 
             var nc = Notif;
             nc.Enabled = Data.Int(d, "notif_enabled", nc.Enabled ? 1 : 0) == 1;
-            nc.MaxPerDay = Data.Int(d, "notif_max_per_day", nc.MaxPerDay);
-            nc.DailyHour = Data.Int(d, "notif_daily_hour", nc.DailyHour);
-            nc.StreakHour = Data.Int(d, "notif_streak_hour", nc.StreakHour);
+            // Eski notif_max_per_day / notif_daily_hour / notif_streak_hour artık okunmaz (yeni ritimle çakışmasın)
+            nc.PerDay = Math.Max(1, Math.Min(3, Data.Int(d, "notif_per_day", nc.PerDay)));
+            nc.MorningHour = Clamp(Data.Int(d, "notif_morning_hour", nc.MorningHour), 9, 21);
+            nc.NoonHour = Clamp(Data.Int(d, "notif_noon_hour", nc.NoonHour), 9, 21);
+            nc.EveningHour = Clamp(Data.Int(d, "notif_evening_hour", nc.EveningHour), 9, 21);
+            nc.QuietAfterPlayH = Math.Max(0, Data.Int(d, "notif_quiet_after_play_h", nc.QuietAfterPlayH));
+            nc.ThrottleAfter = Math.Max(0, Data.Int(d, "notif_throttle_after", nc.ThrottleAfter));
+            nc.MaxAsks = Math.Max(1, Data.Int(d, "notif_max_asks", nc.MaxAsks));
+            nc.ReaskDays = Math.Max(1, Data.Int(d, "notif_reask_days", nc.ReaskDays));
             var off = Data.Str(d, "notif_off", null);
             if (off != null)
             {

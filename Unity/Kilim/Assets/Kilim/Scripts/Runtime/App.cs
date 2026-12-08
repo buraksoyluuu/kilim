@@ -112,14 +112,18 @@ namespace Kilim.Game
             Application.logMessageReceived += OnLog;
             Push.Init();
             Push.ClearDelivered();
-            StartCoroutine(Push.ConsumeOpened(OpenFromNotification));
+            StartCoroutine(Push.ConsumeOpened(OnNotifSession));
         }
 
-        /// <summary>Bildirimden açılış: splash/backend bittikten sonra ilgili ekrana gider.</summary>
-        private void OpenFromNotification(string link)
+        /// <summary>Oturum başı: açılmayan bildirimleri say (frenleme); bildirimden gelindiyse ölç ve ilgili ekrana git.</summary>
+        private void OnNotifSession(string data)
         {
-            if (string.IsNullOrEmpty(link)) return;
-            Analytics.Track("notif_open", ("link", link));
+            if (Profile == null || Clock == null) return;
+            NotificationPlanner.OnSessionStart(Profile, Clock.UtcNow + Clock.LocalOffset, data != null);
+            if (string.IsNullOrEmpty(data)) return;
+            var parts = data.Split('|');
+            var link = parts[0];
+            Analytics.Track("notif_open", ("link", link), ("kind", parts.Length > 1 ? parts[1] : ""), ("variant", parts.Length > 2 ? parts[2] : ""));
             StartCoroutine(OpenWhenReady(link));
         }
 
@@ -131,17 +135,40 @@ namespace Kilim.Game
                 case "daily": Nav.Show(new DailyScreen()); break;
                 case "race": Nav.Show(new RaceScreen()); break;
                 case "shop": Nav.Show(new ShopScreen()); break;
+                case "loom": if (Loom.Unlocked(Profile)) Nav.Show(new LoomScreen()); else GoHome(); break;
                 default: GoHome(); break;
             }
         }
 
-        /// <summary>İlk kazanılan bölümden sonra bildirim izni bir kez istenir (açılışta değil).</summary>
+        /// <summary>
+        /// Bildirim izni: kazanılan bölümden sonra önce oyunun kendi sorusu ("Nine seni çağırsın mı?").
+        /// Evet → sistem penceresi (daha önce sistemde reddettiyse ayarlar açılır). Şimdi değil → birkaç gün sonra tekrar, en çok 3 kez.
+        /// </summary>
         private void MaybeAskNotifications()
         {
-            if (Profile.NotifAsked) return;
-            Profile.NotifAsked = true;
-            Save();
-            StartCoroutine(Push.RequestPermission(ok => { Analytics.Track("notif_permission", ("granted", ok ? "1" : "0")); }));
+            if (!Profile.Notifications || Push.Permitted) return;
+            var c = Config.Notif;
+            var today = Clock.LocalDate().ToString("yyyy-MM-dd");
+            if (!NotificationPlanner.ShouldAsk(Profile, c, today)) return;
+            DelayGlobal(0.8f, () =>
+            {
+                if (Nav.HasModal || Coach.Running) return;   // başka pencere açıksa bu sefer sorma (sayaç artmaz)
+                Profile.NotifAskCount++;
+                Profile.NotifAskDay = today;
+                Profile.NotifAsked = true;
+                Save();
+                int n = Profile.NotifAskCount;
+                Analytics.Track("notif_preprompt", ("n", n));
+                Nav.Confirm("Nine seni çağırsın mı?",
+                    "Kilimin yarım kalınca, canların dolunca ve günün deseni hazır olunca haber verelim. Günde en fazla 3 kez.",
+                    "Evet, çağırsın", () =>
+                    {
+                        Analytics.Track("notif_preprompt_yes", ("n", n));
+                        if (Push.Denied && n > 1) { Push.OpenSettings(); return; }   // sistem bir daha sormaz: ayarlardan açılır
+                        StartCoroutine(Push.RequestPermission(ok => Analytics.Track("notif_permission", ("granted", ok ? "1" : "0"), ("n", n))));
+                    },
+                    "Şimdi değil", () => Analytics.Track("notif_preprompt_no", ("n", n)));
+            });
         }
 
         /// <summary>Bulut kaydı yereldekinden ilerideyse profil değiştirilir; açık ekran yeniden kurulur.</summary>
@@ -226,12 +253,12 @@ namespace Kilim.Game
 
         private void OnApplicationPause(bool paused)
         {
-            if (paused && Meta != null) { Save(); Backend?.CloudSave(force: true); Push.Reschedule(Meta); }
-            else if (!paused) Push.ClearDelivered();
+            if (paused && Meta != null) { Push.Reschedule(Meta); Save(); Backend?.CloudSave(force: true); }
+            else if (!paused) { Push.ClearDelivered(); StartCoroutine(Push.ConsumeOpened(OnNotifSession)); }
             if (!paused && Backend != null && Backend.Online) StartCoroutine(Backend.SyncRefunds());
         }
 
-        private void OnApplicationQuit() { if (Meta != null) { Profile.FirstSessionDone = true; Save(); Backend?.CloudSave(force: true); Push.Reschedule(Meta); } }
+        private void OnApplicationQuit() { if (Meta != null) { Profile.FirstSessionDone = true; Push.Reschedule(Meta); Save(); Backend?.CloudSave(force: true); } }
 
         // ---------------------------------------------------------------
         // Kanvas

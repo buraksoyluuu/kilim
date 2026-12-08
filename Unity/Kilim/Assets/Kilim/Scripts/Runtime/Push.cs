@@ -41,14 +41,53 @@ namespace Kilim.Game
 #endif
         }
 
+        /// <summary>Sistem izni şu an verili mi (Android 12 ve altı: her zaman).</summary>
+        public static bool Permitted
+        {
+            get
+            {
+#if KILIM_NOTIF
+                Init();
+                return NotificationCenter.UserPermissionToPost == NotificationsPermissionStatus.Granted;
+#else
+                return false;
+#endif
+            }
+        }
+
+        /// <summary>Sistem izni daha önce reddedildi mi (iOS bir daha sormaz; ayarlara yönlendirilir).</summary>
+        public static bool Denied
+        {
+            get
+            {
+#if KILIM_NOTIF
+                Init();
+                return NotificationCenter.UserPermissionToPost == NotificationsPermissionStatus.Denied;
+#else
+                return false;
+#endif
+            }
+        }
+
+        public static void OpenSettings()
+        {
+#if KILIM_NOTIF
+            Init();
+            NotificationCenter.OpenNotificationSettings();
+#endif
+        }
+
+        /// <summary>Planı kurar ve tetik zamanlarını profile yazar (açılmayanları saymak için). İzin yoksa plan kurulmaz.</summary>
         public static void Reschedule(Meta m)
         {
 #if KILIM_NOTIF
             if (m == null) return;
             Init();
             NotificationCenter.CancelAllScheduledNotifications();
+            if (!Permitted) { m.Profile.NotifFires = ""; return; }
             var gameNow = m.Clock.UtcNow + m.Clock.LocalOffset;
-            foreach (var n in NotificationPlanner.Plan(m))
+            var plan = NotificationPlanner.Plan(m);
+            foreach (var n in plan)
             {
                 var when = DateTime.Now + (n.FireLocal - gameNow);   // oyun yerel saati → cihaz saati
                 NotificationCenter.ScheduleNotification(new Notification
@@ -56,9 +95,10 @@ namespace Kilim.Game
                     Identifier = n.Id,
                     Title = Loc.T(n.Title),
                     Text = Loc.T(n.Body),
-                    Data = n.Deeplink,
+                    Data = n.Deeplink + "|" + n.Kind + "|" + n.Variant,   // açılınca ölçüm: hangi tür, hangi metin
                 }, new NotificationDateTimeSchedule(when));
             }
+            NotificationPlanner.Remember(m.Profile, plan);
 #endif
         }
 
@@ -70,15 +110,27 @@ namespace Kilim.Game
 #endif
         }
 
-        /// <summary>Uygulama bildirime dokunularak açıldıysa derin bağlantıyı (home/daily/race/shop/level) verir.</summary>
-        public static IEnumerator ConsumeOpened(Action<string> open)
+        private static string _lastHandled;
+
+        /// <summary>
+        /// Oturum başında (açılış ya da arka plandan dönüş) çağrılır. Bildirime dokunularak gelindiyse verisini
+        /// (link|tür|metin) verir, gelinmediyse null. Aynı bildirim aynı süreçte iki kez işlenmez.
+        /// </summary>
+        public static IEnumerator ConsumeOpened(Action<string> done)
         {
 #if KILIM_NOTIF
             Init();
             var q = NotificationCenter.QueryLastRespondedNotification();
             yield return q;
-            if (q.State == QueryLastRespondedNotificationState.HaveRespondedNotification) open?.Invoke(q.Notification.Data);
+            string data = null;
+            if (q.State == QueryLastRespondedNotificationState.HaveRespondedNotification)
+            {
+                var key = q.Notification.Identifier + ":" + q.Notification.Data;
+                if (key != _lastHandled) { _lastHandled = key; data = q.Notification.Data; }
+            }
+            done?.Invoke(data);
 #else
+            done?.Invoke(null);
             yield break;
 #endif
         }

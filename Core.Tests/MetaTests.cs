@@ -716,13 +716,69 @@ namespace Kilim.Core.Tests
             m.GiveUp(m.StartLevel(Region1[11]));                      // 1 can gitti → 3 saat sonra (00:30) dolar
             var plan = NotificationPlanner.Plan(m);
             var lives = plan.Find(n => n.Kind == NotifKind.LivesFull);
-            Assert.True(lives != null && lives.FireLocal == new DateTime(2026, 11, 13, 9, 0, 0), "sessiz saat → 09:00");
-            foreach (var g in plan.GroupBy(n => n.FireLocal.Date)) Assert.True(g.Count() <= 2, "günde en fazla 2");
+            Assert.True(lives != null && lives.FireLocal == new DateTime(2026, 11, 13, 13, 0, 0), "gece dolan can → ertesi günün ilk uygun yuvası (öğle)");
+            foreach (var g in plan.GroupBy(n => n.FireLocal.Date)) Assert.True(g.Count() <= 3, "günde en fazla 3");
             Assert.True(plan.All(n => n.FireLocal.Hour >= 9 && n.FireLocal.Hour < 22), "gece bildirim yok");
             m.Config.Apply("{\"notif_off\": \"LivesFull,Comeback3\"}");
             Assert.True(NotificationPlanner.Plan(m).All(n => n.Kind != NotifKind.LivesFull && n.Kind != NotifKind.Comeback3), "uzaktan kapatma");
             m.Profile.Notifications = false;
             Assert.Equal(0, NotificationPlanner.Plan(m).Count, "oyuncu kapattı");
+        }
+
+        [Test("NOTIF-02")]
+        public static void NotificationRhythmThreeSlotsWithStory()
+        {
+            var clock = new ManualClock(new DateTime(2026, 11, 12, 4, 0, 0), TimeSpan.FromHours(3)); // yerel 07:00
+            var m = NewMeta(clock);
+            var plan = NotificationPlanner.Plan(m);
+            var today = plan.Where(n => n.FireLocal.Date == new DateTime(2026, 11, 12)).ToList();
+            Assert.Equal(3, today.Count, "sabah, öğle, akşam");
+            Assert.Equal(9, today[0].FireLocal.Hour); Assert.Equal(13, today[1].FireLocal.Hour); Assert.Equal(20, today[2].FireLocal.Hour);
+            Assert.Equal(NotifKind.Daily, today[0].Kind);
+            Assert.True(today[1].Title.Contains("Nine") || today[1].Kind != NotifKind.Daily, "öğle: kaldığı yere göre hikâye");
+            Assert.True(plan.Select(n => n.Id).Distinct().Count() == plan.Count, "kimlikler tekil");
+            Assert.True(plan.Any(n => n.Kind == NotifKind.Comeback3) && plan.Any(n => n.Kind == NotifKind.Comeback7));
+        }
+
+        [Test("NOTIF-03")]
+        public static void NotificationQuietAfterPlayAndThrottle()
+        {
+            var clock = new ManualClock(new DateTime(2026, 11, 12, 9, 0, 0), TimeSpan.FromHours(3)); // yerel 12:00, az önce oynadı
+            var m = NewMeta(clock);
+            var plan = NotificationPlanner.Plan(m);
+            Assert.True(plan.All(n => n.FireLocal >= new DateTime(2026, 11, 12, 14, 0, 0)), "oynadıktan sonra 2 saat sessiz");
+            m.Profile.NotifIgnored = 3;
+            var thr = NotificationPlanner.Plan(m).Where(n => n.Id < 100).GroupBy(n => n.FireLocal.Date);
+            Assert.True(thr.All(g => g.Count() == 1), "3 bildirim açılmadı → günde 1");
+            m.Config.Apply("{\"notif_per_day\": 2}");
+            m.Profile.NotifIgnored = 0;
+            var two = NotificationPlanner.Plan(m).Where(n => n.Id < 100 && n.FireLocal.Date == new DateTime(2026, 11, 13)).ToList();
+            Assert.Equal(2, two.Count, "uzaktan günde 2");
+            Assert.True(two.Any(n => n.FireLocal.Hour == 13), "öğle (hikâye) önce kalır");
+        }
+
+        [Test("NOTIF-04")]
+        public static void NotificationIgnoredCounterAndReask()
+        {
+            var p = new PlayerProfile();
+            var plan = new System.Collections.Generic.List<PlannedNotification> {
+                new PlannedNotification { FireLocal = new DateTime(2026, 11, 12, 13, 0, 0) },
+                new PlannedNotification { FireLocal = new DateTime(2026, 11, 12, 20, 0, 0) },
+                new PlannedNotification { FireLocal = new DateTime(2026, 11, 13, 9, 0, 0) } };
+            NotificationPlanner.Remember(p, plan);
+            NotificationPlanner.OnSessionStart(p, new DateTime(2026, 11, 12, 21, 0, 0), openedFromNotification: false);
+            Assert.Equal(2, p.NotifIgnored, "tetiklenen iki bildirim açılmadı");
+            NotificationPlanner.OnSessionStart(p, new DateTime(2026, 11, 13, 10, 0, 0), openedFromNotification: true);
+            Assert.Equal(0, p.NotifIgnored, "bildirime dokununca sıfırlanır");
+            var c = new NotifConfig();
+            Assert.True(NotificationPlanner.ShouldAsk(p, c, "2026-11-12"));
+            p.NotifAskCount = 1; p.NotifAskDay = "2026-11-12";
+            Assert.False(NotificationPlanner.ShouldAsk(p, c, "2026-11-14"), "3 gün dolmadan sorma");
+            Assert.True(NotificationPlanner.ShouldAsk(p, c, "2026-11-15"));
+            p.NotifAskCount = 3;
+            Assert.False(NotificationPlanner.ShouldAsk(p, c, "2026-12-30"), "en çok 3 kez");
+            var q = PlayerProfile.FromJson(p.ToJson());
+            Assert.Equal(3, q.NotifAskCount);
         }
 
         [Test("HINT-01")]
