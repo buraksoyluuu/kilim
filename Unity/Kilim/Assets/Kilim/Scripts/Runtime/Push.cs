@@ -6,6 +6,11 @@ using Kilim.Core;
 using UnityEngine;
 #if KILIM_NOTIF
 using Unity.Notifications;
+#if UNITY_ANDROID
+using Unity.Notifications.Android;
+#elif UNITY_IOS
+using Unity.Notifications.iOS;
+#endif
 #endif
 
 namespace Kilim.Game
@@ -46,23 +51,29 @@ namespace Kilim.Game
         {
             get
             {
-#if KILIM_NOTIF
+#if KILIM_NOTIF && UNITY_ANDROID && !UNITY_EDITOR
                 Init();
-                return NotificationCenter.UserPermissionToPost == NotificationsPermissionStatus.Granted;
+                return AndroidNotificationCenter.UserPermissionToPost == PermissionStatus.Allowed;
+#elif KILIM_NOTIF && UNITY_IOS && !UNITY_EDITOR
+                Init();
+                var st = iOSNotificationCenter.GetNotificationSettings().AuthorizationStatus;
+                return st == AuthorizationStatus.Authorized || st == AuthorizationStatus.Provisional || st == AuthorizationStatus.Ephemeral;
 #else
                 return false;
 #endif
             }
         }
 
-        /// <summary>Sistem izni daha önce reddedildi mi (iOS bir daha sormaz; ayarlara yönlendirilir).</summary>
+        /// <summary>Sistem izni daha önce reddedildi mi (sistem bir daha sormaz; ayarlara yönlendirilir).</summary>
         public static bool Denied
         {
             get
             {
-#if KILIM_NOTIF
-                Init();
-                return NotificationCenter.UserPermissionToPost == NotificationsPermissionStatus.Denied;
+#if KILIM_NOTIF && UNITY_ANDROID && !UNITY_EDITOR
+                var st = AndroidNotificationCenter.UserPermissionToPost;
+                return st == PermissionStatus.DeniedDontAskAgain || st == PermissionStatus.NotificationsBlockedForApp;
+#elif KILIM_NOTIF && UNITY_IOS && !UNITY_EDITOR
+                return iOSNotificationCenter.GetNotificationSettings().AuthorizationStatus == AuthorizationStatus.Denied;
 #else
                 return false;
 #endif
@@ -71,9 +82,10 @@ namespace Kilim.Game
 
         public static void OpenSettings()
         {
-#if KILIM_NOTIF
-            Init();
-            NotificationCenter.OpenNotificationSettings();
+#if KILIM_NOTIF && UNITY_ANDROID && !UNITY_EDITOR
+            AndroidNotificationCenter.OpenNotificationSettings();
+#elif KILIM_NOTIF && UNITY_IOS && !UNITY_EDITOR
+            iOSNotificationCenter.OpenNotificationSettings();
 #endif
         }
 
