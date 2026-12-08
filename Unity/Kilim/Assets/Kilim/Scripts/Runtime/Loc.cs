@@ -741,7 +741,6 @@ namespace Kilim.Game
             { "Lacivert", "navy" },
             { "◀ Önce", "◀ Before" },
             { "Sonra ▶", "After ▶" },
-            { "İlerlemen, coin'lerin ve ayarların bu cihazdan ve sunucudan (30 gün içinde) silinir. Satın alımlar mağazadan geri yüklenebilir.", "Your progress, coins and settings will be deleted from this device and from our server (within 30 days). Purchases can be restored from the store." },
             { "Veri sorumlusu: Kilim Games. İşlenen veriler: oyun ilerlemesi, satın alma kayıtları, (rıza verirsen) anonim kullanım verisi. Amaç: oyunu sunmak ve geliştirmek. Haklarını Ayarlar › Verilerimi sil ve destek e-postası üzerinden kullanabilirsin.", "Data controller: Kilim Games. Data processed: game progress, purchase records and (if you consent) anonymous usage data. Purpose: to provide and improve the game. You can exercise your rights via Settings › Delete my data and the support e-mail." },
             { "Canların doldu!", "Your lives are full!" }, { "Nine tezgâhta seni bekliyor, bir kilim daha dokuyalım.", "Grandma is waiting at the loom — let's weave another kilim." },
             { "Günün deseni hazır", "Today's pattern is ready" }, { "Bugünün kilim deseni seni bekliyor.", "Today's kilim pattern is waiting for you." },
