@@ -474,7 +474,7 @@ namespace Kilim.Game
         {
             var app = App.I;
             bool gift = app.Meta.WillGiftUndoOnGiveUp(run);
-            app.Nav.Confirm(restart ? "Bölümü yeniden başlat?" : "Ana menüye dön?", (gift ? "Zor bir bölüm! Sana 1 Geri Al hediye ediyoruz. " : "Bu denemedeki ilerleme kaybolur. ") + (app.Config.RestartCostsLife && !app.Meta.Lives.Unlimited ? "1 can harcanır." : ""),
+            app.Nav.Confirm(restart ? "Bölümü yeniden başlat?" : "Ana menüye dön?", Loc.T(gift ? "Zor bir bölüm! Sana 1 Geri Al hediye ediyoruz." : "Bu denemedeki ilerleme kaybolur.") + (app.Config.RestartCostsLife && !app.Meta.Lives.Unlimited ? " " + Loc.T("1 can harcanır.") : ""),
                 restart ? "Yeniden başlat" : "Ana menü", () =>
                 {
                     app.GiveUp(run, restart ? "restart" : "quit");

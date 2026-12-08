@@ -277,7 +277,7 @@ namespace Kilim.Game
         public static void KvkkText(App app)
         {
             app.Nav.Confirm("Aydınlatma metni",
-                "Veri sorumlusu: [Şirket]. İşlenen veriler: oyun ilerlemesi, satın alma kayıtları, (rıza verirsen) anonim kullanım verisi. Amaç: oyunu sunmak ve geliştirmek. Haklarını Ayarlar › Verilerimi sil ve destek e-postası üzerinden kullanabilirsin.",
+                "Veri sorumlusu: Kilim Games. İşlenen veriler: oyun ilerlemesi, satın alma kayıtları, (rıza verirsen) anonim kullanım verisi. Amaç: oyunu sunmak ve geliştirmek. Haklarını Ayarlar › Verilerimi sil ve destek e-postası üzerinden kullanabilirsin.",
                 "Kapat", null, null, null);
         }
 
