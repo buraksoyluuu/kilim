@@ -129,6 +129,29 @@ def _poplar(cx, x, y, h=3.6, seed=1):
 G.peri = _peri
 G._poplar = _poplar
 
+sys.path.insert(0, HERE)
+import hand as HANDPKG  # noqa: E402
+from hand import lib as HL  # noqa: E402
+HAND = HANDPKG.HAND
+
+
+def _hand_rec(name):
+    def f(cx, *args, **kw):
+        cx.rec.append(('3d', 'hand', dict(fn=name, args=args, kw=kw), cx.grp))
+    return f
+
+
+G.shell_indoor = _hand_rec('shell_indoor')
+G.shell_outdoor = _hand_rec('shell_outdoor')
+
+
+def call_fn(cx, fn, *args):
+    """Görev/sabit çizim: el yapımı karşılığı varsa onu kaydeder, yoksa otomatik dönüşüm."""
+    if fn.__name__ in HAND:
+        cx.rec.append(('3d', 'hand', dict(fn=fn.__name__, args=args, kw={}), cx.grp))
+    else:
+        fn(cx, *args)
+
 # ----------------------------------------------------------------------------- Blender sahnesi
 def B(x, y, z):
     """Oda koordinatı → Blender. x/y yer değiştirir: kamera ekranında (x - y) yönü SVG ile aynı olur (ayna yok)."""
@@ -465,6 +488,11 @@ class Builder:
             cf = self._ellipsoid(bm, B(x, y, h + neck * 0.35), neck * 1.9, neck * 1.0, neck * 1.9, (18, 10))
             self._set_mat(cf, self._mi(e, self.mats.color(d['cap'], 1, 'stone')))
 
+    def hand(self, d, grp):
+        HL.G.grp = grp
+        HAND[d['fn']](*d['args'], **d['kw'])
+        HL.G.grp = None
+
     def build(self, rec):
         for item in rec:
             if item[0] != '3d':
@@ -487,6 +515,11 @@ class Builder:
                 bv.width = 0.022; bv.segments = 2; bv.limit_method = 'ANGLE'; bv.angle_limit = math.radians(40)
                 bv.harden_normals = False
             objs.setdefault(grp, []).append(o)
+        SW = Matrix(((0, 1, 0, 0), (1, 0, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1)))   # el yapımı: oda koordinatı → B() (x↔y)
+        for g, os_ in HL.G.objs.items():
+            for o in os_:
+                o.matrix_world = SW @ o.matrix_world
+                objs.setdefault(g or '', []).append(o)
         return objs
 
 
@@ -553,6 +586,23 @@ def lighting(old, indoor, glows):
         add_light('ceil', 'AREA', (5, 5, 8.5), 700 if not old else 380, (1, 0.94, 0.85) if not old else (0.92, 0.94, 1), 7, (5, 5, 0))
     for (x, y, z, r, col) in glows:
         add_light('glow', 'POINT', B(x, y, z), 60 + 120 * r, (1, 0.72, 0.38), 0.25)
+
+
+def objs_bbox(objs, size, pad=40):
+    from bpy_extras.object_utils import world_to_camera_view
+    sc = bpy.context.scene
+    dg = bpy.context.evaluated_depsgraph_get()
+    xs, ys = [], []
+    for o in objs:
+        if o.type != 'MESH':
+            continue
+        oe = o.evaluated_get(dg)
+        for c in oe.bound_box:
+            v = world_to_camera_view(sc, sc.camera, oe.matrix_world @ Vector(c))
+            xs.append(v.x * size); ys.append((1 - v.y) * size)
+    if not xs:
+        return None
+    return (int(min(xs)) - pad, int(min(ys)) - pad, int(max(xs)) + pad, int(max(ys)) + pad)
 
 
 def render_to(path, border=None):
@@ -659,6 +709,7 @@ def composite(base_rgba, under, over, backdrop=None):
 def scene_for(ctx, old, size, samples, indoor):
     scene_reset(size, samples)
     mats = Mats(old)
+    HL.reset(old)
     b = Builder(mats)
     b.build(ctx.rec)
     objs = b.objects()
@@ -667,6 +718,10 @@ def scene_for(ctx, old, size, samples, indoor):
 
 
 def is_indoor(ctx):
+    if any(it[0] == '3d' and it[1] == 'hand' and it[2]['fn'] == 'shell_indoor' for it in ctx.rec):
+        return True
+    if any(it[0] == '3d' and it[1] == 'hand' and it[2]['fn'] == 'shell_outdoor' for it in ctx.rec):
+        return False
     return any(it[0] == '3d' and it[1] == 'poly' and it[2]['ws'] and all(abs(w[2]) >= 0 for w in it[2]['ws'])
                and max(w[2] for w in it[2]['ws']) >= G.WALL - 0.01 for it in ctx.rec)
 
@@ -693,8 +748,10 @@ def build(key, out_root, size, samples):
     def shell_ctx(old):
         cx = BCtx(old=old)
         shell(cx)
-        if fixed:
-            fixed(cx)
+        if f'fixed_{key}' in HAND:
+            cx.rec.append(('3d', 'hand', dict(fn=f'fixed_{key}', args=(), kw={}), cx.grp))
+        elif fixed:
+            call_fn(cx, fixed)
         return cx
 
     # ---- tabanlar
@@ -702,7 +759,7 @@ def build(key, out_root, size, samples):
         cx = shell_ctx(old)
         indoor = is_indoor(cx)
         objs = scene_for(cx, old, size, samples, indoor)
-        ambs = [] if old else amb_groups(cx)
+        ambs = [] if old else [g for g in objs if g]
         for g in ambs:                      # sallanan katmanlar tabandan çıkar; gölgeleri tabanda kalır
             for o in objs.get(g, []):
                 o.visible_camera = False
@@ -719,7 +776,7 @@ def build(key, out_root, size, samples):
                     if gg != g:
                         o.is_holdout = True
             p = os.path.join(tmp, f'amb_{i}.png')
-            bb = screen_bbox(cx, lambda x: x == g, size, pad=24)
+            bb = objs_bbox(objs.get(g, []), size, pad=24)
             render_to(p, bb)
             _, over_g = split_svg(cx, lambda x: x == g)
             img = Image.open(p).convert('RGBA')
@@ -751,7 +808,10 @@ def build(key, out_root, size, samples):
         objs = scene_for(both, False, size, samples_, is_indoor(shell_rec))
         for o in objs.get('__shell__', []):
             o.is_shadow_catcher = True
-        bb = screen_bbox(cx, lambda g: g != '__shell__', size, pad=90)
+        for o in objs.get('__shellamb__', []):
+            o.hide_render = True
+        mine = [o for g, os_ in objs.items() if g not in ('__shell__', '__shellamb__') for o in os_]
+        bb = objs_bbox(mine, size, pad=90)
         p = os.path.join(tmp, out_name + '.png')
         render_to(p, bb)
         img = Image.open(p).convert('RGBA')
@@ -763,7 +823,7 @@ def build(key, out_root, size, samples):
         box = None
         imgs = []
         for si in range(variants):
-            img = obj_layer(lambda cx, fn=fn, si=si: fn(cx, si), f'{tid}_{si}', samples)
+            img = obj_layer(lambda cx, fn=fn, si=si: call_fn(cx, fn, si), f'{tid}_{si}', samples)
             bb = img.split()[3].point(lambda v: 255 if v > 6 else 0).getbbox() or (0, 0, 1, 1)
             imgs.append(img)
             box = bb if box is None else (min(box[0], bb[0]), min(box[1], bb[1]), max(box[2], bb[2]), max(box[3], bb[3]))
@@ -776,6 +836,7 @@ def build(key, out_root, size, samples):
         if tid in G.BASE_LAYER:
             depth = 0.001 * (1 + list(tasks).index(tid))
         depth = G.DEPTH_OVERRIDE.get(tid, depth)
+        depth = {'r4-bas-1': 0.8}.get(tid, depth)   # el yapımı: kandil odanın ortasında, yüklüğün önünde
         meta['objects'][tid] = {'x': x0 / size, 'y': 1 - y1 / size, 'w': (x1 - x0) / size, 'h': (y1 - y0) / size,
                                 'depth': depth, 'anim': anim, 'styles': variants, 'idle': IDLE.get(fn.__name__, '')}
 
@@ -787,7 +848,9 @@ def build(key, out_root, size, samples):
     for sec, items in sections.items():
         meta.setdefault(sec, {})
         for bid, fn in items.items():
-            img = obj_layer(lambda cx, fn=fn: fn(cx), f'{sec}_{bid}', max(24, samples // 2))
+            hk = next((h for h in (f'{sec}:{key}:{bid}', f'{sec}:*:{bid}') if h in HAND), None)
+            img = obj_layer(lambda cx, fn=fn, hk=hk: cx.rec.append(('3d', 'hand', dict(fn=hk, args=(), kw={}), cx.grp)) if hk else call_fn(cx, fn),
+                            f'{sec}_{bid}', max(24, samples // 2))
             bb = img.split()[3].point(lambda v: 255 if v > 6 else 0).getbbox() or (0, 0, 1, 1)
             bb = (max(0, bb[0] - 6), max(0, bb[1] - 6), min(size, bb[2] + 6), min(size, bb[3] + 6))
             img.crop(bb).save(os.path.join(d, f'{bid}.png'), optimize=True)
