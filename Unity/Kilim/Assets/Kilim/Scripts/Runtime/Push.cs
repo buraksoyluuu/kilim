@@ -135,7 +135,7 @@ namespace Kilim.Game
             var q = NotificationCenter.QueryLastRespondedNotification();
             yield return q;
             string data = null;
-            if (q.State == QueryLastRespondedNotificationState.HaveRespondedNotification)
+            if (q.State == Unity.Notifications.QueryLastRespondedNotificationState.HaveRespondedNotification)
             {
                 var key = q.Notification.Identifier + ":" + q.Notification.Data;
                 if (key != _lastHandled) { _lastHandled = key; data = q.Notification.Data; }
