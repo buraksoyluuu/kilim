@@ -33,7 +33,7 @@ namespace Kilim.EditorTools
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, AndroidPackage);
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS, BundleId);
             var version = Environment.GetEnvironmentVariable("KILIM_VERSION");
-            PlayerSettings.bundleVersion = string.IsNullOrEmpty(version) ? "0.5.0" : version;
+            PlayerSettings.bundleVersion = string.IsNullOrEmpty(version) ? "0.5.1" : version;   // App Store 0.5.0 yayında: yeni yüklemeler 0.5.1
             int build = int.TryParse(Environment.GetEnvironmentVariable("KILIM_BUILD"), out var b) ? b : 1;
             PlayerSettings.Android.bundleVersionCode = build;
             PlayerSettings.iOS.buildNumber = build.ToString();
