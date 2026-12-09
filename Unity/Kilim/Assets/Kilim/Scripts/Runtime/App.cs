@@ -154,6 +154,7 @@ namespace Kilim.Game
             DelayGlobal(0.8f, () =>
             {
                 if (Nav.HasModal || Coach.Running) return;   // başka pencere açıksa bu sefer sorma (sayaç artmaz)
+                if (!(Nav.Current is HomeScreen)) return;     // hikâye/tanıtım ya da oyun ekranının üstüne binmesin; ana ekranda sorulur
                 Profile.NotifAskCount++;
                 Profile.NotifAskDay = today;
                 Profile.NotifAsked = true;
@@ -505,14 +506,15 @@ namespace Kilim.Game
             // Rehber ya da başka pencere açıksa bitmesini bekle (en çok ~30 sn), sonra sor
             if ((Coach.Running || Nav.HasModal) && tries < 15) { DelayGlobal(2f, () => HomeArrived(tries + 1)); return; }
             if (SoftUpdatePrompt()) return;
-            if (!StylePrompts()) AskAttOnce();
+            if (StylePrompts()) return;
+            if (!AskAttOnce()) MaybeAskNotifications();   // izin pencereleri üst üste gelmesin: önce ATT, sonraki gelişte bildirim
         }
 
         /// <summary>iOS reklam izleme izni (yalnız yetişkin): kendi açıklamamız, sonra sistem penceresi. Bir kez sorulur.</summary>
-        private void AskAttOnce()
+        private bool AskAttOnce()
         {
             var p = Profile;
-            if (p.Age != AgeBand.Adult || !p.ConsentDone || p.AttAsked || !Consent.AttSupported) return;
+            if (p.Age != AgeBand.Adult || !p.ConsentDone || p.AttAsked || !Consent.AttSupported) return false;
             // Ana ekran yerleşsin; başka pencere (ev tanıtımı, ödül) açıksa bu gelişte sorma, sonrakinde sor.
             DelayGlobal(1.2f, () =>
             {
@@ -522,6 +524,7 @@ namespace Kilim.Game
                 Nav.Confirm("Reklam deneyimin", "Sana daha alakalı reklamlar gösterebilmemiz için bir sonraki adımda izin istenecek. Reddetmek hiçbir özelliği kapatmaz.",
                     "Devam", () => Consent.RequestAtt(_ => { Analytics.RefreshConsent(); }), null, null);
             });
+            return true;
         }
 
         public void StartLevel(int levelId) => StartLevel(levelId, false);

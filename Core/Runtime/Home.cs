@@ -38,13 +38,13 @@ namespace Kilim.Core
     {
         public static readonly List<House> Houses = new List<House>
         {
-            H("nine", "Nine'nin Evi", "Bu ev seni bekliyordu, kızım. Hadi el ele verelim.",
+            H("nine", "Nine'nin Evi", "Bu ev seni bekliyordu, evladım. Hadi el ele verelim.",
                 new[] { "Oturma odası", "Mutfak", "Avlu", "Tezgâh odası", "Bahçe" },
                 new[] { "oda", "mutfak", "avlu", "tezgah", "bahce" },
                 new[]
                 {
                     T("r1-oda-1", "Pencereyi çini çerçeveyle yenile", 1, null, "Bu pencereden bütün köy görünürdü."),
-                    T("r1-oda-2", "Pencereye perde as", 2, new[] { "Uşak", "Hereke", "Yörük" }, "Pencereye bir perde yakışır, kızım."),
+                    T("r1-oda-2", "Pencereye perde as", 2, new[] { "Uşak", "Hereke", "Yörük" }, "Pencereye bir perde yakışır, evladım."),
                     T("r1-oda-3", "Sedire kilim yastık koy", 2, null, "Dedenin en sevdiği köşeydi."),
                     T("r1-oda-4", "Nine'nin sandığını onar", 3, null, "Çeyizim hâlâ içinde duruyor."),
                     T("r1-mut-1", "Ocak taşlarını temizle", 1, null, "Tarhana kokusu buradan yayılırdı."),
@@ -140,7 +140,7 @@ namespace Kilim.Core
                     T("r4-hav-1", "Havuzu temizle", 2, null, "Su durgun olmasın."),
                     T("r4-hav-2", "Fıskiyeyi aç", 2, null, "Şırıltısı insanı dinlendirir."),
                     T("r4-hav-3", "Gül fidanı dik", 2, new[] { "Kırmızı", "Pembe", "Sarı" }, "Gül kokusu konağa yakışır."),
-                    T("r4-hav-4", "Kilim sergisini aç", 3, null, "Elinin emeği, gözünün nuru. Aferin kızım!"),
+                    T("r4-hav-4", "Kilim sergisini aç", 3, null, "Elinin emeği, gözünün nuru. Aferin evladım!"),
                 }),
             // Köy Meydanı: her yapı bitince kalıcı bir avantaj açar (Village). 6 yapı × 4 görev.
             H("koy", "Köy Meydanı", "Köyün meydanı sessiz kalmış. Çeşmeden fırına, değirmenden düğün yerine; hadi köyü yeniden canlandıralım!",
@@ -167,7 +167,7 @@ namespace Kilim.Core
                     T("r5-paz-1", "Pazar tezgâhlarını kur", 2, null, "Cuma günü köy şenlenir."),
                     T("r5-paz-2", "Gölgelikleri ger", 2, new[] { "Çizgili", "Kırmızı", "Keten" }, "Güneş meyveleri soldurmasın."),
                     T("r5-paz-3", "Sepetleri doldur", 1, null, "Elma, ayva, cevizli sucuk..."),
-                    T("r5-paz-4", "Kilim tezgâhını aç", 2, null, "Kilimlerin şehirlere gidecek, kızım."),
+                    T("r5-paz-4", "Kilim tezgâhını aç", 2, null, "Kilimlerin şehirlere gidecek, evladım."),
                     T("r5-dug-1", "Meydanı süpür", 1, null, "Düğün var, her yer pırıl pırıl olsun."),
                     T("r5-dug-2", "Bayrak ve fenerleri as", 2, null, "Gece de gündüz gibi olsun."),
                     T("r5-dug-3", "Davul zurnayı getir", 2, null, "Davul sesi dağları aşar."),

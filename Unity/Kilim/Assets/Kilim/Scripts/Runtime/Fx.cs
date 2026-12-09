@@ -198,10 +198,25 @@ namespace Kilim.Game
         /// Yükselip kaybolan yazı ("+3", "Düğüm çözüldü!"). Test geri bildirimi: sarı yazı krem tahtada okunmuyor ve çok hızlı
         /// kayboluyordu → koyu hap zemin üstünde açık renk yazı, ~1,7 sn ekranda; aynı anda çıkanlar üst üste binmez (kaydırılır).
         /// </summary>
-        public static void FloatText(Transform layer, Vector2 anchoredPos, string text, Color color, int size = 56)
+        private static GameObject _headline;
+
+        /// <summary>
+        /// Büyük başlık yazısı ("Harika!", "Kilim tamamlandı!"): aynı anda yalnızca biri görünür; yenisi gelince eskisi
+        /// hemen kalkar (üst üste binen "Usta işi! / Muhteşem!" görüntüsü olmasın).
+        /// </summary>
+        public static void Headline(Transform layer, Vector2 anchoredPos, string text, Color color, int size = 96)
         {
-            if (layer == null) return;
-            int slot = _floating++ % 4;
+            if (_headline != null) { Destroy(_headline); _headline = null; }
+            _headline = FloatTextGo(layer, anchoredPos, text, color, size, stack: false);
+        }
+
+        public static void FloatText(Transform layer, Vector2 anchoredPos, string text, Color color, int size = 56) =>
+            FloatTextGo(layer, anchoredPos, text, color, size, stack: true);
+
+        private static GameObject FloatTextGo(Transform layer, Vector2 anchoredPos, string text, Color color, int size, bool stack)
+        {
+            if (layer == null) return null;
+            int slot = stack ? _floating++ % 4 : 0;
             anchoredPos += new Vector2(0, slot * (size + 34));
             var bg = Ui.Box(layer, "Float", new Color(0.16f, 0.10f, 0.07f, 0.88f));
             bg.raycastTarget = false;
@@ -220,7 +235,8 @@ namespace Kilim.Game
             g.blocksRaycasts = false;
             Move(rt, anchoredPos, anchoredPos + new Vector2(0, 90), 1.7f, Ease.OutCubic);
             Scale(rt, 0.6f, 1f, 0.3f, Ease.OutBack);
-            Fade(g, 1, 0, 0.45f, 1.25f, () => { _floating = Mathf.Max(0, _floating - 1); if (bg != null) Destroy(bg.gameObject); });
+            Fade(g, 1, 0, 0.45f, 1.25f, () => { if (stack) _floating = Mathf.Max(0, _floating - 1); if (bg != null) Destroy(bg.gameObject); });
+            return bg.gameObject;
         }
 
         /// <summary>Yıldız parıltısı: dört köşeli ışıltılar merkezden saçılıp döner ve söner (yerleştirme, ödül).</summary>

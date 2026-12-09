@@ -128,7 +128,7 @@ namespace Kilim.Core
         public static readonly Dictionary<string, Letter> AreaDone = new Dictionary<string, Letter>
         {
             { Cappadocia.Peri, new Letter(14, "peri", "Komşular duydu", "Patika açıldı, kandiller yandı. Komşular 'Hatice'nin torunu geldi' diye konuşuyor! — Hatice teyzen") },
-            { Cappadocia.Magara, new Letter(15, "magara", "Ev ev oldu", "Tandırın ateşi yine yanıyor. Ev ev oldu, kızım. — Hatice teyzen") },
+            { Cappadocia.Magara, new Letter(15, "magara", "Ev ev oldu", "Tandırın ateşi yine yanıyor. Ev ev oldu, evladım. — Hatice teyzen") },
             { Cappadocia.Comlek, new Letter(16, "comlek", "Raf dolusu testi", "Avanos ustası raf dolusu testi gönderdi. Senin kilimlerine bir de testi ekledik! — Hatice teyzen") },
             { Cappadocia.Guvercin, new Letter(17, "guvercin", "Güvercinler döndü", "Güvercinler geri döndü, bağlarımız şenlendi. — Hatice teyzen") },
             { Cappadocia.Balon, new Letter(18, "balon", "Yarın uçuyoruz!", "Yarın sabah balonla uçuyoruz! Bütün Kapadokya senin emeğinle güzelleşti. — Hatice teyzen") },

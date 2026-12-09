@@ -1022,7 +1022,7 @@ namespace Kilim.Game
             var root = _rootRt;
             Coach.Run(App, "game_goal", new System.Collections.Generic.List<Coach.Step>
             {
-                new Coach.Step(FindRt(root, "PatternCard"), "Hedef desen", "Dokumak istediğin desen burada. Dokununca büyür."),
+                // Hedef deseni bölüm başındaki büyük kart zaten anlatıyor (ve "Dokun, büyüt" etiketi); ilk bölümde tek adım yeter.
                 new Coach.Step(FindRt(root, "BarHolder"), "İlerleme ve yıldızlar", "Desene uyan her kare çubuğu doldurur. İşaretlere ulaşınca 2★ ve 3★ kazanırsın."),
             });
         }
@@ -1567,7 +1567,7 @@ namespace Kilim.Game
             if (_streak >= 3 && !won) Fx.Confetti(_board, center, 18, 0.5f);
             if (_streak >= 2 && !won)
             {
-                Fx.FloatText(_board, new Vector2(0, 60), Praise[Mathf.Min(_streak - 2, Praise.Length - 1)], Theme.Primary, 96);
+                Fx.Headline(_board, new Vector2(0, 60), Praise[Mathf.Min(_streak - 2, Praise.Length - 1)], Theme.Primary, 96);
                 Audio.Play("star1", 0.7f);
             }
 
@@ -2031,7 +2031,7 @@ namespace Kilim.Game
             App.Delay(0.045f * 2 * n, () =>
             {
                 Fx.Confetti(App.Nav.Overlay, new Vector2(0, -100), 70);
-                Fx.FloatText(_board, new Vector2(0, 40), "Kilim tamamlandı!", Theme.Primary, 92);
+                Fx.Headline(_board, new Vector2(0, 40), "Kilim tamamlandı!", Theme.Primary, 92);
             });
         }
 
