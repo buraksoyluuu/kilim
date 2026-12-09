@@ -100,11 +100,13 @@ def ocak_clean(s=0):
     box(x0 + 0.5, 0.05, 0.0, 1.6, 1.15, 0.22, stone('#8E8070'), bevel=0.03, name='hearth')
     box(x0 + 0.45, 0.0, 1.82, 1.7, 1.26, 0.16, stone('#A89880'), bevel=0.04, name='lintel')
     box(x0 - 0.2, 0.0, 3.3, 3.0, 1.5, 0.28, stone('#B7A68C', bump=0.5), bevel=0.06, name='mantel')
-    # davlumbaz: yukarı daralan sıvalı baca (katmanlı)
-    for k in range(5):
-        w = 2.6 - k * 0.38
-        d = 1.2 - k * 0.17
-        box(x0 + 1.3 - w / 2, 0.0, 3.58 + k * 0.48, w, d, 0.48, plaster('#E8DCC6'), bevel=0.04, name='hood')
+    # davlumbaz: yukarı daralan sıvalı baca, duvara yaslı + tavana uzanan baca
+    frustum(x0 + 1.3, 0.75, 3.58, 2.7, 1.5, 1.3, 1.1, 0.7, plaster('#E8DCC6', 0.5), 'hood', back_flat='y0')
+    box(x0 + 0.75, 0.0, 4.88, 1.1, 0.7, WALL - 4.88, plaster('#E3D5BC', 0.5), bevel=0.03, name='flue')
+    box(x0 - 0.25, 0.0, 3.56, 3.1, 1.55, 0.06, wood('#6E4220'), bevel=0.02, name='shelfedge')
+    for k in range(3):   # davlumbaz rafında bakır tabaklar
+        p_ = lathe(0, 0, 0, [(0.0, 0), (0.22, 0.0), (0.25, 0.04), (0.0, 0.03)], copper(), 24, 'plate')
+        p_.matrix_world = Lb.Matrix.Translation((x0 + 0.5 + k * 0.8, 0.25, 3.85)) @ Lb.Matrix.Rotation(math.radians(-80), 4, 'X')
     box(x0 + 0.5, 0.25, 0.22, 1.6, 0.7, 0.04, matte('#4a4440', rough=1), bevel=0, name='ash')
     logs(x0 + 1.3, 0.75, 0.26, 3, 0.9, 0.08, ang=10)
     flame(x0 + 1.3, 0.75, 0.38, 0.85)

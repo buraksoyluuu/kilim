@@ -480,6 +480,25 @@ def rotate(o, rot_deg, pivot):
     return o
 
 
+def frustum(cx, cy, z, w, d, h, tw, td, m, name='frustum', bevel=0.03, back_flat=None):
+    """Kesik piramit (davlumbaz, baca): taban w×d, tepe tw×td, merkez (cx,cy). back_flat='y0': arka yüz duvara yaslı (dik)."""
+    bm = bmesh.new()
+    def rect(zz, ww, dd):
+        if back_flat == 'y0':
+            y0 = cy - d / 2
+            return [bm.verts.new(p) for p in ((cx - ww / 2, y0, zz), (cx + ww / 2, y0, zz), (cx + ww / 2, y0 + dd, zz), (cx - ww / 2, y0 + dd, zz))]
+        return [bm.verts.new(p) for p in ((cx - ww / 2, cy - dd / 2, zz), (cx + ww / 2, cy - dd / 2, zz), (cx + ww / 2, cy + dd / 2, zz), (cx - ww / 2, cy + dd / 2, zz))]
+    a, b = rect(z, w, d), rect(z + h, tw, td)
+    bm.faces.new(list(reversed(a)))
+    bm.faces.new(b)
+    for i in range(4):
+        bm.faces.new((a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i]))
+    o = _bm_obj(name, bm, m)
+    if bevel:
+        bv = o.modifiers.new('bv', 'BEVEL'); bv.width = bevel; bv.segments = 3; bv.limit_method = 'ANGLE'
+    return o
+
+
 def soft(x, y, z, w, d, h, m, r=0.12, puff=0.0, uv='fit', name='soft'):
     """Yumuşak minder/yastık/kumaş kütle."""
     r = min(r, w * 0.45, d * 0.45, h * 0.45)

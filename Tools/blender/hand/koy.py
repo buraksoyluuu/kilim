@@ -150,12 +150,17 @@ def mill_house():
     stone_wall_blocks(4.45, 0.6, 4.45, 3.6, 0, 3.2, '#C2B49C', seed=162, course=0.4, depth=0.3)
     box(0.6, 0.6, 0, 3.7, 2.85, 3.2, stone('#B7A68C'), bevel=0, name='core')
     rnd = random.Random(163)
-    for side in (-1, 1):   # kiremit sıraları
-        for k in range(8):
-            yy = 2.1 + side * (1.7 - k * 0.2)
-            zz = 3.2 + k * 0.175
-            c = clay(shade('#A8442E' if not old else '#8a6a60', rnd.uniform(0.88, 1.1)))
-            box(0.3, yy - 0.12, zz, 4.8, 0.24, 0.07, c, bevel=0.03, name='tile', rot=(side * 39, 0, 0), pivot=(2.7, yy, zz))
+    ang = math.degrees(math.atan2(1.4, 1.75))
+    box(0.4, 0.5, 3.2, 4.6, 3.2, 0.12, wood('#6B4426'), bevel=0.02, name='eaves')
+    for side in (-1, 1):   # çatı: yarım silindir kiremit sıraları
+        for r in range(7):
+            t = (r + 0.5) / 7
+            yy = 2.1 + side * t * 2.2
+            zz = 4.6 - t * 1.4 + 0.12
+            for c in range(16):
+                xx = 0.4 + c * 0.3
+                cl = clay(shade('#A8442E' if not old else '#8a6a60', rnd.uniform(0.85, 1.12)))
+                cyl_axis((xx, yy - side * 0.18, zz + 0.12 * (0.18 / 0.31)), (xx, yy + side * 0.17, zz - 0.11), 0.13, cl, 10, 'tile')
     box(0.3, 2.02, 4.58, 4.8, 0.16, 0.12, clay('#8E3426'), bevel=0.03, name='ridge')
     for side in (-1, 1):   # alın üçgeni (sağ yüz)
         pass
