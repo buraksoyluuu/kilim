@@ -1674,16 +1674,27 @@ namespace Kilim.Game
             Ui.Header(v, "Nine'nin Albümü", () => app.Nav.Show(new DecorScreen(_house)));
             var (o, t) = Decor.Album(p, _house);
             bool badge = p.AlbumRewarded.Contains(_house.Id);
-            Ui.Label(v, Loc.T($"{_house.Name} · {o}/{t}") + (badge ? "  🏅" : ""), 40, Theme.Primary, TextAnchor.MiddleCenter, true, 70);
+            Ui.Label(v, Loc.T($"{_house.Name} · {o}/{t}") + (badge ? "  · " + Loc.T("Rozet kazanıldı") : ""), 40, Theme.Primary, TextAnchor.MiddleCenter, true, 70);
+            // Ne işe yaradığı: her eşyanın 3 modeli var; hepsini toplayınca rozet + coin. Kartlara dokununca o odaya gider.
+            var info = Ui.Box(v, "AlbumInfo", Theme.Cream);
+            Ui.Round(info, 1.2f);
+            Ui.Soft(info, 6);
+            Ui.Size(info.gameObject, -1, 150);
+            var it = Ui.Label(info.transform, badge
+                    ? Loc.T("Bu evin bütün modellerini topladın. Odalarda istediğin modeli seçip değiştirebilirsin.")
+                    : Loc.T($"Odadaki her eşyanın 3 modeli var. Hepsini topla: rozet + ● {app.Config.AlbumRewardCoins} coin. Bir karta dokun, o odaya gidip modeli al."),
+                30, Theme.Ink, TextAnchor.MiddleCenter, false);
+            ((RectTransform)it.transform).Stretch(24, 24, 12, 12);
+            Ui.Fit(it, 0.7f);
             var content = Ui.Scroll(v, 12, 24);
             for (int a = 0; a < _house.Areas.Length; a++)
             {
-                Ui.Label(content, _house.Areas[a], 36, Theme.Ink, TextAnchor.MiddleLeft, true, 60);
+                Ui.Label(content, _house.Areas[a], 38, Theme.Ink, TextAnchor.MiddleLeft, true, 60);
                 foreach (var task in _house.Tasks.Skip(a * 4).Take(4))
                 {
                     var row = Ui.HStack(content, 10, 0, TextAnchor.MiddleLeft, 150);
                     row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
-                    var name = Ui.Label(row, task.Title, 26, Theme.Muted, TextAnchor.MiddleLeft, false, 150);
+                    var name = Ui.Label(row, task.Title, 28, Theme.Ink, TextAnchor.MiddleLeft, false, 150);
                     Ui.Size(name.gameObject, 260, 150, 0);
                     var vars = Decor.Variants(task);
                     for (int i = 0; i < 3; i++)
@@ -1701,10 +1712,15 @@ namespace Kilim.Game
                             var fit = img.gameObject.AddComponent<AspectRatioFitter>();
                             fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
                             fit.aspectRatio = tex.width > 0 ? (float)tex.width / Mathf.Max(1, tex.height) : 1f;
-                            img.color = own ? tint : new Color(0.15f, 0.1f, 0.08f, 0.45f);   // kayıp varyant: silüet
+                            img.color = own ? tint : new Color(0.22f, 0.15f, 0.11f, 0.8f);   // kayıp varyant: koyu silüet (eskisi çok soluktu)
                         }
-                        var lab = Ui.Label(cell.transform, own ? vars[i] : "?", 22, own ? Theme.Ink : Theme.Muted, TextAnchor.LowerCenter, true, 26);
+                        var lab = Ui.Label(cell.transform, own ? vars[i] : Loc.T("Modeli al"), 24, own ? Theme.Ink : Theme.Primary, TextAnchor.LowerCenter, true, 28);
                         ((RectTransform)lab.transform).Stretch(4, 4, 4, 2);
+                        // Dokununca o odaya, bu eşya seçili olarak git (modeller orada alınır/değiştirilir)
+                        int area = a; string tid = task.Id;
+                        var btn = cell.gameObject.AddComponent<Button>();
+                        btn.targetGraphic = cell;
+                        btn.onClick.AddListener(() => { Audio.Play("click", 0.6f); app.Nav.Show(new DecorScreen(_house, area, tid)); });
                     }
                 }
             }
