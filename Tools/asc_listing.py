@@ -25,7 +25,7 @@ for l in pages(f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")
     k = key(l['attributes']['locale'])
     if not k: continue
     t = L[k]
-    attrs = {'description': t['description'], 'keywords': t['keywords'], 'promotionalText': t['promotionalText'], 'whatsNew': t['whatsNew']}
+    attrs = {'description': t['description'], 'keywords': t['keywords'], 'promotionalText': t['promotionalText'], 'whatsNew': t['whatsNew'], 'marketingUrl': 'https://kilim-api.kilimgame.workers.dev/'}
     call('PATCH', f"/v1/appStoreVersionLocalizations/{l['id']}", {'data': {'type': 'appStoreVersionLocalizations', 'id': l['id'], 'attributes': attrs}})
     print('✓ metinler', l['attributes']['locale'])
 
