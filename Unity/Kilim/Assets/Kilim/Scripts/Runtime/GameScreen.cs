@@ -18,6 +18,7 @@ namespace Kilim.Game
         public const float CellGap = 6f;
         public const float DragLift = 180f;
 
+        private bool _undoneThisMove;
         private static readonly string[] Praise = { "Güzel!", "Harika!", "Muhteşem!", "Usta işi!" };
 
         private readonly LevelRun _run;
@@ -101,6 +102,7 @@ namespace Kilim.Game
             S.StateChanged += OnState;
             S.AutoUndone += _ =>
             {
+                _streak = 0; _undoneThisMove = true;   // sökülen hamle için "Harika!" gibi övgü çıkmasın
                 Refresh();
                 Audio.Play("rotate", 0.7f);
                 App.Analytics.Track("stuck_undo", ("level", L.Id), ("count", S.AutoUndoCount), ("daily", _run.IsDaily));
@@ -108,7 +110,9 @@ namespace Kilim.Game
                 // Aynı bölümde üçüncü kez olursa yardım seçenekleri sunulur.
                 if (_run.IsDaily || App.Profile.EasyMode || S.AutoUndoCount < 3)   // Sakin tarzda pencere hiç açılmaz
                 {
-                    App.Nav.Toast(Loc.T("Bir ilmek söktük. Parçayı başka bir yere dene."), 2.4f);
+                    App.Nav.Toast(S.LastAutoUndoSteps > 1
+                        ? Loc.T("Desen tıkanmıştı, son {0} hamleyi söktük. Kalan parçalar artık sığıyor.").Replace("{0}", S.LastAutoUndoSteps.ToString())
+                        : Loc.T("Bir ilmek söktük. Parçayı başka bir yere dene."), 3f);
                     if (!_run.IsDaily && (L.Id <= App.Config.Lives.FreeUntilLevel || App.Profile.EasyMode)) ShowNextMoveGhost(3f);
                     return;
                 }
@@ -1492,6 +1496,7 @@ namespace Kilim.Game
                     Fx.Tint(img, Color.Lerp(Theme.Motif(piece.Color), Color.white, 0.55f), Theme.Motif(piece.Color), 0.45f, Ease.OutQuad, i * 0.035f);
             }
             bool full = !piece.IsSingleStitch && res.MatchedCells == res.Cells.Count;
+            if (_undoneThisMove) { _undoneThisMove = false; _streak = 0; full = false; }
             _streak = full ? _streak + 1 : 0;
             var center = CellCenter(res.Cells[res.Cells.Count / 2]);
             Fx.Flash(_board, center, _pitch * 2.6f, Theme.WithAlpha(Color.Lerp(Theme.Motif(piece.Color), Color.white, 0.6f), 0.4f), 0.35f);

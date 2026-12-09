@@ -921,7 +921,7 @@ namespace Kilim.Game
             { "Sıradaki kilim {0} bitince açılır. Önce evi onaralım!", "The next kilim unlocks after {0}. Let's fix up the house first!" },
             { "{0}: {1} bitince açılır", "{0}: unlocks after {1}" },
             { "Günün ücretsiz Geri Al hakkı eklendi", "Today's free Undo added" },
-            { "Bir ilmek söktük. Parçayı başka bir yere dene.", "We undid one stitch. Try the piece somewhere else." },
+            { "Bir ilmek söktük. Parçayı başka bir yere dene.", "We undid one stitch. Try the piece somewhere else." }, { "Desen tıkanmıştı, son {0} hamleyi söktük. Kalan parçalar artık sığıyor.", "The pattern was stuck, so we undid your last {0} moves. The remaining pieces fit now." },
             { "Yer daralıyor: soluk parçalar şu an sığmıyor.", "Space is getting tight: faded pieces don't fit right now." },
             { "Biraz yardım ister misin?", "Would you like some help?" },
             { "Son ilmeği söktük, kaldığın yerden sürdürebilirsin. İlerlemen: %{0}. Yeniden başlarsan 1 can gider (kalan {1} olur).", "We undid the last stitch, you can carry on. Progress: {0}%. Restarting costs 1 life ({1} left)." },

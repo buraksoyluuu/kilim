@@ -433,6 +433,26 @@ namespace Kilim.Core.Tests
             Assert.True(s.Tray[2] != null, "domino tezgâha döndü");
         }
 
+        [Test("STUCK-DEEP")]
+        public static void AutoUndoGoesBackUntilEveryTrayPieceFits()
+        {
+            // 3×3: kare + iki domino. Birinci domino ortaya konunca kare artık hiçbir yere sığmaz; ikinci domino
+            // tıkanmayı tetikler. Yalnızca son hamleyi sökmek yetmez (kare yine sığmaz), bu yüzden iki hamle sökülmeli.
+            var lvl = Make(new[] { "KKK", "KKK", "KKK" },
+                (S(0, 0, 0, 1, 1, 0, 1, 1), "K"), (S(0, 0, 0, 1), "K"), (S(0, 0, 0, 1), "K"));
+            var s = new GameSession(lvl) { AutoUndoOnStuck = true };
+            int undone = 0;
+            s.AutoUndone += _ => undone++;
+            s.Place(1, new Cell(1, 1));
+            Assert.Equal(SessionState.Playing, s.State, "domino hâlâ sığıyor");
+            s.Place(2, new Cell(0, 0));
+            Assert.Equal(SessionState.Playing, s.State);
+            Assert.Equal(1, undone);
+            Assert.Equal(2, s.LastAutoUndoSteps, "iki hamle söküldü");
+            Assert.Equal(0, s.Board.FilledCount);
+            Assert.True(s.Board.FitsAnyRotation(s.Tray[0].Shape), "kare yeniden sığıyor");
+        }
+
         [Test("STUCK-FORGIVE")]
         public static void FirstStuckIsForgivenSecondFails()
         {

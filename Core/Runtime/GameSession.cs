@@ -83,6 +83,10 @@ namespace Kilim.Core
         public int StuckForgive { get; set; }
         /// <summary>Bu oturumda kendiliğinden geri alınan tıkanma sayısı.</summary>
         public int AutoUndoCount { get; private set; }
+        /// <summary>Son kendiliğinden sökmede kaç hamle geri alındı (1 = yalnızca son hamle).</summary>
+        public int LastAutoUndoSteps { get; private set; }
+        private int _lastAutoUndoMoves;
+        private const int MaxAutoUndoSteps = 8;
 
         /// <summary>Tezgâhtaki parçalardan kaçı şu an tahtaya sığıyor (uyarı ve soluk gösterim için).</summary>
         public (int fit, int total) TrayFit()
@@ -475,12 +479,22 @@ namespace Kilim.Core
             bool unlimited = ZenMode || AutoUndoOnStuck;
             if ((unlimited || StuckForgive > 0) && _history.Count > 0)
             {
-                var m = _history.Peek();
                 if (!unlimited) StuckForgive--;
                 AutoUndoCount++;
-                _lastActionWasPlacement = true;
-                Undo();
-                AutoUndone?.Invoke(m.Cells);
+                var cells = new List<Cell>();
+                // Son hamleyi sök; tezgâhta hâlâ hiçbir yere sığmayan parça varsa çıkmaz sürer (yerleşim yalnızca yer
+                // daraltır), o yüzden o parça sığana kadar daha geriye sök. Yoksa oyuncu aynı tek hamleyi sonsuza dek dener.
+                for (int step = 0; step < MaxAutoUndoSteps && _history.Count > 0; step++)
+                {
+                    var m = _history.Peek();
+                    _lastActionWasPlacement = true;
+                    if (!Undo()) break;
+                    cells.AddRange(m.Cells);
+                    _lastAutoUndoMoves = step + 1;
+                    if (!_tray.Any(p => p != null && !Board.FitsAnyRotation(p.Shape))) break;
+                }
+                LastAutoUndoSteps = cells.Count == 0 ? 0 : Math.Max(1, _lastAutoUndoMoves);
+                AutoUndone?.Invoke(cells);
                 return;
             }
             FailCount++;
