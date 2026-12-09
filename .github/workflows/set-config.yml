@@ -7,10 +7,10 @@ on:
       key:
         description: 'Ayar'
         type: choice
-        options: [notif_per_day, notif_morning_hour, notif_noon_hour, notif_evening_hour, notif_quiet_after_play_h, notif_throttle_after, notif_max_asks, notif_reask_days, min_build, soft_build, min_build_ios, min_build_android, soft_build_ios, soft_build_android, restart_costs_life, decor_on, decor_coin_base, decor_coin_step, room_complete_coins, room_chest_on, album_reward_coins, album_on, packs_on, endless_on, new_levels_badge_on, endless_budget_ms, tier_on, tier_coin_bonus_hard, tier_coin_bonus_boss, tier_badge_on, tier_booster_offer_on, tier_timer_mult_easy, tier_timer_mult_normal, tier_timer_mult_hard, tier_timer_mult_boss, tier_win_min_easy, tier_win_max_easy, tier_win_min_normal, tier_win_max_normal, tier_win_min_hard, tier_win_max_hard, tier_win_min_boss, tier_win_max_boss, churn_offer_on, churn_fail_threshold, rewarded_gap_s, rv_skip_next_inter, rv_hide_unloaded, rv_hint_per_level, daily_gift_coins, weekly_chest_on, weekly_chest_coins, rv_cap_daily_gift, rv_cap_win_double, rv_cap_hint, rv_cap_lives, rv_cap_weekly_chest, rv_cap_time_extend, rv_cap_continue, rv_on_daily_gift, rv_on_win_double, rv_on_hint, rv_on_lives, rv_on_weekly_chest, rv_on_time_extend, rv_on_continue, lives_refill_min, timer_from, timer_mult, inter_after_rewarded_s, lives_refill_hours, lives_max, lives_refill_coins, lives_free_until, hint_coins, task_cost_mult, iap_test_store, ads_test_mode, motif_on, motif_from_level, motif_chain, motif_bereket_pct, moth_on, moth_from_level, moth_every, notif_enabled, notif_max_per_day, notif_daily_hour, notif_streak_hour, inter_from_level, rewarded_daily_cap]
+        options: [event_on, event_id, event_start, event_end, event_tester_start, event_testers, event_claim_days, event_steps, event_pattern_tokens, event_daily_tokens, event_replay_tokens, event_coin_bonus_pct, notif_per_day, notif_morning_hour, notif_noon_hour, notif_evening_hour, notif_quiet_after_play_h, notif_throttle_after, notif_max_asks, notif_reask_days, min_build, soft_build, min_build_ios, min_build_android, soft_build_ios, soft_build_android, restart_costs_life, decor_on, decor_coin_base, decor_coin_step, room_complete_coins, room_chest_on, album_reward_coins, album_on, packs_on, endless_on, new_levels_badge_on, endless_budget_ms, tier_on, tier_coin_bonus_hard, tier_coin_bonus_boss, tier_badge_on, tier_booster_offer_on, tier_timer_mult_easy, tier_timer_mult_normal, tier_timer_mult_hard, tier_timer_mult_boss, tier_win_min_easy, tier_win_max_easy, tier_win_min_normal, tier_win_max_normal, tier_win_min_hard, tier_win_max_hard, tier_win_min_boss, tier_win_max_boss, churn_offer_on, churn_fail_threshold, rewarded_gap_s, rv_skip_next_inter, rv_hide_unloaded, rv_hint_per_level, daily_gift_coins, weekly_chest_on, weekly_chest_coins, rv_cap_daily_gift, rv_cap_win_double, rv_cap_hint, rv_cap_lives, rv_cap_weekly_chest, rv_cap_time_extend, rv_cap_continue, rv_on_daily_gift, rv_on_win_double, rv_on_hint, rv_on_lives, rv_on_weekly_chest, rv_on_time_extend, rv_on_continue, lives_refill_min, timer_from, timer_mult, inter_after_rewarded_s, lives_refill_hours, lives_max, lives_refill_coins, lives_free_until, hint_coins, task_cost_mult, iap_test_store, ads_test_mode, motif_on, motif_from_level, motif_chain, motif_bereket_pct, moth_on, moth_from_level, moth_every, notif_enabled, notif_max_per_day, notif_daily_hour, notif_streak_hour, inter_from_level, rewarded_daily_cap]
         default: lives_refill_hours
       value:
-        description: 'Değer (sayı)'
+        description: 'Değer: sayı, true/false ya da metin (tarih 2026-12-25T21:00:00Z, kimlik, virgüllü liste)'
         required: true
         default: '3'
 env:
@@ -31,8 +31,12 @@ jobs:
       - name: Yaz
         env: { KEY: '${{ inputs.key }}', VAL: '${{ inputs.value }}' }
         run: |
-          [[ "$VAL" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "Değer sayı olmalı"; exit 1; }
+          # Sayı olduğu gibi; true/false JSON boolean; diğerleri (tarih, kimlik, virgüllü liste) metin olarak yazılır
+          if [[ "$VAL" =~ ^[0-9]+(\.[0-9]+)?$ ]] || [[ "$VAL" == "true" || "$VAL" == "false" ]]; then SQLV="$VAL"
+          elif [[ "$VAL" =~ ^[A-Za-z0-9:._,+-]+$ ]]; then SQLV="'$VAL'"
+          else echo "Değer sayı, true/false ya da harf/rakam/:._,+- içeren metin olmalı"; exit 1; fi
+          [[ "$VAL" == "true" || "$VAL" == "false" ]] && SQLV="json('$VAL')"
           ID=$(npx wrangler d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{console.log(JSON.parse(s).find(d=>d.name==="kilim").uuid)})')
           sed -i "s/REPLACE_WITH_D1_ID/$ID/" wrangler.toml
-          npx wrangler d1 execute kilim --remote --command "INSERT INTO docs(path,parent,data) VALUES('config/live','config',json_object('$KEY',$VAL)) ON CONFLICT(path) DO UPDATE SET data=json_set(data,'\$.$KEY',$VAL)"
+          npx wrangler d1 execute kilim --remote --command "INSERT INTO docs(path,parent,data) VALUES('config/live','config',json_object('$KEY',$SQLV)) ON CONFLICT(path) DO UPDATE SET data=json_set(data,'\$.$KEY',$SQLV)"
           npx wrangler d1 execute kilim --remote --command "SELECT data FROM docs WHERE path='config/live'"

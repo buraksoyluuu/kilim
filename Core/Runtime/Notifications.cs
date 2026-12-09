@@ -5,7 +5,7 @@ using System.Linq;
 namespace Kilim.Core
 {
     // Sıra önemli değil (kimlik artık gün/yuva ile verilir); yenileri sona eklenir.
-    public enum NotifKind { LivesFull, Daily, Streak, RaceEnding, Piggy, Comeback3, Comeback7, Story, Evening, Letter, Loom, Village, Cappadocia }
+    public enum NotifKind { LivesFull, Daily, Streak, RaceEnding, Piggy, Comeback3, Comeback7, Story, Evening, Letter, Loom, Village, Cappadocia, Event }
 
     public sealed class PlannedNotification
     {
@@ -134,6 +134,8 @@ namespace Kilim.Core
         public static PlannedNotification Story(Meta m, int day)
         {
             var p = m.Profile;
+            var ev = EventLine(m, day);
+            if (ev != null) return ev;
             var list = new List<PlannedNotification>();
             if (Journey.Unread(p) > 0)
                 list.Add(Make(NotifKind.Letter, "Hatice teyzeden mektup var", "Kapadokya'dan yeni bir mektup geldi, okunmayı bekliyor.", "home", 0));
@@ -157,6 +159,25 @@ namespace Kilim.Core
             if (list.Count == 0)
                 list.Add(Make(NotifKind.Story, "Nine seni çağırıyor", "Tezgâh boş kalmasın, bir bölüm daha oynayalım.", "home", 3));
             return list[day % list.Count];
+        }
+
+        /// <summary>
+        /// Nar Bereketi öğle bildirimi (plan günü için): açılış, alınacak ödül, "ödüle az kaldı", yeni Kış Deseni, son gün.
+        /// Etkinlik yoksa ya da o gün söyleyecek bir şey yoksa null (normal hikâye devam eder).
+        /// </summary>
+        public static PlannedNotification EventLine(Meta m, int day)
+        {
+            var c = m.Config.Event; var p = m.Profile;
+            var at = m.Clock.UtcNow.AddDays(day);
+            if (NarEvent.Phase(c, p, at) != EventPhase.Live) return null;
+            var left = c.EndUtc - at;
+            if (left < TimeSpan.FromHours(30)) return Make(NotifKind.Event, "Nar Bereketi bitiyor!", "Son saatler: ödüllerini almayı ve son tanelerini toplamayı unutma.", "event", 3);
+            if (p.EventId != c.Id || p.EventTokens == 0) return Make(NotifKind.Event, "Nine narı kırdı!", "Nar Bereketi başladı: bölüm kazandıkça nar tanesi topla, kış ödüllerini aç.", "event", 0);
+            if (NarEvent.Claimable(c, p, m.Clock.UtcNow) > 0) return Make(NotifKind.Event, "Bereket yolunda ödülün hazır", "Nar tanelerin yetti: ödülünü almayı unutma.", "event", 1);
+            var (next, rest) = NarEvent.Next(c, p);
+            if (next >= 0 && rest <= 6) return Make(NotifKind.Event, "Ödüle bir adım kaldı", string.Format("Bir sonraki ödüle {0} nar tanesi kaldı.", rest), "event", 2);
+            if (day > 0) return Make(NotifKind.Event, "Yeni Kış Deseni açıldı", "Bugünün kış desenini dokuyup nar tanelerini topla.", "event", 4);
+            return null;
         }
 
         /// <summary>

@@ -46,6 +46,33 @@ namespace Kilim.Core
                     motif[r, c] = colors[ring % ncol];
                 }
 
+            return Build(id, size, blocked, motif, tier, rng);
+        }
+
+        /// <summary>
+        /// Elle çizilmiş desenden bölüm (etkinlik bölümleri): satırlar eşit uzunlukta kare; '.' kapalı hücre, harf renk.
+        /// Aynı parçalama ve doğrulama kullanılır; üretemezse null (başka tohum denenir).
+        /// </summary>
+        public static LevelData FromMotif(int id, string[] rows, LevelTier tier, int seed)
+        {
+            int size = rows.Length;
+            if (size < 5 || rows.Any(r => r.Length != size)) return null;
+            var blocked = new bool[size, size];
+            var motif = new string[size, size];
+            for (int r = 0; r < size; r++)
+                for (int c = 0; c < size; c++)
+                {
+                    blocked[r, c] = rows[r][c] == '.';
+                    motif[r, c] = blocked[r, c] ? "" : rows[r][c].ToString();
+                }
+            var rng = new Random(unchecked(id * 7919 + seed * 104729));
+            var level = Build(id, size, blocked, motif, tier, rng);
+            if (level != null) level.Region = 1;   // görsel ve müzik ilk bölgeninki
+            return level;
+        }
+
+        private static LevelData Build(int id, int size, bool[,] blocked, string[,] motif, LevelTier tier, Random rng)
+        {
             // renk bölgelerini parçalara böl
             int maxPiece = tier == LevelTier.Easy ? 4 : tier == LevelTier.Ultra || tier == LevelTier.Extreme ? 6 : 5;
             var owner = new int[size, size];

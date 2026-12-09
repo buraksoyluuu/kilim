@@ -136,6 +136,7 @@ namespace Kilim.Game
                 case "race": Nav.Show(new RaceScreen()); break;
                 case "shop": Nav.Show(new ShopScreen()); break;
                 case "loom": if (Loom.Unlocked(Profile)) Nav.Show(new LoomScreen()); else GoHome(); break;
+                case "event": if (NarEvent.Phase(Config.Event, Profile, Clock.UtcNow) != EventPhase.Off) Nav.Show(new NarEventScreen()); else GoHome(); break;
                 default: GoHome(); break;
             }
         }
@@ -204,6 +205,13 @@ namespace Kilim.Game
                 foreach (var h in Home.Houses.Take(houses)) foreach (var t in h.Tasks) p.HomeTasksDone.Add(t.Id);
                 if (qa == "koy") { foreach (var t in Village.House.Tasks.Take(4)) p.HomeTasksDone.Remove(t.Id); }
                 if (qa == "kap" || qa == "kapdone") { p.Wallet.AddCoins(45000); p.VillageLv[Village.Cesme] = 1; }
+                if (qa == "nar")
+                {
+                    // Etkinliği bugün açık say: 4. gün, 40 tane (ilk 3 ödül alınabilir), ilk Kış Deseni oynanmış
+                    var now = Clock.UtcNow;
+                    Config.Event.StartUtc = now.AddDays(-3.5); Config.Event.EndUtc = now.AddDays(6.5);
+                    NarEvent.Ensure(Config.Event, p); p.EventTokens = 40; p.EventDone = 1;
+                }
                 if (qa != "early")
                 {
                     // ileri durum testleri yaş/izin/tanıtım/rehber ekranlarına takılmasın (bunlar ayrı adımlarda sınanır)
@@ -679,6 +687,15 @@ namespace Kilim.Game
             _freeLast = level.Id;
             var run = Meta.StartFree(level, _freeRng.Next(1, 8));
             Analytics.Track("free_weave_start", ("pattern", level.Id), ("total", Profile.FreeWeaveTotal), ("level", Profile.CurrentLevel));
+            Nav.Show(new GameScreen(run));
+        }
+
+        /// <summary>Nar Bereketi: Kış Deseni (gün 0–9).</summary>
+        public void StartEventPattern(int day)
+        {
+            var run = Meta.StartEventPattern(day);
+            if (run == null) { GoHome(); return; }
+            Analytics.Track("event_pattern_start", ("event", Config.Event.Id), ("day", day + 1), ("level", Profile.CurrentLevel));
             Nav.Show(new GameScreen(run));
         }
 

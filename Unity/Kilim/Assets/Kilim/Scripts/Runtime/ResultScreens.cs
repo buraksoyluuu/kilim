@@ -22,7 +22,7 @@ namespace Kilim.Game
         private LevelData L => _run.Level;
 
         /// <summary>Tamamlanan kilimin küçük resmi: ahşap çerçevede desen (oyun ekranındaki hedef kartıyla aynı çizim).</summary>
-        private static void Kilim(Transform parent, LevelData level, float size)
+        internal static void Kilim(Transform parent, LevelData level, float size)
         {
             var holder = Ui.Rect(parent, "KilimHolder");
             Ui.Size(holder.gameObject, -1, size);
@@ -146,6 +146,7 @@ namespace Kilim.Game
                 if (_r.UnlocksNext.HasValue) Unlock(v, Art.Icon(_r.UnlocksNext.Value == Booster.Undo ? "undo" : _r.UnlocksNext.Value == Booster.Swap ? "swap" : "stitch"),
                     $"Yeni güçlendirici: {GameScreen.BoosterName(_r.UnlocksNext.Value)}", "Sıradaki bölümde 3 tane hediye!", null);
                 if (_r.MasterCoins > 0) Ui.Label(card, Loc.T($"Uzman bonusu +{_r.MasterCoins} coin"), 28, Theme.Primary, TextAnchor.MiddleCenter, true);
+                if (_r.EventTokens > 0) Ui.Label(card, "🍎 " + Loc.T($"Nar Bereketi +{_r.EventTokens} nar tanesi"), 28, NarEventScreen.Nar, TextAnchor.MiddleCenter, true);
                 if (_r.KapCoins > 0 || _r.KapBooster != null)
                     Ui.Label(card, (_r.KapCoins > 0 ? Loc.T($"Peri bacaları +{_r.KapCoins} coin") : "") + (_r.KapCoins > 0 && _r.KapBooster != null ? " · " : "")
                         + (_r.KapBooster != null ? Loc.T($"Güvercin getirdi: {GameScreen.BoosterName(_r.KapBooster.Value)}") : ""), 30, Theme.Ok);

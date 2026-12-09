@@ -205,7 +205,7 @@ namespace Kilim.Game
                 Fx.PopIn(rib.transform, 0.4f);
                 if (ultra || extreme) Juice.Shake(8f, 0.25f);
             }
-            Ui.Label(card, _run.IsFree ? "Serbest dokuma" : _run.IsDaily ? "Günün deseni" : "Bu deseni doku", 52, Theme.Ink, TextAnchor.MiddleCenter, true);
+            Ui.Label(card, _run.EventDay >= 0 ? "Kış Deseni" : _run.IsFree ? "Serbest dokuma" : _run.IsDaily ? "Günün deseni" : "Bu deseni doku", 52, Theme.Ink, TextAnchor.MiddleCenter, true);
 
             // Büyük hedef (sağ üstteki kartın aynısı: ahşap çerçeve + açık paspas)
             const float Big = 520f;
@@ -460,7 +460,7 @@ namespace Kilim.Game
 
             var mid = Ui.VStack(top, 8, 0, TextAnchor.MiddleCenter);
             Ui.Size(mid.gameObject, -1, 132, 1);
-            string title = _run.IsFree ? "Serbest Dokuma" : _run.IsDaily ? "Günün Deseni"
+            string title = _run.EventDay >= 0 ? Loc.T($"Kış Deseni · {_run.EventDay + 1}. gün") : _run.IsFree ? "Serbest Dokuma" : _run.IsDaily ? "Günün Deseni"
                 : App.Config.TierOn && App.Config.TierBadgeOn && L.Tier == LevelTier.Ultra ? $"Bölüm {L.Id} · Ultra Zor"
                 : App.Config.TierOn && App.Config.TierBadgeOn && L.Tier == LevelTier.Extreme ? $"Bölüm {L.Id} · Ekstra Zor"
                 : App.Config.TierOn && App.Config.TierBadgeOn && L.Tier == LevelTier.Boss ? $"Bölüm {L.Id} · Zorlu"
@@ -1741,6 +1741,23 @@ namespace Kilim.Game
         }
 
         /// <summary>Serbest Dokuma bitti: yıldız, puan, sıralama yok. Küçük ilmek ödülü (günde sınırlı) ve "bir tane daha".</summary>
+        /// <summary>Kış Deseni kazanıldı: nar tanesi (gün başına bir kez) ve etkinlik ekranına dönüş.</summary>
+        private void EventWin()
+        {
+            int got = App.Meta.CompleteEventPattern(_run);
+            App.Save();
+            var p = App.Profile;
+            App.Analytics.Track("event_pattern_win", ("event", App.Config.Event.Id), ("day", _run.EventDay + 1), ("tokens", got), ("total", p.EventTokens));
+            var (next, left) = NarEvent.Next(App.Config.Event, p);
+            string body = (got > 0 ? Loc.T($"+{got} nar tanesi") : Loc.T("Bu deseni zaten dokumuştun; tanesini almıştın."))
+                + "\n" + (next >= 0 ? Loc.T($"Sıradaki ödüle {left} nar tanesi") : Loc.T("Bütün bereket yolu tamam!"));
+            App.Nav.Choice("Kış Deseni tamam!", body, new (string, System.Action)[]
+            {
+                ("Nar Bereketi", () => App.Nav.Show(new NarEventScreen())),
+                ("Ana ekran", () => App.GoHome()),
+            });
+        }
+
         private void FreeWin()
         {
             string today = App.Clock.LocalDate().ToString("yyyy-MM-dd");
@@ -1892,6 +1909,7 @@ namespace Kilim.Game
                 App.Delay(1.5f, () =>
                 {
                     if (_run.IsFree) { FreeWin(); return; }
+                    if (_run.EventDay >= 0) { EventWin(); return; }
                     var report = App.Meta.CompleteWin(_run);
                     App.Save();   // ödül tek işlemde kalıcı (UAT WIN-08)
                     if (report.RaceFlag) App.Backend.RaceFlag(L.Id, _run.Attempt);

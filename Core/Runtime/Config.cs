@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Kilim.Core
 {
@@ -73,6 +74,7 @@ namespace Kilim.Core
         public int MasterCoinBonusPct = 25;
         /// <summary>Zorunlu / isteğe bağlı güncelleme eşikleri (CI build numarası; 0 = kapalı). Bkz. AppUpdate.</summary>
         public int MinBuildIos, MinBuildAndroid, SoftBuildIos, SoftBuildAndroid;
+        public EventConfig Event = new EventConfig();
         public string StoreUrlIos = "https://apps.apple.com/app/id6838868701";
         public string StoreUrlAndroid = "https://play.google.com/store/apps/details?id=com.kilimgames.kilim";
 
@@ -144,6 +146,9 @@ namespace Kilim.Core
         public bool AnalyticsAnonymousOn = true;
 
         public static GameConfig Default => new GameConfig();
+        private static DateTime DateOr(string iso, DateTime fallback) =>
+            !string.IsNullOrEmpty(iso) && DateTime.TryParse(iso, System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out var t) ? t : fallback;
         private static int Clamp(int v, int lo, int hi) => v < lo ? lo : v > hi ? hi : v;
 
         /// <summary>Uzak JSON'u uygular. Bilinmeyen anahtarlar yok sayılır; hatalı JSON varsayılanları bozmaz.</summary>
@@ -253,6 +258,26 @@ namespace Kilim.Core
             SoftBuildAndroid = Math.Max(0, Data.Int(d, "soft_build_android", softAll > 0 ? softAll : SoftBuildAndroid));
             StoreUrlIos = Data.Str(d, "store_url_ios", StoreUrlIos);
             StoreUrlAndroid = Data.Str(d, "store_url_android", StoreUrlAndroid);
+            // Etkinlik (Nar Bereketi)
+            var ev = Event;
+            ev.On = d != null && d.TryGetValue("event_on", out var eo) ? (eo is bool eb ? eb : Data.Int(d, "event_on", ev.On ? 1 : 0) != 0) : ev.On;   // true/false ya da 1/0
+            ev.Id = Data.Str(d, "event_id", ev.Id);
+            ev.StartUtc = DateOr(Data.Str(d, "event_start", null), ev.StartUtc);
+            ev.EndUtc = DateOr(Data.Str(d, "event_end", null), ev.EndUtc);
+            ev.TesterStartUtc = DateOr(Data.Str(d, "event_tester_start", null), ev.TesterStartUtc);
+            ev.ClaimDays = Math.Max(0, Data.Int(d, "event_claim_days", ev.ClaimDays));
+            ev.PatternTokens = Math.Max(0, Data.Int(d, "event_pattern_tokens", ev.PatternTokens));
+            ev.DailyTokens = Math.Max(0, Data.Int(d, "event_daily_tokens", ev.DailyTokens));
+            ev.ReplayTokens = Math.Max(0, Data.Int(d, "event_replay_tokens", ev.ReplayTokens));
+            ev.CoinBonusPct = Math.Max(0, Math.Min(100, Data.Int(d, "event_coin_bonus_pct", ev.CoinBonusPct)));
+            var steps = Data.Str(d, "event_steps", null);
+            if (!string.IsNullOrEmpty(steps))
+            {
+                var parsed = steps.Split(',').Select(x => int.TryParse(x.Trim(), out var n) ? n : -1).ToArray();
+                if (parsed.Length == NarEvent.Rewards.Length && parsed.All(n => n > 0)) ev.Steps = parsed;
+            }
+            var testers = Data.Str(d, "event_testers", null);
+            if (testers != null) ev.Testers = new HashSet<string>(testers.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0));
             PacksOn = Data.Int(d, "packs_on", PacksOn ? 1 : 0) == 1;
             EndlessOn = Data.Int(d, "endless_on", EndlessOn ? 1 : 0) == 1;
             NewLevelsBadgeOn = Data.Int(d, "new_levels_badge_on", NewLevelsBadgeOn ? 1 : 0) == 1;

@@ -135,6 +135,19 @@ namespace Kilim.Game
             if (can) Fx.Breathe(_weave.transform, 0.03f, 1.6f);
 
             Ui.Clear(_museum);
+            // Etkinlik kilimleri (Nar Bereketi son ödülü) müzenin başında
+            if (p.Cosmetics.Contains(NarEvent.KilimCosmetic))
+            {
+                var tex = Resources.Load<Texture2D>("art/kilims/nar_0");
+                var cell = Ui.Box(_museum, "Nar", Theme.Hex("6B4426"), 150, 220);
+                Ui.Size(cell.gameObject, 150, 220, 0);
+                var img = Ui.Rect(cell.transform, "Img").Stretch(6, 6, 6, 6).gameObject.AddComponent<Image>();
+                if (tex != null) img.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+                img.preserveAspect = true;
+                var nb = cell.gameObject.AddComponent<Button>();
+                nb.targetGraphic = cell;
+                nb.onClick.AddListener(() => app.Nav.Confirm(Loc.T("Nar Kilimi"), Loc.T("Nar Bereketi etkinliğinden. Nar bereketi, birliği ve yeni yılın bolluğunu simgeler."), Loc.T("Güzel"), null, null, null));
+            }
             int shown = Mathf.Min(p.LoomIndex, 5);
             for (int i = p.LoomIndex - shown; i < p.LoomIndex; i++)
             {
@@ -156,7 +169,7 @@ namespace Kilim.Game
             var next = Ui.Box(_museum, "Next", Theme.Hex("E0D2B8"), 150, 220);
             Ui.Size(next.gameObject, 150, 220, 0);
             Ui.Label(next.transform, "?", 72, Theme.Muted, TextAnchor.MiddleCenter, true);
-            if (p.LoomIndex == 0) Ui.Label(_museum, "Müzen ilk kilimini bekliyor", 26, Theme.Muted, TextAnchor.MiddleLeft, false, 160);
+            if (p.LoomIndex == 0 && !p.Cosmetics.Contains(NarEvent.KilimCosmetic)) Ui.Label(_museum, "Müzen ilk kilimini bekliyor", 26, Theme.Muted, TextAnchor.MiddleLeft, false, 160);
         }
 
         private void Weave()

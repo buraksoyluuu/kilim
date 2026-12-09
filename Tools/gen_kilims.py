@@ -33,7 +33,13 @@ MOTIFS = {
     'muska': [(1, [(.5, .05), (.9, .6), (.9, .95), (.1, .95), (.1, .6)]), (2, [(.5, .3), (.72, .62), (.72, .8), (.28, .8), (.28, .62)]), (3, diamond(.5, .65, .07, .08))],
     'sacbagi': [(1, [(.1, .1), (.3, .1), (.5, .4), (.7, .1), (.9, .1), (.6, .5), (.9, .9), (.7, .9), (.5, .6), (.3, .9), (.1, .9), (.4, .5)]), (3, diamond(.5, .5, .06, .08))],
     'bukagi': [(1, [(.1, .3), (.45, .3), (.45, .1), (.55, .1), (.55, .3), (.9, .3), (.9, .45), (.1, .45)]), (2, [(.1, .55), (.9, .55), (.9, .7), (.55, .7), (.55, .9), (.45, .9), (.45, .7), (.1, .7)])],
+    # Nar Bereketi etkinliğinin son ödülü (müzede tek renk turuyla): nar gövdesi, taç, taneler
+    'nar': [(1, [(.3, .2), (.7, .2), (.9, .4), (.9, .65), (.7, .9), (.3, .9), (.1, .65), (.1, .4)]),
+            (2, [(.4, .22), (.42, .06), (.5, .14), (.58, .06), (.6, .22)]),
+            (3, diamond(.38, .45, .05, .06)), (3, diamond(.62, .45, .05, .06)), (3, diamond(.5, .6, .05, .06)),
+            (3, diamond(.38, .72, .05, .06)), (3, diamond(.62, .72, .05, .06))],
 }
+EXTRA = {'nar': ['#26385F', '#B23A2E', '#7FA04A', '#F2E6CF', '#16203A']}   # tek palet: {id}_0.png
 ORDER = ['elibelinde', 'kocboynuzu', 'goz', 'pitrak', 'yildiz', 'hayatagaci', 'suyolu', 'kurtizi', 'akrep', 'muska', 'sacbagi', 'bukagi']
 
 
@@ -101,7 +107,14 @@ def svg(motif, pal):
 
 
 def main():
+    import sys
     os.makedirs(OUT, exist_ok=True)
+    if '--only' in sys.argv:   # tek kilim (diğer görseller değişmesin: svg() rastgelesi süreçten sürece değişir)
+        mid = sys.argv[sys.argv.index('--only') + 1]
+        pal = EXTRA.get(mid, PALETTES[0])
+        subprocess.run(['rsvg-convert', '-o', os.path.join(OUT, f'{mid}_0.png')], input=svg(mid, pal).encode(), check=True)
+        print('kilim:', mid)
+        return
     for mid in ORDER:
         for r, pal in enumerate(PALETTES):
             path = os.path.join(OUT, f'{mid}_{r}.png')

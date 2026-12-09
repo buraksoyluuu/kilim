@@ -141,6 +141,9 @@ namespace Kilim.Game
                 note = Village.PerkText[Home.HouseOf(next).AreaArt[System.Array.IndexOf(Home.HouseOf(next).Areas, next.Area)]];   // merak: yapının avantajı önceden söylenir
             NineSays(v, note);
 
+            // Nar Bereketi (etkinlik): canlıyken ya da ödül döneminde en üstte
+            EventBanner(v);
+
             // Kapadokya yolu: Hatice teyzenin mektupları + kalan görev (oyuncunun uzun vadeli hedefi)
             JourneyUi.RoadStrip(v, app);
 
@@ -210,6 +213,30 @@ namespace Kilim.Game
 
         /// <summary>Etkinliklerin kademeli açılışı (yeni oyuncuya ilk saatte tek seferde her sistem gösterilmez).</summary>
         public const int RaceFromLevel = 30, PassFromLevel = 30, PiggyFromLevel = 30;   // ilk 30 bölüm: yalnız bulmaca, ev, tezgâh
+
+        /// <summary>
+        /// Nar Bereketi şeridi: tane, kalan süre; alınacak ödül ya da bugünün Kış Deseni varsa "!" ve nefes alır.
+        /// </summary>
+        private void EventBanner(Transform v)
+        {
+            var app = App;
+            var p = app.Profile;
+            var c = app.Config.Event;
+            var now = app.Clock.UtcNow;
+            var phase = NarEvent.Phase(c, p, now);
+            if (phase == EventPhase.Off) return;
+            NarEvent.Ensure(c, p);
+            int claim = NarEvent.Claimable(c, p, now);
+            int open = NarEvent.OpenDays(c, p, now);
+            bool todayNew = phase == EventPhase.Live && open > 0 && !NarEvent.PatternDone(p, open - 1);
+            string sub = claim > 0 ? Loc.T($"{claim} ödül hazır!") : todayNew ? Loc.T("Bugünün Kış Deseni açıldı!")
+                : phase == EventPhase.Claim ? Loc.T("Ödüllerini al") : "⏱ " + Fmt.Span(NarEvent.Remaining(c, now));
+            var b = Ui.Button(v, "🍎 " + Loc.T("Nar Bereketi") + " · " + Fmt.N(p.EventTokens) + " · " + sub,
+                () => { app.Analytics.Track("event_open", ("event", c.Id), ("tokens", p.EventTokens)); app.Nav.Show(new NarEventScreen()); },
+                NarEventScreen.Nar, Color.white, 84, 30);
+            Ui.Fit(Ui.ButtonLabel(b), 0.6f);
+            if (claim > 0 || todayNew) { Ui.Badge(b.transform, "!", Theme.Gold); Fx.Breathe(b.transform, 0.025f, 1.5f); }
+        }
 
         /// <summary>
         /// Köy Meydanı günlük hediyeleri (Fırın güçlendiricisi, Çeşme can doldurma): ana ekranda görünür bir şerit; dokununca alınır.

@@ -9,7 +9,7 @@ namespace Kilim.Core.Tests
         // Perşembe 2026-11-12 12:00 UTC, İstanbul +3
         private static ManualClock NewClock() => new ManualClock(new DateTime(2026, 11, 12, 12, 0, 0), TimeSpan.FromHours(3));
 
-        private static Meta NewMeta(ManualClock clock = null, AgeBand age = AgeBand.Adult)
+        internal static Meta NewMeta(ManualClock clock = null, AgeBand age = AgeBand.Adult)
         {
             var p = new PlayerProfile { Age = age, FirstSessionDone = true, RaceNickname = "Safran Kuşu" };
             return new Meta(p, GameConfig.Default, clock ?? NewClock());

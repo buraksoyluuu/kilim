@@ -13,6 +13,8 @@ namespace Kilim.Core
         public bool IsDaily { get; internal set; }
         /// <summary>Serbest Dokuma: süre, can ve kayıp yok (günlük desenle aynı zen kuralları), küçük ilmek ödülü.</summary>
         public bool IsFree { get; internal set; }
+        /// <summary>Kış Deseni (Nar Bereketi) günü; normal bölümde -1. Günlük desenle aynı zen kuralları.</summary>
+        public int EventDay { get; internal set; } = -1;
         public bool IsTutorial { get; internal set; }
         public DateTime StartedUtc { get; internal set; }
         public readonly List<string> BoostersUsed = new List<string>();
@@ -46,6 +48,8 @@ namespace Kilim.Core
         public int Piggy;
         public bool RaceFlag;
         public int DailyCoins;
+        /// <summary>Nar Bereketi: bu kazançla toplanan nar tanesi.</summary>
+        public int EventTokens;
         public int PassLevelBefore, PassLevelAfter;
         public bool IsDaily;
         public bool CanDoubleCoins;
@@ -105,6 +109,24 @@ namespace Kilim.Core
         /// Serbest Dokuma: bilinen kolay/normal bölümlerden biri, her seferinde farklı yön ve renk düzeniyle (Variant).
         /// Zen kuralları (tıkanınca son hamle geri alınır; can, süre, düğüm, güve yok). İlerleme ve deneme sayılmaz.
         /// </summary>
+        /// <summary>Kış Deseni: zen kuralları (süre, can ve kayıp yok); ödülü nar tanesi.</summary>
+        public LevelRun StartEventPattern(int day)
+        {
+            var level = NarEvent.Pattern(day);
+            if (level == null) return null;
+            var run = StartLevel(level, isDaily: true);
+            run.EventDay = day;
+            return run;
+        }
+
+        /// <summary>Kış Deseni kazanıldı: günlük desen ödülü verilmez, yalnızca nar tanesi (gün başına bir kez).</summary>
+        public int CompleteEventPattern(LevelRun run)
+        {
+            if (run.Completed || run.EventDay < 0) return 0;
+            run.Completed = true;
+            return NarEvent.OnPatternWin(Config.Event, Profile, Clock.UtcNow, run.EventDay);
+        }
+
         public LevelRun StartFree(LevelData level, int variant)
         {
             var run = StartLevel(variant > 0 ? level.Variant(variant) : level, isDaily: true);
@@ -169,6 +191,7 @@ namespace Kilim.Core
                 Attempt = run.IsDaily ? 1 : Profile.AttemptsOf(run.Level.Id),
                 IsDaily = run.IsDaily,
                 IsFree = run.IsFree,
+                EventDay = run.EventDay,
                 IsTutorial = run.IsTutorial,
                 StartedUtc = Clock.UtcNow,
             };
@@ -217,6 +240,7 @@ namespace Kilim.Core
             if (run.IsDaily)
             {
                 r.DailyCoins = Daily.OnWin(Profile, stars);
+                if (!run.IsFree) r.EventTokens = NarEvent.OnDailyWin(Config.Event, Profile, Clock.UtcNow);
             }
             else
             {
@@ -254,6 +278,7 @@ namespace Kilim.Core
                 r.Ilmek = ilmek;
                 r.Piggy = piggy;
                 r.RaceFlag = Race.OnLevelWon(Profile, run.Attempt);
+                r.EventTokens = NarEvent.OnLevelWin(Config.Event, Profile, Clock.UtcNow, stars, r.IsReplay);
                 Pass.OnLevelWon(Profile);
                 Starter.OnLevelWon(Profile, run.Level.Id);
                 Ads.OnLevelCompleted(Profile);
@@ -398,6 +423,7 @@ namespace Kilim.Core
                     break;
                 default:
                     if (coins == 0) return PurchaseOutcome.Unknown;
+                    if (!isRestore) coins += NarEvent.CoinBonus(Config.Event, Profile, Clock.UtcNow, coins);   // Nar Bereketi: coin paketlerine +%20
                     break;
             }
             if (coins > 0)

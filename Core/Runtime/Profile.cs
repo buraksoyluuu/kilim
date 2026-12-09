@@ -141,6 +141,9 @@ namespace Kilim.Core
         /// <summary>Bildirim: açılmadan geçen üst üste bildirim sayısı (frenleme), izin ön sorusu sayısı/günü, son planın tetik zamanları (yerel ticks).</summary>
         public int NotifIgnored, NotifAskCount;
         public string NotifAskDay = "", NotifFires = "";
+        /// <summary>Etkinlik (Nar Bereketi): kimlik, toplanan tane, alınan basamaklar ve oynanan Kış Desenleri (bit maskesi).</summary>
+        public string EventId = "";
+        public int EventTokens, EventClaimed, EventDone;
         /// <summary>Usta tarzı (EasyMode ile birlikte oyun tarzını belirler: bkz. PlayStyles).</summary>
         public bool MasterMode;
         /// <summary>Oyun tarzı sorusu soruldu mu / Usta teklifi yapıldı mı; üst üste ilk denemede 3 yıldız sayısı.</summary>
@@ -200,7 +203,7 @@ namespace Kilim.Core
                 { "decorOwned", DecorOwned.Cast<object>().ToList() }, { "roomRewarded", RoomRewarded.Cast<object>().ToList() },
                 { "albumRewarded", AlbumRewarded.Cast<object>().ToList() }, { "decorV", DecorVersion },
                 { "cosmetics", Cosmetics.Cast<object>().ToList() },
-                { "perkCesme", PerkCesmeDay }, { "perkFirin", PerkFirinDay }, { "freeUndo", FreeUndoDay }, { "calmOffered", CalmOffered }, { "livesSeen", LivesSeen }, { "master", MasterMode }, { "styleAsked", StyleAsked }, { "masterOffered", MasterOffered }, { "star3Streak", ThreeStarStreak }, { "fwDay", FreeWeaveDay }, { "fwToday", FreeWeaveToday }, { "fwTotal", FreeWeaveTotal }, { "metaGate", MetaGate }, { "millWins", MillWins }, { "perkMagara", PerkMagaraDay }, { "perkBalon", PerkBalonDay }, { "doveWins", DoveWins }, { "lettersRead", LettersRead }, { "notifIgnored", NotifIgnored }, { "notifAskN", NotifAskCount }, { "notifAskDay", NotifAskDay }, { "notifFires", NotifFires },
+                { "perkCesme", PerkCesmeDay }, { "perkFirin", PerkFirinDay }, { "freeUndo", FreeUndoDay }, { "calmOffered", CalmOffered }, { "livesSeen", LivesSeen }, { "master", MasterMode }, { "styleAsked", StyleAsked }, { "masterOffered", MasterOffered }, { "star3Streak", ThreeStarStreak }, { "fwDay", FreeWeaveDay }, { "fwToday", FreeWeaveToday }, { "fwTotal", FreeWeaveTotal }, { "metaGate", MetaGate }, { "millWins", MillWins }, { "perkMagara", PerkMagaraDay }, { "perkBalon", PerkBalonDay }, { "doveWins", DoveWins }, { "lettersRead", LettersRead }, { "notifIgnored", NotifIgnored }, { "notifAskN", NotifAskCount }, { "notifAskDay", NotifAskDay }, { "notifFires", NotifFires }, { "evId", EventId }, { "evTok", EventTokens }, { "evClaim", EventClaimed }, { "evDone", EventDone },
                 { "loomIdx", LoomIndex }, { "loomStage", LoomStage },
             };
             return MiniJson.Serialize(d);
@@ -264,7 +267,7 @@ namespace Kilim.Core
             AddStrs(p.RoomRewarded, Data.List(d, "roomRewarded"));
             AddStrs(p.AlbumRewarded, Data.List(d, "albumRewarded"));
             p.DecorVersion = Data.Int(d, "decorV");
-            p.PerkCesmeDay = Data.Str(d, "perkCesme", ""); p.PerkFirinDay = Data.Str(d, "perkFirin", ""); p.FreeUndoDay = Data.Str(d, "freeUndo", ""); p.CalmOffered = Data.Bool(d, "calmOffered"); p.LivesSeen = Data.Int(d, "livesSeen", -1); p.NotifIgnored = Data.Int(d, "notifIgnored", 0); p.NotifAskCount = Data.Int(d, "notifAskN", 0); p.NotifAskDay = Data.Str(d, "notifAskDay", ""); p.NotifFires = Data.Str(d, "notifFires", ""); p.MasterMode = Data.Bool(d, "master") && !p.EasyMode;
+            p.PerkCesmeDay = Data.Str(d, "perkCesme", ""); p.PerkFirinDay = Data.Str(d, "perkFirin", ""); p.FreeUndoDay = Data.Str(d, "freeUndo", ""); p.CalmOffered = Data.Bool(d, "calmOffered"); p.LivesSeen = Data.Int(d, "livesSeen", -1); p.NotifIgnored = Data.Int(d, "notifIgnored", 0); p.NotifAskCount = Data.Int(d, "notifAskN", 0); p.NotifAskDay = Data.Str(d, "notifAskDay", ""); p.NotifFires = Data.Str(d, "notifFires", ""); p.EventId = Data.Str(d, "evId", ""); p.EventTokens = Data.Int(d, "evTok", 0); p.EventClaimed = Data.Int(d, "evClaim", 0); p.EventDone = Data.Int(d, "evDone", 0); p.MasterMode = Data.Bool(d, "master") && !p.EasyMode;
             p.StyleAsked = Data.Bool(d, "styleAsked"); p.MasterOffered = Data.Bool(d, "masterOffered"); p.ThreeStarStreak = Data.Int(d, "star3Streak");
             p.FreeWeaveDay = Data.Str(d, "fwDay", ""); p.FreeWeaveToday = Data.Int(d, "fwToday"); p.FreeWeaveTotal = Data.Int(d, "fwTotal"); p.MetaGate = Data.Int(d, "metaGate", p.CurrentLevel >= 8 ? 1 : 2);   // alan yoksa: eski kayıt
             p.MillWins = Data.Int(d, "millWins");
