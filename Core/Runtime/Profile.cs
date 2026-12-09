@@ -118,6 +118,8 @@ namespace Kilim.Core
         public int SeasonSpools;
         /// <summary>30. seviyeden sonra alınan bonus sandık sayısı (sezon değişince sıfırlanır).</summary>
         public int PassBonusClaimed;
+        /// <summary>Sezon yolu turu: 0 = sezon yolu, 1 = Usta Yolu (30 seviye bitince, ödüller alınınca açılır). PassRoundSeen: açılış kutlaması gösterildi.</summary>
+        public int PassRound, PassRoundSeen;
         public bool GoldPass;
         public readonly HashSet<int> PassClaimedFree = new HashSet<int>();
         public readonly HashSet<int> PassClaimedGold = new HashSet<int>();
@@ -200,7 +202,7 @@ namespace Kilim.Core
                 { "raceWeek", RaceWeek }, { "raceFlags", RaceFlags }, { "raceLastFlag", RaceLastFlagMs },
                 { "nick", RaceNickname }, { "raceClaimed", RaceRewardClaimedWeek },
                 { "score", ScoreCache != null ? (object)ScoreCache : null }, { "scoreClaimed", ScoreClaimedWeek }, { "tutTracked", TutorialTracked },
-                { "season", SeasonId }, { "spools", SeasonSpools }, { "passBonus", PassBonusClaimed }, { "gold", GoldPass },
+                { "season", SeasonId }, { "spools", SeasonSpools }, { "passBonus", PassBonusClaimed }, { "passRound", PassRound }, { "passRoundSeen", PassRoundSeen }, { "gold", GoldPass },
                 { "passFree", PassClaimedFree.Cast<object>().ToList() },
                 { "passGold", PassClaimedGold.Cast<object>().ToList() },
                 { "homeDone", HomeTasksDone.Cast<object>().ToList() },
@@ -255,7 +257,7 @@ namespace Kilim.Core
                 RaceLastFlagMs = Data.Long(d, "raceLastFlag"), RaceNickname = Data.Str(d, "nick", ""),
                 ScoreCache = d.TryGetValue("score", out var sc) ? sc as Dictionary<string, object> : null, ScoreClaimedWeek = Data.Str(d, "scoreClaimed", ""), TutorialTracked = Data.Bool(d, "tutTracked"),
                 RaceRewardClaimedWeek = Data.Str(d, "raceClaimed", ""),
-                SeasonId = Data.Str(d, "season", ""), SeasonSpools = Data.Int(d, "spools"), PassBonusClaimed = Data.Int(d, "passBonus"), GoldPass = Data.Bool(d, "gold"),
+                SeasonId = Data.Str(d, "season", ""), SeasonSpools = Data.Int(d, "spools"), PassBonusClaimed = Data.Int(d, "passBonus"), PassRound = Data.Int(d, "passRound"), PassRoundSeen = Data.Int(d, "passRoundSeen"), GoldPass = Data.Bool(d, "gold"),
             };
             foreach (var kv in Data.Dict(d, "attempts")) p.Attempts[int.Parse(kv.Key)] = Convert.ToInt32(kv.Value);
             foreach (var kv in Data.Dict(d, "grantedBySku")) p.GrantedCoinsBySku[kv.Key] = Convert.ToInt32(kv.Value);

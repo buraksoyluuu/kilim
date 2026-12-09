@@ -302,27 +302,57 @@ namespace Kilim.Core
             p.SeasonId = SeasonKey;
             p.SeasonSpools = 0;
             p.PassBonusClaimed = 0;
+            p.PassRound = 0;
+            p.PassRoundSeen = 0;
             p.GoldPass = false;
             p.PassClaimedFree.Clear();
             p.PassClaimedGold.Clear();
         }
 
-        public int Level(PlayerProfile p) => Math.Min(Levels, p.SeasonSpools / SpoolsPerLevel);
-        public int SpoolsInLevel(PlayerProfile p) => Level(p) >= Levels ? SpoolsPerLevel : p.SeasonSpools % SpoolsPerLevel;
+        /// <summary>Son tur: 0 sezon yolu, 1 Usta Yolu. Usta Yolu da bitince her 10 bölüm bonus sandık.</summary>
+        public const int MaxRound = 1;
+        public static string RoundName(int round) => round >= 1 ? "Usta Yolu" : "Sezon Yolu";
+
+        /// <summary>Bu turda sayılan makara (önceki turların 300'ü düşülür; fazlası yeni tura devreder).</summary>
+        private static int Base(PlayerProfile p) => Math.Max(0, p.SeasonSpools - p.PassRound * Levels * SpoolsPerLevel);
+        public int Level(PlayerProfile p) => Math.Min(Levels, Base(p) / SpoolsPerLevel);
+        public int SpoolsInLevel(PlayerProfile p) => Level(p) >= Levels ? SpoolsPerLevel : Base(p) % SpoolsPerLevel;
 
         public void OnLevelWon(PlayerProfile p)
         {
             Roll(p);
-            p.SeasonSpools++;   // 30. seviyeden sonra da sayılır: her 10 bölüm bir bonus sandık (sezon bitene kadar)
+            p.SeasonSpools++;   // 30. seviyeden sonra da sayılır: Usta Yolu'na devreder, o da bitince bonus sandık
+            TryAdvanceRound(p);
         }
 
-        // ---------------------------------------------------------------- Bonus sandık (30. seviye sonrası)
-        // Oyuncu sezonu erken bitirince ödül yolu boş kalmasın: her 10 bölüm 1 sandık; Altın Yol'da daha zengin.
+        /// <summary>Bu turda alınabilir ödül var mı (altın yalnızca açıksa sayılır).</summary>
+        public bool AnyClaimable(PlayerProfile p)
+        {
+            for (int l = 1; l <= Level(p); l++)
+                if (CanClaim(p, l, false) || (p.GoldPass && CanClaim(p, l, true))) return true;
+            return false;
+        }
 
-        public int BonusEarned(PlayerProfile p) => Math.Max(0, (p.SeasonSpools - Levels * SpoolsPerLevel) / SpoolsPerLevel);
-        public int BonusAvailable(PlayerProfile p) => Level(p) >= Levels ? Math.Max(0, BonusEarned(p) - p.PassBonusClaimed) : 0;
+        /// <summary>
+        /// Sezon yolu 30'a ulaştı ve ödülleri alındıysa Usta Yolu açılır (ödül kaybolmasın diye alınmadan geçilmez).
+        /// Fazla makara yeni tura sayılır. Açıldıysa true.
+        /// </summary>
+        public bool TryAdvanceRound(PlayerProfile p)
+        {
+            if (p.PassRound >= MaxRound || Level(p) < Levels || AnyClaimable(p)) return false;
+            p.PassRound++;
+            p.PassClaimedFree.Clear();
+            p.PassClaimedGold.Clear();
+            return true;
+        }
+
+        // ---------------------------------------------------------------- Bonus sandık (Usta Yolu sonrası)
+        // Oyuncu iki yolu da erken bitirince ödül yolu boş kalmasın: her 10 bölüm 1 sandık; Altın Yol'da daha zengin.
+
+        public int BonusEarned(PlayerProfile p) => p.PassRound < MaxRound ? 0 : Math.Max(0, (Base(p) - Levels * SpoolsPerLevel) / SpoolsPerLevel);
+        public int BonusAvailable(PlayerProfile p) => p.PassRound >= MaxRound && Level(p) >= Levels ? Math.Max(0, BonusEarned(p) - p.PassBonusClaimed) : 0;
         /// <summary>Sıradaki bonus sandığa kazanılmış bölüm (0–9).</summary>
-        public int BonusProgress(PlayerProfile p) => Level(p) >= Levels ? Math.Max(0, p.SeasonSpools - Levels * SpoolsPerLevel) % SpoolsPerLevel : 0;
+        public int BonusProgress(PlayerProfile p) => p.PassRound >= MaxRound && Level(p) >= Levels ? Math.Max(0, Base(p) - Levels * SpoolsPerLevel) % SpoolsPerLevel : 0;
 
         public static PassReward BonusReward(int index, bool gold)
         {
@@ -342,6 +372,39 @@ namespace Kilim.Core
             if (r.Booster.HasValue) p.Wallet.AddBooster(r.Booster.Value, r.BoosterCount);
             return r;
         }
+
+        /// <summary>Usta Yolu (2. tur) ücretsiz ödülleri: sezon yolundan belirgin büyük (yaklaşık 2 kat), 10/20/30 Usta sandığı.</summary>
+        public static PassReward MasterFreeReward(int level)
+        {
+            if (level == 30) return new PassReward { Coins = 1000, Booster = Kilim.Core.Booster.SingleStitch, BoosterCount = 2, Label = "Usta sandığı: 1.000 coin + Tek İlmek ×2" };
+            if (level % 10 == 0) return new PassReward { Coins = 500, Label = "Usta sandığı: 500 coin" };
+            switch (level % 3)
+            {
+                case 0: return new PassReward { Coins = 200 + level * 8, Label = $"{200 + level * 8} coin" };
+                case 1: return new PassReward { Booster = Kilim.Core.Booster.Swap, BoosterCount = 2, Label = "Değiştir ×2" };
+                default: return new PassReward { Booster = Kilim.Core.Booster.Undo, BoosterCount = 2, Label = "Geri Al ×2" };
+            }
+        }
+
+        /// <summary>Usta Yolu altın ödülleri: daha uzun sınırsız can, büyük coin sandıkları, sonunda Usta hazinesi.</summary>
+        public static PassReward MasterGoldReward(int level)
+        {
+            if (level == 1) return new PassReward { UnlimitedMinutes = 120, Label = "Sınırsız can 2 saat" };
+            if (level == 8 || level == 16) return new PassReward { UnlimitedMinutes = 180, Label = "Sınırsız can 3 saat" };
+            if (level == 25) return new PassReward { UnlimitedMinutes = 240, Label = "Sınırsız can 4 saat" };
+            if (level == 10) return new PassReward { Coins = 1500, Booster = Kilim.Core.Booster.SingleStitch, BoosterCount = 2, Label = "Usta sandığı: 1.500 coin + Tek İlmek ×2" };
+            if (level == 20) return new PassReward { Coins = 2000, Booster = Kilim.Core.Booster.Undo, BoosterCount = 3, Label = "Usta sandığı: 2.000 coin + Geri Al ×3" };
+            if (level == 30) return new PassReward { Coins = 3000, Booster = Kilim.Core.Booster.Swap, BoosterCount = 3, Label = "Usta hazinesi: 3.000 coin + Değiştir ×3" };
+            switch (level % 3)
+            {
+                case 0: return new PassReward { Coins = 500 + level * 15, Label = $"{500 + level * 15} coin" };
+                case 1: return new PassReward { Booster = Kilim.Core.Booster.Undo, BoosterCount = 3, Label = "Geri Al ×3" };
+                default: return new PassReward { Booster = Kilim.Core.Booster.SingleStitch, BoosterCount = 2, Label = "Tek İlmek ×2" };
+            }
+        }
+
+        public static PassReward FreeReward(int level, int round) => round >= 1 ? MasterFreeReward(level) : FreeReward(level);
+        public static PassReward GoldReward(int level, SeasonTheme theme, int round) => round >= 1 ? MasterGoldReward(level) : GoldReward(level, theme);
 
         public static PassReward FreeReward(int level)
         {
@@ -380,7 +443,7 @@ namespace Kilim.Core
         public PassReward Claim(PlayerProfile p, int level, bool gold)
         {
             if (!CanClaim(p, level, gold)) return null;
-            var r = gold ? GoldReward(level, Theme) : FreeReward(level);
+            var r = gold ? GoldReward(level, Theme, p.PassRound) : FreeReward(level, p.PassRound);
             (gold ? p.PassClaimedGold : p.PassClaimedFree).Add(level);
             if (r.Coins > 0) p.Wallet.AddCoins(r.Coins);
             if (r.Booster.HasValue) p.Wallet.AddBooster(r.Booster.Value, r.BoosterCount);
@@ -390,6 +453,7 @@ namespace Kilim.Core
                 long now = Data.ToMs(_clock.UtcNow);
                 p.UnlimitedLivesUntilMs = Math.Max(p.UnlimitedLivesUntilMs, now) + r.UnlimitedMinutes * 60_000L;
             }
+            TryAdvanceRound(p);   // son ödül alınınca Usta Yolu açılır
             return r;
         }
 

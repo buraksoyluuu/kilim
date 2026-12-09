@@ -90,17 +90,21 @@ namespace Kilim.Game
             var p = app.Profile;
             var pass = app.Meta.Pass;
             pass.Roll(p);
+            if (pass.TryAdvanceRound(p)) app.Save();
+            int round = p.PassRound;
+            bool master = round >= 1;
             int cur = pass.Level(p);
             var v = Ui.VStack(root, 0, 0).Stretch();
             var theme = pass.Theme;
-            Ui.Header(v, $"{theme.Flag} {theme.Title}".Trim(), app.GoHome, app);
+            Ui.Header(v, master ? $"{theme.Name} · {Loc.T("Usta Yolu")}" : $"{theme.Flag} {theme.Title}".Trim(), app.GoHome, app);
 
             // --- Banner: sezon + seviye + süre + makara çubuğu + altın yol ---
             var pad = Ui.VStack(v, 14, 0);
             pad.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(28, 28, 8, 12);
             var banner = Ui.VStack(pad, 10, 26, TextAnchor.UpperCenter, "Banner");
             var bimg = banner.gameObject.AddComponent<Image>();
-            var tcol = Theme.Hex(theme.Color);
+            // Usta Yolu ayrı bir yol gibi görünsün: koyu lacivert zemin, altın yazı ("başa sardık" hissi olmasın)
+            var tcol = master ? Theme.Hex("1E2A4A") : Theme.Hex(theme.Color);
             bimg.color = tcol;
             Ui.Round(bimg, 1.2f);
             Ui.Depth(bimg, tcol, 10);   // parlama bandı kaldırıldı: kartın tepesinde boş şerit gibi görünüyordu
@@ -111,19 +115,21 @@ namespace Kilim.Game
             Fx.Breathe(med.transform, 0.03f, 2.2f);
             var titles = Ui.VStack(head, 2, 0, TextAnchor.MiddleLeft);
             Ui.Size(titles.gameObject, -1, 120, 1);
-            Ui.Label(titles, $"Seviye {cur} / {SeasonPass.Levels}", 50, Color.white, TextAnchor.MiddleLeft, true, 62);
+            Ui.Label(titles, master ? Loc.T($"Usta {cur} / {SeasonPass.Levels}") : $"Seviye {cur} / {SeasonPass.Levels}", 50, master ? Theme.Gold : Color.white, TextAnchor.MiddleLeft, true, 62);
             int spoolsLeft = SeasonPass.SpoolsPerLevel - pass.SpoolsInLevel(p);
-            Ui.Label(titles, cur >= SeasonPass.Levels ? Loc.T("Sezon tamamlandı!") : Loc.T($"Sıradaki seviyeye {spoolsLeft} bölüm kaldı"), 32, Color.white, TextAnchor.MiddleLeft, true, 40);
+            Ui.Label(titles, cur >= SeasonPass.Levels ? (master ? Loc.T("Usta Yolu tamamlandı!") : Loc.T("Ödüllerini al, Usta Yolu açılsın!")) : Loc.T($"Sıradaki seviyeye {spoolsLeft} bölüm kaldı"), 32, Color.white, TextAnchor.MiddleLeft, true, 40);
             var timer = Ui.Box(head, "Timer", Theme.WithAlpha(Theme.Ink, 0.55f), 210, 64);
             Ui.Round(timer, 1f, Art.Pill);
             Ui.Size(timer.gameObject, 210, 64, 0);
             var tt = Ui.Label(timer.transform, "⏱ " + Fmt.Span(pass.Remaining), 30, Color.white, TextAnchor.MiddleCenter, true);
             ((RectTransform)tt.transform).Stretch(0, 0, 0, 2);
-            var setBar = Ui.Bar(banner, 44, Color.white, Theme.WithAlpha(Theme.Ink, 0.45f));
+            var setBar = Ui.Bar(banner, 44, master ? Theme.Gold : Color.white, Theme.WithAlpha(Theme.Ink, 0.45f));
             setBar((float)pass.SpoolsInLevel(p) / SeasonPass.SpoolsPerLevel);
-            Ui.Label(banner, "Kazandığın her bölüm seni ilerletir: 10 bölüm 1 seviye. Sezon bitince alınmamış ödüller kaybolur.", 30, Color.white, TextAnchor.MiddleCenter, false, 84);
+            Ui.Label(banner, master
+                ? "Sezon yolunu bitirdin, şimdi Usta Yolu'ndasın: 30 yeni seviye, ödüller yaklaşık iki kat. Altın Yol'un burada da geçerli."
+                : "Kazandığın her bölüm seni ilerletir: 10 bölüm 1 seviye. 30. seviyeden sonra Usta Yolu açılır. Sezon bitince alınmamış ödüller kaybolur.", 30, Color.white, TextAnchor.MiddleCenter, false, 84);
             // Sezonun büyük ödülü hep görünür (oyuncuyu sezon sonuna çeken hedef)
-            var grand = SeasonPass.GoldReward(SeasonPass.Levels, theme);
+            var grand = SeasonPass.GoldReward(SeasonPass.Levels, theme, round);
             var grandRow = Ui.Box(banner, "Grand", Theme.WithAlpha(Theme.Ink, 0.5f), 0, 64);
             Ui.Round(grandRow, 1f, Art.Pill);
             var gl = Ui.Label(grandRow.transform, "", 28, Theme.Gold, TextAnchor.MiddleCenter, true);
@@ -136,7 +142,7 @@ namespace Kilim.Game
                 int tCoins = 0, tBoost = 0, tMin = 0, tCos = 0;
                 for (int i = 1; i <= SeasonPass.Levels; i++)
                 {
-                    var gr = SeasonPass.GoldReward(i, theme);
+                    var gr = SeasonPass.GoldReward(i, theme, round);
                     tCoins += gr.Coins; tBoost += gr.BoosterCount; tMin += gr.UnlimitedMinutes; if (!string.IsNullOrEmpty(gr.Cosmetic)) tCos++;
                 }
                 Ui.Label(pad, Loc.T($"Altın Yol'da: {tCoins.ToString("N0")} coin · {tBoost} güçlendirici · {tMin / 60} saat sınırsız can · {tCos} özel süs"), 28, Theme.Ink, TextAnchor.MiddleCenter, true, 40);
@@ -163,7 +169,21 @@ namespace Kilim.Game
                 LevelBadge(row, L, cur);
                 RewardCell(row, L, true);
             }
-            if (cur >= SeasonPass.Levels) BonusCard(list);
+            if (cur >= SeasonPass.Levels) { if (master) BonusCard(list); else MasterTeaser(list); }
+            if (p.PassRound > p.PassRoundSeen)
+            {
+                // Usta Yolu açılışı: yeni bir yol başladığı belli olsun
+                p.PassRoundSeen = p.PassRound;
+                app.Save();
+                app.Analytics.Track("pass_round", ("season", pass.SeasonKey), ("round", p.PassRound), ("gold", p.GoldPass));
+                app.Delay(0.4f, () =>
+                {
+                    Audio.Play("unlock");
+                    Fx.Confetti(app.Nav.Overlay, Vector2.zero, 90, 1.3f);
+                    app.Nav.Confirm("Usta Yolu açıldı!", Loc.T($"{theme.Name} sezonunun bütün ödüllerini topladın. Şimdi sezonun ikinci yolu: 30 yeni seviye, ödüller yaklaşık iki kat, sonunda Usta hazinesi."),
+                        "Hadi başlayalım", null, null, null);
+                });
+            }
             App.StartCoroutine(ScrollToLevel(cur >= SeasonPass.Levels ? SeasonPass.Levels + 2 : Mathf.Clamp(cur, 1, SeasonPass.Levels)));
             app.Analytics.Track("pass_level", ("season", pass.SeasonKey), ("level", pass.Level(p)), ("gold", p.GoldPass));
         }
@@ -179,7 +199,15 @@ namespace Kilim.Game
             Fx.To(_sr, 0.6f, Ease.OutCubic, k => { if (_sr != null) _sr.verticalNormalizedPosition = Mathf.Lerp(from, pos, k); });
         }
 
-        /// <summary>30. seviyeden sonra: her 10 bölüm bir bonus sandık (sezon bitene kadar). Ödül yolu boş kalmasın.</summary>
+        /// <summary>Sezon yolu 30'da, ödüller alınmamış: Usta Yolu'nun geleceği gösterilir (oyuncu ödüllerini alsın).</summary>
+        private void MasterTeaser(Transform list)
+        {
+            var card = Ui.Card(list, 12, 26, Theme.Hex("1E2A4A"));
+            Ui.Label(card, "Sırada: Usta Yolu", 42, Theme.Gold, TextAnchor.MiddleCenter, true, 56);
+            Ui.Label(card, "Bu yolun ödüllerini al, sezonun ikinci yolu açılsın: 30 yeni seviye, ödüller yaklaşık iki kat, sonunda Usta hazinesi (3.000 coin).", 28, Color.white, TextAnchor.MiddleCenter, false, 110);
+        }
+
+        /// <summary>Usta Yolu bitince: her 10 bölüm bir bonus sandık (sezon bitene kadar). Ödül yolu boş kalmasın.</summary>
         private void BonusCard(Transform list)
         {
             var app = App;
@@ -188,7 +216,7 @@ namespace Kilim.Game
             int avail = pass.BonusAvailable(p), prog = pass.BonusProgress(p);
             var card = Ui.Card(list, 12, 26, avail > 0 ? Theme.Gold : Theme.Cream);
             Ui.Label(card, "Bonus sandık", 42, Theme.Ink, TextAnchor.MiddleCenter, true, 56);
-            Ui.Label(card, "Sezonu bitirdin! Sezon sonuna kadar her 10 bölüm bir bonus sandık açar.", 28, Theme.Ink, TextAnchor.MiddleCenter, false, 72);
+            Ui.Label(card, "Usta Yolu'nu da bitirdin! Sezon sonuna kadar her 10 bölüm bir bonus sandık açar.", 28, Theme.Ink, TextAnchor.MiddleCenter, false, 72);
             var bar = Ui.Bar(card, 30, Theme.Primary, Theme.WithAlpha(Theme.Ink, 0.15f));
             bar(avail > 0 ? 1f : prog / (float)SeasonPass.SpoolsPerLevel);
             var r = SeasonPass.BonusReward(p.PassBonusClaimed, p.GoldPass);
@@ -234,7 +262,7 @@ namespace Kilim.Game
             var app = App;
             var p = app.Profile;
             var pass = app.Meta.Pass;
-            var r = gold ? SeasonPass.GoldReward(lvl, pass.Theme) : SeasonPass.FreeReward(lvl);
+            var r = gold ? SeasonPass.GoldReward(lvl, pass.Theme, p.PassRound) : SeasonPass.FreeReward(lvl, p.PassRound);
             bool claimed = (gold ? p.PassClaimedGold : p.PassClaimedFree).Contains(lvl);
             bool can = pass.CanClaim(p, lvl, gold);
             bool reached = lvl <= pass.Level(p);

@@ -21,6 +21,9 @@ namespace Kilim.Game
             var app = App;
             var p = app.Profile;
             var m = app.Meta;
+            // Ana ekranın ortasında açık renkli oda çizimi var: tam bloom onu "yakıp" beyaza çekiyordu (ev ekranı sakin
+            // profildeydi, ana ekran değildi). Ana ekran da sakin profilde.
+            PostFx.Calm = true;
             ClaimRaceIfEnded();
             // Haftalık Usta sıralaması ödülü (haftada bir sorulur)
             app.Score.ClaimWeekly((coins, top, frame) =>
@@ -92,7 +95,7 @@ namespace Kilim.Game
             // Serbest Dokuma: süre, can, kayıp yok ("stres atmak için oynuyorum" geri bildirimi). Temel öğrenildikten sonra açılır.
             if (lvlNow >= FreeWeave.FromLevel) Tile(row, "pattern", "Serbest", "Kayıp yok", () => app.StartFreeWeave(), false);
             if (showRace) _raceTimer = Tile(row, "race", "Yarış", "", () => app.Nav.Show(new RaceScreen()), false);
-            if (showPass) Tile(row, "pass", m.Pass.Theme.Name, $"Seviye {m.Pass.Level(p)}/{SeasonPass.Levels}", () => app.Nav.Show(new PassScreen()), bPass);
+            if (showPass) Tile(row, "pass", m.Pass.Theme.Name, p.PassRound >= 1 ? Loc.T($"Usta {m.Pass.Level(p)}/{SeasonPass.Levels}") : $"Seviye {m.Pass.Level(p)}/{SeasonPass.Levels}", () => app.Nav.Show(new PassScreen()), bPass);
             if (showPiggy) Tile(row, "piggy", "Kumbara", piggyFull ? "Dolu!" : Fmt.N(m.Wallet.Piggy), () => app.Nav.Show(new PiggyScreen()), bPiggy);
             if (!showRace || !showPass)
             {
@@ -130,6 +133,8 @@ namespace Kilim.Game
                 if (hi + 1 < Home.Houses.Count) RoomAssets.EnsureHouse(app, Home.Houses[hi + 1], null);
             }
             var next = Home.NextTask(p);
+            _house = house;
+            _cardPending = !RoomView.HasArt(house, HouseView.CardArea(p, house));   // oda görseli henüz inmedi: inince kart yenilenir
             HouseView.Card(v, app, house, () => app.Nav.Show(new DecorScreen()), flex: true);
 
             // Nine konuşma balonu
@@ -405,8 +410,25 @@ namespace Kilim.Game
             if (coins > 0) App.Nav.Confirm("Tezgâh Yarışı bitti", $"{rank}. oldun! +{Fmt.N(coins)} coin", "Harika", null, null, null);
         }
 
+        private House _house;
+        private bool _cardPending;
+        private float _cardCheck;
+
+        public override void OnClose() { PostFx.Calm = false; }
+
         public override void Tick()
         {
+            // Oda görseli sonradan indiyse (pencere açıkken indirme bitmiş olabilir) kartı yenile
+            if (_cardPending && (_cardCheck += Time.unscaledDeltaTime) > 1f)
+            {
+                _cardCheck = 0;
+                if (_house != null && RoomView.HasArt(_house, HouseView.CardArea(App.Profile, _house)) && !App.Nav.HasModal && !Coach.Running)
+                {
+                    _cardPending = false;
+                    App.Nav.Show(new HomeScreen());
+                    return;
+                }
+            }
             var m = App.Meta;
             if (_starterTimer != null) _starterTimer.text = Loc.T($"Kalan {Fmt.Span(m.Starter.Remaining(App.Profile))}");
             if (_lives != null) LivesModal.PillText(_lives, App);
@@ -420,12 +442,18 @@ namespace Kilim.Game
     /// </summary>
     public static class HouseView
     {
+        /// <summary>Ana ekran kartında gösterilen alan: sıradaki görevin alanı (ev bittiyse son alan).</summary>
+        public static int CardArea(PlayerProfile p, House house)
+        {
+            var next = Home.NextTask(p);
+            return next != null && next.House == house.Id ? Array.IndexOf(house.Areas, next.Area) : house.Areas.Length - 1;
+        }
+
         /// <summary>Ana ekrandaki mekân kartı: sıradaki görevin alanı büyük, başlık ve ilerleme.</summary>
         public static void Card(Transform parent, App app, House house, Action tap, bool flex)
         {
             var p = app.Profile;
-            var next = Home.NextTask(p);
-            int area = next != null && next.House == house.Id ? Array.IndexOf(house.Areas, next.Area) : house.Areas.Length - 1;
+            int area = CardArea(p, house);
             var frame = Ui.Box(parent, "HouseCard", Theme.Panel);
             Ui.Round(frame, 1.2f);
             Ui.Soft(frame, 10);

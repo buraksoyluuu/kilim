@@ -89,25 +89,35 @@ namespace Kilim.Core.Tests
         }
 
         [Test("PASS-10")]
-        public static void BonusChestsAfterLevel30()
+        public static void MasterRoundOpensAfterClaimsThenBonusChests()
         {
             var clock = new ManualClock(new DateTime(2026, 12, 9, 9, 0, 0, DateTimeKind.Utc), TimeSpan.FromHours(3));
             var m = MetaTests.NewMeta(clock);
             var p = m.Profile; var pass = m.Pass;
-            for (int i = 0; i < 300; i++) pass.OnLevelWon(p);
+            for (int i = 0; i < 305; i++) pass.OnLevelWon(p);
             Assert.Equal(SeasonPass.Levels, pass.Level(p));
+            Assert.Equal(0, p.PassRound, "alınmamış ödül varken Usta Yolu açılmaz (ödül kaybolmasın)");
+            for (int l = 1; l <= SeasonPass.Levels; l++) pass.Claim(p, l, false);
+            Assert.Equal(1, p.PassRound, "son ödül alınınca Usta Yolu açıldı");
+            Assert.Equal(0, pass.Level(p), "yeni yolun 1. seviyesine 5 makara devretti");
+            Assert.Equal(5, pass.SpoolsInLevel(p));
+            Assert.True(SeasonPass.FreeReward(10, 1).Coins > SeasonPass.FreeReward(10, 0).Coins, "Usta Yolu ödülleri daha büyük");
+            Assert.True(SeasonPass.GoldReward(30, pass.Theme, 1).Coins > SeasonPass.GoldReward(30, pass.Theme, 0).Coins);
             Assert.Equal(0, pass.BonusAvailable(p));
+            for (int i = 0; i < 295; i++) pass.OnLevelWon(p);
+            Assert.Equal(SeasonPass.Levels, pass.Level(p));
+            for (int l = 1; l <= SeasonPass.Levels; l++) pass.Claim(p, l, false);
+            Assert.Equal(1, p.PassRound, "üçüncü tur yok");
             for (int i = 0; i < 23; i++) pass.OnLevelWon(p);
-            Assert.Equal(2, pass.BonusAvailable(p), "her 10 bölüm 1 sandık");
+            Assert.Equal(2, pass.BonusAvailable(p), "Usta Yolu'ndan sonra her 10 bölüm 1 sandık");
             Assert.Equal(3, pass.BonusProgress(p));
             int coins = p.Wallet.Coins;
             Assert.True(pass.ClaimBonus(p) != null && p.Wallet.Coins == coins + 150);
-            Assert.Equal(1, pass.BonusAvailable(p));
             p.GoldPass = true;
             var r = pass.ClaimBonus(p);
             Assert.True(r != null && r.Coins == 400 && r.Booster != null, "Altın Yol'da zengin sandık");
-            Assert.True(pass.ClaimBonus(p) == null);
-            Assert.Equal(2, PlayerProfile.FromJson(p.ToJson()).PassBonusClaimed);
+            var back = PlayerProfile.FromJson(p.ToJson());
+            Assert.True(back.PassRound == 1 && back.PassBonusClaimed == 2, "kayıt korunur");
         }
 
         [Test("EV-05")]
