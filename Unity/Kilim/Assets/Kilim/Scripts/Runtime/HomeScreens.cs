@@ -231,7 +231,7 @@ namespace Kilim.Game
             bool todayNew = phase == EventPhase.Live && open > 0 && !NarEvent.PatternDone(p, open - 1);
             string sub = claim > 0 ? Loc.T($"{claim} ödül hazır!") : todayNew ? Loc.T("Bugünün Kış Deseni açıldı!")
                 : phase == EventPhase.Claim ? Loc.T("Ödüllerini al") : "⏱ " + Fmt.Span(NarEvent.Remaining(c, now));
-            var b = Ui.Button(v, "🍎 " + Loc.T("Nar Bereketi") + " · " + Fmt.N(p.EventTokens) + " · " + sub,
+            var b = Ui.Button(v, Loc.T("Nar Bereketi") + " · " + Fmt.N(p.EventTokens) + " · " + sub,
                 () => { app.Analytics.Track("event_open", ("event", c.Id), ("tokens", p.EventTokens)); app.Nav.Show(new NarEventScreen()); },
                 NarEventScreen.Nar, Color.white, 84, 30);
             Ui.Fit(Ui.ButtonLabel(b), 0.6f);

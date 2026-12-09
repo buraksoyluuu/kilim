@@ -25,7 +25,7 @@ namespace Kilim.Game
             Item(list, "7 gün sınırsız can", "7 gün boyunca can harcamadan oyna.", Skus.Lives7);
             int evBonus = NarEvent.CoinBonus(app.Config.Event, app.Profile, app.Clock.UtcNow, 100);   // yüzde (yetişkin + etkinlik canlıyken)
             foreach (var p in Skus.CoinPacks)
-                Item(list, evBonus > 0 ? $"{Fmt.N(p.coins)} coin + 🍎 {Fmt.N(p.coins * evBonus / 100)}" : $"{Fmt.N(p.coins)} coin",
+                Item(list, evBonus > 0 ? $"{Fmt.N(p.coins)} + {Fmt.N(p.coins * evBonus / 100)} coin" : $"{Fmt.N(p.coins)} coin",
                     evBonus > 0 ? Loc.T($"Nar Bereketi: +%{evBonus} coin") + " · " + Loc.T(CoinUse) : p.badge == null ? Loc.T(CoinUse) : Loc.T(p.badge) + " · " + Loc.T(CoinUse), p.sku);
             Ui.Button(list, "Sezon kartı · Altın Yol", () => app.Nav.Show(new PassScreen()), Theme.Neutral, Theme.Ink);
             Ui.Button(list, "Kumbara", () => app.Nav.Show(new PiggyScreen()), Theme.Neutral, Theme.Ink);

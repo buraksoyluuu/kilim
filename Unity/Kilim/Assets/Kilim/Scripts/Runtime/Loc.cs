@@ -743,7 +743,7 @@ namespace Kilim.Game
             { "Sonra ▶", "After ▶" },
             { "Veri sorumlusu: Kilim Games. İşlenen veriler: oyun ilerlemesi, satın alma kayıtları, (rıza verirsen) anonim kullanım verisi. Amaç: oyunu sunmak ve geliştirmek. Haklarını Ayarlar › Verilerimi sil ve destek e-postası üzerinden kullanabilirsin.", "Data controller: Kilim Games. Data processed: game progress, purchase records and (if you consent) anonymous usage data. Purpose: to provide and improve the game. You can exercise your rights via Settings › Delete my data and the support e-mail." },
             // --- Nar Bereketi (yılbaşı etkinliği)
-            { "🍎 Nar Bereketi", "🍎 Pomegranate Feast" },
+            { "{0} + {1} coin", "{0} + {1} coins" },
             { "Nar Bereketi", "Pomegranate Feast" },
             { "Etkinlik sona erdi. Bir sonrakinde görüşmek üzere!", "The event has ended. See you at the next one!" },
             { "Nine kış gecesi narı kırdı: bereket herkese!", "Grandma cracked the pomegranate on a winter night: plenty for everyone!" },

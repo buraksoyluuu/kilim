@@ -22,7 +22,7 @@ namespace Kilim.Game
             NarEvent.Ensure(c, p);
             var phase = NarEvent.Phase(c, p, now);
             var v = Ui.VStack(root, 0, 0).Stretch();
-            Ui.Header(v, "🍎 Nar Bereketi", app.GoHome, app);
+            Ui.Header(v, "Nar Bereketi", app.GoHome, app);
             if (phase == EventPhase.Off) { Ui.Label(v, "Etkinlik sona erdi. Bir sonrakinde görüşmek üzere!", 36, Theme.Muted, TextAnchor.MiddleCenter, false, 200); return; }
 
             var list = Ui.Scroll(v, 20, 28);
@@ -36,13 +36,16 @@ namespace Kilim.Game
             Ui.Label(banner, phase == EventPhase.Live ? Loc.T("Nine kış gecesi narı kırdı: bereket herkese!") : Loc.T("Etkinlik bitti: ödüllerini almayı unutma!"),
                 32, Color.white, TextAnchor.MiddleCenter, true, 44);
             var head = Ui.HStack(banner, 18, 0, TextAnchor.MiddleCenter, 90);
-            var tok = Ui.Label(head, "🍎 " + Fmt.N(p.EventTokens), 54, Color.white, TextAnchor.MiddleCenter, true, 80);
-            Fx.Breathe(tok.transform, 0.03f, 2f);
+            var ticon = Ui.Icon(head, Art.Icon("nar"), 76, Color.white);
+            Ui.Size(ticon.gameObject, 76, 76, 0);
+            Fx.Breathe(ticon.transform, 0.04f, 2f);
+            var tok = Ui.Label(head, Fmt.N(p.EventTokens), 56, Color.white, TextAnchor.MiddleLeft, true, 80);
+            Ui.Size(tok.gameObject, 170, 80, 0);
             var timer = Ui.Box(head, "Timer", Theme.WithAlpha(Theme.Ink, 0.5f), 230, 64);
             Ui.Round(timer, 1f, Art.Pill);
             Ui.Size(timer.gameObject, 230, 64, 0);
             var span = phase == EventPhase.Live ? NarEvent.Remaining(c, now) : c.EndUtc.AddDays(c.ClaimDays) - now;
-            var tt = Ui.Label(timer.transform, "⏱ " + Fmt.Span(span), 30, Color.white, TextAnchor.MiddleCenter, true);
+            var tt = Ui.Label(timer.transform, Fmt.Span(span), 30, Color.white, TextAnchor.MiddleCenter, true);
             ((RectTransform)tt.transform).Stretch(0, 0, 0, 2);
             var (next, left) = NarEvent.Next(c, p);
             var bar = Ui.Bar(banner, 36, Theme.Gold, Theme.WithAlpha(Theme.Ink, 0.45f));
@@ -84,7 +87,8 @@ namespace Kilim.Game
             var col = Ui.VStack(card.transform, 4, 8, TextAnchor.MiddleCenter);
             ((RectTransform)col).Stretch();
             Ui.Label(col, Loc.T($"{day + 1}. gün"), 24, Theme.Muted, TextAnchor.MiddleCenter, true, 30);
-            Ui.Label(col, done ? "✓" : isOpen ? "🍎" : "🔒", 54, done ? Theme.Primary : Theme.Ink, TextAnchor.MiddleCenter, true, 76);
+            if (isOpen && !done) { var ic = Ui.Icon(col, Art.Icon("nar"), 70, Nar); Ui.Size(ic.gameObject, 70, 76, 0); }
+            else Ui.Label(col, done ? "✓" : "?", 54, done ? Theme.Primary : Theme.Muted, TextAnchor.MiddleCenter, true, 76);
             var name = Ui.Label(col, NarEvent.Names[day], 22, Theme.Ink, TextAnchor.MiddleCenter, false, 56);
             Ui.Fit(name, 0.6f);
             if (!isOpen) return;
@@ -105,8 +109,10 @@ namespace Kilim.Game
             var bg = row.gameObject.AddComponent<Image>();
             bg.color = can ? Theme.WithAlpha(Theme.Gold, 0.4f) : claimed ? Theme.WithAlpha(Theme.Panel, 0.6f) : Theme.Panel;
             Ui.Round(bg, 1f);
-            var need = Ui.Label(row, "🍎 " + c.Steps[step], 32, Nar, TextAnchor.MiddleLeft, true, 90);
-            Ui.Size(need.gameObject, 170, 90, 0);
+            var ni = Ui.Icon(row, Art.Icon("nar"), 46, Nar);
+            Ui.Size(ni.gameObject, 46, 46, 0);
+            var need = Ui.Label(row, c.Steps[step].ToString(), 32, Nar, TextAnchor.MiddleLeft, true, 90);
+            Ui.Size(need.gameObject, 100, 90, 0);
             var lbl = Ui.Label(row, Loc.T(r.Label), 30, Theme.Ink, TextAnchor.MiddleLeft, step == NarEvent.Rewards.Length - 1, 90);
             Ui.Size(lbl.gameObject, -1, 90, 1);
             Ui.Fit(lbl, 0.6f);
