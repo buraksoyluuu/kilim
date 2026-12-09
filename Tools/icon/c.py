@@ -1,4 +1,4 @@
-# Uygulama simgesi (3x3 kilim karosu, bir karo yerinden çıkmış). Kullanım: cd Tools/icon && python3 c.py → C.png (1024)
+# Eski çizim denemesi (C). Yayındaki ikon Figma AI ile üretildi (Figma: Kilim App Icon, ilk görsel).
 from pat import *
 import math
 bg=radial_bg((40,54,98),(12,16,34),center=(0.5,0.4))
