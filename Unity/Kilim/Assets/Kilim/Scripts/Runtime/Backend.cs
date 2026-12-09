@@ -50,6 +50,7 @@ namespace Kilim.Game
             yield return Call("GET", "/config", null, r => _app.Config.Apply(MiniJson.Serialize(r)));
             _app.ApplyLevelConfig();
             _app.CheckUpdate();
+            RoomAssets.RemoteVersion = _app.Config.RoomsVersion;
             _app.StartCoroutine(SyncPacks());
             yield return Call("GET", "/save", null, r =>
             {

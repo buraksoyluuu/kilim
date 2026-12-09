@@ -541,12 +541,15 @@ namespace Kilim.Game
         private static readonly HashSet<string> Busy = new HashSet<string>();
 
         /// <summary>Önbellek sürümü: 2 = 3B gezinti dosyaları (3d/…) eklendi. Eski önbellek yeniden doğrulanır (yalnız eksik/değişen dosya iner).</summary>
-        private const string CacheVersion = "4";
+        private const string CacheVersion = "5";
+        /// <summary>Uzak ayar rooms_version: değişince önbellek yeniden doğrulanır (yalnız değişen dosyalar iner).</summary>
+        public static string RemoteVersion = "";
+        private static string Stamp => string.IsNullOrEmpty(RemoteVersion) ? CacheVersion : CacheVersion + "." + RemoteVersion;
 
         public static bool IsCached(string key)
         {
             var f = System.IO.Path.Combine(Dir(key), ".ok");
-            return System.IO.File.Exists(f) && System.IO.File.ReadAllText(f).Trim() == CacheVersion;
+            return System.IO.File.Exists(f) && System.IO.File.ReadAllText(f).Trim() == Stamp;
         }
 
         public static string CachedMeta(string key)
@@ -617,7 +620,7 @@ namespace Kilim.Game
                         System.IO.File.WriteAllBytes(target, data);
                     }
                 }
-                if (roomOk) { System.IO.File.WriteAllText(System.IO.Path.Combine(dir, ".ok"), CacheVersion); app.Analytics.Track("room_assets_downloaded", ("room", key)); }
+                if (roomOk) { System.IO.File.WriteAllText(System.IO.Path.Combine(dir, ".ok"), Stamp); app.Analytics.Track("room_assets_downloaded", ("room", key)); }
                 else { ok = false; app.Analytics.Track("room_assets_failed", ("room", key), ("reason", "file")); }
                 Busy.Remove(key);
             }

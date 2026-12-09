@@ -163,7 +163,8 @@ namespace Kilim.Game
                 LevelBadge(row, L, cur);
                 RewardCell(row, L, true);
             }
-            App.StartCoroutine(ScrollToLevel(Mathf.Clamp(cur, 1, SeasonPass.Levels)));
+            if (cur >= SeasonPass.Levels) BonusCard(list);
+            App.StartCoroutine(ScrollToLevel(cur >= SeasonPass.Levels ? SeasonPass.Levels + 2 : Mathf.Clamp(cur, 1, SeasonPass.Levels)));
             app.Analytics.Track("pass_level", ("season", pass.SeasonKey), ("level", pass.Level(p)), ("gold", p.GoldPass));
         }
 
@@ -176,6 +177,35 @@ namespace Kilim.Game
             float pos = 1f - Mathf.Clamp01((lvl - 2f) / (SeasonPass.Levels - 3f));
             float from = _sr.verticalNormalizedPosition;
             Fx.To(_sr, 0.6f, Ease.OutCubic, k => { if (_sr != null) _sr.verticalNormalizedPosition = Mathf.Lerp(from, pos, k); });
+        }
+
+        /// <summary>30. seviyeden sonra: her 10 bölüm bir bonus sandık (sezon bitene kadar). Ödül yolu boş kalmasın.</summary>
+        private void BonusCard(Transform list)
+        {
+            var app = App;
+            var p = app.Profile;
+            var pass = app.Meta.Pass;
+            int avail = pass.BonusAvailable(p), prog = pass.BonusProgress(p);
+            var card = Ui.Card(list, 12, 26, avail > 0 ? Theme.Gold : Theme.Cream);
+            Ui.Label(card, "Bonus sandık", 42, Theme.Ink, TextAnchor.MiddleCenter, true, 56);
+            Ui.Label(card, "Sezonu bitirdin! Sezon sonuna kadar her 10 bölüm bir bonus sandık açar.", 28, Theme.Ink, TextAnchor.MiddleCenter, false, 72);
+            var bar = Ui.Bar(card, 30, Theme.Primary, Theme.WithAlpha(Theme.Ink, 0.15f));
+            bar(avail > 0 ? 1f : prog / (float)SeasonPass.SpoolsPerLevel);
+            var r = SeasonPass.BonusReward(p.PassBonusClaimed, p.GoldPass);
+            Ui.Label(card, avail > 0 ? Loc.T(r.Label) : Loc.T($"Sıradaki sandığa {SeasonPass.SpoolsPerLevel - prog} bölüm"), 30, Theme.Ink, TextAnchor.MiddleCenter, true, 44);
+            if (!p.GoldPass) Ui.Label(card, "Altın Yol'da sandıklar 400 coin + güçlendirici verir.", 24, Theme.Muted, TextAnchor.MiddleCenter, false, 36);
+            if (avail <= 0) return;
+            var b = Ui.Button(card, avail > 1 ? Loc.T($"Sandığı aç ({avail})") : Loc.T("Sandığı aç"), () =>
+            {
+                var got = pass.ClaimBonus(p);
+                if (got == null) return;
+                app.Save();
+                app.Analytics.Track("pass_bonus_claim", ("season", pass.SeasonKey), ("n", p.PassBonusClaimed), ("gold", p.GoldPass));
+                Audio.Play("unlock");
+                Fx.Confetti(app.Nav.Overlay, Vector2.zero, 50, 0.9f);
+                app.Nav.Show(new PassScreen());
+            }, Theme.Primary, Color.white, 100, 38);
+            Fx.Breathe(b.transform, 0.04f, 1.4f);
         }
 
         private static void LevelBadge(Transform row, int lvl, int cur)

@@ -68,6 +68,7 @@ namespace Kilim.Game
             bool dailyDone = m.Daily.StampedToday(p);
             bool passReady = false;
             for (int l = 1; l <= m.Pass.Level(p) && !passReady; l++) passReady = m.Pass.CanClaim(p, l, false) || (p.GoldPass && m.Pass.CanClaim(p, l, true));
+            passReady |= m.Pass.BonusAvailable(p) > 0;
             bool piggyFull = m.Wallet.Piggy >= app.Config.Economy.PiggyCap;
             int lvlNow = p.CurrentLevel;
             // Kademeli açılış: yeni oyuncu ilk saatte her sistemi birden görmesin

@@ -75,6 +75,8 @@ namespace Kilim.Core
         /// <summary>Zorunlu / isteğe bağlı güncelleme eşikleri (CI build numarası; 0 = kapalı). Bkz. AppUpdate.</summary>
         public int MinBuildIos, MinBuildAndroid, SoftBuildIos, SoftBuildAndroid;
         public EventConfig Event = new EventConfig();
+        /// <summary>Oda görselleri sürümü (rooms_version): artırılınca cihazlar odaları yeniden doğrular, değişen dosyaları indirir.</summary>
+        public string RoomsVersion = "";
         public string StoreUrlIos = "https://apps.apple.com/app/id6838868701";
         public string StoreUrlAndroid = "https://play.google.com/store/apps/details?id=com.kilimgames.kilim";
 
@@ -258,6 +260,7 @@ namespace Kilim.Core
             SoftBuildAndroid = Math.Max(0, Data.Int(d, "soft_build_android", softAll > 0 ? softAll : SoftBuildAndroid));
             StoreUrlIos = Data.Str(d, "store_url_ios", StoreUrlIos);
             StoreUrlAndroid = Data.Str(d, "store_url_android", StoreUrlAndroid);
+            RoomsVersion = d != null && d.TryGetValue("rooms_version", out var rv) && rv != null ? Convert.ToString(rv, System.Globalization.CultureInfo.InvariantCulture) : RoomsVersion;
             // Etkinlik (Nar Bereketi)
             var ev = Event;
             ev.On = d != null && d.TryGetValue("event_on", out var eo) ? (eo is bool eb ? eb : Data.Int(d, "event_on", ev.On ? 1 : 0) != 0) : ev.On;   // true/false ya da 1/0

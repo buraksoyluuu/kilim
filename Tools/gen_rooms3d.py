@@ -234,7 +234,7 @@ def render(ctx):
 # =====================================================================================
 
 def shell_indoor(cx, wall='#EED9B6', wall2='#E3C99E', floor=('planks', '#B8804C', '#7A4E2C', '#D9A56E'), trim='#8E5C34',
-                 window=True, door=False, beams=True, niche=False, rug=None):
+                 window=True, door=False, beams=True, niche=False, rug=None, corner=True):
     o = cx.old
     # zemin
     fk = floor[0]
@@ -282,7 +282,7 @@ def shell_indoor(cx, wall='#EED9B6', wall2='#E3C99E', floor=('planks', '#B8804C'
     if rug and not o:
         x, y, w, d = rug
         cx.floor_rect(x, y, w, d, cx.pattern('kilim', 'floor', (x, y, 0), 1.0))
-    decor_indoor(cx)
+    decor_indoor(cx, corner=corner)
     if o:
         dirt(cx)
 
@@ -337,7 +337,7 @@ def shell_outdoor(cx, ground=('grass', '#8DB255', '#5E8A36', '#C9D98A'), back='h
         dirt(cx, outdoor=True)
 
 
-def decor_indoor(cx, seed=1, lamp_xy=(5.0, 5.0)):
+def decor_indoor(cx, seed=1, lamp_xy=(5.0, 5.0), corner=True):
     """Sabit dekor: duvar tabakları, niş testileri, köşe minder, tavan kirişi, asılı lamba ışığı (görevden bağımsız)."""
     rnd = random.Random(seed)
     o = cx.old
@@ -350,7 +350,8 @@ def decor_indoor(cx, seed=1, lamp_xy=(5.0, 5.0)):
     cx.box(8.7, 8.5, 0.35, 1.0, 1.0, 0.25, '#D9A23A' if not o else '#9a9286')
     if not o:
         cx.floor_rect(0.6, 7.6, 1.4, 2.2, cx.pattern('stripes', 'floor', (0.6, 7.6, 0), 0.5, [L, K, SAF, CR]), z=0.01)
-    # yerde testi + saksı
+    # yerde testi + saksı (sağ ön köşe). O köşeyi görev eşyası/kapı kullanan odalarda kapalı: üst üste binmesin
+    if not corner: return
     cx.shadow(9.2, 1.0, 0.45)
     cx.cyl(9.2, 1.0, 0, 0.32, 0.9, '#B8693A', top='#8a4a24')
     cx.cyl(9.2, 1.0, 0.9, 0.16, 0.25, '#B8693A')
@@ -690,7 +691,7 @@ def grape_baskets(cx, s):
 
 
 def scarecrow(cx, s):
-    x, y = 5.0, 4.2
+    x, y = 2.6, 9.2   # asma sıraları ve üzüm sepetlerinden uzak, sol ön
     cx.shadow(x, y, 0.8)
     cx.box(x - 0.05, y - 0.05, 0, 0.1, 0.1, 2.8, '#7C4E2A')
     cx.box(x - 1.0, y - 0.05, 2.0, 2.0, 0.1, 0.1, '#7C4E2A')
@@ -1005,7 +1006,7 @@ def stairs(cx, s):
 
 def columns(cx, s):
     col = ['#F3EEE4', '#C9572E', '#4E7FB5'][s]
-    for (x, y) in ((4.0, 4.0), (7.5, 4.0), (4.0, 7.5)):
+    for (x, y) in ((5.2, 4.0), (8.4, 4.0), (5.2, 7.5)):   # merdiven x 0.3–2.3: önüne düşmesin
         cx.shadow(x, y, 0.6)
         cx.box(x - 0.35, y - 0.35, 0, 0.7, 0.7, 0.3, '#B7A68C')
         cx.cyl(x, y, 0.3, 0.26, 4.6, col)
@@ -1013,7 +1014,7 @@ def columns(cx, s):
 
 
 def bird_cage(cx, s):
-    x, y = 7.5, 7.5
+    x, y = 7.6, 1.6   # merdiven ve sütunlardan uzak, sağ duvar önünde
     top = P(x, y, 5.2)
     b = P(x, y, 4.0)
     cx.add(f'<line x1="{top[0]:.1f}" y1="{top[1] - 150:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}" stroke="#3a2a1a" stroke-width="3"/>')
@@ -1206,7 +1207,7 @@ def fountain_trough(cx, s):
 
 def plane_bench(cx, s):
     col = ['#BFB09A', '#8A5A32', '#8A5A32'][s]
-    x, y = 5.6, 5.4
+    x, y = 4.2, 6.8   # çınar (8.4, 6.6) sağında kalır
     cx.shadow(x + 1.2, y + 0.5, 1.6)
     cx.box(x, y, 0, 2.6, 1.0, 0.6, col)
     if s == 2:
@@ -1596,7 +1597,7 @@ def cave_niches(cx, s):
         a = P(0.02, yy + 0.1, zz + 1.4); b = P(0.02, yy + 1.3, zz + 1.4); t = P(0.02, yy + 0.7, zz + 1.9)
         cx.add(f'<path d="M{a[0]:.1f} {a[1]:.1f} Q{t[0]:.1f} {t[1]:.1f} {b[0]:.1f} {b[1]:.1f}Z" fill="{cx.c("#8E6E4E")}"/>')
         cx.cyl(0.5, yy + 0.7, zz + 0.1, 0.26, 0.6, '#B8693A', top='#8a4a24')
-    for (xx, zz) in ((2.4, 2.6), (6.6, 2.6)):
+    for (xx, zz) in ((2.4, 2.6), (4.6, 2.6)):   # kapı x 7.2–9.0: nişler onun solunda kalır
         cx.wallR_rect(xx, zz, 1.6, 1.4, cx.c('#A88660'))
         cx.wallR_rect(xx + 0.1, zz + 0.1, 1.4, 1.1, cx.c('#7E6044'))
         cx.cyl(xx + 0.8, 0.5, zz + 0.1, 0.22, 0.45, '#D9A23A', top='#8a6a24')
@@ -1623,7 +1624,7 @@ def cave_bench(cx, s):
 
 
 def cave_lamps(cx, s):
-    for (x, y) in ((8.4, 1.6), (8.4, 3.2)):
+    for (x, y) in ((3.8, 8.9), (5.2, 9.1)):   # kemerli kapının önü boş kalsın
         cx.shadow(x, y, 0.4)
         cx.cyl(x, y, 0, 0.36, 1.0, '#B8693A', top='#8a4a24')
         cx.cyl(x, y, 1.0, 0.18, 0.3, '#B8693A')
@@ -1875,15 +1876,15 @@ def _dried(cx):
 
 
 KAP_BONUS = {
-    'peri': {'kb-at': lambda cx: (_horse(cx, 2.4, 6.6, '#8A5A32'), _horse(cx, 3.6, 7.6, '#E8E0D0', '#8a7a66', -1)),
-             'kb-agac': lambda cx: (_apricot(cx, 8.6, 7.6, 2.4, 3), _apricot(cx, 9.0, 5.8, 2.0, 4)),
+    'peri': {'kb-at': lambda cx: (_horse(cx, 5.6, 9.0, '#8A5A32'), _horse(cx, 7.6, 9.6, '#E8E0D0', '#8a7a66', -1)),   # sofra ve patikadan uzak, ön
+             'kb-agac': lambda cx: (_apricot(cx, 9.5, 7.6, 2.4, 3), _apricot(cx, 9.3, 1.4, 2.0, 4)),   # köşelere: masa/fener/merdiven önünü kapatmasın
              'kb-kus': lambda cx: _flock(cx, 4.0, 2.0, 6.4, 7, 2)},
     'magara': {'kb-kurut': lambda cx: _dried(cx), 'kb-kedi': lambda cx: _cat(cx, 1.0, 4.2)},
     'comlek': {'kb-agac': lambda cx: (_apricot(cx, 1.4, 8.6, 2.3, 5), _poplar(cx, 9.0, 8.8, 3.4, 6)),
-               'kb-kuruyan': lambda cx: [(cx.shadow(2.6 + k * 0.6, 8.0, 0.25), cx.cyl(2.6 + k * 0.6, 8.0, 0, 0.22, 0.42, '#C98A5E', top='#8A4A22')) for k in range(5)],
-               'kb-at': lambda cx: _horse(cx, 8.6, 7.4, '#5a3a22', '#2a1a10', -1)},
+               'kb-kuruyan': lambda cx: [(cx.shadow(2.4 + k * 0.6, 7.4, 0.25), cx.cyl(2.4 + k * 0.6, 7.4, 0, 0.22, 0.42, '#C98A5E', top='#8A4A22')) for k in range(5)],
+               'kb-at': lambda cx: _horse(cx, 6.4, 9.7, '#5a3a22', '#2a1a10', -1)},   # ön kenar: masa, fırın, ağaç ve çarktan uzak
     'guvercin': {'kb-kus': lambda cx: (_flock(cx, 4.2, 1.0, 6.8, 9, 7), _flock(cx, 7.0, 2.0, 5.6, 5, 8)),
-                 'kb-agac': lambda cx: (_poplar(cx, 9.0, 2.0, 3.8, 1), _poplar(cx, 9.2, 3.4, 3.4, 2), _apricot(cx, 8.4, 9.0, 2.2, 6))},
+                 'kb-agac': lambda cx: (_poplar(cx, 9.0, 2.0, 3.8, 1), _poplar(cx, 9.2, 3.4, 3.4, 2), _apricot(cx, 9.6, 7.0, 2.0, 6))},   # güvercinlerin önünden sağ kenara
     'balon': {'kb-balon': lambda cx: (balloon(cx, 8.6, 1.0, 3.6, 0.55, '#F2C94C', '#D9452E'), balloon(cx, 1.0, 2.0, 4.6, 0.5, '#6E3A5E', '#F6EFE3')),
               'kb-at': lambda cx: _horse(cx, 2.0, 4.2, '#E8E0D0', '#8a7a66'),
               'kb-cicek': lambda cx: [_pot(cx, x, y, c) for (x, y, c) in ((8.4, 8.6, '#E04A6A'), (8.9, 7.8, '#F2C94C'), (2.6, 8.8, '#B38BE0'))]},
@@ -1974,7 +1975,7 @@ AREAS = {
         'r2-amb-1': (barn_door, 'wall'), 'r2-amb-2': (sacks, 'drop'), 'r2-amb-3': (barn_roof, 'drop'), 'r2-amb-4': (nazarlik, 'swing')}, None),
     'oba': (S_out(ground=('grass', '#7FAE4E', '#4F7E2E', '#B9D27A'), back='hills'), {
         'r3-oba-1': (tent, 'drop'), 'r3-oba-2': (felts, 'floor'), 'r3-oba-3': (tent_kilim, 'wall'), 'r3-oba-4': (cradle, 'swing')}, None),
-    'ahir': (S_in(floor=('earth', '#A88A5E', '#7F6640', '#C2A574'), wall='#C2A47A', wall2='#AE9068', window=False, beams=True), {
+    'ahir': (S_in(floor=('earth', '#A88A5E', '#7F6640', '#C2A574'), wall='#C2A47A', wall2='#AE9068', window=False, beams=True, corner=False), {
         'r3-ahi-1': (ahir_door, 'wall'), 'r3-ahi-2': (feeders, 'drop'), 'r3-ahi-3': (hay, 'drop'), 'r3-ahi-4': (sheep, 'pop')}, None),
     'ocak': (S_out(ground=('grass', '#86B055', '#5A8636', '#C2D88A'), back='hills'), {
         'r3-oca-1': (hearth_stones, 'glow'), 'r3-oca-2': (sac, 'drop'), 'r3-oca-3': (churn, 'drop'), 'r3-oca-4': (kazan, 'glow')}, None),
@@ -1984,7 +1985,7 @@ AREAS = {
         'r3-kay-1': (spring, 'floor'), 'r3-kay-2': (yalak, 'drop'), 'r3-kay-3': (stone_bridge, 'drop'), 'r3-kay-4': (wish_tree, 'swing')}, None),
     'hayat': (S_in(floor=('tiles', '#B9A78A', '#D9CCB4', '#8E5C34'), wall='#F1E4CC', wall2='#E4D3B4'), {
         'r4-hay-1': (swept, 'floor'), 'r4-hay-2': (stairs, 'drop'), 'r4-hay-3': (columns, 'drop'), 'r4-hay-4': (bird_cage, 'swing')}, None),
-    'basoda': (S_in(floor=('planks', '#A8703F', '#6E4628', '#C99460'), wall='#F3E6CF', wall2='#E6D2B0', niche=False), {
+    'basoda': (S_in(floor=('planks', '#A8703F', '#6E4628', '#C99460'), wall='#F3E6CF', wall2='#E6D2B0', niche=False, corner=False), {
         'r4-bas-1': (ceiling_rosette, 'wall'), 'r4-bas-2': (yukluk, 'drop'), 'r4-bas-3': (big_carpet, 'floor'), 'r4-bas-4': (hood, 'glow')}, None),
     'selamlik': (S_in(floor=('planks', '#9A6238', '#5E3A20', '#B8804C'), wall='#EFE0C4', wall2='#E0CCA8', window=True), {
         'r4-sel-1': (sedirs, 'drop'), 'r4-sel-2': (lamps, 'glow'), 'r4-sel-3': (coffee_set, 'pop'), 'r4-sel-4': (wall_rug, 'wall')}, None),
@@ -2009,7 +2010,7 @@ AREAS = {
     # ---- Kapadokya ----
     'peri': (S_out(ground=('earth', '#E2C49C', '#C9A67A', '#EED7B4'), back='peri', edge='#B88A5E', trees=False), {
         'r6-per-1': (peri_path, 'floor'), 'r6-per-2': (peri_house, 'drop'), 'r6-per-3': (rock_stairs, 'drop'), 'r6-per-4': (peri_lamps, 'glow')}, None),
-    'magara': (S_in(wall='#EBCFA8', wall2='#DDB98E', floor=('stone', '#D9BE98', '#B89A74', '#E8D2B0'), trim='#B8946A', window=False, beams=False), {
+    'magara': (S_in(wall='#EBCFA8', wall2='#DDB98E', floor=('stone', '#D9BE98', '#B89A74', '#E8D2B0'), trim='#B8946A', window=False, beams=False, corner=False), {
         'r6-mag-1': (cave_niches, 'wall'), 'r6-mag-2': (tandir, 'glow'), 'r6-mag-3': (cave_bench, 'drop'), 'r6-mag-4': (cave_lamps, 'glow')}, cave_fixed),
     'comlek': (S_out(ground=('earth', '#D9A27A', '#B87A52', '#E8BE98'), back='peri', edge='#9A5E3A', trees=False), {
         'r6-com-1': (potter_wheel, 'drop'), 'r6-com-2': (red_clay, 'pop'), 'r6-com-3': (jug_shelf, 'drop'), 'r6-com-4': (pottery_kiln, 'glow')}, None),

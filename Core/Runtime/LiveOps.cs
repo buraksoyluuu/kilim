@@ -301,6 +301,7 @@ namespace Kilim.Core
             if (p.SeasonId == SeasonKey) return;
             p.SeasonId = SeasonKey;
             p.SeasonSpools = 0;
+            p.PassBonusClaimed = 0;
             p.GoldPass = false;
             p.PassClaimedFree.Clear();
             p.PassClaimedGold.Clear();
@@ -312,7 +313,34 @@ namespace Kilim.Core
         public void OnLevelWon(PlayerProfile p)
         {
             Roll(p);
-            if (Level(p) < Levels) p.SeasonSpools++;
+            p.SeasonSpools++;   // 30. seviyeden sonra da sayılır: her 10 bölüm bir bonus sandık (sezon bitene kadar)
+        }
+
+        // ---------------------------------------------------------------- Bonus sandık (30. seviye sonrası)
+        // Oyuncu sezonu erken bitirince ödül yolu boş kalmasın: her 10 bölüm 1 sandık; Altın Yol'da daha zengin.
+
+        public int BonusEarned(PlayerProfile p) => Math.Max(0, (p.SeasonSpools - Levels * SpoolsPerLevel) / SpoolsPerLevel);
+        public int BonusAvailable(PlayerProfile p) => Level(p) >= Levels ? Math.Max(0, BonusEarned(p) - p.PassBonusClaimed) : 0;
+        /// <summary>Sıradaki bonus sandığa kazanılmış bölüm (0–9).</summary>
+        public int BonusProgress(PlayerProfile p) => Level(p) >= Levels ? Math.Max(0, p.SeasonSpools - Levels * SpoolsPerLevel) % SpoolsPerLevel : 0;
+
+        public static PassReward BonusReward(int index, bool gold)
+        {
+            var booster = new[] { Kilim.Core.Booster.Undo, Kilim.Core.Booster.Swap, Kilim.Core.Booster.SingleStitch }[index % 3];
+            return gold
+                ? new PassReward { Coins = 400, Booster = booster, BoosterCount = 1, Label = "Bonus sandık: 400 coin + 1 güçlendirici" }
+                : new PassReward { Coins = 150, Label = "Bonus sandık: 150 coin" };
+        }
+
+        public PassReward ClaimBonus(PlayerProfile p)
+        {
+            Roll(p);
+            if (BonusAvailable(p) <= 0) return null;
+            var r = BonusReward(p.PassBonusClaimed, p.GoldPass);
+            p.PassBonusClaimed++;
+            if (r.Coins > 0) p.Wallet.AddCoins(r.Coins);
+            if (r.Booster.HasValue) p.Wallet.AddBooster(r.Booster.Value, r.BoosterCount);
+            return r;
         }
 
         public static PassReward FreeReward(int level)

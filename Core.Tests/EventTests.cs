@@ -88,6 +88,28 @@ namespace Kilim.Core.Tests
             Assert.True(plan.Count(n => n.FireLocal.Date == new DateTime(2026, 12, 26)) <= 3, "günde 3 kuralı bozulmaz");
         }
 
+        [Test("PASS-10")]
+        public static void BonusChestsAfterLevel30()
+        {
+            var clock = new ManualClock(new DateTime(2026, 12, 9, 9, 0, 0, DateTimeKind.Utc), TimeSpan.FromHours(3));
+            var m = MetaTests.NewMeta(clock);
+            var p = m.Profile; var pass = m.Pass;
+            for (int i = 0; i < 300; i++) pass.OnLevelWon(p);
+            Assert.Equal(SeasonPass.Levels, pass.Level(p));
+            Assert.Equal(0, pass.BonusAvailable(p));
+            for (int i = 0; i < 23; i++) pass.OnLevelWon(p);
+            Assert.Equal(2, pass.BonusAvailable(p), "her 10 bölüm 1 sandık");
+            Assert.Equal(3, pass.BonusProgress(p));
+            int coins = p.Wallet.Coins;
+            Assert.True(pass.ClaimBonus(p) != null && p.Wallet.Coins == coins + 150);
+            Assert.Equal(1, pass.BonusAvailable(p));
+            p.GoldPass = true;
+            var r = pass.ClaimBonus(p);
+            Assert.True(r != null && r.Coins == 400 && r.Booster != null, "Altın Yol'da zengin sandık");
+            Assert.True(pass.ClaimBonus(p) == null);
+            Assert.Equal(2, PlayerProfile.FromJson(p.ToJson()).PassBonusClaimed);
+        }
+
         [Test("EV-05")]
         public static void CoinPackBonusAdultsOnly()
         {
