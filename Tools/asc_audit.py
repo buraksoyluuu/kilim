@@ -64,6 +64,12 @@ builds = get(f'/v1/builds?filter[app]={aid}&sort=-uploadedDate&limit=3').get('da
 for b in builds:
     ba = b['attributes']
     print('BUILD', ba.get('version'), ba.get('processingState'), 'encryption', ba.get('usesNonExemptEncryption'), 'expired', ba.get('expired'))
+    bd = get(f'/v1/builds/{b["id"]}/buildBetaDetail').get('data', {}).get('attributes', {})
+    print('   beta', bd.get('internalBuildState'), bd.get('externalBuildState'), 'autoNotify', bd.get('autoNotifyEnabled'))
+    print('   groups', [g['attributes'].get('name') for g in get(f'/v1/builds/{b["id"]}/betaGroups').get('data', [])])
+for g in get(f'/v1/apps/{aid}/betaGroups').get('data', []):
+    ga = g['attributes']
+    print('GROUP', ga.get('name'), 'internal', ga.get('isInternalGroup'), 'allBuilds', ga.get('hasAccessToAllBuilds'))
 
 # İnceleme gönderimleri ve içindeki öğeler (ret durumunda neyin bağlı olduğu)
 for s in get(f'/v1/reviewSubmissions?filter[app]={aid}&limit=10').get('data', []):
