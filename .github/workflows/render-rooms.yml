@@ -1,0 +1,71 @@
+# 31 odayı Blender (Cycles, CPU) ile paralel üretir: Tools/blender/rooms_blender.py
+# Sonuç "rooms-blender" dalına yazılır (main'e elle alınır):
+#   ilk ev (nine) → Unity/Kilim/Assets/Kilim/Resources/rooms/<oda>/
+#   diğer evler  → Backend/worker/public/rooms6/<oda>/ (+ index.json); eski "rooms/" yayındaki sürüm için korunur
+name: Render rooms (Blender)
+on:
+  workflow_dispatch:
+    inputs:
+      rooms: { description: 'Boşluklu oda listesi (boş = hepsi)', required: false, default: '' }
+      samples: { description: 'Cycles örnek sayısı', required: false, default: '40' }
+      size: { description: 'Çözünürlük', required: false, default: '1024' }
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      rooms: ${{ steps.p.outputs.rooms }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          if [ -n "${{ inputs.rooms }}" ]; then L="${{ inputs.rooms }}"; else
+            L=$(python3 -c "import re;s=open('Tools/gen_rooms3d.py').read();a=s[s.index('AREAS = {'):];print(' '.join(re.findall(r\"^    '(\w+)': \(S_\", a, re.M)))"); fi
+          echo "rooms=$(python3 -c "import json,sys;print(json.dumps(sys.argv[1:]))" $L)" >> $GITHUB_OUTPUT
+          echo "$L"
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        room: ${{ fromJson(needs.plan.outputs.rooms) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq librsvg2-bin libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 >/dev/null
+          pip install -q bpy==5.3.1 pillow numpy
+      - name: Render ${{ matrix.room }}
+        run: |
+          mkdir -p out
+          python3 Tools/blender/rooms_blender.py out ${{ matrix.room }} --size ${{ inputs.size }} --samples ${{ inputs.samples }} 2>&1 | grep -v "Deprecation\|use_nodes\|^Fra:" | tail -40
+          ls -la out/${{ matrix.room }}
+      - uses: actions/upload-artifact@v4
+        with: { name: 'room-${{ matrix.room }}', path: out/, retention-days: 7 }
+  collect:
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: pip install -q pillow numpy
+      - uses: actions/download-artifact@v4
+        with: { path: art, pattern: 'room-*', merge-multiple: true }
+      - name: Yerleştir
+        run: |
+          python3 Tools/blender/install_rooms.py art
+      - name: rooms-blender dalına yaz
+        run: |
+          git config user.name "kilim-bot"; git config user.email "bot@kilim.app"
+          git checkout -B rooms-blender
+          git add -A Unity/Kilim/Assets/Kilim/Resources/rooms Backend/worker/public/rooms6
+          git commit -m "Rooms: Blender render (${{ github.run_id }})" || echo "değişiklik yok"
+          git push -f origin rooms-blender

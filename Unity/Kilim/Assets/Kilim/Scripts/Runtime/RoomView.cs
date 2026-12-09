@@ -15,7 +15,7 @@ namespace Kilim.Game
     /// </summary>
     public sealed class RoomView
     {
-        public sealed class ObjMeta { public float X, Y, W, H, Depth; public string Anim; public int Styles; }
+        public sealed class ObjMeta { public float X, Y, W, H, Depth; public string Anim; public int Styles; public string Idle; public float Amp = 1f; }
 
         public RectTransform Root;
         private RectTransform _cam;
@@ -23,6 +23,7 @@ namespace Kilim.Game
         private readonly Dictionary<string, RawImage> _objs = new Dictionary<string, RawImage>();
         private readonly Dictionary<string, ObjMeta> _meta = new Dictionary<string, ObjMeta>();
         private readonly Dictionary<string, Graphic> _glows = new Dictionary<string, Graphic>();
+        private readonly List<RawImage> _ambs = new List<RawImage>();
         private Button _hotspot;
         private House _house;
         private int _area;
@@ -61,6 +62,8 @@ namespace Kilim.Game
                     X = F(d, "x"), Y = F(d, "y"), W = F(d, "w"), H = F(d, "h"), Depth = F(d, "depth"),
                     Anim = d.TryGetValue("anim", out var a) ? a as string ?? "pop" : "pop",
                     Styles = (int)F(d, "styles", 1),
+                    Idle = d.TryGetValue("idle", out var il) ? il as string ?? "" : "",
+                    Amp = F(d, "amp", 1f),
                 };
             }
             return res;
@@ -93,6 +96,23 @@ namespace Kilim.Game
             v._new = Layer(v._cam, $"rooms/{v._key}/base_new", "New");
             int done = Home.DoneInArea(p, house, v._area);
             v._new.color = new Color(1, 1, 1, preview ? 1f : RestoredAlpha(done));
+            // Rüzgârda sallanan ağaç/çiçek katmanları (Blender'da tabandan ayrılır); onarıldıkça belirginleşir
+            foreach (var kv in LoadMeta(v._key, "amb").OrderBy(kv => kv.Value.Depth))
+            {
+                var tex = Tex($"rooms/{v._key}/{kv.Key}");
+                if (tex == null) continue;
+                var am = kv.Value;
+                var ai = Ui.Rect(v._cam, "Amb:" + kv.Key).gameObject.AddComponent<RawImage>();
+                ai.raycastTarget = false;
+                ai.texture = tex;
+                var art = ai.rectTransform;
+                art.anchorMin = new Vector2(am.X, am.Y);
+                art.anchorMax = new Vector2(am.X + am.W, am.Y + am.H);
+                art.offsetMin = art.offsetMax = Vector2.zero;
+                ai.color = new Color(1, 1, 1, v._new.color.a);
+                IdleAnim.Add(ai, string.IsNullOrEmpty(am.Idle) ? "sway_base" : am.Idle, am.Amp);
+                v._ambs.Add(ai);
+            }
 
             var tasks = house.Tasks.Skip(v._area * 4).Take(4).ToList();
             var next = Home.NextTask(p);
@@ -118,6 +138,7 @@ namespace Kilim.Game
                     var drift = img.gameObject.AddComponent<ParallaxDrift>();
                     drift.Amount = 3f + 4f * Mathf.Clamp01(m.Depth);
                     drift.Depth = Mathf.Clamp01(m.Depth);
+                    IdleAnim.Add(img, m.Idle, m.Amp);
                 }
                 else if (interactive && t == next) v.Ghost(img);
                 else img.gameObject.SetActive(false);
@@ -313,7 +334,15 @@ namespace Kilim.Game
             // renk yayılması
             int done = Home.DoneInArea(_p, _house, _area);
             float from = _new.color.a, toA = RestoredAlpha(done);
-            Fx.To(_new, 1.2f, Ease.InOutSine, k => { if (_new != null) _new.color = new Color(1, 1, 1, Mathf.Lerp(from, toA, k)); }, null, 0.35f);
+            Fx.To(_new, 1.2f, Ease.InOutSine, k =>
+            {
+                if (_new == null) return;
+                _new.color = new Color(1, 1, 1, Mathf.Lerp(from, toA, k));
+                foreach (var a in _ambs) if (a != null) a.color = _new.color;
+            }, null, 0.35f);
+            var idleKind = m != null ? m.Idle : null;
+            var idleAmp = m != null ? m.Amp : 1f;
+            App.I.Delay(1.7f, () => { if (img != null) IdleAnim.Add(img, idleKind, idleAmp); });
             // kamera yaklaşması
             Focus(t.Id, 1.22f, 1.6f);
             App.I.Delay(0.75f, () =>
@@ -504,6 +533,76 @@ namespace Kilim.Game
         private void OnDestroy() { Look = 0; }
     }
 
+    /// <summary>
+    /// Odada sürekli, hafif canlılık: perde/fener/kafes üstten sallanır, ağaç/çiçek dipten rüzgârda salınır, ateş ve lamba
+    /// titrer, su parıldar, balon/güvercin süzülür. Görsel üretiminde (Tools/blender/rooms_blender.py) meta.json "idle".
+    /// </summary>
+    public sealed class IdleAnim : MonoBehaviour
+    {
+        public string Kind;
+        public float Amp = 1f;
+        private RectTransform _rt;
+        private Graphic _g;
+        private Color _c;
+        private float _ph, _sp;
+        private Vector2 _lastBob;
+
+        public static void Add(Graphic g, string kind, float amp = 1f)
+        {
+            if (g == null || string.IsNullOrEmpty(kind) || g.GetComponent<IdleAnim>() != null) return;
+            var a = g.gameObject.AddComponent<IdleAnim>();
+            a.Kind = kind; a.Amp = amp <= 0 ? 1f : amp;
+        }
+
+        private void Start()
+        {
+            _rt = (RectTransform)transform;
+            _g = GetComponent<Graphic>();
+            _c = _g != null ? _g.color : Color.white;
+            _ph = UnityEngine.Random.value * 6.28f;
+            _sp = 0.85f + UnityEngine.Random.value * 0.3f;
+            // gerilmiş çapalarda pivot değişimi dikdörtgeni kaydırmaz; dönme noktası asıldığı/bittiği yer olur
+            if (Kind == "sway_top") _rt.pivot = new Vector2(0.5f, 0.98f);
+            else if (Kind == "sway_base") _rt.pivot = new Vector2(0.5f, 0.03f);
+        }
+
+        private void LateUpdate()
+        {
+            if (_rt == null) return;
+            float t = Time.unscaledTime * _sp + _ph;
+            switch (Kind)
+            {
+                case "sway_top":
+                    _rt.localRotation = Quaternion.Euler(0, 0, (Mathf.Sin(t * 1.25f) * 1.2f + Mathf.Sin(t * 2.7f + 1f) * 0.35f) * Amp);
+                    break;
+                case "sway_base":
+                    // rüzgâr: yavaş ana salınım + hızlı yaprak kıpırtısı, ara sıra esinti
+                    float gust = 0.6f + 0.4f * Mathf.PerlinNoise(t * 0.25f, _ph);
+                    _rt.localRotation = Quaternion.Euler(0, 0, (Mathf.Sin(t * 1.05f) * 1.1f + Mathf.Sin(t * 3.1f + 2f) * 0.3f) * Amp * gust);
+                    _rt.localScale = new Vector3(1f, 1f + Mathf.Sin(t * 1.7f) * 0.006f * Amp, 1f);
+                    break;
+                case "flicker":
+                    if (_g == null) break;
+                    float n = Mathf.PerlinNoise(t * 3.2f, _ph) - 0.5f;
+                    float k = 1f + n * 0.16f * Amp;
+                    _g.color = new Color(Mathf.Min(1f, _c.r * k), Mathf.Min(1f, _c.g * k), Mathf.Min(1f, _c.b * k), _c.a);
+                    _rt.localScale = new Vector3(1f, 1f + n * 0.02f * Amp, 1f);
+                    break;
+                case "water":
+                    if (_g == null) break;
+                    float w = 1f + (Mathf.Sin(t * 4.1f) * 0.5f + Mathf.Sin(t * 6.7f + 1f) * 0.5f) * 0.045f * Amp;
+                    _g.color = new Color(Mathf.Min(1f, _c.r * w), Mathf.Min(1f, _c.g * w), Mathf.Min(1f, _c.b * w), _c.a);
+                    break;
+                case "float":
+                    var bob = new Vector2(0, Mathf.Sin(t * 0.9f) * 5f * Amp);
+                    _rt.anchoredPosition = _rt.anchoredPosition - _lastBob + bob;
+                    _lastBob = bob;
+                    _rt.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 0.7f) * 0.8f * Amp);
+                    break;
+            }
+        }
+    }
+
     public sealed class ParallaxDrift : MonoBehaviour
     {
         public float Amount = 4f;
@@ -541,7 +640,7 @@ namespace Kilim.Game
         private static readonly HashSet<string> Busy = new HashSet<string>();
 
         /// <summary>Önbellek sürümü: 2 = 3B gezinti dosyaları (3d/…) eklendi. Eski önbellek yeniden doğrulanır (yalnız eksik/değişen dosya iner).</summary>
-        private const string CacheVersion = "5";
+        private const string CacheVersion = "6";
         /// <summary>Uzak ayar rooms_version: değişince önbellek yeniden doğrulanır (yalnız değişen dosyalar iner).</summary>
         public static string RemoteVersion = "";
         private static string Stamp => string.IsNullOrEmpty(RemoteVersion) ? CacheVersion : CacheVersion + "." + RemoteVersion;
@@ -590,7 +689,7 @@ namespace Kilim.Game
             foreach (var key in keys)
             {
                 Busy.Add(key);
-                string baseUrl = app.Backend.BaseUrl + "/rooms/" + key + "/";
+                string baseUrl = app.Backend.BaseUrl + "/rooms6/" + key + "/";
                 Dictionary<string, object> files = null;
                 using (var req = UnityEngine.Networking.UnityWebRequest.Get(baseUrl + "index.json"))
                 {
