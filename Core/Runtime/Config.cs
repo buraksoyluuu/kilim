@@ -68,6 +68,13 @@ namespace Kilim.Core
         /// <summary>Aynı bölümde N kayıp → ücretsiz ipucu / kolay mod önerisi. Uzak ayar: churn_offer_on, churn_fail_threshold.</summary>
         public bool ChurnOfferOn = true;
         public int ChurnFailThreshold = 2;
+        // Uyarlanır yardım (Assist). Uzak ayar: assist_on, assist_t1/t2/t3, assist_idle_s, assist_time_pct, breather_attempts,
+        // fast_ratio_pct, fast_streak, master_reoffer_gap, challenge_on, challenge_coins, challenge_from_fast, challenge_ratio_pct, skip_on
+        public bool AssistOn = true;
+        public int AssistT1 = 2, AssistT2 = 3, AssistT3 = 4, AssistIdleSeconds = 45, AssistTimePct = 20, BreatherAttempts = 3;
+        public int FastRatioPct = 50, FastStreak = 5, MasterReofferGap = 20;
+        public bool ChallengeOn = true, SkipOn = true;
+        public int ChallengeCoins = 50, ChallengeFromFast = 3, ChallengeRatioPct = 60;
         /// <summary>Bölüm başına bağışlanan tıkanma (kayıp yerine son hamle geri alınır). 0 = kapalı.</summary>
         public int StuckForgive = 1;
         /// <summary>Usta tarzında kazanılan coin'e eklenen yüzde. 0 = kapalı.</summary>
@@ -250,6 +257,21 @@ namespace Kilim.Core
             TierBoosterOfferOn = Data.Int(d, "tier_booster_offer_on", TierBoosterOfferOn ? 1 : 0) == 1;
             ChurnOfferOn = Data.Int(d, "churn_offer_on", ChurnOfferOn ? 1 : 0) == 1;
             ChurnFailThreshold = Math.Max(1, Data.Int(d, "churn_fail_threshold", ChurnFailThreshold));
+            AssistOn = Data.Int(d, "assist_on", AssistOn ? 1 : 0) == 1;
+            AssistT1 = Clamp(Data.Int(d, "assist_t1", AssistT1), 1, 20);
+            AssistT2 = Clamp(Data.Int(d, "assist_t2", AssistT2), AssistT1, 20);
+            AssistT3 = Clamp(Data.Int(d, "assist_t3", AssistT3), AssistT2, 20);
+            AssistIdleSeconds = Clamp(Data.Int(d, "assist_idle_s", AssistIdleSeconds), 10, 600);
+            AssistTimePct = Clamp(Data.Int(d, "assist_time_pct", AssistTimePct), 0, 200);
+            BreatherAttempts = Clamp(Data.Int(d, "breather_attempts", BreatherAttempts), 2, 20);
+            FastRatioPct = Clamp(Data.Int(d, "fast_ratio_pct", FastRatioPct), 10, 100);
+            FastStreak = Clamp(Data.Int(d, "fast_streak", FastStreak), 1, 50);
+            MasterReofferGap = Clamp(Data.Int(d, "master_reoffer_gap", MasterReofferGap), 1, 500);
+            ChallengeOn = Data.Int(d, "challenge_on", ChallengeOn ? 1 : 0) == 1;
+            SkipOn = Data.Int(d, "skip_on", SkipOn ? 1 : 0) == 1;
+            ChallengeCoins = Clamp(Data.Int(d, "challenge_coins", ChallengeCoins), 0, 1000);
+            ChallengeFromFast = Clamp(Data.Int(d, "challenge_from_fast", ChallengeFromFast), 1, 50);
+            ChallengeRatioPct = Clamp(Data.Int(d, "challenge_ratio_pct", ChallengeRatioPct), 20, 100);
             StuckForgive = Math.Max(0, Data.Int(d, "stuck_forgive", StuckForgive));
             MasterCoinBonusPct = Math.Max(0, Math.Min(100, Data.Int(d, "master_coin_bonus_pct", MasterCoinBonusPct)));
             // Platforma özel anahtar ortak olanı ezer: min_build_ios > min_build
@@ -319,7 +341,8 @@ namespace Kilim.Core
         public const string WeeklyChest = "weekly_chest";
         public const string TimeExtend = "time_extend";
         public const string Continue = "continue";
-        public static readonly string[] All = { DailyGift, WinDouble, Hint, Lives, WeeklyChest, TimeExtend, Continue };
+        public const string Skip = "skip";
+        public static readonly string[] All = { DailyGift, WinDouble, Hint, Lives, WeeklyChest, TimeExtend, Continue, Skip };
     }
 
     /// <summary>Mağaza ürünleri (Spec 2 §3). Fiyatlar mağazadan yerel para birimiyle gelir; buradaki USD yedek gösterimdir.</summary>

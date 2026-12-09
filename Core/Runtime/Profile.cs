@@ -71,6 +71,11 @@ namespace Kilim.Core
         /// <summary>Bölüm başına kayıp sayısı (kazanınca silinir) ve churn önerisi gösterilen bölümler.</summary>
         public readonly Dictionary<int, int> FailsByLevel = new Dictionary<int, int>();
         public readonly HashSet<int> ChurnOffered = new HashSet<int>();
+        // Uyarlanır yardım (Assist): bölüm başına zorlanma puanı, nefes bölümü, hız serisi, Uzman önerisi zamanı, atlananlar
+        public readonly Dictionary<int, int> StruggleByLevel = new Dictionary<int, int>();
+        public readonly HashSet<int> SkippedLevels = new HashSet<int>();
+        public int BreatherLevel, FastWins, MasterNextOfferLevel;
+        public string SkipDay = "";
         /// <summary>Ücretsiz ipucu hakkı (churn önerisi vb.).</summary>
         public int FreeHints;
         /// <summary>Haritada "Yeni bölümler" rozeti için görülen son paket sürümü.</summary>
@@ -182,7 +187,7 @@ namespace Kilim.Core
                 { "noAds", NoAds }, { "noAdsUntil", NoAdsUntilMs }, { "lastPurchase", LastPurchaseMs },
                 { "lastInter", LastInterstitialMs }, { "levelsSinceInter", LevelsSinceInterstitial },
                 { "interCount", InterstitialCount }, { "adGate", LastAdGate }, { "livesInf", UnlimitedLivesUntilMs }, { "livesGift", LivesGiftGiven }, { "rankSeen", RankSeen }, { "noAdsOfferShown", NoAdsOfferShown },
-                { "rewardedDay", RewardedDay }, { "rewardedToday", RewardedToday }, { "lastRewarded", LastRewardedMs }, { "rvByPlace", RewardedByPlacement.ToDictionary(k => k.Key, k => (object)k.Value) }, { "skipNextInter", SkipNextInterstitial }, { "failsByLevel", FailsByLevel.ToDictionary(k => k.Key.ToString(), k => (object)k.Value) }, { "churnOffered", ChurnOffered.Cast<object>().ToList() }, { "freeHints", FreeHints }, { "seenPack", SeenPackVersion }, { "weeklyChest", WeeklyChestWeek },
+                { "rewardedDay", RewardedDay }, { "rewardedToday", RewardedToday }, { "lastRewarded", LastRewardedMs }, { "rvByPlace", RewardedByPlacement.ToDictionary(k => k.Key, k => (object)k.Value) }, { "skipNextInter", SkipNextInterstitial }, { "failsByLevel", FailsByLevel.ToDictionary(k => k.Key.ToString(), k => (object)k.Value) }, { "churnOffered", ChurnOffered.Cast<object>().ToList() }, { "struggle", StruggleByLevel.ToDictionary(k => k.Key.ToString(), k => (object)k.Value) }, { "skipped", SkippedLevels.Cast<object>().ToList() }, { "breather", BreatherLevel }, { "fastWins", FastWins }, { "masterNext", MasterNextOfferLevel }, { "skipDay", SkipDay }, { "freeHints", FreeHints }, { "seenPack", SeenPackVersion }, { "weeklyChest", WeeklyChestWeek },
                 { "firstSessionDone", FirstSessionDone },
                 { "owned", OwnedNonConsumables.Cast<object>().ToList() },
                 { "tx", ProcessedTransactions.Cast<object>().ToList() },
@@ -280,6 +285,12 @@ namespace Kilim.Core
             if (fbl != null) foreach (var kv in fbl) if (int.TryParse(kv.Key, out var lid)) p.FailsByLevel[lid] = Data.Int(fbl, kv.Key);
             var cof = Data.List(d, "churnOffered");
             if (cof != null) foreach (var o in cof) p.ChurnOffered.Add(Convert.ToInt32(o));
+            var stg = Data.Dict(d, "struggle");
+            if (stg != null) foreach (var kv in stg) if (int.TryParse(kv.Key, out var sid)) p.StruggleByLevel[sid] = Data.Int(stg, kv.Key);
+            var skl = Data.List(d, "skipped");
+            if (skl != null) foreach (var o in skl) p.SkippedLevels.Add(Convert.ToInt32(o));
+            p.BreatherLevel = Data.Int(d, "breather"); p.FastWins = Data.Int(d, "fastWins"); p.MasterNextOfferLevel = Data.Int(d, "masterNext");
+            p.SkipDay = Data.Str(d, "skipDay", "");
             p.FreeHints = Data.Int(d, "freeHints");
             p.SeenPackVersion = Data.Int(d, "seenPack");
             var rvp = Data.Dict(d, "rvByPlace");

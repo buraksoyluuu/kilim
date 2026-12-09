@@ -97,7 +97,8 @@ namespace Kilim.Game
             if (master && L.Id > App.Config.TutorialLastLevel) _hint = HintLevel.None;   // Usta: eğitimden sonra ipucu yok
             _rank = Mechanics.RankOf(L.Id);
             _timerOn = !_run.IsDaily && !App.Profile.EasyMode && App.Config.TimerOn && L.Id >= App.Config.TimerFromLevel;   // öğrenme döneminde ve Sakin modda süre yok
-            _timeTotal = LevelTimer.Seconds(L, S.Board.Knots.Count, App.Profile.EasyMode, App.Config.TimerMult * (App.Config.TierOn ? App.Config.TierTimerMult[L.Tier] : 1.0) * (master ? PlayStyles.MasterTimerMult : 1.0));
+            _timeTotal = LevelTimer.Seconds(L, S.Board.Knots.Count, App.Profile.EasyMode, App.Config.TimerMult * (App.Config.TierOn ? App.Config.TierTimerMult[L.Tier] : 1.0) * (master ? PlayStyles.MasterTimerMult : 1.0)
+                * (_run.AssistLevel >= 1 ? 1 + App.Config.AssistTimePct / 100.0 : 1.0));   // uyarlanır yardım: sessizce daha uzun süre
             _timeLeft = _timeTotal;
             S.StateChanged += OnState;
             S.AutoUndone += _ =>
@@ -108,12 +109,22 @@ namespace Kilim.Game
                 App.Analytics.Track("stuck_undo", ("level", L.Id), ("count", S.AutoUndoCount), ("daily", _run.IsDaily));
                 // Tıkanma artık bir pencereyle bölünmez: son ilmek sessizce sökülür, kısa bir not çıkar, oyun sürer.
                 // Aynı bölümde üçüncü kez olursa yardım seçenekleri sunulur.
-                if (_run.IsDaily || App.Profile.EasyMode || S.AutoUndoCount < 3)   // Sakin tarzda pencere hiç açılmaz
+                // Uyarlanır yardım: tıkanma zorlanma puanı sayılır (Sakin'de kayıp olmadığı için asıl sinyal bu).
+                int assist = Assisted ? App.Meta.Struggle(L.Id, StruggleReason.Stuck) : 0;
+                App.Save();
+                if (Assisted && App.Meta.ShouldOfferChurnHelp(L.Id))
+                {
+                    App.Nav.Toast(Loc.T("Desen tıkanmıştı, son hamleleri söktük."), 2f);
+                    App.AssistOffer(L.Id, () => { if (!Closed) { Refresh(); ShowNextMoveGhost(4f); } }, inLevel: true);
+                    return;
+                }
+                if (_run.IsDaily || App.Profile.EasyMode || S.AutoUndoCount < 3 || assist >= 2)   // Sakin tarzda pencere hiç açılmaz
                 {
                     App.Nav.Toast(S.LastAutoUndoSteps > 1
                         ? Loc.T("Desen tıkanmıştı, son {0} hamleyi söktük. Kalan parçalar artık sığıyor.").Replace("{0}", S.LastAutoUndoSteps.ToString())
                         : Loc.T("Bir ilmek söktük. Parçayı başka bir yere dene."), 3f);
-                    if (!_run.IsDaily && (L.Id <= App.Config.Lives.FreeUntilLevel || App.Profile.EasyMode)) ShowNextMoveGhost(3f);
+                    if (assist >= 2) NineHelp();
+                    else if (!_run.IsDaily && (L.Id <= App.Config.Lives.FreeUntilLevel || App.Profile.EasyMode)) ShowNextMoveGhost(3f);
                     return;
                 }
                 StuckDecision();
@@ -177,6 +188,7 @@ namespace Kilim.Game
             ShowIntroHints();
             _rootRt = root;
             if (App.Config.GoalIntroOn && !_goalShown) { _goalShown = true; ShowGoalIntro(); }
+            App.Delay(1.2f, () => AssistIntro(0));
             App.Delay(0.9f, () => CoachTours(root));   // hedef ekranı açıkken bekler (HasModal)
         }
 
@@ -1061,7 +1073,7 @@ namespace Kilim.Game
         /// <summary>Süre ilk dokunuşta başlar (okuma/öğretici sırasında süre gitmez).</summary>
         public void StartTimer()
         {
-            _idle = 0;
+            _idle = 0; _assistIdle = 0;
             if (!_timerOn || _timerStarted) return;
             _timerStarted = true;
             if (_timerBg != null) Juice.Squash(_timerBg.transform, 0.2f, 0.4f);
@@ -1106,6 +1118,7 @@ namespace Kilim.Game
             _livesTick += Time.unscaledDeltaTime;
             if (_livesTick >= 1f) { _livesTick = 0; UpdateLives(); }
             GuideTick();
+            AssistIdleTick();
             if (!_timerOn || !_timerStarted || _timeUpShown || _ending || S.State != SessionState.Playing || App.Nav.HasModal || Coach.Active) return;
             _timeLeft -= Time.unscaledDeltaTime;
             int whole = Mathf.CeilToInt(Mathf.Max(0, _timeLeft));
@@ -1241,6 +1254,51 @@ namespace Kilim.Game
         }
 
         private int MatchedPercent() => Mathf.RoundToInt((float)S.PatternPercent * 100);
+
+        /// <summary>Uyarlanır yardım ve hız görevi geçerli mi (normal bölüm; günlük/serbest/etkinlik deseni değil).</summary>
+        private bool Assisted => !_run.IsDaily && !_run.IsFree && _run.EventDay < 0;
+
+        private float _assistIdle;
+        private bool _assistIdleCounted, _assistIntroDone;
+
+        /// <summary>Bölüm başı: kademe 1 ilk hamleyi sessizce gösterir, kademe 2 Nine konuşur; hız görevi varsa Nine söyler.</summary>
+        private void AssistIntro(int tries)
+        {
+            if (Closed || _assistIntroDone || !Assisted) return;
+            if (App.Nav.HasModal || Coach.Active) { if (tries < 20) App.Delay(0.8f, () => AssistIntro(tries + 1)); return; }
+            _assistIntroDone = true;
+            if (_run.ChallengeSeconds > 0)
+            {
+                App.Analytics.Track("challenge_start", ("level", L.Id), ("seconds", _run.ChallengeSeconds));
+                NineSpeech.Show(App, Root, Loc.T($"Hız görevi: bu deseni {_run.ChallengeSeconds} saniyede doku, ● {App.Config.ChallengeCoins} coin senin!"));
+                return;
+            }
+            if (_run.AssistLevel >= 2) { NineHelp(); return; }
+            if (_run.AssistLevel == 1) App.Delay(0.6f, () => { if (!Closed && S.PlacementCount == 0) ShowNextMoveGhost(2.5f); });
+        }
+
+        /// <summary>Kademe 2: Nine sıradaki hamleyi gösterir (pencere yok, ücretsiz).</summary>
+        private void NineHelp()
+        {
+            if (Closed) return;
+            App.Analytics.Track("assist_nine", ("level", L.Id), ("score", Assist.Score(App.Profile, L.Id)));
+            NineSpeech.Show(App, Root, Loc.T("Gel, birlikte bakalım: parlayan parça tam buraya yakışır."));
+            App.Delay(0.4f, () => { if (!Closed) ShowNextMoveGhost(5f); });
+        }
+
+        /// <summary>Uzun süre hamle yoksa (oyuncu düşünüyor/takıldı) bir kez zorlanma puanı; kademe 2'deyse Nine yardım eder.</summary>
+        private void AssistIdleTick()
+        {
+            if (!Assisted || _assistIdleCounted || !IsPlaying || Coach.Active) { _assistIdle = 0; return; }
+            _assistIdle += Time.unscaledDeltaTime;
+            if (_assistIdle < App.Config.AssistIdleSeconds) return;
+            _assistIdleCounted = true;
+            int lv = App.Meta.Struggle(L.Id, StruggleReason.Idle);
+            App.Save();
+            App.Analytics.Track("assist_idle", ("level", L.Id), ("assist", lv));
+            if (lv >= 2) NineHelp();
+            else ShowNextMoveGhost(3f);
+        }
 
         /// <summary>Sıradaki doğru hamleyi (ücretsiz) bir süre parlat.</summary>
         private void ShowNextMoveGhost(float seconds)
@@ -1997,6 +2055,7 @@ namespace Kilim.Game
             void Do()
             {
                 app.Analytics.Track("board_reset", ("level", L.Id), ("free", free), ("placements", S.PlacementCount), ("daily", _run.IsDaily));
+                if (free && Assisted) app.Meta.Struggle(L.Id, StruggleReason.Restart);   // ücretlide GiveUp sayar
                 if (!free)
                 {
                     app.GiveUp(_run, "restart");

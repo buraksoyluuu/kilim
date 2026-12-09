@@ -20,6 +20,9 @@ namespace Kilim.Core
         public readonly List<string> BoostersUsed = new List<string>();
         /// <summary>Bu denemede kullanılan ipucu (ücretli + ücretsiz): Usta Puanı "ipucusuz" bonusu için.</summary>
         public int HintsUsed;
+        /// <summary>Uyarlanır yardım kademesi (0–3) bu deneme başında; hız görevi süresi (0 = yok).</summary>
+        public int AssistLevel { get; internal set; }
+        public int ChallengeSeconds { get; internal set; }
         public bool Completed { get; internal set; }
         public WinReport Report { get; internal set; }
     }
@@ -29,6 +32,8 @@ namespace Kilim.Core
         public int Level;
         public int Stars;
         public double PatternPercent;
+        /// <summary>Hız görevi tamamlandıysa verilen coin (Coins'e dahil).</summary>
+        public int ChallengeCoins;
         public int Coins;
         /// <summary>Zor/zorlu bölüm bonusu (Coins'e dahil).</summary>
         public int TierBonusCoins;
@@ -145,6 +150,10 @@ namespace Kilim.Core
                     : level.Id <= Config.Lives.FreeUntilLevel || Profile.EasyMode || StuckAssist(level.Id)),
                 StuckForgive = isDaily || Profile.MasterMode ? 0 : Config.StuckForgive,   // ilk tıkanma kayıp değil: son hamle geri alınır
             };
+            // Uyarlanır yardım: kademe 1 bir bağış fazla, kademe 2'den itibaren tıkanma hiç kayıp değil (sökülür, Nine gösterir)
+            int assist = isDaily ? 0 : Assist.Level(Profile, Config, level.Id);
+            if (assist >= 1) session.StuckForgive += 1;
+            if (assist >= 2) session.AutoUndoOnStuck = true;
             // 40+ derinlik: düğümlü karolar (günlük desende yok; kolay mod düğümü 1'e indirir).
             if (!isDaily)
             {
@@ -209,8 +218,11 @@ namespace Kilim.Core
                 if (attempt > 1) level = level.Variant(attempt - 1);
             }
             var session = NewSession(level, isDaily);
+            int target = isDaily ? 0 : LevelTimer.Seconds(level, session.Board.Knots.Count, Profile.EasyMode, Config.TimerMult);
             return new LevelRun
             {
+                AssistLevel = isDaily ? 0 : Assist.Level(Profile, Config, level.Id),
+                ChallengeSeconds = Assist.ChallengeSeconds(Profile, Config, target, isDaily),
                 Level = level,
                 Session = session,
                 Ladder = new ContinueLadder(Config.Economy),
@@ -271,6 +283,14 @@ namespace Kilim.Core
                     var kap = Cappadocia.OnNewLevelWon(Profile, stars);
                     coins += kap.coins; r.KapCoins = kap.coins; r.KapBooster = kap.booster;
                 }
+                // Hız görevi: süre içinde bitirene ek coin
+                if (run.ChallengeSeconds > 0 && r.DurationSeconds <= run.ChallengeSeconds && Config.ChallengeCoins > 0)
+                {
+                    Wallet.AddCoins(Config.ChallengeCoins); coins += Config.ChallengeCoins; r.ChallengeCoins = Config.ChallengeCoins;
+                }
+                Assist.OnWin(Profile, Config, run.Level.Id, run.Attempt, r.DurationSeconds,
+                    LevelTimer.Seconds(run.Level, run.Session.Board.Knots.Count, Profile.EasyMode, Config.TimerMult), stars,
+                    run.HintsUsed > 0 || run.BoostersUsed.Count > 0 || run.AssistLevel > 0, r.IsReplay);
                 r.MothsCaught = run.Session.MothsCaught;
                 r.CellsEaten = run.Session.CellsEaten;
                 Profile.FailsByLevel.Remove(run.Level.Id);
@@ -304,7 +324,17 @@ namespace Kilim.Core
         /// <summary>Aynı bölümde eşik kadar kayıp → ücretsiz ipucu / kolay mod önerisi (bölüm başına bir kez).</summary>
         public bool ShouldOfferChurnHelp(int levelId) =>
             Config.ChurnOfferOn && !Profile.ChurnOffered.Contains(levelId)
-            && Profile.FailsByLevel.TryGetValue(levelId, out var f) && f >= Config.ChurnFailThreshold;
+            && (Profile.FailsByLevel.TryGetValue(levelId, out var f) && f >= Config.ChurnFailThreshold || Assist.ShouldOffer(Profile, Config, levelId));
+
+        /// <summary>Zorlanma puanı ekler (kayıp, yeniden başlatma, tıkanma, bekleme, yarıda çıkma); yeni kademeyi döner.</summary>
+        public int Struggle(int levelId, StruggleReason why) => Assist.Add(Profile, Config, levelId, why);
+
+        /// <summary>Deseni atla (kademe 3): bölüm geçilmiş sayılır, yıldız/ödül yok.</summary>
+        public bool SkipLevel(int levelId)
+        {
+            Profile.ChurnOffered.Add(levelId);
+            return Assist.Skip(Profile, levelId);
+        }
 
         /// <summary>Churn önerisi kabul: "hint" → 1 ücretsiz ipucu, "easy" → kolay mod açılır.</summary>
         public void AcceptChurnHelp(int levelId, string choice)
@@ -346,9 +376,10 @@ namespace Kilim.Core
         /// <summary>Aynı bölüm 2 kez kaybedilince o bölümde "tıkanınca son hamle geri alınır" yardımı açılır (oyuncu duvara toslamasın).</summary>
         public bool StuckAssist(int levelId) => Profile.FailsByLevel.TryGetValue(levelId, out var f) && f >= 2;
 
-        public bool GiveUp(LevelRun run, bool timedOut = false)
+        public bool GiveUp(LevelRun run, bool timedOut = false, StruggleReason why = StruggleReason.Fail)
         {
             if (run.IsDaily) return false;
+            Assist.Add(Profile, Config, run.Level.Id, why);
             if (!Lives.Unlimited && LossIsFree(run, timedOut)) Lives.Refund();
             Profile.ConsecutiveFails++;
             Profile.FailsByLevel[run.Level.Id] = (Profile.FailsByLevel.TryGetValue(run.Level.Id, out var f) ? f : 0) + 1;

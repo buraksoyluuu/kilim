@@ -549,6 +549,48 @@ namespace Kilim.Game
         }
 
         /// <summary>
+        /// Uyarlanır yardım kademe 3 (bölüm başına bir kez): ücretsiz ipucu / Sakin tarz / deseni atla. Bölüm öncesinde ya da
+        /// bölüm içinde (Sakin'de kayıp olmadığı için tıkanma puanı dolunca) sunulur. then: seçimden sonra oyun sürer.
+        /// </summary>
+        public void AssistOffer(int levelId, Action then, bool inLevel)
+        {
+            Analytics.Track("churn_offer", ("level", levelId), ("in_level", inLevel), ("score", Assist.Score(Profile, levelId)), ("style", PlayStyles.Key(PlayStyles.Of(Profile))));
+            bool calm = Profile.EasyMode;
+            var opts = new List<(string, Action)>
+            {
+                ("Ücretsiz ipucu al", () => { Meta.AcceptChurnHelp(levelId, "hint"); Save(); Analytics.Track("churn_accept", ("level", levelId), ("choice", "hint")); then?.Invoke(); }),
+            };
+            if (!calm) opts.Add(("Sakin tarza geç", () => { Meta.AcceptChurnHelp(levelId, "easy"); Save(); Analytics.Track("churn_accept", ("level", levelId), ("choice", "easy")); then?.Invoke(); }));
+            if (Config.SkipOn && levelId >= Profile.CurrentLevel)
+            {
+                bool free = Assist.FreeSkipAvailable(Profile, Clock.UtcNow + Clock.LocalOffset);
+                if (free || RewardedAllowed(RvPlacement.Skip))
+                    opts.Add((free ? "Bu deseni atla (bugün ücretsiz)" : "Bu deseni atla · reklam izle", () => SkipLevel(levelId, free, inLevel)));
+            }
+            opts.Add(("Böyle devam", () => { Meta.AcceptChurnHelp(levelId, "none"); Save(); then?.Invoke(); }));
+            Nav.Choice(Loc.T($"Bölüm {levelId} zorladı mı?"), calm
+                ? "Nine yanında: ücretsiz bir ipucu al ya da bu deseni şimdilik atla, sonra dönersin."
+                : "Sana yardım edelim: ücretsiz bir ipucu, Sakin tarz (süre yok, takılınca geri alınır) ya da bu deseni şimdilik atla.", opts.ToArray());
+        }
+
+        /// <summary>Deseni atla: günde bir ücretsiz, sonrası ödüllü reklamla. Bölüm içindeyse harcanan can geri verilir.</summary>
+        private void SkipLevel(int levelId, bool free, bool inLevel)
+        {
+            void Do()
+            {
+                if (free) Assist.UseFreeSkip(Profile, Clock.UtcNow + Clock.LocalOffset);
+                if (inLevel && !Meta.Lives.Unlimited) Meta.Lives.Refund();
+                Meta.SkipLevel(levelId);
+                Analytics.Track("level_skip", ("level", levelId), ("free", free), ("in_level", inLevel));
+                Save();
+                Nav.Toast(Loc.T($"Bölüm {levelId} atlandı. İstediğin zaman haritadan dönebilirsin."), 2.6f);
+                StartLevel(levelId + 1);
+            }
+            if (free) Do();
+            else ShowRewarded(RvPlacement.Skip, Do, () => Nav.Toast(Loc.T("Reklam şu an yok, biraz sonra tekrar dene.")));
+        }
+
+        /// <summary>
         /// Bölüm öncesi: (1) aynı bölümde eşik kadar kayıp → ücretsiz ipucu / kolay mod önerisi (churn önleme),
         /// (2) zor/zorlu bölümde rozet + güçlendirici teklifi. Bir pencere açtıysa true; seçimden sonra then() çağrılır.
         /// </summary>
@@ -557,13 +599,7 @@ namespace Kilim.Game
             var cfg = Config;
             if (Meta.ShouldOfferChurnHelp(level.Id))
             {
-                Analytics.Track("churn_offer", ("level", level.Id), ("tier", LevelData.TierName(level.Tier)));
-                Nav.Choice(Loc.T($"Bölüm {level.Id} zorladı mı?"), "Sana yardım edelim: bir ücretsiz ipucu ya da kolay mod (daha uzun süre, daha az düğüm).", new (string, Action)[]
-                {
-                    ("Ücretsiz ipucu al", () => { Meta.AcceptChurnHelp(level.Id, "hint"); Save(); Analytics.Track("churn_accept", ("level", level.Id), ("choice", "hint")); then(); }),
-                    ("Sakin modu aç", () => { Meta.AcceptChurnHelp(level.Id, "easy"); Save(); Analytics.Track("churn_accept", ("level", level.Id), ("choice", "easy")); then(); }),
-                    ("Böyle devam", () => { Meta.AcceptChurnHelp(level.Id, "none"); Save(); then(); }),
-                });
+                AssistOffer(level.Id, then, inLevel: false);
                 return true;
             }
             // Zor bölüm şeridi + güçlendirici teklifi artık oyun ekranındaki hedef ekranında (GameScreen.ShowGoalIntro).
@@ -590,7 +626,7 @@ namespace Kilim.Game
         public void GiveUp(LevelRun run, string result, bool timedOut = false)
         {
             bool free = Meta.LossIsFree(run, timedOut);
-            Meta.GiveUp(run, timedOut);
+            Meta.GiveUp(run, timedOut, result == "restart" ? StruggleReason.Restart : result.StartsWith("quit") ? StruggleReason.Quit : StruggleReason.Fail);
             TrackLevelEnd(run, result);
             if (run.IsDaily || Meta.Lives.Unlimited) return;
             // Can kaybı görünür olsun: oyun ekranında −1 animasyonu + her yoldan (sonuç ekranı dahil) kısa bildirim
@@ -653,14 +689,17 @@ namespace Kilim.Game
                 ChoosePlayStyle("first_ask", () => Nav.Show(new HomeScreen()));
                 return true;
             }
-            if (p.StyleAsked && !p.MasterOffered && PlayStyles.Of(p) == PlayStyle.Balanced && p.ThreeStarStreak >= PlayStyles.MasterOfferStreak)
+            if (p.StyleAsked && Assist.MasterOfferDue(p, Config, PlayStyles.MasterOfferStreak))
             {
-                p.MasterOffered = true; Save();
-                Analytics.Track("master_offer", ("level", p.CurrentLevel), ("streak", p.ThreeStarStreak));
+                bool fast = p.FastWins >= Config.FastStreak;
+                int streak = fast ? p.FastWins : p.ThreeStarStreak;
+                Assist.MasterOffered(p, Config); Save();
+                Analytics.Track("master_offer", ("level", p.CurrentLevel), ("streak", p.ThreeStarStreak), ("fast", p.FastWins));
                 int pct = Config.MasterCoinBonusPct;
+                string lead = fast ? Loc.T($"Son {streak} deseni çok hızlı ve ipucusuz dokudun!") : Loc.T($"Üst üste {streak} bölümü 3 yıldızla geçtin!");
                 Nav.Choice("Uzman tarzını denemek ister misin?",
-                    pct > 0 ? Loc.T($"Üst üste {p.ThreeStarStreak} bölümü 3 yıldızla geçtin! Uzman tarzda ipucu ve bağışlama yok, süre daha sıkı; kazandığın coin +%{pct}.")
-                            : Loc.T($"Üst üste {p.ThreeStarStreak} bölümü 3 yıldızla geçtin! Uzman tarzda ipucu ve bağışlama yok, süre daha sıkı."),
+                    lead + " " + (pct > 0 ? Loc.T($"Uzman tarzda ipucu ve bağışlama yok, süre daha sıkı; kazandığın coin +%{pct}.")
+                            : Loc.T("Uzman tarzda ipucu ve bağışlama yok, süre daha sıkı.")),
                     new (string, Action)[]
                     {
                         ("Uzman oyna", () => { SetPlayStyle(PlayStyle.Master, "master_offer"); Nav.Show(new HomeScreen()); }),
