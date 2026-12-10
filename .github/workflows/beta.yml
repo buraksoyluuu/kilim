@@ -8,6 +8,9 @@ name: Beta build
 on:
   workflow_dispatch:
     inputs:
+      mac_runner:
+        description: "TestFlight yüklemesi için macOS makinesi (arm64 kuyruğu doluysa macos-15-intel)"
+        default: ""
       platforms:
         description: "android, ios ya da both"
         default: both
@@ -167,7 +170,7 @@ jobs:
     # Aynı anda iki yükleme aynı build numarasını almasın (sırayla çalışır)
     concurrency: { group: testflight-upload, cancel-in-progress: false }
     if: always() && inputs.platforms != 'android' && (needs.ios.result == 'success' || inputs.ios_run_id != '')
-    runs-on: macos-latest
+    runs-on: ${{ inputs.mac_runner || 'macos-latest' }}
     permissions: { contents: read, actions: read }
     steps:
       - uses: maxim-lobanov/setup-xcode@v1
