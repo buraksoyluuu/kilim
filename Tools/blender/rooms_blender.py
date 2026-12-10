@@ -147,7 +147,9 @@ G.shell_outdoor = _hand_rec('shell_outdoor')
 
 # Kendi stil çizimi olan eşyalar (s parametresini kullanır); diğer tüm görev eşyaları da 3 stil alır,
 # onların Doğal/Renkli hâli malzeme türüne göre yeniden renklendirilir (lib.restyle).
-NATIVE_STYLED = set(G.STYLES)
+# Kendi stilleri gözle ayırt edilmeyecek kadar yakın çıkan eşyalar da otomatik varyant alır (renk ölçümüyle bulundu).
+WEAK_NATIVE = {'r3-ahi-4', 'r6-com-3', 'r5-deg-4', 'r6-guv-4', 'r5-kah-4', 'r4-kap-3', 'r3-kay-4', 'r6-per-4', 'r4-sel-3'}
+NATIVE_STYLED = set(G.STYLES) - WEAK_NATIVE
 NATIVE_FNS = {fn.__name__ for _k, (_sh, _tasks, _fx) in G.AREAS.items() for tid, (fn, _a) in _tasks.items() if tid in NATIVE_STYLED}
 for _k, (_sh, _tasks, _fx) in G.AREAS.items():
     for _tid in _tasks:

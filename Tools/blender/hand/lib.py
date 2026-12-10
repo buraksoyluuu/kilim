@@ -84,11 +84,21 @@ def restyle(col, kind='paint'):
     st = G.auto
     if not st or not isinstance(col, str) or kind == 'none' or G.old:
         return col
-    fixed = {'copper': ('#5F9A84', '#D3D7DA'), 'brass': ('#8E7A4C', '#C8CDD2'), 'clay': ('#DDBE98', '#2E8F9A')}
+    fixed = {'copper': ('#5F9A84', '#D3D7DA'), 'brass': ('#8E7A4C', '#C8CDD2'), 'clay': ('#DDBE98', '#2E8F9A'),
+             'iron': ('#6B4F33', '#2F6FA8')}
     if kind in fixed:
         return fixed[kind][st - 1]
     h_ = _hx(col)
     r, g, b = int(h_[0:2], 16) / 255, int(h_[2:4], 16) / 255, int(h_[4:6], 16) / 255
+
+    def blend(target, k):
+        t = _hx(target)
+        tr, tg, tb = int(t[0:2], 16) / 255, int(t[2:4], 16) / 255, int(t[4:6], 16) / 255
+        return '#%02x%02x%02x' % tuple(max(0, min(255, int((a * (1 - k) + c * k) * 255))) for a, c in ((r, tr), (g, tg), (b, tb)))
+    if kind == 'stone':   # taş/sıva: Doğal kum taşı, Renkli gül tüf (Kapadokya)
+        return blend('#D2A86E', 0.5) if st == 1 else blend('#E8998A', 0.55)
+    if kind == 'leaf':    # yaprak: Doğal zeytin, Renkli güz
+        return blend('#8C9A4A', 0.4) if st == 1 else blend('#D9822B', 0.5)
     hh, sat, v = colorsys.rgb_to_hsv(r, g, b)
     if kind == 'wood':
         if st == 1:
@@ -96,8 +106,10 @@ def restyle(col, kind='paint'):
         else:
             hh, sat, v = 0.57, min(1.0, 0.45 + sat * 0.3), min(1.0, v * 1.15 + 0.05)
     else:
-        if sat < 0.12 or v < 0.28:   # nötr ve çok koyu (pekmez, gölge, ağız içi) değişmez
+        if v < 0.28:   # çok koyu (pekmez, gölge, ağız içi) değişmez
             return col
+        if sat < 0.12:   # nötr (beyaz/krem/gri): Doğal sıcak ten, Renkli gök mavisi
+            return blend('#C9A06A', 0.32) if st == 1 else blend('#5FA3D9', 0.34)
         if st == 1:
             hh = 0.25 if (hh < 0.15 or hh > 0.88) else 0.09
             sat, v = sat * 0.55, min(1.0, v * 1.08)
@@ -195,7 +207,7 @@ def _dust(N, L, b, color_out, tc):
 
 
 def plaster(col, rough_bump=0.3):
-    col = fade(col)
+    col = fade(restyle(col, 'stone'))
 
     def mk():
         m, N, L, b = _new('plaster')
@@ -304,15 +316,15 @@ def brass():
 
 
 def iron():
-    return matte('#3A3836', rough=0.55, metal=0.8, var=0.2, bump=0.1, kind='none')
+    return matte('#3A3836', rough=0.55, metal=0.8, var=0.2, bump=0.1, kind='iron')
 
 
 def stone(col, bump=0.6, scale=3.0):
-    return matte(col, rough=0.95, var=0.28, bump=bump, scale=scale, kind='none')
+    return matte(col, rough=0.95, var=0.28, bump=bump, scale=scale, kind='stone')
 
 
 def leaf(col):
-    col = fade(col)
+    col = fade(restyle(col, 'leaf'))
 
     def mk():
         m, N, L, b = _new('leaf')
@@ -777,7 +789,7 @@ def foliage(x, y, z, r, col, n=9, spread=None, seed=1, flowers=None, flat=0.85, 
 def tree(x, y, h, col='#5E8A36', seed=3, kind='round', trunk='#6B4426'):
     """Ağaç: kavisli gövde + dallar + yaprak kümeleri. kind: round | poplar | cypress | walnut | plane | fruit."""
     rnd = random.Random(seed)
-    bark = matte(trunk, rough=0.95, var=0.35, bump=0.6, scale=8)
+    bark = matte(trunk, rough=0.95, var=0.35, bump=0.6, scale=8, kind='none')   # gövde boyanmaz; varyant yaprakta
     if kind in ('poplar', 'cypress'):
         th = h * 0.22
         tube([(x, y, 0), (x + 0.03, y, th * 0.5), (x, y + 0.02, th)], 0.1, bark, 8, taper=0.3)
