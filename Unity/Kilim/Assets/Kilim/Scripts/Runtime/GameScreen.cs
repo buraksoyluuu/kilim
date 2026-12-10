@@ -1278,7 +1278,7 @@ namespace Kilim.Game
             {
                 ("Devam et", () => { ShowNextMoveGhost(3f); }),
             };
-            if (!S.IsOnSolutionPath()) opts.Add((Loc.T($"Yol göster · ● {cost}"), () => { RewindAndGuide(); }));
+            if (!S.IsOnSolutionPath()) opts.Add((Loc.T($"Yol göster · ● {app.Config.RewindGuideCoins}"), () => { RewindAndGuide(); }));
             opts.Add((app.Meta.ResetIsFree(_run) ? "Tezgâhı sıfırla" : "Tezgâhı sıfırla · ❤ 1 can", () => ResetBoard(false)));   // aynı düzen, "Tezgâhı sıfırla" ile aynı akış
             app.Nav.Choice("Biraz yardım ister misin?", lifeCost
                 ? Loc.T($"Son ilmeği söktük, kaldığın yerden sürdürebilirsin. İlerlemen: %{MatchedPercent()}. Yeniden başlarsan 1 can gider (kalan {app.Meta.Lives.Count} olur).")
@@ -1364,7 +1364,7 @@ namespace Kilim.Game
         /// <summary>Kayıp kartından "Yol göster": hatalı hamleleri geri sarar, sıradaki doğru hamleyi gösterir (coin karşılığı).</summary>
         public bool RewindAndGuide()
         {
-            int cost = App.Config.HintCoins;
+            int cost = App.Config.RewindGuideCoins;
             if (!App.Meta.Wallet.TrySpend(cost)) { CoinPacks.Show(App, cost - App.Meta.Wallet.Coins, Refresh); return false; }
             HintPolicy.RewindUntilSolvable(L, S);
             App.Save();

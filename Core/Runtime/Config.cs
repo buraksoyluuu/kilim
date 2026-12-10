@@ -140,6 +140,7 @@ namespace Kilim.Core
         public int AreaUnlimitedLivesMinutes = 30;
         /// <summary>Coinle ipucu: sıradaki doğru hamleyi gösterir.</summary>
         public int HintCoins = 100;
+        public int RewindGuideCoins = 200;   // "Yol göster": hatalı hamleleri geri alır + yol gösterir (Geri Al'dan güçlü, ondan ucuz olmasın)
         /// <summary>Reklamlarda Google test birimleri (beta). Yayında 0.</summary>
         public bool AdsTestMode;
         /// <summary>Motif güçleri (uzak ayar: motif_on, motif_from_level, motif_chain, motif_bereket_pct).</summary>
@@ -174,6 +175,7 @@ namespace Kilim.Core
             lv.RefillCoins = Data.Int(d, "lives_refill_coins", lv.RefillCoins);
             lv.FreeUntilLevel = Data.Int(d, "lives_free_until", lv.FreeUntilLevel);
             HintCoins = Data.Int(d, "hint_coins", HintCoins);
+            RewindGuideCoins = Data.Int(d, "rewind_guide_coins", RewindGuideCoins);
             Home.CostMultiplier = Data.Double(d, "task_cost_mult", Home.CostMultiplier);
 
             var e = Economy;

@@ -474,7 +474,7 @@ namespace Kilim.Game
             // 1b) Yol göster: çözüm yolundan sapan hamleleri geri sarar ve doğru hamleyi gösterir (kilitlenmeye her zaman çıkış).
             if (!s.IsOnSolutionPath())
             {
-                int hc = app.Config.HintCoins;
+                int hc = app.Config.RewindGuideCoins;
                 Ui.Button(card, Loc.T($"Yol göster · ● {hc}"), () => { if (game.RewindAndGuide()) { Close(); game.Resume(); } }, Theme.Gold, Theme.Ink, 120, 40);
                 Ui.Label(card, "Hatalı hamleler geri alınır, doğru hamle parlar.", 28, Theme.Muted);
             }

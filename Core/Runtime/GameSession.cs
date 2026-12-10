@@ -210,6 +210,11 @@ namespace Kilim.Core
             if (!CanPlace(slot, anchor)) return PlaceResult.Fail;
             var piece = _tray[slot];
             int matchedBefore = Board.MatchCount;
+            var side = new Side
+            {
+                Knots = Board.KnotSet, Eaten = Board.EatenSet, Caught = MothsCaught, Ate = CellsEaten, MothAt = _mothActedAt,
+                Moths = _moths.Select(x => (x.At, x.Sleep, x.Trapped)).ToList(),
+            };
             var cells = Board.Place(piece.Shape, anchor, piece.Color, _nextOwnerId++);
 
             _tray[slot] = null;
@@ -220,7 +225,7 @@ namespace Kilim.Core
                 _tray[slot] = refill;
             }
 
-            _history.Push(new Move(slot, piece, cells, refill));
+            _history.Push(new Move(slot, piece, cells, refill) { Before = side });
             _lastActionWasPlacement = true;
             PlacementCount++;
             if (piece.IsSingleStitch) UsedSingleStitch = true;
@@ -404,6 +409,16 @@ namespace Kilim.Core
             Chain = 0;
             var m = _history.Pop();
             Board.Remove(m.Cells);
+            // Hamleyle yakalanan güve, yenen ilmek ve çözülen düğüm de geri gelir (yanlış parçayla güve "bedava" yakalanmasın).
+            if (m.Before != null)
+            {
+                Board.RestoreSide(m.Before.Knots, m.Before.Eaten);
+                _moths.Clear();
+                foreach (var (at, sleep, trapped) in m.Before.Moths) _moths.Add(new Moth(at) { Sleep = sleep, Trapped = trapped });
+                MothsCaught = m.Before.Caught;
+                CellsEaten = m.Before.Ate;
+                _mothActedAt = m.Before.MothAt;
+            }
             if (m.Refill != null)
             {
                 _pending.Insert(0, m.Refill.QueueIndex);
@@ -517,8 +532,16 @@ namespace Kilim.Core
             return -1;
         }
 
+        private sealed class Side
+        {
+            public HashSet<Cell> Knots, Eaten;
+            public List<(Cell, int, bool)> Moths;
+            public int Caught, Ate, MothAt;
+        }
+
         private sealed class Move
         {
+            public Side Before;
             public readonly int Slot;
             public readonly TrayPiece Piece;
             public readonly List<Cell> Cells;

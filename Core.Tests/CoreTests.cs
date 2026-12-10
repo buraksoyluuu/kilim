@@ -183,6 +183,30 @@ namespace Kilim.Core.Tests
             System.Console.WriteLine($"    çıkmaz: {deadEnds} kez yakalandı, en kötü süre {worst} ms");
         }
 
+        [Test("UNDO-MOTH")]
+        public static void UndoRestoresCaughtMothAndKnots()
+        {
+            var l = All.First(x => x.Id == 40);
+            var s = new GameSession(l);
+            // Tezgâhtaki ilk parçanın sığdığı ilk yer + o yerin bir hücresine güve
+            Cell at = default; int slot = -1;
+            for (int i = 0; i < GameSession.TraySlots && slot < 0; i++)
+                for (int r = 0; r < l.Size && slot < 0; r++)
+                    for (int c = 0; c < l.Size && slot < 0; c++)
+                        if (s.Tray[i] != null && s.CanPlace(i, new Cell(r, c))) { slot = i; at = new Cell(r, c); }
+            var moth = at.Offset(s.Tray[slot].Shape.Cells.First());
+            s.SetMoths(new[] { moth }, 3);
+            int match0 = s.Board.MatchCount;
+            Assert.True(s.Place(slot, at).Success, "yerleşti");
+            Assert.Equal(1, s.MothsCaught, "güve yakalandı");
+            Assert.Equal(0, s.Moths.Count);
+            Assert.True(s.Undo(), "geri alındı");
+            Assert.Equal(0, s.MothsCaught, "yakalama geri alındı");
+            Assert.Equal(1, s.Moths.Count, "güve geri geldi");
+            Assert.True(s.Moths[0].At.Equals(moth), "aynı yerde");
+            Assert.Equal(match0, s.Board.MatchCount, "eşleşme sayısı tutarlı");
+        }
+
         [Test("MECH-01")]
         public static void KnotLevelsStaySolvable()
         {

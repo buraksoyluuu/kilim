@@ -43,8 +43,16 @@ namespace Kilim.Core
         /// </summary>
         public static int RewindUntilSolvable(LevelData level, GameSession s)
         {
+            // Büyük tahtada kısa bütçe "bilinmiyor" deyip her şeyi geri saldırıyordu (Bölüm 110: %7'ye dönüş).
+            // Şimdi: geniş bütçeyle en az geri alma; toplam süre sınırı aşılırsa kayıtlı çözüme dönülür.
             int n = 0;
-            while (HintSolver.Find(level, s) == null && !s.IsOnSolutionPath() && s.Undo()) n++;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            while (!s.IsOnSolutionPath() && clock.ElapsedMilliseconds < 2500)
+            {
+                if (HintSolver.Solvable(level, s, 250000, 400) == true) return n;
+                if (!s.Undo()) break;
+                n++;
+            }
             if (HintSolver.Find(level, s) == null) n += s.RewindToSolutionPath();
             return n;
         }

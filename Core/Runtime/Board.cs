@@ -109,6 +109,20 @@ namespace Kilim.Core
             return cells;
         }
 
+        /// <summary>Geri al: düğüm ve sökük durumunu hamle öncesine döndürür (eşleşme sayısı tutarlı kalır).</summary>
+        internal void RestoreSide(HashSet<Cell> knots, HashSet<Cell> eaten)
+        {
+            _knots.Clear();
+            foreach (var k in knots) if (_owner[k.Row, k.Col] == Empty) _knots.Add(k);
+            foreach (var c in new List<Cell>(_eaten))
+                if (!eaten.Contains(c)) { _eaten.Remove(c); if (_owner[c.Row, c.Col] != Empty && _level.Matches(c.Row, c.Col, _color[c.Row, c.Col])) MatchCount++; }
+            foreach (var c in eaten)
+                if (!_eaten.Contains(c) && _owner[c.Row, c.Col] != Empty && IsMatchAt(c.Row, c.Col)) { _eaten.Add(c); MatchCount--; }
+        }
+
+        internal HashSet<Cell> KnotSet => new HashSet<Cell>(_knots);
+        internal HashSet<Cell> EatenSet => new HashSet<Cell>(_eaten);
+
         public void Remove(IEnumerable<Cell> cells)
         {
             foreach (var t in cells)
