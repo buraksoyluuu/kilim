@@ -420,6 +420,13 @@ def kilim_png(name):
 def fabric(img=None, col=None, rep=(1, 1), sheen=0.7, rot=0.0, weave=400):
     """Yün dokuma: kilim deseni (img) ya da düz renk + ince dokuma kabartması. UV gerekir (uv_box ile verilir)."""
     col = restyle(col, 'paint') if col else col
+    if img and G.auto and not G.old:   # kilim dokusu: stile göre aynı desenin başka renk takımı (<ad>_0/1/2)
+        import re as _re
+        mm = _re.match(r'(.+)_(\d)\.png$', img)
+        if mm:
+            cand = f'{mm.group(1)}_{(int(mm.group(2)) + G.auto) % 3}.png'
+            if os.path.exists(os.path.join(KILIM_SRC, cand)):
+                img = cand
     key = ('fabric', img, fade(col) if col else None, rep, sheen, rot, G.old)
 
     def mk():
