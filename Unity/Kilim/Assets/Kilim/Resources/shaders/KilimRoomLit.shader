@@ -46,7 +46,8 @@ Shader "Kilim/RoomLit"
             {
                 fixed4 tex = tex2D(_MainTex, i.uv) * _Color;
                 float3 n = normalize(i.n) * (facing > 0 ? 1 : -1);
-                float ao = saturate(i.ao.r * 1.45 + 0.2);
+                // Pişmiş gölge bazı eşyalarda neredeyse sıfır çıktı (sofra kapkara görünüyordu): yalnız hafif bir derinlik ipucu
+                float ao = 0.78 + 0.22 * saturate(i.ao.r * 2.5);
                 float sun = saturate(dot(n, SunDir));
                 float3 sky = lerp(float3(0.66, 0.6, 0.54), float3(0.94, 0.94, 0.96), n.y * 0.5 + 0.5);
                 float3 light = sky * (0.55 + 0.45 * ao) * ao + SunCol * sun * (0.35 + 0.65 * ao) * 0.95;
