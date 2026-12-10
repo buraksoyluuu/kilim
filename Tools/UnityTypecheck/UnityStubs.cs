@@ -152,7 +152,7 @@ namespace UnityEngine
         public void Play() { } public void Stop() { } public void PlayOneShot(AudioClip c, float v) { }
     }
     public enum RuntimePlatform { IPhonePlayer, Android, WindowsEditor, OSXEditor }
-    public static class Time { public static float unscaledTime => 0; public static float unscaledDeltaTime => 0; public static int frameCount => 0; }
+    public static class Time { public static float realtimeSinceStartup => 0; public static float unscaledTime => 0; public static float unscaledDeltaTime => 0; public static int frameCount => 0; }
     public static class PlayerPrefs
     {
         public static string GetString(string k, string d) => d; public static void SetString(string k, string v) { }
@@ -163,7 +163,7 @@ namespace UnityEngine
     public static class Application
     { public delegate void LogCallback(string condition, string stackTrace, LogType type); public static event LogCallback logMessageReceived;
         public static RuntimePlatform platform => RuntimePlatform.Android;
-        public static SystemLanguage systemLanguage => SystemLanguage.Turkish; public static bool isEditor => true;
+        public static SystemLanguage systemLanguage => SystemLanguage.Turkish; public static bool isEditor => true; public static bool isFocused => true;
         public static string persistentDataPath => ""; public static string version => "";
         public static int targetFrameRate; public static void OpenURL(string u) { }
     }

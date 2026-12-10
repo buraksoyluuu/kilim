@@ -48,6 +48,14 @@ namespace Kilim.Game
             line.anchorMin = new Vector2(0, top ? 0 : 1); line.anchorMax = new Vector2(1, top ? 0 : 1);
             line.pivot = new Vector2(0.5f, top ? 1 : 0); line.sizeDelta = new Vector2(0, 5); line.anchoredPosition = Vector2.zero;
             var li = line.gameObject.AddComponent<Image>(); li.color = Theme.WithAlpha(Theme.Gold, 0.75f); li.raycastTarget = false;
+            // Yumuşak geçiş: laciverdin gölgesi kremin üstüne hafifçe süzülür (sert kesim olmasın)
+            var fade = Ui.Rect(rt, "Fade");
+            fade.anchorMin = new Vector2(0, top ? 0 : 1); fade.anchorMax = new Vector2(1, top ? 0 : 1);
+            fade.pivot = new Vector2(0.5f, 1); fade.sizeDelta = new Vector2(0, 64);
+            fade.anchoredPosition = top ? new Vector2(0, -5) : new Vector2(0, 69);
+            if (!top) fade.localScale = new Vector3(1, -1, 1);
+            var fi = fade.gameObject.AddComponent<Image>(); fi.sprite = Art.Get("fade_down"); fi.color = Theme.WithAlpha(Blue, 0.28f); fi.raycastTarget = false;
+            if (fi.sprite == null) fade.gameObject.SetActive(false);
             var c = rt.gameObject.AddComponent<ChromeFit>();
             c.Edge = edge; c.Top = top;
             return rt;

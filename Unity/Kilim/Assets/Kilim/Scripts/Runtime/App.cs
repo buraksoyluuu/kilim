@@ -21,12 +21,24 @@ namespace Kilim.Game
         private static readonly System.Collections.Concurrent.ConcurrentQueue<Action> _mainQueue = new System.Collections.Concurrent.ConcurrentQueue<Action>();
         /// <summary>İşi bir sonraki karede ana iş parçacığında çalıştırır (hangi iş parçacığından çağrılırsa çağrılsın).</summary>
         public static void Post(Action a) { if (a != null) _mainQueue.Enqueue(a); }
+        private float _lastFrame;
+
         private void Update()
         {
             while (_mainQueue.TryDequeue(out var a))
             {
                 try { a(); } catch (Exception e) { Debug.LogException(e); }
             }
+            // Donma izi: 1,5 sn'den uzun kare (arka plandan dönüş hariç) hangi ekranda olduğuyla kaydedilir
+            float now = Time.realtimeSinceStartup;
+            float gap = now - _lastFrame;
+            if (_lastFrame > 0 && gap > 1.5f && Application.isFocused)
+            {
+                string scr = Nav?.Current?.GetType().Name ?? "-";
+                Debug.LogWarning($"[Kilim] takılma {gap:0.0} sn · {scr}");
+                Analytics?.Track("hitch", ("sec", (int)gap), ("screen", scr));
+            }
+            _lastFrame = now;
         }
 
         public Meta Meta { get; private set; }
@@ -313,6 +325,7 @@ namespace Kilim.Game
 
         private void OnApplicationPause(bool paused)
         {
+            _lastFrame = 0;   // arka plandan dönüş takılma sayılmasın
             if (paused && Meta != null) { Push.Reschedule(Meta); Save(); Backend?.CloudSave(force: true); }
             else if (!paused) { Push.ClearDelivered(); StartCoroutine(Push.ConsumeOpened(OnNotifSession)); }
             if (!paused && Backend != null && Backend.Online) StartCoroutine(Backend.SyncRefunds());
@@ -379,6 +392,9 @@ namespace Kilim.Game
             vigImg.sprite = Art.Vignette;
             vigImg.raycastTarget = false;
             if (vigImg.sprite == null) vig.gameObject.SetActive(false);
+            // Krem zemini biraz sıcak ve tok: lacivert çerçeveyle aradaki ton farkı yumuşasın (soluk/parlak kâğıt görünmesin)
+            var warm = Ui.Panel(canvasGo.transform, "Warm", new Color(0.82f, 0.62f, 0.36f, 0.12f));
+            warm.GetComponent<Image>().raycastTarget = false;
             // Marka zemini: simgenin mavisi + çok silik kilim deseni (krem zeminin ve ışığın üstünde, ekranların altında)
             var brand = Ui.Panel(canvasGo.transform, "BrandBackdrop", BrandUi.Blue);
             brand.GetComponent<Image>().raycastTarget = false;
@@ -396,6 +412,7 @@ namespace Kilim.Game
             Particles.Init(fxLayer);
             Juice.Init(Nav.ScreenLayer);
             brand.SetAsFirstSibling();
+            warm.SetAsFirstSibling();
             vig.SetAsFirstSibling();
             bg.SetAsFirstSibling();
         }

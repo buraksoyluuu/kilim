@@ -15,6 +15,8 @@ namespace Kilim.Game
         public abstract void Build(RectTransform root);
         /// <summary>Marka ekranı: zemin simgenin mavisi (açılış, yaş, rıza). Oyun dünyası ekranları krem kalır.</summary>
         public virtual bool Brand => false;
+        /// <summary>Tam parlama (bloom) yalnız oyun ve kazanç ekranında; menü/harita/ev sakin profilde (beyaz yanmasın).</summary>
+        public virtual bool Glow => false;
         public virtual void Tick() { }
         public virtual void OnClose() { }
         /// <summary>Android geri tuşu. true = ele alındı.</summary>
@@ -64,6 +66,7 @@ namespace Kilim.Game
             }
             Ui.Clear(_overlay);
             App.I?.SetBrandBackdrop(s.Brand);
+            PostFx.Calm = !s.Glow;
             var root = Ui.Rect(_screenLayer, s.GetType().Name).Stretch();
             s.Root = root;
             Current = s;

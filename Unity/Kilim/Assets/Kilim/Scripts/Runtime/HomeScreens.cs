@@ -674,14 +674,18 @@ namespace Kilim.Game
             string key3 = _house.AreaArt[Mathf.Clamp(_area, 0, _house.AreaArt.Length - 1)];
             if (app.Config.Room3DOn && Room3D.Has(key3))
             {
-                var b3 = Ui.Button(_sceneHolder, "3B gez", () => Room3DModal.Show(app, _house, _area), Theme.Ink, Theme.Gold, 74, 30);
+                // 3B model odanın bitmiş hâli: yarım odada 2D (eski hâl) ile 3B (yeni hâl) farklı görünüyordu → oda bitince açılır
+                bool ready3 = doneHere >= 4;
+                var b3 = Ui.Button(_sceneHolder, ready3 ? "3B gez" : "3B · oda bitince",
+                    () => { if (ready3) Room3DModal.Show(app, _house, _area); else app.Nav.Toast(Loc.T("Oda tamamlanınca 3B gezebilirsin."), 2f); },
+                    ready3 ? Theme.Ink : Theme.WithAlpha(Theme.Ink, 0.55f), Theme.Gold, 74, ready3 ? 30 : 24);
                 var brt3 = (RectTransform)b3.transform;
                 var ble3 = b3.GetComponent<LayoutElement>() ?? b3.gameObject.AddComponent<LayoutElement>();
                 ble3.ignoreLayout = true;
                 brt3.anchorMin = brt3.anchorMax = brt3.pivot = new Vector2(1f, 0f);
-                brt3.sizeDelta = new Vector2(230, 74);
+                brt3.sizeDelta = new Vector2(ready3 ? 230 : 290, 74);
                 brt3.anchoredPosition = new Vector2(-16, 16);
-                Fx.Shimmer(b3.targetGraphic, 3f, 0.5f);
+                if (ready3) Fx.Shimmer(b3.targetGraphic, 3f, 0.5f);
             }
 
             // Alt kart: seçili görev / sıradaki iş / stil önizleme

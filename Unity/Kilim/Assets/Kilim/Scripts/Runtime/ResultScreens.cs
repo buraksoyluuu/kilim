@@ -11,6 +11,7 @@ namespace Kilim.Game
     /// </summary>
     public sealed class WinScreen : UiScreen
     {
+        public override bool Glow => true;
         private readonly LevelRun _run;
         private readonly WinReport _r;
         private Text _coins;

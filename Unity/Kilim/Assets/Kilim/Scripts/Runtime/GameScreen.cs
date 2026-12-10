@@ -13,6 +13,7 @@ namespace Kilim.Game
     /// </summary>
     public sealed class GameScreen : UiScreen
     {
+        public override bool Glow => true;
         public const float BoardSize = 1000f;
         public const float BoardPad = 38f;
         public const float CellGap = 6f;

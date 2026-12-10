@@ -46,13 +46,13 @@ Shader "Kilim/RoomLit"
             {
                 fixed4 tex = tex2D(_MainTex, i.uv) * _Color;
                 float3 n = normalize(i.n) * (facing > 0 ? 1 : -1);
-                float ao = saturate(i.ao.r * 1.55 + 0.08);
+                float ao = saturate(i.ao.r * 1.45 + 0.2);
                 float sun = saturate(dot(n, SunDir));
-                float3 sky = lerp(float3(0.52, 0.47, 0.42), float3(0.78, 0.8, 0.84), n.y * 0.5 + 0.5);
+                float3 sky = lerp(float3(0.66, 0.6, 0.54), float3(0.94, 0.94, 0.96), n.y * 0.5 + 0.5);
                 float3 light = sky * (0.55 + 0.45 * ao) * ao + SunCol * sun * (0.35 + 0.65 * ao) * 0.95;
                 float3 v = normalize(_WorldSpaceCameraPos - i.wp);
                 float spec = pow(saturate(dot(n, normalize(SunDir + v))), 32) * _Gloss * ao;
-                fixed3 c = tex.rgb * light + spec * SunCol + _Emission.rgb;
+                fixed3 c = tex.rgb * light * 1.12 + spec * SunCol + _Emission.rgb;   // telefonda karanlık görünüyordu
                 return fixed4(c, tex.a);
             }
             ENDCG
