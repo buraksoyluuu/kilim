@@ -23,6 +23,29 @@ aid = app['id']
 ver = [v for v in pages(f'/v1/apps/{aid}/appStoreVersions?filter[platform]=IOS') if v['attributes']['versionString'] == VERSION][0]
 vid = ver['id']
 print('sürüm', VERSION, ver['attributes']['appStoreState'])
+
+# İncelemede bekleyen eski gönderim varsa geri çek (yeni derleme gönderilecek)
+import time
+if os.environ.get('REPLACE') == '1':
+    for s_ in pages(f'/v1/reviewSubmissions?filter[app]={aid}&filter[platform]=IOS'):
+        if s_['attributes'].get('state') in ('WAITING_FOR_REVIEW', 'IN_REVIEW', 'UNRESOLVED_ISSUES'):
+            r = S.patch(API + f'/v1/reviewSubmissions/{s_["id"]}', json={'data': {'type': 'reviewSubmissions', 'id': s_['id'], 'attributes': {'canceled': True}}})
+            print('geri çekme', s_['id'], r.status_code, r.text[:300])
+    for _ in range(40):
+        st = call('GET', f'/v1/appStoreVersions/{vid}')['data']['attributes']['appStoreState']
+        print('  durum', st)
+        if st in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED'):
+            break
+        time.sleep(15)
+    if BUILD:
+        bs = pages(f'/v1/builds?filter[app]={aid}&filter[processingState]=VALID&sort=-uploadedDate&limit=10')
+        bb = next((x for x in bs if x['attributes']['version'] == BUILD), None)
+        if not bb:
+            raise SystemExit(f'!! derleme {BUILD} henüz hazır değil')
+        if bb['attributes'].get('usesNonExemptEncryption') is None:
+            call('PATCH', f'/v1/builds/{bb["id"]}', {'data': {'type': 'builds', 'id': bb['id'], 'attributes': {'usesNonExemptEncryption': False}}})
+        call('PATCH', f'/v1/appStoreVersions/{vid}/relationships/build', {'data': {'type': 'builds', 'id': bb['id']}})
+        print('✓ derleme bağlandı', BUILD)
 for l in pages(f'/v1/appStoreVersions/{vid}/appStoreVersionLocalizations'):
     txt = NOTES['tr' if l['attributes']['locale'].startswith('tr') else 'en']
     call('PATCH', f'/v1/appStoreVersionLocalizations/{l["id"]}', {'data': {'type': 'appStoreVersionLocalizations', 'id': l['id'], 'attributes': {'whatsNew': txt}}})

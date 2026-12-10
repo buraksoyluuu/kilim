@@ -4,6 +4,7 @@ on:
     inputs:
       version: { description: 'Sürüm (ör. 0.5.1)', required: true }
       build: { description: 'Bağlı olması gereken derleme numarası', required: true }
+      replace: { description: '1 = incelemedeki eski gönderimi geri çekip bu derlemeyi gönder', required: false, default: '0' }
 jobs:
   c:
     runs-on: ubuntu-latest
@@ -14,6 +15,7 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
           BUILD: ${{ inputs.build }}
+          REPLACE: ${{ inputs.replace }}
           APPSTORE_KEY_ID: U4H4GYWYG8
           APPSTORE_ISSUER_ID: 3da5eccb-1939-4eb8-9db6-8ebf7aee4c9a
           APPSTORE_P8: ${{ secrets.APPSTORE_P8 }}
