@@ -130,7 +130,7 @@ for l in pages(f'/v1/appStoreVersions/{vid}/appStoreVersionLocalizations'):
                      'relationships': {'appStoreVersionLocalization': {'data': {'type': 'appStoreVersionLocalizations', 'id': l['id']}}}}})
             sid = j['data']['id']
         have = pages(f'/v1/appScreenshotSets/{sid}/appScreenshots')
-        if len([h for h in have if (h['attributes'].get('assetDeliveryState') or {}).get('state') in ('COMPLETE', 'UPLOAD_COMPLETE')]) >= 5:
+        if os.environ.get('SS_REPLACE') != '1' and len([h for h in have if (h['attributes'].get('assetDeliveryState') or {}).get('state') in ('COMPLETE', 'UPLOAD_COMPLETE')]) >= 5:
             print('✓ ekran görüntüleri zaten var', l['attributes']['locale'], kind)
             continue
         for h in have:
