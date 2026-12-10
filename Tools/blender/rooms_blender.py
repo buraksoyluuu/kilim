@@ -145,10 +145,20 @@ G.shell_indoor = _hand_rec('shell_indoor')
 G.shell_outdoor = _hand_rec('shell_outdoor')
 
 
+# Kendi stil çizimi olan eşyalar (s parametresini kullanır); diğer tüm görev eşyaları da 3 stil alır,
+# onların Doğal/Renkli hâli malzeme türüne göre yeniden renklendirilir (lib.restyle).
+NATIVE_STYLED = set(G.STYLES)
+NATIVE_FNS = {fn.__name__ for _k, (_sh, _tasks, _fx) in G.AREAS.items() for tid, (fn, _a) in _tasks.items() if tid in NATIVE_STYLED}
+for _k, (_sh, _tasks, _fx) in G.AREAS.items():
+    for _tid in _tasks:
+        G.STYLES.setdefault(_tid, 3)
+
+
 def call_fn(cx, fn, *args):
     """Görev/sabit çizim: el yapımı karşılığı varsa onu kaydeder, yoksa otomatik dönüşüm."""
     if fn.__name__ in HAND:
-        cx.rec.append(('3d', 'hand', dict(fn=fn.__name__, args=args, kw={}), cx.grp))
+        auto = args[0] if args and isinstance(args[0], int) and fn.__name__ not in NATIVE_FNS else 0
+        cx.rec.append(('3d', 'hand', dict(fn=fn.__name__, args=args, kw={}, auto=auto), cx.grp))
     else:
         fn(cx, *args)
 
@@ -490,8 +500,12 @@ class Builder:
 
     def hand(self, d, grp):
         HL.G.grp = grp
-        HAND[d['fn']](*d['args'], **d['kw'])
-        HL.G.grp = None
+        HL.G.auto = d.get('auto', 0)
+        try:
+            HAND[d['fn']](*d['args'], **d['kw'])
+        finally:
+            HL.G.grp = None
+            HL.G.auto = 0
 
     def build(self, rec):
         for item in rec:

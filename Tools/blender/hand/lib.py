@@ -17,6 +17,7 @@ class _State:
     grp = None          # açık grup adı (None = taban)
     objs = {}           # grup → [nesne]
     old = False
+    auto = 0            # otomatik stil: 0 Klasik · 1 Doğal · 2 Renkli (kendi stili olmayan eşyalar için)
     mats = {}
     rnd = random.Random(1)
 
@@ -72,6 +73,38 @@ def fade(h):
     r, g, b = [int(x * 0.42 + l * 0.58) for x in (r, g, b)]
     r, g, b = int(r * 0.9 + 12), int(g * 0.88 + 10), int(b * 0.82 + 6)
     return '#%02x%02x%02x' % tuple(max(0, min(255, v)) for v in (r, g, b))
+
+
+def restyle(col, kind='paint'):
+    """Kendi stil çizimi olmayan eşyalar için malzeme türüne göre gerçek varyant rengi.
+    Doğal: patinalı bakır, sırsız açık toprak, ham meşe, adaçayı/toprak boyalar.
+    Renkli: kalaylı bakır, turkuaz sırlı çömlek, mavi boyalı ahşap, canlı (ton döndürülmüş) boyalar.
+    Nötr (gri/beyaz/siyah) tonlar ve taş/sıva değişmez."""
+    import colorsys
+    st = G.auto
+    if not st or not isinstance(col, str) or kind == 'none' or G.old:
+        return col
+    fixed = {'copper': ('#5F9A84', '#D3D7DA'), 'brass': ('#8E7A4C', '#C8CDD2'), 'clay': ('#DDBE98', '#2E8F9A')}
+    if kind in fixed:
+        return fixed[kind][st - 1]
+    h_ = _hx(col)
+    r, g, b = int(h_[0:2], 16) / 255, int(h_[2:4], 16) / 255, int(h_[4:6], 16) / 255
+    hh, sat, v = colorsys.rgb_to_hsv(r, g, b)
+    if kind == 'wood':
+        if st == 1:
+            hh, sat, v = 0.09, sat * 0.6, min(1.0, v * 1.4 + 0.08)
+        else:
+            hh, sat, v = 0.57, min(1.0, 0.45 + sat * 0.3), min(1.0, v * 1.15 + 0.05)
+    else:
+        if sat < 0.12 or v < 0.28:   # nötr ve çok koyu (pekmez, gölge, ağız içi) değişmez
+            return col
+        if st == 1:
+            hh = 0.25 if (hh < 0.15 or hh > 0.88) else 0.09
+            sat, v = sat * 0.55, min(1.0, v * 1.08)
+        else:
+            hh, sat = (hh + 0.55) % 1.0, min(1.0, sat * 1.3 + 0.1)
+    r, g, b = colorsys.hsv_to_rgb(hh, sat, v)
+    return '#%02x%02x%02x' % tuple(max(0, min(255, int(c * 255))) for c in (r, g, b))
 
 
 def shade(h, k):
@@ -199,7 +232,7 @@ def wood_png(col):
 
 
 def wood(col, grain=1.0, gloss=0.15, axis='x'):
-    col = fade(col)
+    col = fade(restyle(col, 'wood'))
 
     def mk():
         m, N, L, b = _new('wood')
@@ -225,8 +258,8 @@ def wood(col, grain=1.0, gloss=0.15, axis='x'):
     return _cache(('wood', col, grain, gloss, axis), mk)
 
 
-def matte(col, rough=0.75, metal=0.0, coat=0.0, sss=0.0, var=0.15, bump=0.08, scale=6.0):
-    col = fade(col)
+def matte(col, rough=0.75, metal=0.0, coat=0.0, sss=0.0, var=0.15, bump=0.08, scale=6.0, kind='paint'):
+    col = fade(restyle(col, kind))
 
     def mk():
         m, N, L, b = _new('matte')
@@ -257,23 +290,25 @@ def ceramic(col):
 
 
 def clay(col='#B8693A'):
-    return matte(col, rough=0.8, var=0.2, bump=0.15, scale=4)
+    if G.auto == 2:   # turkuaz sır: parlak
+        return matte(restyle(col, 'clay'), rough=0.2, coat=0.7, var=0.08, bump=0.03, kind='none')
+    return matte(col, rough=0.8, var=0.2, bump=0.15, scale=4, kind='clay')
 
 
 def copper():
-    return matte('#C46E3A', rough=0.28, metal=1.0, var=0.25, bump=0.05)
+    return matte('#C46E3A', rough=0.28 if G.auto != 1 else 0.6, metal=1.0, var=0.25, bump=0.05, kind='copper')
 
 
 def brass():
-    return matte('#D9A23A', rough=0.25, metal=1.0, var=0.12, bump=0.02)
+    return matte('#D9A23A', rough=0.25, metal=1.0, var=0.12, bump=0.02, kind='brass')
 
 
 def iron():
-    return matte('#3A3836', rough=0.55, metal=0.8, var=0.2, bump=0.1)
+    return matte('#3A3836', rough=0.55, metal=0.8, var=0.2, bump=0.1, kind='none')
 
 
 def stone(col, bump=0.6, scale=3.0):
-    return matte(col, rough=0.95, var=0.28, bump=bump, scale=scale)
+    return matte(col, rough=0.95, var=0.28, bump=bump, scale=scale, kind='none')
 
 
 def leaf(col):
@@ -372,6 +407,7 @@ def kilim_png(name):
 
 def fabric(img=None, col=None, rep=(1, 1), sheen=0.7, rot=0.0, weave=400):
     """Yün dokuma: kilim deseni (img) ya da düz renk + ince dokuma kabartması. UV gerekir (uv_box ile verilir)."""
+    col = restyle(col, 'paint') if col else col
     key = ('fabric', img, fade(col) if col else None, rep, sheen, rot, G.old)
 
     def mk():
