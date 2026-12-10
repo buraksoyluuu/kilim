@@ -232,7 +232,8 @@ namespace Kilim.Game
                     Config.Room3DOn = true;
                     var parts = qa.Split(':');
                     int hi = parts.Length > 1 && int.TryParse(parts[1], out var h1) ? h1 : 0, ai = parts.Length > 2 && int.TryParse(parts[2], out var a1) ? a1 : 0;
-                    Delay(6f, () => Room3DModal.Show(this, Home.Houses[System.Math.Min(hi, Home.Houses.Count - 1)], ai));
+                    var qh = Home.Houses[System.Math.Min(hi, Home.Houses.Count - 1)];
+                    Delay(6f, () => RoomAssets.EnsureHouse(this, qh, ok => { Debug.Log("[Kilim][QA] room3d ev hazır: " + ok); Room3DModal.Show(this, qh, ai); }));
                 }
                 Debug.Log("[Kilim][QA] durum: " + qa);
             }
