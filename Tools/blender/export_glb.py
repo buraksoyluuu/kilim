@@ -155,7 +155,8 @@ def export(key, out_root):
             if hk:
                 cx.rec.append(('3d', 'hand', dict(fn=hk, args=(), kw={}), f'B:{sec}:{bid}'))
     objs = R.scene_for(cx, False, 64, 1, R.is_indoor(cx))
-    # ışıklar oyunda Unity'den gelir
+    # ışıklar oyunda shader'dan gelir: gruplardan çıkar, sonra sil
+    objs = {g: [o for o in os_ if o.type not in ('LIGHT', 'CAMERA')] for g, os_ in objs.items()}
     for o in list(bpy.context.scene.objects):
         if o.type in ('LIGHT', 'CAMERA'):
             bpy.data.objects.remove(o)
@@ -164,7 +165,6 @@ def export(key, out_root):
     base = []
     groups = {}
     for g, os_ in objs.items():
-        os_ = [o for o in os_ if o.name in bpy.context.scene.objects]
         if not g or not (g.startswith('T:') or g.startswith('B:')):
             base += os_
         else:
