@@ -35,7 +35,22 @@ namespace Kilim.Core
         /// <summary>Mevcut durumdan tamamlanabiliyorsa ilk hamle; değilse (ya da bütçe yetmezse) null.</summary>
         /// <param name="maxMs">Süre sınırı (telefonda ipucu düğmesi takılmasın); 0 = sınırsız.</param>
         public static NextMove Find(LevelData level, GameSession s, int budget = DefaultBudget, long maxMs = 120)
+            => FindCore(level, s, budget, maxMs, out _);
+
+        /// <summary>Mevcut dizilim tamamlanabilir mi: true/false kesin; null = bütçe/süre yetmedi (bilinmiyor).</summary>
+        public static bool? Solvable(LevelData level, GameSession s, int budget = DefaultBudget, long maxMs = 150)
         {
+            if (level == null || s == null) return null;
+            if (s.State == SessionState.Won || s.Board.IsFull) return true;
+            if (s.State != SessionState.Playing) return null;
+            var mv = FindCore(level, s, budget, maxMs, out bool outOfBudget);
+            if (mv != null) return true;
+            return outOfBudget ? (bool?)null : false;
+        }
+
+        private static NextMove FindCore(LevelData level, GameSession s, int budget, long maxMs, out bool outOfBudget)
+        {
+            outOfBudget = false;
             if (level == null || s == null || s.State == SessionState.Won) return null;
             var st = new St { L = level, Budget = budget, Occ = new bool[level.Size, level.Size], Knots = new HashSet<Cell>(s.Board.Knots), Pending = new List<int>(s.PendingQueue), MaxMs = maxMs, Clock = System.Diagnostics.Stopwatch.StartNew() };
             for (int r = 0; r < level.Size; r++)
@@ -61,8 +76,9 @@ namespace Kilim.Core
                     foreach (var c in mv.Shape.Cells) cells.Add(mv.Anchor.Offset(c));
                     return new NextMove { Slot = mv.Slot, Cells = cells };
                 }
-                if (st.Out) return null;
+                if (st.Out) { outOfBudget = true; return null; }
             }
+            outOfBudget = st.Out;
             return null;
         }
 

@@ -104,6 +104,8 @@ namespace Kilim.Game
             S.AutoUndone += _ =>
             {
                 _streak = 0; _undoneThisMove = true;   // sökülen hamle için "Harika!" gibi övgü çıkmasın
+                // Parça sığsa da desen tamamlanamıyorsa oyuncu aynı çıkmaza döner: tamamlanabilir hâle kadar sök.
+                int extraUndo = _run.IsDaily || !(L.Id < HintPolicy.NoneFrom || App.Profile.EasyMode) || HintSolver.Solvable(L, S) != false ? 0 : HintPolicy.RewindDeadEnd(L, S);
                 Refresh();
                 Audio.Play("rotate", 0.7f);
                 App.Analytics.Track("stuck_undo", ("level", L.Id), ("count", S.AutoUndoCount), ("daily", _run.IsDaily));
@@ -120,8 +122,9 @@ namespace Kilim.Game
                 }
                 if (_run.IsDaily || App.Profile.EasyMode || S.AutoUndoCount < 3 || assist >= 2)   // Sakin tarzda pencere hiç açılmaz
                 {
-                    App.Nav.Toast(S.LastAutoUndoSteps > 1
-                        ? Loc.T("Desen tıkanmıştı, son {0} hamleyi söktük. Kalan parçalar artık sığıyor.").Replace("{0}", S.LastAutoUndoSteps.ToString())
+                    int undoSteps = S.LastAutoUndoSteps + extraUndo;
+                    App.Nav.Toast(undoSteps > 1
+                        ? Loc.T("Desen tıkanmıştı, son {0} hamleyi söktük. Kalan parçalar artık sığıyor.").Replace("{0}", undoSteps.ToString())
                         : Loc.T("Bir ilmek söktük. Parçayı başka bir yere dene."), 3f);
                     if (assist >= 2) NineHelp();
                     else if (!_run.IsDaily && (L.Id <= App.Config.Lives.FreeUntilLevel || App.Profile.EasyMode)) ShowNextMoveGhost(3f);
@@ -1011,7 +1014,7 @@ namespace Kilim.Game
             if (_light && !lightBefore) ChainLight();
             MothAndMotifFx();
             if (slot < GameSession.TraySlots && S.Tray[slot] != null) _slots[slot].PopIn(0.12f);
-            GuardDeadEnd();
+            if (!GuardUnsolvable()) GuardDeadEnd();
             if (S.PlacementCount == 1) App.Delay(0.8f, CoachAfterPlace);
             return true;
         }
@@ -1026,6 +1029,34 @@ namespace Kilim.Game
                 // Hedef deseni bölüm başındaki büyük kart zaten anlatıyor (ve "Dokun, büyüt" etiketi); ilk bölümde tek adım yeter.
                 new Coach.Step(FindRt(root, "BarHolder"), "İlerleme ve yıldızlar", "Desene uyan her kare çubuğu doldurur. İşaretlere ulaşınca 2★ ve 3★ kazanırsın."),
             });
+        }
+
+        /// <summary>
+        /// Rehberli bölümlerde: hamle deseni KESİN tamamlanamaz kıldıysa
+        /// hemen, o hamlede geri alınır ve doğru yer gösterilir. Eskiden çıkmaz ancak parçalar bitince fark ediliyor,
+        /// oyuncu %80–90'da takılıp tekrar tekrar sökülen hamlelerle döngüye giriyordu (Bölüm 5 videosu).
+        /// </summary>
+        private bool GuardUnsolvable()
+        {
+            if (_run.IsDaily || S.State != SessionState.Playing || S.Board.IsFull) return false;
+            if (!Guided) return false;   // yalnızca rehberli bölümler: sonrasında desene uymayan yerleşim serbest
+            if (HintSolver.Solvable(L, S) == true) return false;
+            App.Delay(0.6f, () =>
+            {
+                if (Closed || S.State != SessionState.Playing) return;
+                int n = HintPolicy.RewindDeadEnd(L, S);
+                if (n == 0) return;
+                _streak = 0; _undoneThisMove = true;
+                Refresh();
+                Audio.Play("rotate");
+                App.Analytics.Track("deadend_undo", ("level", L.Id), ("steps", n));
+                App.Nav.Toast(n > 1
+                    ? Loc.T("Son {0} hamle deseni kapatıyordu, geri aldık. Parlayan yere koy.").Replace("{0}", n.ToString())
+                    : Loc.T("Bu yerleşimle desen tamamlanmıyor, geri aldık. Parlayan yere koy."), 3f);
+                _idle = 0;
+                ShowNextMoveGhost(3f);
+            });
+            return true;
         }
 
         /// <summary>Rehberli bölümde son hamle kalan parçaların hiçbirine renge uyan yer bırakmadıysa geri al ve doğru yeri göster.</summary>

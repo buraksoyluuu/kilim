@@ -129,6 +129,60 @@ namespace Kilim.Core.Tests
             System.Console.WriteLine($"    ipucu çözücü en kötü süre: {worst} ms");
         }
 
+        [Test("DEADEND-01")]
+        public static void LearningLevelsNeverStayInDeadEnd()
+        {
+            // Öğrenme dönemi (1–30): rastgele oynayan oyuncu çıkmaza girerse o hamlede geri alınır ve oyun hep biter.
+            var rng = new System.Random(5);
+            long worst = 0; int deadEnds = 0, unknown = 0, levels = 0;
+            foreach (var l in All)
+            {
+                if (l.Id >= HintPolicy.NoneFrom) continue;
+                for (int run = 0; run < 3; run++)
+                {
+                    var s = new GameSession(l) { AutoUndoOnStuck = true };
+                    s.Board.SetKnots(Mechanics.SelectKnots(l, Mechanics.KnotCount(l)));
+                    int guard = 0;
+                    while (s.State == SessionState.Playing && guard++ < 300)
+                    {
+                        var opts = new System.Collections.Generic.List<(int, Cell)>();
+                        int rot = rng.Next(GameSession.TraySlots);
+                        if (s.Tray[rot] != null && rng.Next(2) == 0) s.Rotate(rot);
+                        for (int k = 0; k < 4 && opts.Count == 0; k++)
+                        {
+                            if (k > 0) for (int i = 0; i < GameSession.TraySlots; i++) if (s.Tray[i] != null) s.Rotate(i);
+                        for (int i = 0; i < GameSession.TraySlots; i++)
+                            for (int r = 0; r < l.Size; r++)
+                                for (int c = 0; c < l.Size; c++)
+                                    if (s.Tray[i] != null && s.CanPlace(i, new Cell(r, c))) opts.Add((i, new Cell(r, c)));
+                        }
+                        if (opts.Count == 0) break;
+                        var (slot, at) = opts[rng.Next(opts.Count)];
+                        s.Place(slot, at);
+                        var sw = System.Diagnostics.Stopwatch.StartNew();
+                        var ok = HintSolver.Solvable(l, s);
+                        worst = System.Math.Max(worst, sw.ElapsedMilliseconds);
+                        if (ok == null && HintSolver.Find(l, s, 5000000, 0) != null) unknown++;   // çözülebilirken kanıtlanamadı = yanlış geri alma
+                        if (ok != true)
+                        {
+                            deadEnds++;
+                            Assert.True(HintPolicy.RewindDeadEnd(l, s) >= 1, $"bölüm {l.Id}: çıkmaz geri alınmadı");
+                            Assert.True(HintSolver.Solvable(l, s) == true, $"bölüm {l.Id}: geri alma sonrası hâlâ çıkmaz");
+                            // Oyuncu gösterilen ("parlayan") yere koyar.
+                            var mv = HintPolicy.NextMove(l, s);
+                            Assert.True(mv != null, $"bölüm {l.Id}: geri alma sonrası yol gösterilemedi (solv={HintSolver.Solvable(l, s)}, find={HintSolver.Find(l, s, 2000000, 0) != null}, state={s.State}, path={s.IsOnSolutionPath()})");
+                            PlaceCells(s, mv.Slot, mv.Cells);
+                        }
+                    }
+                    Assert.True(s.State == SessionState.Won, $"bölüm {l.Id}: oyun bitmedi ({s.State}, {guard} adım)");
+                }
+                levels++;
+            }
+            Assert.True(levels >= 25, "yeterli bölüm");
+            Assert.True(unknown == 0, $"çözülebilir dizilim {unknown} kez gereksiz geri alınırdı");
+            System.Console.WriteLine($"    çıkmaz: {deadEnds} kez yakalandı, en kötü süre {worst} ms");
+        }
+
         [Test("MECH-01")]
         public static void KnotLevelsStaySolvable()
         {

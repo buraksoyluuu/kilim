@@ -49,6 +49,17 @@ namespace Kilim.Core
             return n;
         }
 
+        /// <summary>
+        /// Çıkmaz koruması: dizilimin tamamlanabildiği kanıtlanamıyorsa (kesin çıkmaz ya da bütçe yetmedi) tamamlanabilir
+        /// olduğu kanıtlanan hâle dönene kadar son hamleleri geri alır. Kaç hamle geri alındığını döner (0 = sorun yok ya da bilinmiyor).
+        /// </summary>
+        public static int RewindDeadEnd(LevelData level, GameSession s, int maxSteps = 12)
+        {
+            int n = 0;
+            while (n < maxSteps && HintSolver.Solvable(level, s) != true && s.Undo()) n++;
+            return n;
+        }
+
         public static NextMove NextMove(LevelData level, GameSession s)
         {
             // Önce mevcut dizilimden çöz: oyuncu kayıtlı çözümden farklı ama doğru ilerliyorsa parçaları geri alınmaz.
