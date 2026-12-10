@@ -5,21 +5,88 @@ using UnityEngine.UI;
 
 namespace Kilim.Game
 {
-    /// <summary>8.1 Açılış: kilim deseni açılır, logo zıplar (≤ 1,6 sn); kayıt ve config App.Awake'te yüklendi.</summary>
+    /// <summary>
+    /// 8.1 Açılış: uygulama simgesinin sahnesiyle başlar (aynı mavi, aynı 8 dokuma karo, havadaki son karo).
+    /// Son karo yerine oturur → altın parıltı → "Kilim" yazısı. iOS açılış görseli de simgenin kendisidir;
+    /// simge → sistem açılışı → oyun açılışı kesintisiz tek bir hikâye olur (~2,2 sn).
+    /// </summary>
     public sealed class SplashScreen : UiScreen
     {
+        public static readonly Color Blue = Theme.Hex("122C6C");
+        private const float S = 900f;                 // simge karesinin ekrandaki boyu (referans genişlik 1080)
+        private static Vector2 P(float x, float y) => new Vector2((x - 512f) * S / 1024f, (512f - y) * S / 1024f);
+
         public override void Build(RectTransform root)
         {
-            var v = Ui.VStack(root, 18, 0, TextAnchor.MiddleCenter).Stretch();
-            var logo = Ui.Icon(v, Art.Get("logo"), 420);
-            if (logo.sprite == null) logo.gameObject.SetActive(false);
-            Fx.PopIn(logo.transform, 0.6f, 0.05f);
-            var t = Ui.Label(v, "Kilim", 150, Theme.Primary, TextAnchor.MiddleCenter, true, 190);
-            Fx.PopIn(t.transform, 0.55f, 0.25f);
-            var sub = Ui.Label(v, "desen desen, ilmek ilmek", 42, Theme.Muted, TextAnchor.MiddleCenter, false, 60);
-            var g = sub.gameObject.AddComponent<CanvasGroup>();
-            Fx.Fade(g, 0, 1, 0.5f, 0.6f);
-            App.Delay(1.6f, Route);
+            var all = Ui.Rect(root, "Splash").Stretch(-600, -600, -600, -600);
+            var group = all.gameObject.AddComponent<CanvasGroup>();
+            var bg = all.gameObject.AddComponent<Image>();
+            bg.color = Blue;
+
+            var stage = Ui.Rect(all, "Stage");
+            stage.anchorMin = stage.anchorMax = new Vector2(0.5f, 0.5f);
+            stage.sizeDelta = new Vector2(S, S);
+            stage.anchoredPosition = new Vector2(0, 150);
+
+            var baseSpr = Art.Get("splash_base");
+            var tileSpr = Art.Get("splash_tile");
+            if (baseSpr == null || tileSpr == null) { App.Delay(0.8f, Route); return; }
+            var bi = Ui.Rect(stage, "Base").Stretch().gameObject.AddComponent<Image>();
+            bi.sprite = baseSpr; bi.raycastTarget = false;
+
+            var tile = Ui.Rect(stage, "Tile");
+            tile.anchorMin = tile.anchorMax = new Vector2(0.5f, 0.5f);
+            tile.sizeDelta = new Vector2(254f, 260f) * (S / 1024f);
+            var ti = tile.gameObject.AddComponent<Image>();
+            ti.sprite = tileSpr; ti.raycastTarget = false;
+            Vector2 from = P(814, 732), to = P(773, 740);
+            tile.anchoredPosition = from;
+            tile.localEulerAngles = new Vector3(0, 0, 30f);
+            tile.localScale = Vector3.one * 1.1f;
+
+            // Yazı (başta görünmez)
+            var words = Ui.Rect(all, "Words");
+            words.anchorMin = words.anchorMax = new Vector2(0.5f, 0.5f);
+            words.sizeDelta = new Vector2(1000, 300);
+            words.anchoredPosition = new Vector2(0, -S / 2 + 20);
+            var wg = words.gameObject.AddComponent<CanvasGroup>();
+            wg.alpha = 0;
+            var title = Ui.Label(words, "Kilim", 168, Theme.Hex("F6EAD2"), TextAnchor.UpperCenter, true, 200);
+            var trt = (RectTransform)title.transform;
+            trt.anchorMin = new Vector2(0, 1); trt.anchorMax = new Vector2(1, 1); trt.pivot = new Vector2(0.5f, 1);
+            trt.sizeDelta = new Vector2(0, 200); trt.anchoredPosition = Vector2.zero;
+            var sh = title.gameObject.AddComponent<Shadow>();
+            sh.effectColor = new Color(0.02f, 0.06f, 0.2f, 0.6f); sh.effectDistance = new Vector2(0, -6);
+            var sub = Ui.Label(words, Loc.T("desen desen, ilmek ilmek"), 44, Theme.Hex("C9D6F2"), TextAnchor.UpperCenter, false, 60);
+            var srt = (RectTransform)sub.transform;
+            srt.anchorMin = new Vector2(0, 1); srt.anchorMax = new Vector2(1, 1); srt.pivot = new Vector2(0.5f, 1);
+            srt.sizeDelta = new Vector2(0, 60); srt.anchoredPosition = new Vector2(0, -200);
+
+            // 1) Son karo süzülüp yerine oturur
+            Fx.To(tile, 0.62f, Ease.OutBack, k =>
+            {
+                tile.anchoredPosition = Vector2.LerpUnclamped(from, to, k);
+                tile.localEulerAngles = new Vector3(0, 0, Mathf.LerpUnclamped(30f, 0f, k));
+                tile.localScale = Vector3.one * Mathf.LerpUnclamped(1.1f, 1f, k);
+            }, () =>
+            {
+                // 2) Oturma: tık + altın parıltı + karo kümesi hafifçe nefes alır
+                Audio.Play("place", 0.8f);
+                Haptic.Light();
+                Fx.Flash(stage, to, 420f, new Color(1f, 0.82f, 0.38f, 0.85f), 0.55f);
+                Fx.Sparkles(stage, to, 12, new Color(1f, 0.86f, 0.45f), 200f);
+                Fx.Flash(stage, Vector2.zero, S * 1.15f, new Color(1f, 0.9f, 0.6f, 0.28f), 0.7f);
+                Fx.To(stage, 0.4f, Ease.OutQuad, k => stage.localScale = Vector3.one * (1f + 0.035f * Mathf.Sin(k * Mathf.PI)));
+                // 3) Ad ve alt yazı
+                Fx.To(words, 0.5f, Ease.OutCubic, k =>
+                {
+                    wg.alpha = k;
+                    words.anchoredPosition = new Vector2(0, -S / 2 + 20 - 30f * (1 - k));
+                }, null, 0.1f);
+            }, 0.3f);
+
+            // 4) Ana ekrana yumuşak geçiş
+            App.Delay(2.15f, () => Fx.Fade(group, 1, 0, 0.3f, 0, Route));
         }
 
         public static void Route()

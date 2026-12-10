@@ -63,6 +63,7 @@ namespace Kilim.EditorTools
             ConfigureNotifications();
             SetActiveInputHandlingBoth();
             SetIcon();
+            SetSplash();
             EnsureScene();
             AssetDatabase.SaveAssets();
             Debug.Log("[Kilim] Proje ayarları uygulandı");
@@ -160,6 +161,44 @@ namespace Kilim.EditorTools
             var icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Kilim/Art/icon_1024.png");
             if (icon == null) return;
             PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+        }
+
+        /// <summary>
+        /// Açılış: "Made with Unity" kapalı (Unity 6'da her lisansta serbest). Arka plan simgenin mavisi;
+        /// iOS sistem açılış ekranı simgenin kendisi (kenarları maviye eritilmiş) → oyun içi açılış aynı sahneden sürer.
+        /// </summary>
+        private static void SetSplash()
+        {
+            var blue = new Color(18 / 255f, 44 / 255f, 108 / 255f, 1f);
+            PlayerSettings.SplashScreen.show = false;
+            PlayerSettings.SplashScreen.showUnityLogo = false;
+            PlayerSettings.SplashScreen.backgroundColor = blue;
+            var launch = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Kilim/Art/launch_ios.png");
+            try
+            {
+                if (launch != null)
+                {
+                    PlayerSettings.iOS.SetiPhoneLaunchScreenType(iOSLaunchScreenType.ImageAndBackgroundRelative);
+                    PlayerSettings.iOS.SetLaunchScreenImage(launch, iOSLaunchScreenImageType.iPhonePortraitImage);
+                }
+                var ps = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+                if (ps != null && ps.Length > 0)
+                {
+                    var so = new SerializedObject(ps[0]);
+                    foreach (var n in new[] { "iOSLaunchScreenBackgroundColor", "iOSLaunchScreeniPhoneBackgroundColor" })
+                    {
+                        var pr = so.FindProperty(n);
+                        if (pr != null) { pr.colorValue = blue; Debug.Log("[Kilim] açılış rengi: " + n); }
+                    }
+                    foreach (var n in new[] { "iOSLaunchScreenFillPct", "iOSLaunchScreeniPhoneFillPct" })
+                    {
+                        var pr = so.FindProperty(n);
+                        if (pr != null) pr.floatValue = 100f;
+                    }
+                    so.ApplyModifiedProperties();
+                }
+            }
+            catch (Exception e) { Debug.LogWarning("[Kilim] iOS açılış ekranı ayarlanamadı: " + e.Message); }
         }
 
         /// <summary>Oyun App.Boot ile kendini kurar; build için boş bir sahne yeterli.</summary>

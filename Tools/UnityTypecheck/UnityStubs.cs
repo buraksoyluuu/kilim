@@ -53,7 +53,7 @@ namespace UnityEngine
         public Vector3 TransformPoint(Vector3 p) => p; public Vector3 InverseTransformPoint(Vector3 p) => p;
         public int childCount => 0;
         public Transform Find(string n) => null;
-        public Vector3 localScale; public Vector3 localPosition;
+        public Vector3 localScale; public Vector3 localPosition; public Vector3 localEulerAngles;
         public Quaternion localRotation, rotation; public Vector3 forward => default; public void LookAt(Vector3 p) { }
         public Transform GetChild(int i) => null;
         public void SetParent(Transform p, bool worldPositionStays) { }
