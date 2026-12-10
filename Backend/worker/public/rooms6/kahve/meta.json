@@ -7,7 +7,7 @@
    "h": 0.638671875,
    "depth": 0.98,
    "anim": "drop",
-   "styles": 1,
+   "styles": 3,
    "idle": "sway_base"
   },
   "r5-kah-2": {
@@ -17,7 +17,7 @@
    "h": 0.423828125,
    "depth": 0.8447265625,
    "anim": "pop",
-   "styles": 1,
+   "styles": 3,
    "idle": ""
   },
   "r5-kah-3": {
@@ -27,7 +27,7 @@
    "h": 0.287109375,
    "depth": 0.7607421875,
    "anim": "glow",
-   "styles": 1,
+   "styles": 3,
    "idle": "flicker"
   },
   "r5-kah-4": {
@@ -129,7 +129,7 @@
   }
  },
  "glb": {
-  "sha256": "db45758915525629d7ff0a84f1c31cbe7259a39607d3aafb416d25b683ae0fcc",
-  "bytes": 4209404
+  "sha256": "5414e73b1f2f0a510d3ceb03c82709a0f0764c023828b2290bd88723fba5bdd2",
+  "bytes": 6253924
  }
 }

@@ -7,7 +7,7 @@
    "h": 0.52734375,
    "depth": 0.8212890625,
    "anim": "drop",
-   "styles": 1,
+   "styles": 3,
    "idle": ""
   },
   "r5-paz-2": {
@@ -27,7 +27,7 @@
    "h": 0.451171875,
    "depth": 0.93,
    "anim": "pop",
-   "styles": 1,
+   "styles": 3,
    "idle": ""
   },
   "r5-paz-4": {
@@ -37,7 +37,7 @@
    "h": 0.458984375,
    "depth": 0.7939453125,
    "anim": "drop",
-   "styles": 1,
+   "styles": 3,
    "idle": ""
   }
  },
@@ -129,7 +129,7 @@
   }
  },
  "glb": {
-  "sha256": "b131875bfd96d9e841129a5e6a633b0d8a596d9dd5bdcfea95c95ef4ff3580b0",
-  "bytes": 4175320
+  "sha256": "b7ea91cd2a4f7a158724c460a8c02ef9113dbc3917aaa9c2a203e93d5d8e5736",
+  "bytes": 5494152
  }
 }

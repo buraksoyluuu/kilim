@@ -7,7 +7,7 @@
    "h": 0.546875,
    "depth": 0.001,
    "anim": "floor",
-   "styles": 1,
+   "styles": 3,
    "idle": ""
   },
   "r2-yol-2": {
@@ -17,7 +17,7 @@
    "h": 0.5263671875,
    "depth": 0.763671875,
    "anim": "drop",
-   "styles": 1,
+   "styles": 3,
    "idle": ""
   },
   "r2-yol-3": {
@@ -37,7 +37,7 @@
    "h": 0.7001953125,
    "depth": 0.8388671875,
    "anim": "pop",
-   "styles": 1,
+   "styles": 3,
    "idle": "sway_base"
   }
  },
@@ -107,7 +107,7 @@
   }
  },
  "glb": {
-  "sha256": "f472c8580f73c96cb6cf7ce2d755bd83f03112ef7676175baba6c06c57b2b4fa",
-  "bytes": 3186144
+  "sha256": "16e48caa8a404c3edc12a6c261c88b5aa07e544f642e723572993ee40c5b468f",
+  "bytes": 4882252
  }
 }

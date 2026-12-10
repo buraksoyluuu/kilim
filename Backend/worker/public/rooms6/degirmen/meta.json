@@ -7,7 +7,7 @@
    "h": 0.447265625,
    "depth": 0.001,
    "anim": "floor",
-   "styles": 1,
+   "styles": 3,
    "idle": "water"
   },
   "r5-deg-2": {
@@ -17,7 +17,7 @@
    "h": 0.4287109375,
    "depth": 0.95,
    "anim": "swing",
-   "styles": 1,
+   "styles": 3,
    "idle": "sway_base"
   },
   "r5-deg-3": {
@@ -27,7 +27,7 @@
    "h": 0.392578125,
    "depth": 0.91015625,
    "anim": "drop",
-   "styles": 1,
+   "styles": 3,
    "idle": ""
   },
   "r5-deg-4": {
@@ -102,7 +102,7 @@
   }
  },
  "glb": {
-  "sha256": "48c815ddc40e1edd8fba1060450f1100b4b72706bd6d75eb529e7c9116d20c12",
-  "bytes": 4551212
+  "sha256": "b3daf2a0fd13a69ad4829c3a6c99c9626193af3e1931f5aa05f2908b889c37fe",
+  "bytes": 5577576
  }
 }

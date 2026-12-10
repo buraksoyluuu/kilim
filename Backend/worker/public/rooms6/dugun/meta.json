@@ -7,7 +7,7 @@
    "h": 0.6025390625,
    "depth": 0.001,
    "anim": "floor",
-   "styles": 1,
+   "styles": 3,
    "idle": ""
   },
   "r5-dug-2": {
@@ -17,7 +17,7 @@
    "h": 0.6435546875,
    "depth": 0.2,
    "anim": "swing",
-   "styles": 1,
+   "styles": 3,
    "idle": "sway_top"
   },
   "r5-dug-3": {
@@ -27,7 +27,7 @@
    "h": 0.3818359375,
    "depth": 0.822265625,
    "anim": "pop",
-   "styles": 1,
+   "styles": 3,
    "idle": ""
   },
   "r5-dug-4": {
@@ -129,7 +129,7 @@
   }
  },
  "glb": {
-  "sha256": "712ac0f1e35a40dd4ab8c46739391ce985e8404ba095d8a68c5b99c54575c547",
-  "bytes": 4103580
+  "sha256": "10220e38d8792939487fb055964b4ac58e0d32c73706d18757c1e8e9ee465c5c",
+  "bytes": 5551428
  }
 }
