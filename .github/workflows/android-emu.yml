@@ -63,6 +63,7 @@ jobs:
               relaunch) adb shell am force-stop "$PKG"; sleep 2; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 ;;
               qa) adb shell am force-stop "$PKG"; sleep 2; adb shell am start -n "$PKG/$ACT" --es qa "$2" >/dev/null 2>&1 ;;
               back) adb shell input keyevent 4; sleep 2 ;;
+              size) adb shell wm size "$2"; adb shell wm density "$3"; sleep 2; W=$(echo "$2" | cut -dx -f1); H=$(echo "$2" | cut -dx -f2) ;;
               swipe) adb shell input swipe $(python3 -c "print(int($2*$W), int($3*$H), int($4*$W), int($5*$H))") 500; sleep 2 ;;
             esac
           done

@@ -210,6 +210,9 @@ namespace Kilim.Game
                 var qa = intent.Call<string>("getStringExtra", "qa");
                 if (string.IsNullOrEmpty(qa)) return;
                 var p = Meta.Profile;
+                // "<durum>@tr" / "@en": mağaza görüntüleri için dil
+                int at = qa.IndexOf('@');
+                if (at > 0) { var lg = qa.Substring(at + 1); qa = qa.Substring(0, at); p.Language = lg; Loc.Set(lg); }
                 // early = yeni oyuncunun 12. bölümü (tezgâh yeni açıldı, etkinlikler kilitli); ev ilerlemesi yok.
                 bool early = qa == "early";
                 // kap = köy bitti, Kapadokya yeni açık (+ coin: yapı geliştirme); kapdone = Kapadokya da bitti (canlı sahneler)
@@ -248,6 +251,13 @@ namespace Kilim.Game
                     Save();
                     Delay(6f, () => RoomAssets.EnsureHouse(this, qh, ok => Nav.Show(new DecorScreen(qh, ai))));
                 }
+                if (qa.StartsWith("play:"))   // play:<bölüm> → o bölüm doğrudan açılır (mağaza görüntüsü)
+                {
+                    int lv = int.Parse(qa.Substring(5));
+                    p.CurrentLevel = System.Math.Max(p.CurrentLevel, lv); Save();
+                    Delay(6f, () => StartLevel(lv));
+                }
+                if (qa == "map") Delay(6f, () => Nav.Show(new LevelMapScreen()));
                 if (qa == "loomlow") { p.Wallet.TrySpendIlmek(p.Wallet.Ilmek - 1); Save(); Delay(6f, () => Nav.Show(new LoomScreen())); }
                 if (qa.StartsWith("room3d"))   // gerçek 3B oda modeli: room3d / room3d:<ev>:<alan>
                 {
