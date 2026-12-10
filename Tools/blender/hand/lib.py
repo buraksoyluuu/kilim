@@ -281,7 +281,7 @@ def glow_mat(col='#FF8A3A', strength=3.0, alpha=0.45):
         b.inputs['Emission Strength'].default_value = strength
         tc = N.new('ShaderNodeTexCoord')
         gr = N.new('ShaderNodeTexGradient'); gr.gradient_type = 'SPHERICAL'
-        mp = N.new('ShaderNodeMapping'); mp.inputs['Location'].default_value = (-0.5, -0.5, 0); mp.inputs['Scale'].default_value = (2, 2, 2)
+        mp = N.new('ShaderNodeMapping'); mp.inputs['Location'].default_value = (-1, -1, 0); mp.inputs['Scale'].default_value = (2, 2, 2)
         L.new(tc.outputs['UV'], mp.inputs['Vector']); L.new(mp.outputs['Vector'], gr.inputs['Vector'])
         mul = N.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.inputs[1].default_value = alpha
         L.new(gr.outputs['Fac'], mul.inputs[0]); L.new(mul.outputs[0], b.inputs['Alpha'])

@@ -266,7 +266,7 @@ def cezve_stove(s=0):
     flame(x + 0.8, y, 0.08, 0.38)
     for k in range(5):
         sphere((x + 0.7 + k * 0.05, y - 0.15 + k * 0.07, 0.1), 0.035, emit('#FF5A14', 6), 8, 'ember')
-    glow_floor(x + 1.0, y, 0.7, '#FF8A3A', 2.2, 0.45)
+
     box(x - 0.65, y - 0.65, 1.0, 1.3, 1.3, 0.06, iron(), bevel=0.02, name='plate')
     box(x - 0.4, y - 0.5, 1.06, 0.8, 0.3, 0.08, matte('#D9C29A', rough=0.9), bevel=0.01, name='sand')
     for k in range(2):
