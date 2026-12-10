@@ -180,6 +180,8 @@ namespace Kilim.EditorTools
                 {
                     PlayerSettings.iOS.SetiPhoneLaunchScreenType(iOSLaunchScreenType.ImageAndBackgroundRelative);
                     PlayerSettings.iOS.SetLaunchScreenImage(launch, iOSLaunchScreenImageType.iPhonePortraitImage);
+                    // Unity ikisini de ister; yoksa varsayılan (siyah) açılışa düşer. Oyun dikey: yatay için aynı görsel.
+                    PlayerSettings.iOS.SetLaunchScreenImage(launch, iOSLaunchScreenImageType.iPhoneLandscapeImage);
                 }
                 var ps = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
                 if (ps != null && ps.Length > 0)

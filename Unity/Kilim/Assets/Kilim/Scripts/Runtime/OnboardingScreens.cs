@@ -159,10 +159,10 @@ namespace Kilim.Game
                     wg.alpha = k;
                     words.anchoredPosition = new Vector2(0, 10 - 30f * (1 - k));
                 }, null, 0.1f);
-            }, 0.35f);
+            }, 0.75f);   // ilk kareler yükleme takılmasında kaybolmasın: karo, ekran görünür olduktan sonra oturur
 
             // 4) Ana ekrana yumuşak geçiş
-            App.Delay(2.2f, () => Fx.Fade(stageGroup, 1, 0, 0.28f, 0, Route));   // mavi zemin kalır: yaş ekranı aynı zeminde açılır
+            App.Delay(2.6f, () => Fx.Fade(stageGroup, 1, 0, 0.28f, 0, Route));   // mavi zemin kalır: yaş ekranı aynı zeminde açılır
         }
 
         public static void Route()
