@@ -25,6 +25,50 @@ namespace Kilim.Game
             return img;
         }
 
+        public static readonly Color BlueLight = Theme.Hex("23428E");
+
+        /// <summary>
+        /// Lacivert çerçeve: ekran kenarına (üst ya da alt) taşan zemin; içerik kremde kalır. Yığının ilk çocuğu olur
+        /// (her şeyin arkasında), düzene katılmaz; sınırı verilen öğenin altına/üstüne her karede hizalanır.
+        /// </summary>
+        public static RectTransform Chrome(RectTransform stack, RectTransform edge, bool top)
+        {
+            var rt = Ui.Rect(stack, top ? "ChromeTop" : "ChromeBottom");
+            rt.SetAsFirstSibling();
+            rt.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            var img = rt.gameObject.AddComponent<Image>();
+            img.color = Blue; img.raycastTarget = false;
+            if (Art.Pattern != null)
+            {
+                var pat = Ui.Rect(rt, "Pattern").Stretch().gameObject.AddComponent<Image>();
+                pat.sprite = Art.Pattern; pat.type = Image.Type.Tiled; pat.color = new Color(1f, 1f, 1f, 0.05f); pat.raycastTarget = false;
+            }
+            // iç kenarda ince altın çizgi (kilim kenarı hissi)
+            var line = Ui.Rect(rt, "Edge");
+            line.anchorMin = new Vector2(0, top ? 0 : 1); line.anchorMax = new Vector2(1, top ? 0 : 1);
+            line.pivot = new Vector2(0.5f, top ? 1 : 0); line.sizeDelta = new Vector2(0, 5); line.anchoredPosition = Vector2.zero;
+            var li = line.gameObject.AddComponent<Image>(); li.color = Theme.WithAlpha(Theme.Gold, 0.75f); li.raycastTarget = false;
+            var c = rt.gameObject.AddComponent<ChromeFit>();
+            c.Edge = edge; c.Top = top;
+            return rt;
+        }
+
+        /// <summary>Lacivert zeminde cam seçim düğmesi (yarı saydam, ince açık kenar). Seçilince altın.</summary>
+        public static Button Chip(Transform parent, string text, Action onClick, float h = 92, int fs = 34)
+        {
+            var b = Ui.Button(parent, text, onClick, new Color(1, 1, 1, 0.1f), Text, h, fs);
+            foreach (Transform c in b.transform) if (c.name == "Gloss") c.gameObject.SetActive(false);
+            var ol = b.gameObject.AddComponent<Outline>();
+            ol.effectColor = new Color(0.79f, 0.84f, 0.95f, 0.35f); ol.effectDistance = new Vector2(2, -2);
+            return b;
+        }
+
+        public static void ChipSelected(Button b, bool on)
+        {
+            b.targetGraphic.color = on ? Theme.Gold : new Color(1, 1, 1, 0.1f);
+            var t = Ui.ButtonLabel(b); if (t != null) t.color = on ? Theme.Ink : Text;
+        }
+
         /// <summary>Yazı gibi görünen bağlantı (çerçevesiz).</summary>
         public static Button Link(Transform parent, string text, Action onClick, float h = 64)
         {
@@ -252,28 +296,28 @@ namespace Kilim.Game
             Fx.PopIn(hi.transform, 0.45f, 0.05f);
             Ui.Label(v, "Oyunu sana göre ayarlamak için doğum yılını seç. Yalnızca cihazında saklanır.", 34, BrandUi.Soft, TextAnchor.MiddleCenter, false, 96);
 
-            // Seçim kartı: üstte büyük yıl, altında on yıl → yıl (iki adım tek kartta)
-            var card = Ui.Card(v, 14, 30, Theme.Cream);
-            _display = Ui.Label(card, "— — — —", 92, Theme.Ink, TextAnchor.MiddleCenter, true, 110);
-            _displayHint = Ui.Label(card, "Doğum yılın", 28, Theme.Muted, TextAnchor.MiddleCenter, false, 36);
-            _decades = Ui.VStack(card, 12, 0);
+            // Kartsız seçim: yıl doğrudan laciverdin üstünde büyük; on yıl → yıl cam düğmeler
+            var pick = Ui.VStack(v, 14, 0, TextAnchor.UpperCenter);
+            _display = Ui.Label(pick, "— — — —", 108, BrandUi.Text, TextAnchor.MiddleCenter, true, 130);
+            _displayHint = Ui.Label(pick, "Doğum yılın", 28, BrandUi.Soft, TextAnchor.MiddleCenter, false, 36);
+            Ui.Spacer(pick, 10);
+            _decades = Ui.VStack(pick, 14, 0);
             int thisYear = App.Clock.UtcNow.Year;
             int firstDecade = AgePolicy.MinYear / 10 * 10;
             RectTransform line = null;
             int n = 0;
             for (int d = thisYear / 10 * 10; d >= firstDecade; d -= 10, n++)
             {
-                if (n % 4 == 0) line = Ui.HStack(_decades, 12, 0, TextAnchor.MiddleCenter, 92);
+                if (n % 4 == 0) line = Ui.HStack(_decades, 14, 0, TextAnchor.MiddleCenter, 92);
                 int dec = d;
-                var db = Ui.Button(line, $"{dec}'ler", () => PickDecade(dec), Theme.Neutral, Theme.Ink, 92, 34);
+                var db = BrandUi.Chip(line, $"{dec}'ler", () => PickDecade(dec));
                 db.name = "Dec" + dec;
             }
             while (n % 4 != 0) { Ui.Spacer(line, 92); n++; }
-            var rule = Ui.Box(card, "Rule", Theme.WithAlpha(Theme.Ink, 0.08f), -1, 3);
-            rule.raycastTarget = false;
-            _years = Ui.VStack(card, 12, 0, TextAnchor.MiddleCenter);
-            Ui.Size(_years.gameObject, -1, 196);
-            Ui.Label(_years, "Önce on yılı seç", 32, Theme.Muted, TextAnchor.MiddleCenter, false, 196);
+            Ui.Spacer(pick, 10);
+            _years = Ui.VStack(pick, 14, 0, TextAnchor.MiddleCenter);
+            Ui.Size(_years.gameObject, -1, 198);
+            Ui.Label(_years, "Önce on yılı seç", 30, BrandUi.Soft, TextAnchor.MiddleCenter, false, 198);
 
             Ui.Spacer(v);
             Ui.Label(v, "İsteğe bağlı: oyunu geliştirmek için anonim kullanım verisi. Hiçbir seçim oyunu kısıtlamaz.", 28, BrandUi.Soft, TextAnchor.MiddleCenter, false, 72);
@@ -292,7 +336,7 @@ namespace Kilim.Game
             {
                 var accept = Ui.Button(_bottom, "Kabul et ve devam et", () => Submit(true), Theme.Primary, Color.white, 130, 44);
                 Fx.Shimmer(accept.targetGraphic, 2.6f, 0.5f);
-                Ui.Button(_bottom, "Yalnızca gerekli olanlar", () => Submit(false), Theme.Panel, Theme.Ink, 96, 32);
+                BrandUi.Chip(_bottom, "Yalnızca gerekli olanlar", () => Submit(false), 96, 32);
             }
             else
             {
@@ -315,7 +359,7 @@ namespace Kilim.Game
             bool first = _decade != dec;
             _decade = dec;
             foreach (var b in _decades.GetComponentsInChildren<Button>())
-                b.targetGraphic.color = b.name == "Dec" + dec ? Theme.Gold : Theme.Neutral;
+                BrandUi.ChipSelected(b, b.name == "Dec" + dec);
             Ui.Clear(_years);
             int thisYear = App.Clock.UtcNow.Year;
             RectTransform line = null;
@@ -324,8 +368,9 @@ namespace Kilim.Game
                 if (i % 5 == 0) line = Ui.HStack(_years, 12, 0, TextAnchor.MiddleCenter, 92);
                 int y = dec + i;
                 bool valid = y >= AgePolicy.MinYear && y <= thisYear;
-                var b = Ui.Button(line, y.ToString(), () => Pick(y), y == _selected ? Theme.Gold : Theme.Panel, Theme.Ink, 92, 34);
-                if (!valid) Ui.SetEnabled(b, false);
+                var b = BrandUi.Chip(line, y.ToString(), () => Pick(y));
+                BrandUi.ChipSelected(b, y == _selected);
+                if (!valid) { b.interactable = false; Ui.ButtonLabel(b).color = Theme.WithAlpha(BrandUi.Soft, 0.35f); }
                 if (first) Fx.PopIn(b.transform, 0.3f, i * 0.025f);
             }
         }
@@ -334,7 +379,7 @@ namespace Kilim.Game
         {
             _selected = year;
             _display.text = year.ToString();
-            _display.color = Theme.Primary;
+            _display.color = Theme.Gold;
             _displayHint.text = Loc.T("Doğum yılın");
             Fx.Pop(_display.transform, 1.15f);
             PickDecade(_decade);
@@ -381,11 +426,13 @@ namespace Kilim.Game
             var mark = BrandUi.Mark(v, 200);
             Fx.PopIn(mark.transform, 0.45f);
             Ui.Label(v, "Gizlilik ve rıza", 64, BrandUi.Text, TextAnchor.MiddleCenter, true, 90);
-            var card = Ui.Card(v, 12, 34, Theme.Cream);
-            Ui.Label(card, "Zorunlu", 38, Theme.Ink, TextAnchor.MiddleLeft, true, 50);
-            Ui.Label(card, "Oyun ilerlemen ve satın alımların cihazında ve bulut kaydında saklanır.", 34, Theme.Muted, TextAnchor.MiddleLeft, false, 100);
-            Ui.Label(card, "İsteğe bağlı", 38, Theme.Ink, TextAnchor.MiddleLeft, true, 50);
-            Ui.Label(card, "Oyunu geliştirmek için anonim kullanım verisi (analitik).", 34, Theme.Muted, TextAnchor.MiddleLeft, false, 100);
+            var card = Ui.Card(v, 12, 34, new Color(1, 1, 1, 0.08f));
+            var col = card.gameObject.AddComponent<Outline>();
+            col.effectColor = new Color(0.79f, 0.84f, 0.95f, 0.25f); col.effectDistance = new Vector2(2, -2);
+            Ui.Label(card, "Zorunlu", 38, BrandUi.Text, TextAnchor.MiddleLeft, true, 50);
+            Ui.Label(card, "Oyun ilerlemen ve satın alımların cihazında ve bulut kaydında saklanır.", 34, BrandUi.Soft, TextAnchor.MiddleLeft, false, 100);
+            Ui.Label(card, "İsteğe bağlı", 38, BrandUi.Text, TextAnchor.MiddleLeft, true, 50);
+            Ui.Label(card, "Oyunu geliştirmek için anonim kullanım verisi (analitik).", 34, BrandUi.Soft, TextAnchor.MiddleLeft, false, 100);
             BrandUi.Link(v, "KVKK aydınlatma metnini oku ›", () => KvkkText(App), 56);
             Ui.Spacer(v);
             Ui.Label(v, "Hiçbir seçim oyunu kısıtlamaz.", 30, BrandUi.Soft, TextAnchor.MiddleCenter, false, 44);
@@ -395,7 +442,7 @@ namespace Kilim.Game
             {
                 var accept = Ui.Button(v, "Kabul et ve devam et", () => Complete(App, true), Theme.Primary, Color.white, 130, 44);
                 Fx.Shimmer(accept.targetGraphic, 2.6f, 0.5f);
-                Ui.Button(v, "Yalnızca gerekli olanlar", () => Complete(App, false), Theme.Cream, Theme.Ink, 96, 32);
+                BrandUi.Chip(v, "Yalnızca gerekli olanlar", () => Complete(App, false), 96, 32);
             }
             else Ui.Button(v, "Devam", () => Complete(App, false));
         }
@@ -481,6 +528,32 @@ namespace Kilim.Game
 
             if (p.Age == AgeBand.Adult && app.Consent.UmpRequired) app.Consent.ShowUmpForm(Finish);
             else Finish(p.Age == AgeBand.Adult);
+        }
+    }
+
+    /// <summary>Lacivert çerçeveyi sınır öğesine hizalar (düzen değiştikçe kendini günceller).</summary>
+    public sealed class ChromeFit : MonoBehaviour
+    {
+        public RectTransform Edge;
+        public bool Top;
+        public float Margin = 16f;
+        private readonly Vector3[] _c = new Vector3[4];
+        private float _last = float.NaN;
+
+        private void LateUpdate()
+        {
+            if (Edge == null) return;
+            var rt = (RectTransform)transform;
+            var parent = rt.parent as RectTransform;
+            if (parent == null) return;
+            Edge.GetWorldCorners(_c);
+            float y = parent.InverseTransformPoint(Top ? _c[0] : _c[1]).y;
+            if (y == _last) return;
+            _last = y;
+            var r = parent.rect;
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+            if (Top) { rt.offsetMin = new Vector2(-400, y - Margin - r.yMin); rt.offsetMax = new Vector2(400, 2400); }
+            else { rt.offsetMin = new Vector2(-400, -2400); rt.offsetMax = new Vector2(400, y + Margin - r.yMax); }
         }
     }
 }

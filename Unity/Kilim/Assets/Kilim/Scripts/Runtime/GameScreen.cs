@@ -453,6 +453,7 @@ namespace Kilim.Game
         private void BuildTop(Transform parent)
         {
             var top = Ui.HStack(parent, 18, 0, TextAnchor.MiddleCenter, 146, "Top");
+            if (parent is RectTransform prt) BrandUi.Chrome(prt, top, true);
             var tg = top.GetComponent<HorizontalLayoutGroup>();
             tg.childForceExpandWidth = false;
             tg.padding = new RectOffset(14, 14, 7, 7);

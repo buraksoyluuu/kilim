@@ -91,6 +91,7 @@ namespace Kilim.Game
 
             // Etkinlikler
             var row = Ui.HStack(v, 14, 0, TextAnchor.MiddleCenter, 168);
+            BrandUi.Chrome(v, row, true);
             Tile(row, "daily", "Günlük", dailyDone ? $"Seri {m.Daily.CurrentStreak(p)} ✓" : "Yeni desen!", () => app.Nav.Show(new DailyScreen()), bDaily);
             // Serbest Dokuma: süre, can, kayıp yok ("stres atmak için oynuyorum" geri bildirimi). Temel öğrenildikten sonra açılır.
             if (lvlNow >= FreeWeave.FromLevel) Tile(row, "pattern", "Serbest", "Kayıp yok", () => app.StartFreeWeave(), false);
@@ -197,6 +198,7 @@ namespace Kilim.Game
             }
 
             var bottom = Ui.HStack(v, 16, 0, TextAnchor.MiddleCenter, 150);
+            BrandUi.Chrome(v, bottom, false);
             NavTile(bottom, "map", "Harita", () => app.Nav.Show(new LevelMapScreen()), bMap);
             NavTile(bottom, "home", next != null && next.House == Village.HouseId ? "Köy" : next != null && next.House == Cappadocia.HouseId ? "Kapadokya" : "Ev", () => app.Nav.Show(new DecorScreen()), bTask);
             NavTile(bottom, "shop", "Mağaza", () => app.Nav.Show(new ShopScreen()), false);
@@ -356,16 +358,17 @@ namespace Kilim.Game
 
         private static void NavTile(Transform parent, string icon, string title, Action tap, bool attention)
         {
-            var b = Ui.Button(parent, "", tap, Theme.Panel, Theme.Ink, 150, 30);
+            // Alt menü lacivert çerçevenin parçası: açık lacivert sekme, altın simge, krem yazı
+            var b = Ui.Button(parent, "", tap, BrandUi.BlueLight, BrandUi.Text, 150, 30);
             var inner = Ui.HStack(b.transform, 14, 0, TextAnchor.MiddleCenter);
             inner.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
             ((RectTransform)inner).Stretch(8, 4, 8, 14);
-            var ic = Ui.Icon(inner, Art.Icon(icon), 70, Theme.Primary);
+            var ic = Ui.Icon(inner, Art.Icon(icon), 70, Theme.Gold);
             Ui.Size(ic.gameObject, 70, 70, 0);
-            var t = Ui.Label(inner, title, 36, Theme.Ink, TextAnchor.MiddleLeft, true);
+            var t = Ui.Label(inner, title, 36, BrandUi.Text, TextAnchor.MiddleLeft, true);
             t.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Size(t.gameObject, 190, 100, 0);
-            if (attention) { Ui.Badge(b.transform, "!", Theme.Primary); Fx.Pulse(b.targetGraphic, Theme.Panel, Theme.WithAlpha(Theme.Gold, 0.8f), 1.2f); }
+            if (attention) { Ui.Badge(b.transform, "!", Theme.Primary); Fx.Pulse(b.targetGraphic, BrandUi.BlueLight, Theme.Hex("3A5CB0"), 1.2f); }
         }
 
         public static Button IconButton(Transform parent, string icon, Action tap, float size)
