@@ -381,11 +381,12 @@ namespace Kilim.Game
         }
 
         /// <summary>Canlı stil önizleme: eşyanın dokusunu anında değiştirir.</summary>
-        public void PreviewStyle(HomeTask t, int index)
+        public void PreviewStyle(HomeTask t, int index, bool quiet = false)
         {
             if (!_objs.TryGetValue(t.Id, out var img)) return;
             img.texture = Tex(ObjPath(t, index));
             img.color = TintFor(t, index);
+            if (quiet) return;
             Juice.Squash(img.rectTransform, 0.14f, 0.4f);
             Particles.Emit(Burst.Sparkle, img.rectTransform, Vector2.zero, 10, Theme.Gold, 1.1f);
         }

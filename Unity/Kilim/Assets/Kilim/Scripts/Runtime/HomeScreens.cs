@@ -759,10 +759,21 @@ namespace Kilim.Game
             Haptic.Light();
         }
 
+        private HomeTask _previewTask;   // satın alınmamış varyant önizlemesi açık olan eşya
+
+        /// <summary>Açık önizlemeyi kapatır: eşya oyuncunun seçtiği varyanta döner (başka eşyaya geçince takılı kalmasın).</summary>
+        private void EndPreview()
+        {
+            if (_previewTask == null) return;
+            var t = _previewTask; _previewTask = null;
+            _room?.PreviewStyle(t, Decor.SelectedIndex(App.Profile, t), quiet: true);
+        }
+
         private void BuildCard()
         {
             var app = App;
             var p = app.Profile;
+            EndPreview();
             Ui.Clear(_card);
             var tasks = _house.Tasks.Skip(_area * 4).Take(4).ToList();
             var next = Home.NextTask(p);
@@ -875,7 +886,9 @@ namespace Kilim.Game
                             return;
                         }
                         if (!app.Config.DecorOn) { app.Nav.Toast("Bu varyant şu an satışta değil."); return; }
+                        if (_previewTask != null && _previewTask != focus) EndPreview();
                         _room?.PreviewStyle(focus, si);   // önce gör: sahne karartılmaz
+                        _previewTask = focus;
                         ShowBuyBar(focus, si, variants[si], price);
                     }, sel ? Theme.Gold : own ? Theme.Panel : Theme.Neutral, Theme.Ink, 190, 26);
                     // Varyant kartı: eşyanın o varyanttaki resmi + ad + büyük fiyat (ne aldığını görsün)
@@ -937,13 +950,14 @@ namespace Kilim.Game
             var bal = Ui.Label(col, have >= price ? Loc.T($"Bakiyen ● {Fmt.N(have)} → kalan ● {Fmt.N(have - price)}") : Loc.T($"Bakiyen ● {Fmt.N(have)} · eksik ● {Fmt.N(price - have)}"),
                                26, have >= price ? Theme.Muted : Theme.Primary, TextAnchor.MiddleLeft, false, 36);
             Ui.Fit(bal, 0.6f);
-            void Restore() { _room?.PreviewStyle(focus, Decor.SelectedIndex(p, focus)); if (_buyBar != null) UnityEngine.Object.Destroy(_buyBar); }
+            void Restore() { _previewTask = null; _room?.PreviewStyle(focus, Decor.SelectedIndex(p, focus)); if (_buyBar != null) UnityEngine.Object.Destroy(_buyBar); }
             Ui.Button(bar, "Vazgeç", Restore, Theme.Panel, Theme.Ink, 90, 30, 200);
             Ui.Button(bar, "Al", () =>
             {
                 var r = Decor.SelectOrBuy(p, app.Config, focus, si, out var cost);
                 if (r == Decor.BuyResult.NotEnoughCoins) { Restore(); CoinPacks.Show(app, price - p.Wallet.Coins, () => BuildCard()); return; }
                 if (r != Decor.BuyResult.Bought) { Restore(); return; }
+                _previewTask = null;   // alındı: önizleme artık seçim
                 app.Analytics.Track("decor_purchased", ("room", focus.Area), ("slot", focus.Id), ("variant", si), ("cost", cost));
                 app.Save();
                 Audio.Play("unlock");
