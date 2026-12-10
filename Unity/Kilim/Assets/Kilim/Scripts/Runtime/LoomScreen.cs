@@ -120,7 +120,7 @@ namespace Kilim.Game
             Ui.Clear(_dots);
             for (int i = 0; i < stages; i++)
             {
-                var d = Ui.Box(_dots, "Dot", i < p.LoomStage ? Theme.Primary : Theme.Hex("E0D2B8"), 34, 34);
+                var d = Ui.Box(_dots, "Dot", i < p.LoomStage ? Theme.Primary : Theme.Locked, 34, 34);
                 Ui.Size(d.gameObject, 34, 34, 0);
                 Ui.Round(d, 1f, Art.Pill);
             }
@@ -167,7 +167,7 @@ namespace Kilim.Game
                 });
             }
             // Sıradaki desen: soru işareti (merak)
-            var next = Ui.Box(_museum, "Next", Theme.Hex("E0D2B8"), 150, 220);
+            var next = Ui.Box(_museum, "Next", Theme.Locked, 150, 220);
             Ui.Size(next.gameObject, 150, 220, 0);
             Ui.Label(next.transform, "?", 72, Theme.Muted, TextAnchor.MiddleCenter, true);
             if (p.LoomIndex == 0 && !p.Cosmetics.Contains(NarEvent.KilimCosmetic)) Ui.Label(_museum, "Müzen ilk kilimini bekliyor", 26, Theme.Muted, TextAnchor.MiddleLeft, false, 160);

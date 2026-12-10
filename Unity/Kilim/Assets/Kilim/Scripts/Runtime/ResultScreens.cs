@@ -34,7 +34,7 @@ namespace Kilim.Game
             var crt = (RectTransform)card.transform;
             crt.anchorMin = crt.anchorMax = crt.pivot = new Vector2(0.5f, 0.5f);
             crt.sizeDelta = new Vector2(size, size);
-            var mat = Ui.Box(card.transform, "Mat", Theme.Hex("FBF4E6"));
+            var mat = Ui.Box(card.transform, "Mat", Theme.Mat);
             mat.raycastTarget = false;
             ((RectTransform)mat.transform).Stretch(12, 12, 12, 12);
             int n = level.Size;
@@ -290,7 +290,7 @@ namespace Kilim.Game
             string what = g.Kind == "loom" ? Loc.T("Sıradaki dokuma aşaması") : Loc.T(g.Title);
             var t1 = Ui.Label(col, place + " · " + what, 30, Theme.Ink, TextAnchor.MiddleLeft, true, 40);
             Ui.Fit(t1, 0.6f);
-            var set = Ui.Bar(col, 22, Theme.Primary, Theme.Hex("E0D2B8"));
+            var set = Ui.Bar(col, 22, Theme.Primary, Theme.Locked);
             var t2 = Ui.Label(col, g.Affordable ? Loc.T("Hazır! Hemen yap ›") : Loc.T($"{g.Have}/{g.Cost} ilmek"), 26, g.Affordable ? Theme.Primary : Theme.Muted, TextAnchor.MiddleLeft, true, 32);
             app.Delay(1.5f, () => set(g.Progress));
             if (g.Affordable)

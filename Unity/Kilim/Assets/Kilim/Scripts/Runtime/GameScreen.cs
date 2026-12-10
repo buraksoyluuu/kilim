@@ -80,8 +80,8 @@ namespace Kilim.Game
             else
             {
                 UpdateLives();
-                Fx.FloatText(pill, new Vector2(0, 70), "−1 ❤", Theme.Hex("E0453A"), 64);
-                Particles.Emit(Burst.Sparkle, pill, Vector2.zero, 10, Theme.Hex("E0453A"), 0.8f);
+                Fx.FloatText(pill, new Vector2(0, 70), "−1 ❤", Theme.Heart, 64);
+                Particles.Emit(Burst.Sparkle, pill, Vector2.zero, 10, Theme.Heart, 0.8f);
                 Haptic.Medium();
             }
         }
@@ -221,7 +221,7 @@ namespace Kilim.Game
                 var rib = Ui.Box(card, "HardRibbon", ultra ? Theme.Hex("1A1010") : extreme ? Theme.Hex("6A2C7A") : boss ? Theme.Ink : Theme.Primary, -1, 84);
                 Ui.Round(rib, 1f, Art.Pill);
                 var rt = Ui.Label(rib.transform, ultra ? "ULTRA ZOR BÖLÜM" : extreme ? "EKSTRA ZOR BÖLÜM" : boss ? "ZORLU BÖLÜM" : "ZOR BÖLÜM", 48,
-                                  ultra ? Theme.Hex("FF5A4A") : boss || extreme ? Theme.Gold : Color.white, TextAnchor.MiddleCenter, true);
+                                  ultra ? Theme.Danger : boss || extreme ? Theme.Gold : Color.white, TextAnchor.MiddleCenter, true);
                 ((RectTransform)rt.transform).Stretch();
                 Fx.PopIn(rib.transform, 0.4f);
                 if (ultra || extreme) Juice.Shake(8f, 0.25f);
@@ -239,7 +239,7 @@ namespace Kilim.Game
             bigRt = (RectTransform)big.transform;
             bigRt.anchorMin = bigRt.anchorMax = bigRt.pivot = new Vector2(0.5f, 0.5f);
             bigRt.sizeDelta = new Vector2(Big, Big);
-            var mat = Ui.Box(big.transform, "Mat", Theme.Hex("FBF4E6"));
+            var mat = Ui.Box(big.transform, "Mat", Theme.Mat);
             mat.raycastTarget = false;
             ((RectTransform)mat.transform).Stretch(30, 30, 30, 30);
             DrawPattern(big.transform, Big, 44);
@@ -553,7 +553,7 @@ namespace Kilim.Game
             Ui.Size(card.gameObject, size, size, 0);
             Ui.Soft(card, 6);
             // Açık renk paspas: koyu ahşap çerçevede kırmızı/kahverengi desen kayboluyordu (Bölüm 25 geri bildirimi)
-            var mat = Ui.Box(card.transform, "Mat", Theme.Hex("FBF4E6"));
+            var mat = Ui.Box(card.transform, "Mat", Theme.Mat);
             mat.raycastTarget = false;
             ((RectTransform)mat.transform).Stretch(9, 9, 9, 9);
             DrawPattern(card.transform, size, 14);
@@ -1528,7 +1528,7 @@ namespace Kilim.Game
                 if (badge != null)
                 {
                     badge.text = m.Sleep > 0 ? "z" : S.MothTurnIn.ToString();
-                    badge.color = S.MothTurnIn == 1 && m.Sleep == 0 ? Theme.Hex("E0453A") : Theme.Ink;
+                    badge.color = S.MothTurnIn == 1 && m.Sleep == 0 ? Theme.Heart : Theme.Ink;
                 }
             }
         }
@@ -1578,7 +1578,7 @@ namespace Kilim.Game
             }
             if (firstAte.HasValue)
             {
-                Fx.FloatText(_board, CellCenter(firstAte.Value) + new Vector2(0, 50), "Güve söktü!", Theme.Hex("E0453A"), 52);
+                Fx.FloatText(_board, CellCenter(firstAte.Value) + new Vector2(0, 50), "Güve söktü!", Theme.Heart, 52);
                 Audio.Play("invalid", 0.6f);
                 Haptic.Light();
                 App.Analytics.Track("moth_ate", ("level", L.Id), ("total", S.CellsEaten), ("placement", S.PlacementCount));
@@ -2358,7 +2358,7 @@ namespace Kilim.Game
             {
                 if (r.Index < _rank.Index - 1 || r.Index > _rank.Index + 1) continue;
                 bool done = r.Index <= _rank.Index;
-                var pill = Ui.Box(chain, "Rank", done ? (r.Index == _rank.Index ? Theme.Primary : Theme.Gold) : Theme.Hex("E6DAC4"), 0, 56);
+                var pill = Ui.Box(chain, "Rank", done ? (r.Index == _rank.Index ? Theme.Primary : Theme.Gold) : Theme.Locked, 0, 56);
                 Ui.Size(pill.gameObject, 220, 56, 0);
                 Ui.Round(pill, 1.2f);
                 var t = Ui.Label(pill.transform, Loc.T(r.Name), 26, done ? Color.white : Theme.Muted, TextAnchor.MiddleCenter, true, 56);

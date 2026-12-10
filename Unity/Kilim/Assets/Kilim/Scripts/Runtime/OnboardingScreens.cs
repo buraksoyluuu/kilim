@@ -11,7 +11,7 @@ namespace Kilim.Game
     /// </summary>
     public static class BrandUi
     {
-        public static readonly Color Blue = Theme.Hex("122C6C");
+        public static Color Blue => Theme.Navy;
         public static readonly Color BlueDeep = Theme.Hex("0B1E4F");
         public static readonly Color Text = Theme.Hex("F6EAD2");
         public static readonly Color Soft = Theme.Hex("C9D6F2");

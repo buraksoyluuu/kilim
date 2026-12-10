@@ -803,7 +803,7 @@ namespace Kilim.Game
                 var task = t;
                 bool done = p.HomeTasksDone.Contains(t.Id);
                 bool isNext = t == next;
-                var bg = done ? Theme.Ok : isNext ? Theme.Gold : Theme.Hex("E6DAC4");
+                var bg = done ? Theme.Ok : isNext ? Theme.Gold : Theme.Locked;
                 var seg = Ui.Button(prog, done ? "✓" : isNext ? "Sıradaki" : "", () => SelectTask(task, done || isNext), bg, done ? Color.white : Theme.Ink, 76, 34);
                 if (t == focus) Ui.Gloss(seg.targetGraphic as Image, 0.8f);
                 if (isNext) Fx.Pulse(seg.targetGraphic, Theme.Gold, Theme.Hex("F3D27A"), 0.9f);
@@ -839,7 +839,7 @@ namespace Kilim.Game
                             app.Nav.Toast(Loc.T($"Seviye {Village.Level(p, key)}") + "!");
                             BuildCard();
                         }, Loc.T("Vazgeç"), null);
-                    }, can ? Theme.Gold : Theme.Hex("E6DAC4"), Theme.Ink, 84, 32);
+                    }, can ? Theme.Gold : Theme.Locked, Theme.Ink, 84, 32);
                     if (can) Fx.Breathe(ub.transform, 0.02f, 1.6f);
                 }
                 else if (lvl >= Village.MaxLevel)
@@ -1412,7 +1412,7 @@ namespace Kilim.Game
                 // Üç yıldız yayı: kazanılan altın, eksik soluk
                 for (int i = 0; i < 3; i++)
                 {
-                    var st = Ui.Icon(holder, Art.Star, 46, i < stars ? Theme.Hex("FFC23A") : Theme.Hex("B8A88E"));
+                    var st = Ui.Icon(holder, Art.Star, 46, i < stars ? Theme.StarOn : Theme.StarOff);
                     var so = st.gameObject.AddComponent<Outline>();
                     so.effectColor = new Color(0.35f, 0.18f, 0.08f, 0.9f);
                     so.effectDistance = new Vector2(2.5f, -2.5f);
@@ -1435,7 +1435,7 @@ namespace Kilim.Game
                 trt.anchoredPosition = new Vector2(0, -4);
                 trt.sizeDelta = new Vector2(ultra || extreme ? 200 : boss ? 150 : 120, 46);
                 var tt = Ui.Label(tag.transform, ultra ? "Ultra Zor" : extreme ? "Ekstra Zor" : boss ? "Zorlu" : "Zor", 30,
-                                  ultra ? Theme.Hex("FF5A4A") : boss || extreme ? Theme.Gold : Color.white, TextAnchor.MiddleCenter, true);   // rütbe "Usta" ile karışmasın
+                                  ultra ? Theme.Danger : boss || extreme ? Theme.Gold : Color.white, TextAnchor.MiddleCenter, true);   // rütbe "Usta" ile karışmasın
                 ((RectTransform)tt.transform).Stretch();
             }
 
@@ -1524,7 +1524,7 @@ namespace Kilim.Game
             row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
             for (int k = 0; k < 3; k++)
             {
-                var st = Ui.Icon(row, Art.Star, 80, k < stars ? Theme.Hex("FFC23A") : Theme.Hex("D8CBB4"));
+                var st = Ui.Icon(row, Art.Star, 80, k < stars ? Theme.StarOn : Theme.StarOff);
                 Ui.Size(st.gameObject, 80, 80, 0);
                 Fx.PopIn(st.transform, 0.3f, 0.08f * k);
             }
@@ -1749,7 +1749,7 @@ namespace Kilim.Game
                     for (int i = 0; i < 3; i++)
                     {
                         bool own = Decor.Owns(p, task, i);
-                        var cell = Ui.Box(row, "Var", own ? Theme.Cream : Theme.Hex("E6DAC4"), 200, 150);
+                        var cell = Ui.Box(row, "Var", own ? Theme.Cream : Theme.Locked, 200, 150);
                         Ui.Size(cell.gameObject, 200, 150, 0);
                         Ui.Round(cell, 1.1f);
                         var tex = RoomView.VariantTexture(_house, a, task, i, out var tint);
@@ -1879,7 +1879,7 @@ namespace Kilim.Game
             holder.sizeDelta = new Vector2(640, 460);
             var cg = holder.gameObject.AddComponent<CanvasGroup>();
             cg.blocksRaycasts = false; cg.interactable = false;
-            var heart = Ui.Icon(holder, Art.Icon("heart"), 280, loss ? Theme.Hex("C9302C") : Theme.Hex("E0453A"));
+            var heart = Ui.Icon(holder, Art.Icon("heart"), 280, loss ? Theme.HeartLost : Theme.Heart);
             heart.raycastTarget = false;
             var hrt = heart.rectTransform;
             hrt.anchorMin = hrt.anchorMax = hrt.pivot = new Vector2(0.5f, 0.5f);
@@ -1902,7 +1902,7 @@ namespace Kilim.Game
 
             Fx.PopIn(holder, loss ? 0.3f : 0.45f);
             if (loss) { Fx.Shake(hrt, 22, 0.45f); Haptic.Medium(); Audio.Play("invalid"); }
-            else { Haptic.Success(); Audio.Play("unlock"); Particles.Emit(Burst.Stars, hrt, Vector2.zero, 18, Theme.Hex("E0453A"), 1.2f); }
+            else { Haptic.Success(); Audio.Play("unlock"); Particles.Emit(Burst.Stars, hrt, Vector2.zero, 18, Theme.Heart, 1.2f); }
 
             // Bekle, sonra: kayıpta kalp düşer ve solar; kazanımda sol üstteki can göstergesine doğru uçar.
             var lr = layer.rect;

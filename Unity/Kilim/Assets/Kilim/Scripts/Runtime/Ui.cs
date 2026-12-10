@@ -4,23 +4,50 @@ using UnityEngine.UI;
 
 namespace Kilim.Game
 {
-    /// <summary>Renk paleti ve motif işaretleri (renk körlüğü için her rengin bir şekli var, UAT A11Y-01).</summary>
+    /// <summary>
+    /// Merkezi tema (tek kaynak). Atmosfer: sıcak toprak, doğal dokuma, yumuşak krem — göz yormayan sakin zemin.
+    /// Logodaki canlılık (lacivert, kiremit, altın) yalnız odakta: ana eylem, seçili öğe, ilerleme, ödül.
+    /// Renk körlüğü için her motif renginin bir şekli var (UAT A11Y-01).
+    /// </summary>
     public static class Theme
     {
-        public static readonly Color Bg = Hex("F6EFE3");
-        public static readonly Color Panel = Hex("FFFFFF");
-        public static readonly Color Ink = Hex("2B2420");
-        public static readonly Color Muted = Hex("8A7F74");
-        public static readonly Color Primary = Hex("B23A2E");
-        public static readonly Color PrimaryDark = Hex("8E2C22");
-        public static readonly Color Gold = Hex("D9A441");
-        public static readonly Color Ok = Hex("4E7D4A");
-        public static readonly Color Neutral = Hex("E8DFD1");
+        // Yüzeyler (zeminden öne): kâğıt → krem kart → sıcak beyaz panel
+        public static readonly Color Bg = Hex("F3EADB");
+        public static readonly Color Sand = Hex("EFE2CB");
+        public static readonly Color Cream = Hex("FFF9EF");
+        public static readonly Color Panel = Hex("FFFDF8");
+        public static readonly Color Neutral = Hex("EEE5D6");
+        public static readonly Color Line = Hex("E2D5C0");
+        // Metin hiyerarşisi
+        public static readonly Color Ink = Hex("33291F");
+        public static readonly Color Muted = Hex("857868");
+        // Vurgu (logo enerjisi; yalnız odakta)
+        public static readonly Color Primary = Hex("AE402F");
+        public static readonly Color PrimaryDark = Hex("8A2F22");
+        public static readonly Color Gold = Hex("D3A04A");
+        public static readonly Color Ok = Hex("5B8A55");
+        public static readonly Color Navy = Hex("122C6C");   // simgenin laciverdi (açılış görseliyle aynı)
+        // Durum ve oyun içi vurgular (tek yerden)
+        public static readonly Color Heart = Hex("D9483B");
+        public static readonly Color HeartLost = Hex("B8352F");
+        public static readonly Color Danger = Hex("E8574A");
+        public static readonly Color StarOn = Hex("F2B63C");
+        public static readonly Color StarOff = Hex("D3C6AE");
+        public static readonly Color Locked = Hex("E4D8C3");
+        public static readonly Color Mat = Hex("FBF4E6");
+        public static readonly Color NavyDeep = Hex("1E2A4A");
+        // Oyun alanı
         public static readonly Color BoardBg = Hex("5B4636");
         public static readonly Color CellEmpty = Hex("EADFCB");
-        public static readonly Color Dim = new Color(0.12f, 0.08f, 0.06f, 0.62f);
-        public static readonly Color Cream = Hex("FFF8EC");
-        public static readonly Color Sand = Hex("F1E4CC");
+        // Katman
+        public static readonly Color Dim = new Color(0.10f, 0.07f, 0.05f, 0.55f);
+        public static readonly Color ShadowCol = new Color(0.28f, 0.18f, 0.09f, 0.13f);
+
+        // Köşe yarıçapı (9-dilim çarpanı: büyüdükçe köşe küçülür) ve aralıklar
+        public const float RadiusCard = 1.15f, RadiusButton = 1.35f, RadiusChip = 1.6f;
+        public const float SpaceS = 12f, SpaceM = 20f, SpaceL = 32f;
+        // Hareket süreleri
+        public const float MotionFast = 0.16f, MotionBase = 0.26f, MotionSlow = 0.4f;
 
         /// <summary>Rengin koyu tonu (buton gölgesi, basılı hâl).</summary>
         public static Color Darker(Color c, float k = 0.72f) => new Color(c.r * k, c.g * k, c.b * k, c.a);
@@ -110,6 +137,7 @@ namespace Kilim.Game
         {
             var img = Box(parent, "Band", Color.white, -1, h);
             img.sprite = Art.Band;
+            img.color = new Color(1f, 1f, 1f, 0.82f);   // kilim şeridi: ekranı boğmayan ölçülü canlılık
             img.type = Image.Type.Tiled;
             img.pixelsPerUnitMultiplier = 64f / h;
             img.raycastTarget = false;
@@ -179,9 +207,9 @@ namespace Kilim.Game
             colors.disabledColor = new Color(1, 1, 1, 0.55f);
             colors.fadeDuration = 0.06f;
             btn.colors = colors;
-            Depth(img, color);
-            Gloss(img);
-            if (color == Theme.Primary || color == Theme.Gold || color == Theme.Ok) Mats.ApplyShine(img);
+            Ui.Round(img, Theme.RadiusButton);
+            Depth(img, color, 5);
+            if (color == Theme.Primary || color == Theme.Gold || color == Theme.Ok) { Gloss(img, 0.55f); Mats.ApplyShine(img); }
             img.gameObject.AddComponent<PressFx>();
             var label = Label(img.transform, text, fontSize, fg ?? Color.white, TextAnchor.MiddleCenter, true);
             ((RectTransform)label.transform).Stretch(16, 0, 16, 6);
@@ -209,7 +237,8 @@ namespace Kilim.Game
         public static Shadow Depth(Graphic g, Color baseColor, float dist = 9)
         {
             var sh = g.gameObject.AddComponent<Shadow>();
-            sh.effectColor = baseColor.a < 0.5f ? new Color(0, 0, 0, 0.08f) : Theme.WithAlpha(Theme.Darker(baseColor, 0.7f), 0.9f);
+            // Modern, yumuşak kabartma: rengin koyu tonu yarı saydam (sert koyu şerit değil)
+            sh.effectColor = baseColor.a < 0.5f ? new Color(0, 0, 0, 0.06f) : Theme.WithAlpha(Theme.Darker(baseColor, 0.72f), 0.42f);
             sh.effectDistance = new Vector2(0, -dist);
             return sh;
         }
@@ -218,7 +247,7 @@ namespace Kilim.Game
         public static void Soft(Graphic g, float dist = 10)
         {
             var sh = g.gameObject.AddComponent<Shadow>();
-            sh.effectColor = new Color(0.35f, 0.22f, 0.12f, 0.16f);
+            sh.effectColor = Theme.ShadowCol;
             sh.effectDistance = new Vector2(0, -dist);
         }
 
@@ -227,7 +256,7 @@ namespace Kilim.Game
         {
             var pill = Box(parent, "Pill", bg ?? Theme.Panel, w, h);
             Round(pill, 1f, Art.Pill);
-            Soft(pill, 6);
+            Soft(pill, 5);
             var ic = Icon(pill.transform, icon, h - 22);
             var irt = (RectTransform)ic.transform;
             irt.anchorMin = irt.anchorMax = new Vector2(0, 0.5f);
@@ -272,7 +301,7 @@ namespace Kilim.Game
         {
             b.interactable = on;
             var c = b.targetGraphic.color;
-            b.targetGraphic.color = new Color(c.r, c.g, c.b, on ? 1f : 0.45f);
+            b.targetGraphic.color = new Color(c.r, c.g, c.b, on ? 1f : 0.5f);
             var label = b.GetComponentInChildren<Text>();
             if (label != null) { var lc = label.color; label.color = new Color(lc.r, lc.g, lc.b, on ? 1f : 0.6f); }
         }
@@ -326,8 +355,10 @@ namespace Kilim.Game
             var rt = VStack(parent, spacing, pad, TextAnchor.UpperCenter, "Card");
             var img = rt.gameObject.AddComponent<Image>();
             img.color = bg ?? Theme.Panel;
-            Round(img, 1.2f);
-            Soft(img);
+            Round(img, Theme.RadiusCard);
+            Soft(img, 8);
+            var ol = rt.gameObject.AddComponent<Outline>();   // ince sıcak kenar: kart zeminden temiz ayrılır
+            ol.effectColor = Theme.WithAlpha(Theme.Line, 0.55f); ol.effectDistance = new Vector2(1.5f, -1.5f);
             return rt;
         }
 

@@ -73,8 +73,8 @@ namespace Kilim.Game
             s.Build(root);
             // Geçiş: yeni ekran hafifçe aşağıdan kayarak ve belirerek gelir.
             var g = root.gameObject.AddComponent<CanvasGroup>();
-            Fx.Fade(g, 0, 1, 0.22f);
-            Fx.To(root, 0.32f, Ease.OutCubic, k => { if (root != null) { root.offsetMin = new Vector2(0, -60 * (1 - k)); root.offsetMax = new Vector2(0, -60 * (1 - k)); } }, null, 0, "enter");
+            Fx.Fade(g, 0, 1, Theme.MotionBase);
+            Fx.To(root, Theme.MotionSlow, Ease.OutCubic, k => { if (root != null) { root.offsetMin = new Vector2(0, -36 * (1 - k)); root.offsetMax = new Vector2(0, -36 * (1 - k)); } }, null, 0, "enter");
         }
 
         internal void Tick()
@@ -99,7 +99,7 @@ namespace Kilim.Game
                 ((RectTransform)catcher.transform).Stretch();
                 catcher.gameObject.AddComponent<Button>().onClick.AddListener(() => Close(dim));
             }
-            var card = Ui.Card(dim, 28, 52);
+            var card = Ui.Card(dim, 26, 48);
             card.anchorMin = new Vector2(0.06f, 0.5f);
             card.anchorMax = new Vector2(0.94f, 0.5f);
             card.pivot = new Vector2(0.5f, 0.5f);
@@ -110,8 +110,14 @@ namespace Kilim.Game
             // Açılış: karartma belirir, kart esneyerek büyür.
             var dg = dim.gameObject.AddComponent<CanvasGroup>();
             Fx.Fade(dg, 0, 1, 0.18f);
-            card.localScale = new Vector3(0.86f, 0.86f, 1);
-            Fx.Scale(card, 0.86f, 1f, 0.34f, Ease.OutBack);
+            card.localScale = new Vector3(0.92f, 0.92f, 1);
+            Fx.Scale(card, 0.92f, 1f, Theme.MotionSlow * 0.8f, Ease.OutBack);
+            // Üstte ince lacivert vurgu: tüm pencereler marka çerçevesiyle aynı dili konuşur
+            var accent = Ui.Rect(card, "Accent");
+            accent.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            accent.anchorMin = new Vector2(0.38f, 1); accent.anchorMax = new Vector2(0.62f, 1);
+            accent.pivot = new Vector2(0.5f, 1); accent.sizeDelta = new Vector2(0, 8); accent.anchoredPosition = new Vector2(0, -14);
+            var aimg = accent.gameObject.AddComponent<Image>(); aimg.color = Theme.WithAlpha(Theme.Gold, 0.9f); Ui.Round(aimg, 3f, Art.Pill); aimg.raycastTarget = false;
             return card;
         }
 

@@ -92,7 +92,7 @@ namespace Kilim.Game
             int left = Cappadocia.TasksLeft(p);
             var t1 = Ui.Label(col, Loc.T("Kapadokya yolu") + " · " + Loc.T($"{left} görev kaldı"), 30, Theme.Ink, TextAnchor.MiddleLeft, true, 38);
             Ui.Fit(t1, 0.6f);
-            var set = Ui.Bar(col, 18, Theme.Primary, Theme.Hex("E0D2B8"));
+            var set = Ui.Bar(col, 18, Theme.Primary, Theme.Locked);
             app.Delay(0.4f, () => set(Cappadocia.RoadProgress(p)));
             if (unread > 0)
             {

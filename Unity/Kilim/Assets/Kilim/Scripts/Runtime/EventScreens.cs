@@ -82,7 +82,7 @@ namespace Kilim.Game
         {
             var p = app.Profile;
             bool done = NarEvent.PatternDone(p, day), isOpen = day < open;
-            var card = Ui.Box(parent, "Day", isOpen ? (done ? Theme.WithAlpha(Theme.Gold, 0.35f) : Theme.Panel) : Theme.Hex("E0D2B8"), -1, 220);
+            var card = Ui.Box(parent, "Day", isOpen ? (done ? Theme.WithAlpha(Theme.Gold, 0.35f) : Theme.Panel) : Theme.Locked, -1, 220);
             Ui.Round(card, 1f);
             var col = Ui.VStack(card.transform, 4, 8, TextAnchor.MiddleCenter);
             ((RectTransform)col).Stretch();

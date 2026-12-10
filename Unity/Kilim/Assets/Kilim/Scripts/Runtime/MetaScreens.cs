@@ -104,7 +104,7 @@ namespace Kilim.Game
             var banner = Ui.VStack(pad, 10, 26, TextAnchor.UpperCenter, "Banner");
             var bimg = banner.gameObject.AddComponent<Image>();
             // Usta Yolu ayrı bir yol gibi görünsün: koyu lacivert zemin, altın yazı ("başa sardık" hissi olmasın)
-            var tcol = master ? Theme.Hex("1E2A4A") : Theme.Hex(theme.Color);
+            var tcol = master ? Theme.NavyDeep : Theme.Hex(theme.Color);
             bimg.color = tcol;
             Ui.Round(bimg, 1.2f);
             Ui.Depth(bimg, tcol, 10);   // parlama bandı kaldırıldı: kartın tepesinde boş şerit gibi görünüyordu
@@ -202,7 +202,7 @@ namespace Kilim.Game
         /// <summary>Sezon yolu 30'da, ödüller alınmamış: Usta Yolu'nun geleceği gösterilir (oyuncu ödüllerini alsın).</summary>
         private void MasterTeaser(Transform list)
         {
-            var card = Ui.Card(list, 12, 26, Theme.Hex("1E2A4A"));
+            var card = Ui.Card(list, 12, 26, Theme.NavyDeep);
             Ui.Label(card, "Sırada: Usta Yolu", 42, Theme.Gold, TextAnchor.MiddleCenter, true, 56);
             Ui.Label(card, "Bu yolun ödüllerini al, sezonun ikinci yolu açılsın: 30 yeni seviye, ödüller yaklaşık iki kat, sonunda Usta hazinesi (3.000 coin).", 28, Color.white, TextAnchor.MiddleCenter, false, 110);
         }
