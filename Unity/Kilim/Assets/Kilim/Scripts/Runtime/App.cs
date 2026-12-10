@@ -227,6 +227,16 @@ namespace Kilim.Game
                 Save();
                 intent.Call("removeExtra", "qa");
                 if (qa == "winshot") Delay(6f, QaWinShot);   // kazanç ekranı (coin dökümü) sınaması
+                if (qa.StartsWith("decor:"))   // decor:<ev>:<alan>:<stil> → o odanın tüm eşyaları o stilde, oda ekranı açık
+                {
+                    var parts = qa.Split(':');
+                    int hi = int.Parse(parts[1]), ai = int.Parse(parts[2]), si = int.Parse(parts[3]);
+                    var qh = Home.Houses[System.Math.Min(hi, Home.Houses.Count - 1)];
+                    foreach (var t in qh.Tasks.Skip(ai * 4).Take(4)) { p.DecorOwned.Add(Decor.Key(t, si)); p.HomeStyles[t.Id] = Decor.Variants(t)[si]; }
+                    Save();
+                    Delay(6f, () => RoomAssets.EnsureHouse(this, qh, ok => Nav.Show(new DecorScreen(qh, ai))));
+                }
+                if (qa == "loomlow") { p.Wallet.TrySpendIlmek(p.Wallet.Ilmek - 1); Save(); Delay(6f, () => Nav.Show(new LoomScreen())); }
                 if (qa.StartsWith("room3d"))   // gerçek 3B oda modeli: room3d / room3d:<ev>:<alan>
                 {
                     Config.Room3DOn = true;
