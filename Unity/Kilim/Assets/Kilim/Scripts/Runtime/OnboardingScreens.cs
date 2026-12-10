@@ -6,13 +6,43 @@ using UnityEngine.UI;
 namespace Kilim.Game
 {
     /// <summary>
+    /// Marka dili: simgenin laciverdi zemin, krem yazı, dokuma karo işareti. Açılış → yaş → rıza boyunca aynı;
+    /// oyun dünyası (krem kâğıt) ilk bölümle başlar. Kartlar krem, birincil eylem kiremit kırmızısı.
+    /// </summary>
+    public static class BrandUi
+    {
+        public static readonly Color Blue = Theme.Hex("122C6C");
+        public static readonly Color BlueDeep = Theme.Hex("0B1E4F");
+        public static readonly Color Text = Theme.Hex("F6EAD2");
+        public static readonly Color Soft = Theme.Hex("C9D6F2");
+
+        /// <summary>Dokuma karo işareti (3x3, son karo yerinde).</summary>
+        public static Image Mark(Transform parent, float size)
+        {
+            var img = Ui.Icon(parent, Art.Get("brand_mark"), size);
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            return img;
+        }
+
+        /// <summary>Yazı gibi görünen bağlantı (çerçevesiz).</summary>
+        public static Button Link(Transform parent, string text, Action onClick, float h = 64)
+        {
+            var b = Ui.Button(parent, text, onClick, new Color(1, 1, 1, 0), Soft, h, 30);
+            foreach (Transform c in b.transform) if (c.name == "Gloss") c.gameObject.SetActive(false);
+            var sh = b.GetComponent<Shadow>(); if (sh != null) sh.enabled = false;
+            return b;
+        }
+    }
+
+    /// <summary>
     /// 8.1 Açılış: uygulama simgesinin sahnesiyle başlar (aynı mavi, aynı 8 dokuma karo, havadaki son karo).
     /// Son karo yerine oturur → altın parıltı → "Kilim" yazısı. iOS açılış görseli de simgenin kendisidir;
     /// simge → sistem açılışı → oyun açılışı kesintisiz tek bir hikâye olur (~2,2 sn).
     /// </summary>
     public sealed class SplashScreen : UiScreen
     {
-        public static readonly Color Blue = Theme.Hex("122C6C");
+        public override bool Brand => true;
 
         private static void Place(RectTransform rt, float cx, float cy, float w, float h)
         {
@@ -24,11 +54,6 @@ namespace Kilim.Game
 
         public override void Build(RectTransform root)
         {
-            var all = Ui.Rect(root, "Splash").Stretch(-600, -600, -600, -600);
-            var group = all.gameObject.AddComponent<CanvasGroup>();
-            var bg = all.gameObject.AddComponent<Image>();
-            bg.color = Blue;
-
             var stage = Ui.Rect(root, "Stage");
             stage.anchorMin = new Vector2(0.02f, 0.6f); stage.anchorMax = new Vector2(0.98f, 0.6f);
             stage.pivot = new Vector2(0.5f, 0.5f); stage.sizeDelta = Vector2.zero; stage.anchoredPosition = Vector2.zero;
@@ -93,7 +118,7 @@ namespace Kilim.Game
             }, 0.35f);
 
             // 4) Ana ekrana yumuşak geçiş
-            App.Delay(2.2f, () => { Fx.Fade(stageGroup, 1, 0, 0.3f); Fx.Fade(group, 1, 0, 0.3f, 0, Route); });
+            App.Delay(2.2f, () => Fx.Fade(stageGroup, 1, 0, 0.28f, 0, Route));   // mavi zemin kalır: yaş ekranı aynı zeminde açılır
         }
 
         public static void Route()
@@ -211,37 +236,48 @@ namespace Kilim.Game
         private int _decade;
         private RectTransform _bottom;
         private RectTransform _years;
+        private RectTransform _decades;
         private Text _display;
+        private Text _displayHint;
+
+        public override bool Brand => true;
 
         public override void Build(RectTransform root)
         {
-            var v = Ui.VStack(root, 20, 56).Stretch();
-            var hi = Ui.Label(v, "Hoş geldin!", 80, Theme.Primary, TextAnchor.MiddleCenter, true, 110);
-            Fx.PopIn(hi.transform, 0.5f);
-            Ui.Label(v, "Deneyimini yaşına göre ayarlamak için doğum yılını seç. Bu bilgi yalnızca cihazında saklanır.", 36, Theme.Muted, TextAnchor.MiddleCenter, false, 120);
+            var v = Ui.VStack(root, 18, 48, TextAnchor.UpperCenter).Stretch();
+            Ui.Spacer(v, 10);
+            var mark = BrandUi.Mark(v, 210);
+            Fx.PopIn(mark.transform, 0.45f);
+            var hi = Ui.Label(v, "Hoş geldin!", 76, BrandUi.Text, TextAnchor.MiddleCenter, true, 96);
+            Fx.PopIn(hi.transform, 0.45f, 0.05f);
+            Ui.Label(v, "Oyunu sana göre ayarlamak için doğum yılını seç. Yalnızca cihazında saklanır.", 34, BrandUi.Soft, TextAnchor.MiddleCenter, false, 96);
 
-            var shown = Ui.Card(v, 0, 14, Theme.Cream);
-            _display = Ui.Label(shown, "— — — —", 84, Theme.Ink, TextAnchor.MiddleCenter, true, 110);
-
-            Ui.Label(v, "On yıl", 34, Theme.Ink, TextAnchor.MiddleLeft, true, 46);
+            // Seçim kartı: üstte büyük yıl, altında on yıl → yıl (iki adım tek kartta)
+            var card = Ui.Card(v, 14, 30, Theme.Cream);
+            Ui.Size(card.gameObject, -1, -1, 1, 1);
+            _display = Ui.Label(card, "— — — —", 92, Theme.Ink, TextAnchor.MiddleCenter, true, 110);
+            _displayHint = Ui.Label(card, "Doğum yılın", 28, Theme.Muted, TextAnchor.MiddleCenter, false, 36);
+            _decades = Ui.VStack(card, 12, 0);
             int thisYear = App.Clock.UtcNow.Year;
             int firstDecade = AgePolicy.MinYear / 10 * 10;
             RectTransform line = null;
             int n = 0;
             for (int d = thisYear / 10 * 10; d >= firstDecade; d -= 10, n++)
             {
-                if (n % 4 == 0) line = Ui.HStack(v, 12, 0, TextAnchor.MiddleCenter, 100);
+                if (n % 4 == 0) line = Ui.HStack(_decades, 12, 0, TextAnchor.MiddleCenter, 92);
                 int dec = d;
-                Ui.Button(line, $"{dec}'ler", () => PickDecade(dec), Theme.Panel, Theme.Ink, 100, 36);
+                var db = Ui.Button(line, $"{dec}'ler", () => PickDecade(dec), Theme.Neutral, Theme.Ink, 92, 34);
+                db.name = "Dec" + dec;
             }
-            while (n % 4 != 0) { Ui.Spacer(line, 100); n++; }
+            while (n % 4 != 0) { Ui.Spacer(line, 92); n++; }
+            var rule = Ui.Box(card, "Rule", Theme.WithAlpha(Theme.Ink, 0.08f), -1, 3);
+            rule.raycastTarget = false;
+            _years = Ui.VStack(card, 12, 0, TextAnchor.MiddleCenter);
+            Ui.Size(_years.gameObject, -1, 196);
+            Ui.Label(_years, "Önce on yılı seç", 32, Theme.Muted, TextAnchor.MiddleCenter, false, 196);
 
-            Ui.Label(v, "Yıl", 34, Theme.Ink, TextAnchor.MiddleLeft, true, 46);
-            _years = Ui.VStack(v, 12, 0);
-            Ui.Size(_years.gameObject, -1, 224);
-            Ui.Spacer(v);
-            Ui.Label(v, "İsteğe bağlı: oyunu geliştirmek için anonim kullanım verisi. Hiçbir seçim oyunu kısıtlamaz.", 30, Theme.Muted, TextAnchor.MiddleCenter, false, 84);
-            Ui.Button(v, "KVKK aydınlatma metnini oku", () => ConsentScreen.KvkkText(App), Theme.Neutral, Theme.Ink, 70, 28);
+            Ui.Label(v, "İsteğe bağlı: oyunu geliştirmek için anonim kullanım verisi. Hiçbir seçim oyunu kısıtlamaz.", 28, BrandUi.Soft, TextAnchor.MiddleCenter, false, 72);
+            BrandUi.Link(v, "KVKK aydınlatma metnini oku ›", () => ConsentScreen.KvkkText(App), 56);
             _bottom = Ui.VStack(v, 12, 0);
             Ui.Size(_bottom.gameObject, -1, 238);
             BuildBottom();
@@ -261,25 +297,28 @@ namespace Kilim.Game
             else
             {
                 Ui.Spacer(_bottom, 96);
-                var go = Ui.Button(_bottom, "Devam", () => Submit(false));
+                var go = Ui.Button(_bottom, _selected == 0 ? "Doğum yılını seç" : "Devam", () => Submit(false), Theme.Primary, Color.white, 130, 44);
                 Ui.SetEnabled(go, _selected != 0);
             }
         }
 
         private void PickDecade(int dec)
         {
+            bool first = _decade != dec;
             _decade = dec;
+            foreach (var b in _decades.GetComponentsInChildren<Button>())
+                b.targetGraphic.color = b.name == "Dec" + dec ? Theme.Gold : Theme.Neutral;
             Ui.Clear(_years);
             int thisYear = App.Clock.UtcNow.Year;
             RectTransform line = null;
             for (int i = 0; i < 10; i++)
             {
-                if (i % 5 == 0) line = Ui.HStack(_years, 12, 0, TextAnchor.MiddleCenter, 100);
+                if (i % 5 == 0) line = Ui.HStack(_years, 12, 0, TextAnchor.MiddleCenter, 92);
                 int y = dec + i;
                 bool valid = y >= AgePolicy.MinYear && y <= thisYear;
-                var b = Ui.Button(line, y.ToString(), () => Pick(y), y == _selected ? Theme.Gold : Theme.Panel, Theme.Ink, 100, 36);
+                var b = Ui.Button(line, y.ToString(), () => Pick(y), y == _selected ? Theme.Gold : Theme.Panel, Theme.Ink, 92, 34);
                 if (!valid) Ui.SetEnabled(b, false);
-                Fx.PopIn(b.transform, 0.3f, i * 0.025f);
+                if (first) Fx.PopIn(b.transform, 0.3f, i * 0.025f);
             }
         }
 
@@ -287,6 +326,8 @@ namespace Kilim.Game
         {
             _selected = year;
             _display.text = year.ToString();
+            _display.color = Theme.Primary;
+            _displayHint.text = Loc.T("Doğum yılın");
             Fx.Pop(_display.transform, 1.15f);
             PickDecade(_decade);
             BuildBottom();
@@ -308,13 +349,14 @@ namespace Kilim.Game
     /// <summary>13 yaş altı engel (UAT AGE-02). Değişiklik yalnızca Destek ile.</summary>
     public sealed class BlockedScreen : UiScreen
     {
+        public override bool Brand => true;
+
         public override void Build(RectTransform root)
         {
             var v = Ui.VStack(root, 32, 80, TextAnchor.MiddleCenter).Stretch();
-            Ui.Label(v, "Bu oyun 13 yaş ve üzeri içindir", 60, Theme.Ink, TextAnchor.MiddleCenter, true, 200);
-            Ui.Label(v, "Çocuklar için hazırladığımız Minik Yollar, Pofuduk ve Minik Kasaba oyunlarına göz atabilirsin.", 40, Theme.Muted, TextAnchor.MiddleCenter, false, 200);
-            Ui.Button(v, "Minik oyunlarımız", () => Application.OpenURL("https://example.com/minik"), Theme.Neutral, Theme.Ink);
-            Ui.Label(v, "Yanlış seçim yaptıysan: Destek", 32, Theme.Muted);
+            BrandUi.Mark(v, 220);
+            Ui.Label(v, "Bu oyun 13 yaş ve üzeri içindir", 60, BrandUi.Text, TextAnchor.MiddleCenter, true, 200);
+            Ui.Label(v, "Yanlış seçim yaptıysan destek e-postamıza yazabilirsin: oyunkilim@gmail.com", 36, BrandUi.Soft, TextAnchor.MiddleCenter, false, 160);
         }
     }
 
@@ -322,28 +364,30 @@ namespace Kilim.Game
     public sealed class ConsentScreen : UiScreen
     {
 
+        public override bool Brand => true;
+
         public override void Build(RectTransform root)
         {
-            var v = Ui.VStack(root, 28, 64).Stretch();
-            Ui.Spacer(v, 40);
-            var shield = Ui.Icon(v, Art.Icon("shield"), 150, Theme.Primary);
-            Fx.PopIn(shield.transform, 0.45f);
-            Ui.Label(v, "Gizlilik ve rıza", 64, Theme.Ink, TextAnchor.MiddleCenter, true);
-            var card = Ui.Card(v);
-            Ui.Label(card, "Zorunlu", 40, Theme.Ink, TextAnchor.MiddleLeft, true);
-            Ui.Label(card, "Oyun ilerlemen ve satın alımların cihazında ve bulut kaydında saklanır.", 36, Theme.Muted, TextAnchor.MiddleLeft, false, 110);
-            Ui.Label(card, "İsteğe bağlı", 40, Theme.Ink, TextAnchor.MiddleLeft, true);
-            Ui.Label(card, "Oyunu geliştirmek için anonim kullanım verisi (analitik).", 36, Theme.Muted, TextAnchor.MiddleLeft, false, 110);
-            Ui.Button(v, "KVKK aydınlatma metnini oku", () => KvkkText(App), Theme.Neutral, Theme.Ink);
+            var v = Ui.VStack(root, 22, 56, TextAnchor.UpperCenter).Stretch();
+            Ui.Spacer(v, 10);
+            var mark = BrandUi.Mark(v, 200);
+            Fx.PopIn(mark.transform, 0.45f);
+            Ui.Label(v, "Gizlilik ve rıza", 64, BrandUi.Text, TextAnchor.MiddleCenter, true, 90);
+            var card = Ui.Card(v, 12, 34, Theme.Cream);
+            Ui.Label(card, "Zorunlu", 38, Theme.Ink, TextAnchor.MiddleLeft, true, 50);
+            Ui.Label(card, "Oyun ilerlemen ve satın alımların cihazında ve bulut kaydında saklanır.", 34, Theme.Muted, TextAnchor.MiddleLeft, false, 100);
+            Ui.Label(card, "İsteğe bağlı", 38, Theme.Ink, TextAnchor.MiddleLeft, true, 50);
+            Ui.Label(card, "Oyunu geliştirmek için anonim kullanım verisi (analitik).", 34, Theme.Muted, TextAnchor.MiddleLeft, false, 100);
+            BrandUi.Link(v, "KVKK aydınlatma metnini oku ›", () => KvkkText(App), 56);
             Ui.Spacer(v);
-            Ui.Label(v, "Hiçbir seçim oyunu kısıtlamaz.", 34, Theme.Muted);
+            Ui.Label(v, "Hiçbir seçim oyunu kısıtlamaz.", 30, BrandUi.Soft, TextAnchor.MiddleCenter, false, 44);
             // Belirgin onay (KVKK/GDPR: önceden işaretli değil; seçim açıkça oyuncunun). 18 yaş altında analitik kapalı kalır.
             bool minor = App.Profile.Age != AgeBand.Adult;
             if (!minor)
             {
                 var accept = Ui.Button(v, "Kabul et ve devam et", () => Complete(App, true), Theme.Primary, Color.white, 130, 44);
                 Fx.Shimmer(accept.targetGraphic, 2.6f, 0.5f);
-                Ui.Button(v, "Yalnızca gerekli olanlar", () => Complete(App, false), Theme.Panel, Theme.Ink, 96, 32);
+                Ui.Button(v, "Yalnızca gerekli olanlar", () => Complete(App, false), Theme.Cream, Theme.Ink, 96, 32);
             }
             else Ui.Button(v, "Devam", () => Complete(App, false));
         }

@@ -379,14 +379,36 @@ namespace Kilim.Game
             vigImg.sprite = Art.Vignette;
             vigImg.raycastTarget = false;
             if (vigImg.sprite == null) vig.gameObject.SetActive(false);
+            // Marka zemini: simgenin mavisi + çok silik kilim deseni (krem zeminin ve ışığın üstünde, ekranların altında)
+            var brand = Ui.Panel(canvasGo.transform, "BrandBackdrop", BrandUi.Blue);
+            brand.GetComponent<Image>().raycastTarget = false;
+            if (Art.Pattern != null)
+            {
+                var pat = Ui.Rect(brand.transform, "Pattern").Stretch().gameObject.AddComponent<Image>();
+                pat.sprite = Art.Pattern; pat.type = Image.Type.Tiled; pat.color = new Color(1f, 1f, 1f, 0.05f); pat.raycastTarget = false;
+            }
+            _brandBackdrop = brand.gameObject;
+            _brandBackdrop.SetActive(false);
             var safe = Ui.Rect(canvasGo.transform, "SafeArea").Stretch();
             safe.gameObject.AddComponent<SafeArea>();
             Nav = new Navigator(this, safe, (RectTransform)canvasGo.transform);
             var fxLayer = Ui.Rect(canvasGo.transform, "Fx").Stretch();   // en üstte: parçacıklar modal/toast üstünde de görünür
             Particles.Init(fxLayer);
             Juice.Init(Nav.ScreenLayer);
+            brand.SetAsFirstSibling();
             vig.SetAsFirstSibling();
             bg.SetAsFirstSibling();
+        }
+
+        private GameObject _brandBackdrop;
+        private bool _brandOn;
+
+        /// <summary>Marka ekranlarında (açılış, yaş, rıza) mavi zemin; diğerlerinde krem dünya.</summary>
+        public void SetBrandBackdrop(bool on)
+        {
+            if (_brandBackdrop == null || _brandOn == on) return;
+            _brandOn = on;
+            _brandBackdrop.SetActive(on);
         }
 
         // ---------------------------------------------------------------

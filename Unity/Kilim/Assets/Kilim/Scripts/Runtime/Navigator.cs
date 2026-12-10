@@ -13,6 +13,8 @@ namespace Kilim.Game
         /// <summary>Ekran kapandı (yerine başka ekran geldi). Gecikmeli işler bu ekrana bağlıysa artık çalışmaz.</summary>
         public bool Closed { get; internal set; }
         public abstract void Build(RectTransform root);
+        /// <summary>Marka ekranı: zemin simgenin mavisi (açılış, yaş, rıza). Oyun dünyası ekranları krem kalır.</summary>
+        public virtual bool Brand => false;
         public virtual void Tick() { }
         public virtual void OnClose() { }
         /// <summary>Android geri tuşu. true = ele alındı.</summary>
@@ -61,6 +63,7 @@ namespace Kilim.Game
                 UnityEngine.Object.Destroy(Current.Root.gameObject);
             }
             Ui.Clear(_overlay);
+            App.I?.SetBrandBackdrop(s.Brand);
             var root = Ui.Rect(_screenLayer, s.GetType().Name).Stretch();
             s.Root = root;
             Current = s;

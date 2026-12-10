@@ -63,3 +63,15 @@ tt=t.resize((int(254*1.1),int(260*1.1)),Image.LANCZOS).rotate(30,resample=Image.
 st.alpha_composite(tt,(814-tt.width//2,732-tt.height//2))
 st.convert('RGB').save('/tmp/spl/launch_ios.png',optimize=True)
 c=Image.new('RGB',(1080,2340),(18,44,108)); c.paste(st.convert('RGB').resize((1036,1036)),(22,int(2340*0.4)-518)); c.resize((360,780)).save('/tmp/spl/prev.png')
+# Marka işareti: tamamlanmış 3x3 dokuma karo kümesi, saydam zemin (mavi ekranlarda başlık logosu)
+mk=Image.new('RGBA',(W,H),(0,0,0,0))
+sh2=Image.new('L',(W,H),0); d2=ImageDraw.Draw(sh2)
+for (i,j) in list(tiles)+[(2,2)]:
+    x0,x1=xs[i]; y0,y1=ys[j]; d2.rounded_rectangle((x0+4,y0+14,x1+4,y1+18),32,fill=150)
+sh2=sh2.filter(ImageFilter.GaussianBlur(14))
+shl=Image.new('RGBA',(W,H),(2,8,30,0)); shl.putalpha(sh2); mk=Image.alpha_composite(mk,shl)
+for (i,j),tt_ in tiles.items():
+    x0,x1=xs[i]; y0,y1=ys[j]; w,h=x1-x0,y1-y0
+    q=tt_.convert('RGBA'); q.putalpha(rr_mask(w,h)); mk.alpha_composite(q,(x0,y0))
+mk.alpha_composite(t,(646,610))
+mk.crop((100,80,930,920)).resize((512,518),Image.LANCZOS).save('/tmp/spl/brand_mark.png',optimize=True)
