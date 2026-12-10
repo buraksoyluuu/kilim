@@ -98,6 +98,19 @@ def _cache(key, fn):
     return G.mats[key]
 
 
+def _tag(m, col=None, img=None, rough=0.7, metal=0.0, emit=0.0, alpha=1.0, rep=(1, 1), transmit=0.0):
+    """glTF dışa aktarımı için sade PBR karşılığı (prosedürel düğümler dosyaya taşınmaz)."""
+    m['g_col'] = col or ''
+    m['g_img'] = img or ''
+    m['g_rough'] = float(rough)
+    m['g_metal'] = float(metal)
+    m['g_emit'] = float(emit)
+    m['g_alpha'] = float(alpha)
+    m['g_rep'] = list(rep)
+    m['g_transmit'] = float(transmit)
+    return m
+
+
 def _noise(N, L, vec_src, scale, detail=6, rough=0.55):
     nz = N.new('ShaderNodeTexNoise')
     nz.inputs['Scale'].default_value = scale
@@ -161,8 +174,28 @@ def plaster(col, rough_bump=0.3):
         n2 = _noise(N, L, tc.outputs['Object'], 22, 10, 0.65)
         _bump(N, L, b, n2.outputs['Fac'], rough_bump * (1.8 if G.old else 1.0), 0.03)
         b.inputs['Roughness'].default_value = 0.92
-        return m
+        return _tag(m, col, rough=0.92)
     return _cache(('plaster', col, rough_bump), mk)
+
+
+def wood_png(col):
+    """glTF için ahşap damar dokusu (256×64, tekrarlanır)."""
+    from PIL import Image, ImageDraw
+    h = _hx(col)
+    p = os.path.join(TEX, f'wood_{h}.png')
+    if os.path.exists(p):
+        return p
+    r0, g0, b0 = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+    rnd = random.Random(int(h, 16))
+    im = Image.new('RGB', (256, 64))
+    px = im.load()
+    for y in range(64):
+        ph = rnd.random() * 6
+        for x in range(256):
+            k = 0.86 + 0.14 * math.sin(x * 0.09 + math.sin(y * 0.35 + ph) * 2.2) + rnd.uniform(-0.03, 0.03)
+            px[x, y] = (max(0, min(255, int(r0 * k))), max(0, min(255, int(g0 * k))), max(0, min(255, int(b0 * k))))
+    im.save(p)
+    return p
 
 
 def wood(col, grain=1.0, gloss=0.15, axis='x'):
@@ -188,7 +221,7 @@ def wood(col, grain=1.0, gloss=0.15, axis='x'):
         _bump(N, L, b, wv.outputs['Fac'], 0.12, 0.01)
         b.inputs['Roughness'].default_value = 0.5 if not G.old else 0.85
         b.inputs['Coat Weight'].default_value = gloss if not G.old else 0.0
-        return m
+        return _tag(m, col, img=wood_png(col), rough=0.55)
     return _cache(('wood', col, grain, gloss, axis), mk)
 
 
@@ -215,7 +248,7 @@ def matte(col, rough=0.75, metal=0.0, coat=0.0, sss=0.0, var=0.15, bump=0.08, sc
         b.inputs['Coat Weight'].default_value = coat if not G.old else 0
         if sss:
             b.inputs['Subsurface Weight'].default_value = sss
-        return m
+        return _tag(m, col, rough=rough, metal=metal)
     return _cache(('matte', col, rough, metal, coat, sss, var, bump, scale), mk)
 
 
@@ -258,7 +291,7 @@ def leaf(col):
         b.inputs['Roughness'].default_value = 0.55
         b.inputs['Subsurface Weight'].default_value = 0.2
         b.inputs['Sheen Weight'].default_value = 0.3
-        return m
+        return _tag(m, col, rough=0.6)
     return _cache(('leaf', col), mk)
 
 
@@ -268,7 +301,7 @@ def emit(col, strength=8.0):
         b.inputs['Base Color'].default_value = lin(col)
         b.inputs['Emission Color'].default_value = lin(col)
         b.inputs['Emission Strength'].default_value = strength
-        return m
+        return _tag(m, col, emit=min(strength, 4.0))
     return _cache(('emit', col, strength), mk)
 
 
@@ -301,7 +334,7 @@ def glass(tint='#E6F0F5'):
         b.inputs['Base Color'].default_value = lin(tint) if not G.old else lin('#9A9C98')
         b.inputs['Transmission Weight'].default_value = 1.0 if not G.old else 0.6
         b.inputs['Roughness'].default_value = 0.04 if not G.old else 0.4
-        return m
+        return _tag(m, tint, rough=0.05, alpha=0.3)
     return _cache(('glass', tint), mk)
 
 
@@ -317,7 +350,7 @@ def water(col='#4FA3C8'):
         b.inputs['Coat Weight'].default_value = 1.0
         nz = _noise(N, L, tc.outputs['Object'], 6, 3)
         _bump(N, L, b, nz.outputs['Fac'], 0.25, 0.02)
-        return m
+        return _tag(m, col, rough=0.05, alpha=0.8)
     return _cache(('water', col), mk)
 
 
@@ -367,7 +400,7 @@ def fabric(img=None, col=None, rep=(1, 1), sheen=0.7, rot=0.0, weave=400):
         _bump(N, L, b, add_.outputs[0], 0.3, 0.004)
         b.inputs['Roughness'].default_value = 0.95
         b.inputs['Sheen Weight'].default_value = sheen
-        return m
+        return _tag(m, fade(col) if col else '#B23A2E', img=kilim_png(img) if img else None, rough=0.95, rep=rep)
     return _cache(key, mk)
 
 
@@ -390,7 +423,7 @@ def tex_png(path, rep=(1, 1), rough=0.6, coat=0.0, bump=0.05):
         _bump(N, L, b, nz.outputs['Fac'], bump, 0.01)
         b.inputs['Roughness'].default_value = rough
         b.inputs['Coat Weight'].default_value = coat if not G.old else 0
-        return m
+        return _tag(m, '#FFFFFF', img=path, rough=rough, rep=rep)
     return _cache(key, mk)
 
 

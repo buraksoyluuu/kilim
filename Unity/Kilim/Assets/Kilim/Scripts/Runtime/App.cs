@@ -226,9 +226,42 @@ namespace Kilim.Game
                 p.MaxLevelReached = System.Math.Max(p.MaxLevelReached, p.CurrentLevel);
                 Save();
                 intent.Call("removeExtra", "qa");
+                if (qa == "winshot") Delay(6f, QaWinShot);   // kazanç ekranı (coin dökümü) sınaması
                 Debug.Log("[Kilim][QA] durum: " + qa);
             }
             catch (Exception e) { Debug.LogWarning("[Kilim][QA] " + e.Message); }
+        }
+#endif
+
+#if KILIM_QA || UNITY_EDITOR
+        /// <summary>QA: zorlu bir bölümü çözümüyle bitirip kazanç ekranını açar (coin dökümü, rozetler).</summary>
+        private void QaWinShot()
+        {
+            LevelData lv = null;
+            for (int id = Profile.CurrentLevel; id < Profile.CurrentLevel + 60 && lv == null; id++)
+            {
+                var c = Levels.Get(id);
+                if (c != null && (c.Tier == LevelTier.Boss || c.Tier == LevelTier.Hard) && c.Solution != null) lv = c;
+            }
+            if (lv == null) return;
+            Profile.MasterMode = false;
+            var run = Meta.StartLevel(lv);
+            var s = run.Session;
+            foreach (var step in lv.Solution)
+            {
+                int slot = -1;
+                for (int i = 0; i < s.Tray.Count; i++) if (s.Tray[i] != null && s.Tray[i].QueueIndex == step.QueueIndex) slot = i;
+                if (slot < 0) break;
+                var target = Shape.From(step.Cells);
+                for (int i = 0; i < 4 && !s.Tray[slot].Shape.Equals(target); i++) s.Rotate(slot);
+                int r0 = int.MaxValue, c0 = int.MaxValue;
+                foreach (var c in step.Cells) { r0 = System.Math.Min(r0, c.Row); c0 = System.Math.Min(c0, c.Col); }
+                s.Place(slot, new Cell(r0, c0));
+            }
+            if (s.State != SessionState.Won) { Debug.LogWarning("[Kilim][QA] winshot çözülemedi"); return; }
+            var report = Meta.CompleteWin(run);
+            Debug.Log($"[Kilim][QA] winshot L{lv.Id} {lv.Tier} coins={report.Coins} base={report.BaseCoins} tier={report.TierBonusCoins} cap={report.CappedCoins}");
+            Nav.Show(new WinScreen(run, report));
         }
 #endif
 
