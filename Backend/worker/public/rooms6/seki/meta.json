@@ -7,7 +7,7 @@
    "h": 0.5302734375,
    "depth": 0.001,
    "anim": "drop",
-   "styles": 1,
+   "styles": 3,
    "idle": ""
   },
   "r2-sek-2": {
@@ -27,7 +27,7 @@
    "h": 0.6201171875,
    "depth": 0.95,
    "anim": "drop",
-   "styles": 1,
+   "styles": 3,
    "idle": "sway_top"
   },
   "r2-sek-4": {
@@ -37,7 +37,7 @@
    "h": 0.3388671875,
    "depth": 0.765625,
    "anim": "glow",
-   "styles": 1,
+   "styles": 3,
    "idle": "flicker"
   }
  },
@@ -80,7 +80,7 @@
   }
  },
  "glb": {
-  "sha256": "b06ca9a4bb9543b5eb68863fd853ea9c7303a80dedb078c4f577a7b4f326c953",
-  "bytes": 3583708
+  "sha256": "daa6894189ea731e80d854dc69d9751d773594198c6225a08106732994f08231",
+  "bytes": 3991736
  }
 }

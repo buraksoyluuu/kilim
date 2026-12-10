@@ -7,7 +7,7 @@
    "h": 0.318359375,
    "depth": 0.001,
    "anim": "floor",
-   "styles": 1,
+   "styles": 3,
    "idle": ""
   },
   "r6-per-2": {
@@ -17,7 +17,7 @@
    "h": 0.7353515625,
    "depth": 0.8408203125,
    "anim": "drop",
-   "styles": 1,
+   "styles": 3,
    "idle": ""
   },
   "r6-per-3": {
@@ -27,7 +27,7 @@
    "h": 0.3466796875,
    "depth": 0.8056640625,
    "anim": "drop",
-   "styles": 1,
+   "styles": 3,
    "idle": ""
   },
   "r6-per-4": {
@@ -154,7 +154,7 @@
   }
  },
  "glb": {
-  "sha256": "1292d2c7a067cc3ddf099f48320870522be09317e1802d7e853bc5cbba6e7e34",
-  "bytes": 3559940
+  "sha256": "641cb69cc5e12bf3779fd2cc60d47647bfb8d72c6789946d2738b9021b3fa0c9",
+  "bytes": 4736508
  }
 }

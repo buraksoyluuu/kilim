@@ -7,7 +7,7 @@
    "h": 0.4521484375,
    "depth": 0.5888671875,
    "anim": "wall",
-   "styles": 1,
+   "styles": 3,
    "idle": ""
   },
   "r6-mag-2": {
@@ -17,7 +17,7 @@
    "h": 0.31640625,
    "depth": 0.8876953125,
    "anim": "glow",
-   "styles": 1,
+   "styles": 3,
    "idle": "flicker"
   },
   "r6-mag-3": {
@@ -37,7 +37,7 @@
    "h": 0.7685546875,
    "depth": 0.8984375,
    "anim": "glow",
-   "styles": 1,
+   "styles": 3,
    "idle": "flicker"
   }
  },
@@ -62,7 +62,7 @@
   }
  },
  "glb": {
-  "sha256": "beee2abec50fa4d7ba876785b62bb90edcdfe3d45ed9c210a70ed805b9f7d53f",
-  "bytes": 3130600
+  "sha256": "dae2d2c80ef3551df110c2350c445dbbfbec0cdca8669e9c585f41210e8dfbb7",
+  "bytes": 3500436
  }
 }
