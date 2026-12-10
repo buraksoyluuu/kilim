@@ -673,7 +673,7 @@ namespace Kilim.Game
                 {
                     (Mark(PlayStyle.Calm, "Sakin"), () => Pick(PlayStyle.Calm)),
                     (Mark(PlayStyle.Balanced, "Dengeli"), () => Pick(PlayStyle.Balanced)),
-                    (Mark(PlayStyle.Master, "Uzman"), () => Pick(PlayStyle.Master)),
+                    (Mark(PlayStyle.Master, "Uzman") + (pct > 0 ? Loc.T($" · coin +%{pct}") : ""), () => Pick(PlayStyle.Master)),
                 });
         }
 
@@ -803,13 +803,20 @@ namespace Kilim.Game
                 Save();
             }
             if (block != InterstitialBlock.None) { then?.Invoke(); return; }
-            Ads.ShowInterstitial("win_exit", shown =>
+            if (_adPending) return;   // uyarı sürerken ikinci dokunuş ikinci reklam açmasın
+            _adPending = true;
+            var after = then;
+            then = () => { _adPending = false; after?.Invoke(); };
+            // Önce haber ver (sürpriz reklam yok), sonra göster; dönüşte teşekkür.
+            Nav.Toast(Loc.T("Kısa bir ara · reklamdan sonra devam"), 1.4f);
+            Delay(1.2f, () => Ads.ShowInterstitial("win_exit", shown =>
             {
                 Analytics.Track("ad_interstitial", ("placement", "win_exit"), ("result", shown ? "shown" : "not_ready"), ("gate", Meta.Ads.GateFor(Profile.CurrentLevel)));
                 if (!shown) { then?.Invoke(); return; } // kapı açık kalır; sonraki çıkışta yeniden denenir
                 Meta.Ads.OnInterstitialShown(Profile);
                 Save();
                 then?.Invoke();
+                Delay(0.4f, () => Nav.Toast(Loc.T("Teşekkürler! Reklamlar Kilim'i ücretsiz tutuyor."), 2f));
                 if (Meta.Ads.ShouldOfferNoAds(Profile))
                 {
                     Profile.NoAdsOfferShown = true;
@@ -817,8 +824,10 @@ namespace Kilim.Game
                     Nav.Confirm("Reklamsız oyna", "Tam ekran reklamları kalıcı olarak kapat. Ödüllü reklamlar isteğe bağlı kalır.",
                         $"Reklamsız · {Iap.LocalizedPrice(Skus.NoAds)}", () => Buy(Skus.NoAds, "noads_offer"), "Şimdi değil", null);
                 }
-            });
+            }));
         }
+
+        private bool _adPending;
 
         public void LeaveWinToHome(int levelWon) => LeaveWin(levelWon, GoHome);
 

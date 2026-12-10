@@ -190,6 +190,7 @@ namespace Kilim.Game
             if (App.Config.GoalIntroOn && !_goalShown) { _goalShown = true; ShowGoalIntro(); }
             App.Delay(1.2f, () => AssistIntro(0));
             App.Delay(0.9f, () => CoachTours(root));   // hedef ekranı açıkken bekler (HasModal)
+            TierCoinBadge(0);   // hedef ekranı açıkken bekler (HasModal)
         }
 
         private bool _goalShown;
@@ -891,7 +892,7 @@ namespace Kilim.Game
             {
                 App.Nav.Choice(Loc.T("Bu dizilimle desen tamamlanmıyor"), Loc.T("Yanlış giden hamleleri geri alıp doğru yolu göstereyim mi?"), new (string, System.Action)[]
                 {
-                    (Loc.T("Evet, geri al ve göster"), () =>
+                    (paid ? Loc.T($"Evet, geri al ve göster · {App.Config.HintCoins} coin") : Loc.T("Evet, geri al ve göster (ücretsiz)"), () =>
                     {
                         int rewound = HintPolicy.RewindUntilSolvable(L, S);
                         if (rewound > 0) { Refresh(); App.Nav.Toast(Loc.T($"{rewound} hamle geri alındı."), 2f); }
@@ -1262,6 +1263,22 @@ namespace Kilim.Game
         private bool _assistIdleCounted, _assistIntroDone;
 
         /// <summary>Bölüm başı: kademe 1 ilk hamleyi sessizce gösterir, kademe 2 Nine konuşur; hız görevi varsa Nine söyler.</summary>
+        /// <summary>Zor/Zorlu bölüm başında: "Zorlu bölüm · coin +%50" rozeti (oyuncu zorluğun ödülü artırdığını bilsin).</summary>
+        private void TierCoinBadge(int tries)
+        {
+            if (_run.IsDaily || _run.IsFree || _run.EventDay >= 0) return;
+            int pct = App.Config.TierBonusPct(L.Tier);
+            if (pct <= 0) return;
+            App.Delay(tries == 0 ? 1.6f : 0.8f, () =>
+            {
+                if (Closed) return;
+                if (App.Nav.HasModal || Coach.Active) { if (tries < 15) TierCoinBadge(tries + 1); return; }
+                string tier = L.Tier == LevelTier.Ultra ? Loc.T("Ultra Zor") : L.Tier == LevelTier.Extreme ? Loc.T("Ekstra Zor") : L.Tier == LevelTier.Boss ? Loc.T("Zorlu") : Loc.T("Zor");
+                App.Nav.Toast(Loc.T($"{tier} bölüm · kazanınca coin +%{pct}"), 2.6f);
+                Audio.Play("coin", 0.4f);
+            });
+        }
+
         private void AssistIntro(int tries)
         {
             if (Closed || _assistIntroDone || !Assisted) return;

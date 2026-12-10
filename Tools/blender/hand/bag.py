@@ -166,9 +166,40 @@ def cauldrons(s=0):
 
 
 def pekmez_fire(s=0):
-    for y in (2.2, 4.4):
-        logs(7.85, y, 0.02, 3, 0.55, 0.06, ang=90)
-        flame(7.85, y, 0.08, 0.45)
+    """Kazan ocağını yak: ocak ağzı kazanın önüne (kameraya) taşar; kızıl ağız + taşan alev + yere vuran ateş ışığı.
+    Stiller: 0 Klasik (meşe odunu, turuncu alev) · 1 Doğal (asma çubuğu demeti, sarı alev, bol kor) · 2 Renkli (çinili ağız, kızıl-mor alev)."""
+    rnd = random.Random(61 + s)
+    for i, y in enumerate((2.2, 4.4)):
+        x0 = 7.7
+        # ağız çerçevesi (kazan ayağından dışarı çıkan taş ağız)
+        frame = stone('#8E7E6A', bump=0.6) if s != 2 else cini(i % 2)
+        for (dy, w) in ((-0.48, 0.16), (0.32, 0.16)):
+            o = box(x0, y + dy, 0.0, 0.5, w, 0.55, frame, bevel=0.04, name='jamb')
+            if s == 2:
+                uv_project(o, 'fit')
+        o = box(x0, y - 0.5, 0.55, 0.52, 1.0, 0.14, frame, bevel=0.04, name='lintel')
+        if s == 2:
+            uv_project(o, 'fit')
+        box(x0 + 0.01, y - 0.32, 0.02, 0.05, 0.64, 0.52, emit('#FF6A1E' if s != 2 else '#FF3A3A', 7), bevel=0, name='mouthglow')
+        box(x0, y - 0.32, 0.0, 0.5, 0.64, 0.04, matte('#3a2a22', rough=1), bevel=0, name='hearth')
+        # yakıt
+        if s == 1:
+            vine = matte('#6E4A2C', rough=0.95, bump=0.4)
+            for k in range(9):
+                a = math.radians(rnd.uniform(-20, 20))
+                cyl_axis((x0 + 0.05, y - 0.2 + k * 0.05, 0.06), (x0 + 0.75, y - 0.2 + k * 0.05 + math.sin(a) * 0.3, 0.1 + rnd.uniform(0, 0.08)), 0.018, vine, 5, 'vinestick')
+        else:
+            logs(x0 + 0.35, y, 0.04, 3, 0.6, 0.065, ang=rnd.uniform(-8, 8))
+        fk = [0.7, 0.55, 0.75][s]
+        flame(x0 + 0.42, y, 0.1, fk)
+        if s == 2:   # renkli: bakır tuzu yeşil/mor dil
+            lathe(x0 + 0.48, y + 0.1, 0.12, [(0.0, 0), (0.07, 0.05), (0.06, 0.2), (0.0, 0.38)], emit('#7A4BFF', 12), 12, 'flamec')
+            lathe(x0 + 0.45, y - 0.12, 0.12, [(0.0, 0), (0.06, 0.05), (0.05, 0.18), (0.0, 0.32)], emit('#2FD08A', 12), 12, 'flamec')
+        for k in range(10 if s == 1 else 6):   # kor
+            sphere((x0 + rnd.uniform(0.15, 0.6), y + rnd.uniform(-0.28, 0.28), 0.05), 0.045, emit('#FF5A14', 6), 8, 'ember')
+        glow_floor(x0 + 0.6, y, 0.9, '#FF8A3A' if s != 2 else '#FF6A6A', 2.5, 0.5)
+        # alevin kazan dibine vurduğu ışık (kazanın altını aydınlatır)
+        point_light(x0 + 0.3, y, 0.45, 120, (1, 0.55, 0.25), 0.15)
 
 
 def jars(s=0):

@@ -9,9 +9,13 @@ namespace Kilim.Core
     public sealed class EconomyConfig
     {
         public int StartingCoins = 500;
-        public int WinBase = 30;   // ekonomi dengesi: bir güçlendirici ~7–10 bölüm (önce 10–20)
+        // Ekonomi dengesi (0.5.1): ortalama oyuncu ~2 bölümde 1 ipucu (100), ~4 bölümde 1 devam (300) kazanır;
+        // 1.000 coin paketi (0,99 $) ≈ 12–14 bölüm. Bonuslar temel ödüle TOPLANIR (çarpılmaz) ve tek bölüm üst sınırlıdır.
+        public int WinBase = 40;
         public int WinPerExtraStar = 15;
-        public int BossBonus = 100;
+        public int BossBonus = 80;
+        /// <summary>Tek bölümden (reklam ×2 hariç) gelebilecek en çok coin. Uzak ayar: win_coin_cap.</summary>
+        public int WinCoinCap = 350;
         public int PiggyPerWin = 20;
         public int PiggyCap = 2000;
         public int FreeBoostersOnUnlock = 3;

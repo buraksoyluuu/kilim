@@ -21,10 +21,10 @@ namespace Kilim.Core.Tests
         [Test("WIN-03")]
         public static void WinCoinsFormula()
         {
-            Assert.Equal(30, Cfg.WinCoins(1, false));
-            Assert.Equal(45, Cfg.WinCoins(2, false));
-            Assert.Equal(60, Cfg.WinCoins(3, false));
-            Assert.Equal(160, Cfg.WinCoins(3, true));
+            Assert.Equal(40, Cfg.WinCoins(1, false));
+            Assert.Equal(55, Cfg.WinCoins(2, false));
+            Assert.Equal(70, Cfg.WinCoins(3, false));
+            Assert.Equal(150, Cfg.WinCoins(3, true));
         }
 
         [Test("STAR-06")]
@@ -36,7 +36,29 @@ namespace Kilim.Core.Tests
             Assert.Equal(1, w.ApplyWin(5, 3, false, Cfg).ilmek, "yalnızca fark");
             Assert.Equal(3, w.Ilmek);
             Assert.Equal(3, w.BestStars(5));
-            Assert.Equal(45 + 30 + 60, w.Coins, "coin her kazanışta");
+            Assert.Equal(55 + 40 + 70, w.Coins, "coin her kazanışta");
+        }
+
+        [Test("ECO-ADD")]
+        public static void BonusesAddUpAndAreCapped()
+        {
+            var m = MetaTests.NewMeta();
+            var p = m.Profile;
+            p.MasterMode = true;
+            var run = MetaTests.WinFirst(m);
+            var r = m.CompleteWin(run);
+            // 3★ normal bölüm: temel 70 + Uzman %25 (temelin) = 87 → çarpma zinciri yok
+            Assert.Equal(70, r.BaseCoins);
+            Assert.Equal(17, r.MasterCoins);
+            Assert.Equal(87, r.Coins);
+            Assert.Equal(0, r.CappedCoins);
+            m.Config.Economy.WinCoinCap = 80;
+            var m2 = MetaTests.NewMeta();
+            m2.Config.Economy.WinCoinCap = 80;
+            m2.Profile.MasterMode = true;
+            var r2 = m2.CompleteWin(MetaTests.WinFirst(m2));
+            Assert.Equal(80, r2.Coins, "üst sınır");
+            Assert.Equal(7, r2.CappedCoins);
         }
 
         [Test("PIG-01, PIG-02")]

@@ -15,6 +15,11 @@ namespace Kilim.Core.Tests
             return new Meta(p, GameConfig.Default, clock ?? NewClock());
         }
 
+        internal static LevelRun WinFirst(Meta m) => WinLevel(m, Region1[0]);
+
+        /// <summary>Eski reklam ritmi (6. bölümden, süre aralıksız): kural testleri sabit kalsın.</summary>
+        internal static Meta LegacyAds(Meta m) { m.Config.InterFromLevel = 6; m.Config.InterGapSeconds = 0; return m; }
+
         private static LevelRun WinLevel(Meta m, LevelData l)
         {
             var run = m.StartLevel(l);
@@ -137,7 +142,7 @@ namespace Kilim.Core.Tests
             var r1 = m.CompleteWin(run);
             var r2 = m.CompleteWin(run);
             Assert.True(ReferenceEquals(r1, r2));
-            Assert.Equal(560, m.Wallet.Coins);
+            Assert.Equal(570, m.Wallet.Coins);
             Assert.Equal(3, m.Wallet.Ilmek);
             Assert.Equal(20, m.Wallet.Piggy);
             Assert.Equal(1, m.Profile.SeasonSpools);
@@ -155,7 +160,7 @@ namespace Kilim.Core.Tests
             var json = m.Profile.ToJson();
             var back = PlayerProfile.FromJson(json);
             Assert.Equal(json, back.ToJson(), "aynı JSON");
-            Assert.Equal(560, back.Wallet.Coins);
+            Assert.Equal(570, back.Wallet.Coins);
             Assert.Equal(3, back.Wallet.BestStars(1));
             Assert.True(back.NoAds);
             Assert.True(PlayerProfile.FromJson("{bozuk") == null, "bozuk kayıt null");
@@ -176,7 +181,7 @@ namespace Kilim.Core.Tests
         public static void InterstitialRules()
         {
             var clock = NewClock();
-            var m = NewMeta(clock);
+            var m = LegacyAds(NewMeta(clock));
             var p = m.Profile;
             p.FirstSessionDone = false; // ilk oturumda da kurala göre gösterilir
             // 1–5 arası reklam yok: 5'i kazanınca CurrentLevel=6 → reklam
@@ -240,14 +245,33 @@ namespace Kilim.Core.Tests
             Assert.Equal(!m.Config.RestartCostsLife, m.LossIsFree(run, false), "öğrenmede yeniden başlat kurala bağlı");
         }
 
+        [Test("ADS-12L")]
+        public static void InterstitialStartsAt12With2MinGap()
+        {
+            var clock = NewClock();
+            var m = NewMeta(clock);
+            var p = m.Profile;
+            p.CurrentLevel = 9;
+            Assert.Equal(InterstitialBlock.BeforeLevel, m.Ads.CanShowInterstitial(p, 8, false), "12'den önce reklam yok");
+            p.CurrentLevel = 12;
+            Assert.Equal(InterstitialBlock.None, m.Ads.CanShowInterstitial(p, 11, false));
+            m.Ads.OnInterstitialShown(p);
+            p.CurrentLevel = 15;
+            clock.Advance(TimeSpan.FromSeconds(60));
+            Assert.Equal(InterstitialBlock.TimeGap, m.Ads.CanShowInterstitial(p, 14, false), "2 dk dolmadan yok");
+            clock.Advance(TimeSpan.FromSeconds(70));
+            Assert.Equal(InterstitialBlock.None, m.Ads.CanShowInterstitial(p, 14, false));
+            Assert.Equal(InterstitialBlock.AfterFail, m.Ads.CanShowInterstitial(p, 14, true), "kayıptan sonra asla");
+        }
+
         [Test("ADS-09")]
         public static void TeenSameCadenceAndChildrenNever()
         {
-            var m = NewMeta(age: AgeBand.Teen);
+            var m = LegacyAds(NewMeta(age: AgeBand.Teen));
             var p = m.Profile;
             p.CurrentLevel = 6;
             Assert.Equal(InterstitialBlock.None, m.Ads.CanShowInterstitial(p, 5, false));
-            var k = NewMeta(age: AgeBand.Blocked).Profile;
+            var k = LegacyAds(NewMeta(age: AgeBand.Blocked)).Profile;
             k.CurrentLevel = 6;
             Assert.Equal(InterstitialBlock.Blocked, m.Ads.CanShowInterstitial(k, 5, false));
         }
@@ -303,7 +327,7 @@ namespace Kilim.Core.Tests
         public static void RewardedSkipsNextInterstitialGate()
         {
             var clock = NewClock();
-            var m = NewMeta(clock);
+            var m = LegacyAds(NewMeta(clock));
             var p = m.Profile;
             p.CurrentLevel = 6;
             Assert.Equal(InterstitialBlock.None, m.Ads.CanShowInterstitial(p, 5, false));

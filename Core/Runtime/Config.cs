@@ -15,12 +15,12 @@ namespace Kilim.Core
 
         public bool ContinueAdEnabled = true;
         /// <summary>İlk tam ekran reklam, bu bölüme GEÇMEDEN önce (1–5 reklamsız).</summary>
-        public int InterFromLevel = 6;
+        public int InterFromLevel = 12;
         /// <summary>Sonra her N bölümde bir: 6, 9, 12, 15… bölümlere geçmeden önce.</summary>
         public int InterEveryLevels = 3;
         public int InterGapLevels = 3;
         /// <summary>İki reklam arası en az süre (sn). 0 = kapalı (kural yalnızca bölüm sayısına bakar).</summary>
-        public int InterGapSeconds = 0;
+        public int InterGapSeconds = 120;
         public int InterTeenGapLevels = 3;
         /// <summary>Herhangi bir satın almadan sonra reklamsız süre (saat). 0 = kapalı; yalnızca "Reklamsız" paketi muaf tutar.</summary>
         public int InterNoAfterPurchaseHours = 0;
@@ -55,7 +55,7 @@ namespace Kilim.Core
         /// <summary>Bölümü yeniden başlatmak / kaybetmek öğrenme bölümlerinde de 1 can götürür. Uzak ayar: restart_costs_life.</summary>
         public bool RestartCostsLife = true;
         /// <summary>Zor/zorlu bölüm coin bonusu (%). Uzak ayar: tier_coin_bonus_hard, tier_coin_bonus_boss.</summary>
-        public int TierCoinBonusHard = 50, TierCoinBonusBoss = 50, TierCoinBonusExtreme = 100, TierCoinBonusUltra = 200;
+        public int TierCoinBonusHard = 50, TierCoinBonusBoss = 50, TierCoinBonusExtreme = 100, TierCoinBonusUltra = 150;
         /// <summary>Tier başına süre çarpanı (canlı ayar). Uzak ayar: tier_timer_mult_easy/normal/hard/boss.</summary>
         public readonly Dictionary<LevelTier, double> TierTimerMult = new Dictionary<LevelTier, double>
             { { LevelTier.Easy, 1.0 }, { LevelTier.Normal, 1.0 }, { LevelTier.Hard, 1.0 }, { LevelTier.Boss, 1.0 }, { LevelTier.Extreme, 0.85 }, { LevelTier.Ultra, 0.75 } };
@@ -96,7 +96,7 @@ namespace Kilim.Core
         /// <summary>Coinle varyant satın alma (kapalıysa yalnızca sahip olunanlar seçilir). Uzak ayar: decor_on.</summary>
         public bool DecorOn = true;
         /// <summary>Evde 3B gezinti (room3d verisi olan odalar). Uzak ayar: room3d_on.</summary>
-        public bool Room3DOn = true;
+        public bool Room3DOn = false;   // 0.5.2: gerçek 3B modeller gelene kadar kapalı (uzak ayar: room3d_on)
         /// <summary>Bölüm başı hedef ekranı (goal_intro_on). İlk N bölümde "Başla"ya basılana kadar açık kalır,
         /// sonrası ve tekrar denemelerde kısa gösterilir (goal_intro_full_until, goal_intro_quick_sec).</summary>
         public bool GoalIntroOn = true;
@@ -117,7 +117,7 @@ namespace Kilim.Core
         public int NoAdsOfferAfterInterstitials = 3;
         public int WinDoubleFromLevel = 5;
         /// <summary>"Reklam izle · coin ×2" ile tek bölümde eklenen en çok coin (uzak ayar: win_double_max). Coin şişmesini sınırlar.</summary>
-        public int WinDoubleMax = 1000;
+        public int WinDoubleMax = 250;
         public int TutorialLastLevel = 4;
         public bool RaceEnabled = true;
         public string SeasonId = "s7-fas";
@@ -180,6 +180,7 @@ namespace Kilim.Core
             e.WinBase = Data.Int(d, "win_base", e.WinBase);
             e.WinPerExtraStar = Data.Int(d, "win_star_bonus", e.WinPerExtraStar);
             e.BossBonus = Data.Int(d, "boss_bonus", e.BossBonus);
+            e.WinCoinCap = Math.Max(0, Data.Int(d, "win_coin_cap", e.WinCoinCap));
             e.ContinueLadder = Data.IntArray(d, "continue_prices", e.ContinueLadder);
             e.PiggyPerWin = Data.Int(d, "piggy_per_win", e.PiggyPerWin);
             e.PiggyCap = Data.Int(d, "piggy_cap", e.PiggyCap);

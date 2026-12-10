@@ -142,6 +142,9 @@ namespace Kilim.Core
         }
 
         /// <summary>Kahvehane: bölüm coinine +%10 (en az 1). Dönen: eklenen coin.</summary>
+        /// <summary>Kahvehane coin bonusu yüzdesi (seviye başına %10; yoksa 0).</summary>
+        public static int CoinBonusPct(PlayerProfile p) => Has(p, Kahve) ? 10 * Level(p, Kahve) : 0;
+
         public static int CoinBonus(PlayerProfile p, int coins)
         {
             if (!Has(p, Kahve) || coins <= 0) return 0;

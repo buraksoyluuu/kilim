@@ -37,6 +37,10 @@ namespace Kilim.Core
         public int Coins;
         /// <summary>Zor/zorlu bölüm bonusu (Coins'e dahil).</summary>
         public int TierBonusCoins;
+        /// <summary>Bonuslardan önceki temel bölüm ödülü (yıldız + boss).</summary>
+        public int BaseCoins;
+        /// <summary>Tek bölüm üst sınırı yüzünden verilmeyen bonus (0 = kırpılmadı).</summary>
+        public int CappedCoins;
         /// <summary>Bereket taşı bonusu (Coins'e dahil).</summary>
         public int BereketCoins;
         public int MothsCaught, CellsEaten;
@@ -260,23 +264,35 @@ namespace Kilim.Core
                 Lives.Refund();
                 r.PreviousBest = Wallet.BestStars(run.Level.Id);
                 var (coins, ilmek, piggy) = Wallet.ApplyWin(run.Level.Id, stars, run.Level.Boss, Config.Economy, r.IsReplay);
-                // Zor/zorlu bölüm bonusu (uzak ayar yüzdesi)
-                int bonusPct = Config.TierBonusPct(run.Level.Tier);
-                if (bonusPct > 0) { int extra = coins * bonusPct / 100; Wallet.AddCoins(extra); coins += extra; r.TierBonusCoins = extra; }
-                if (run.Session.BereketActive && Config.MotifBereketPct > 0)
+                // Bonuslar temel ödüle TOPLANIR (zinciri çarpmaz): zorluk + Bereket + Uzman + Kahvehane yüzdeleri temelin üstüne eklenir.
+                int baseCoins = coins;
+                r.BaseCoins = baseCoins;
+                int tierPct = Config.TierBonusPct(run.Level.Tier);
+                int berPct = run.Session.BereketActive ? Math.Max(0, Config.MotifBereketPct) : 0;
+                int masPct = Profile.MasterMode ? Math.Max(0, Config.MasterCoinBonusPct) : 0;
+                int perkPct = Village.CoinBonusPct(Profile);
+                r.TierBonusCoins = tierPct > 0 ? baseCoins * tierPct / 100 : 0;
+                r.BereketCoins = berPct > 0 ? Math.Max(1, baseCoins * berPct / 100) : 0;
+                r.MasterCoins = masPct > 0 ? Math.Max(1, baseCoins * masPct / 100) : 0;
+                int perkCoins = perkPct > 0 ? Math.Max(1, baseCoins * perkPct / 100) : 0;
+                int extras = r.TierBonusCoins + r.BereketCoins + r.MasterCoins + perkCoins;
+                // Tek bölüm üst sınırı: fazlası bonuslardan orantılı kırpılır (temel ödüle dokunulmaz).
+                int cap = Config.Economy.WinCoinCap;
+                if (cap > 0 && baseCoins + extras > cap && extras > 0)
                 {
-                    int extra = Math.Max(1, coins * Config.MotifBereketPct / 100);
-                    Wallet.AddCoins(extra); coins += extra; r.BereketCoins = extra;
+                    int room = Math.Max(0, cap - baseCoins);
+                    r.TierBonusCoins = r.TierBonusCoins * room / extras;
+                    r.BereketCoins = r.BereketCoins * room / extras;
+                    r.MasterCoins = r.MasterCoins * room / extras;
+                    perkCoins = room - r.TierBonusCoins - r.BereketCoins - r.MasterCoins;
+                    r.CappedCoins = extras - room;
+                    extras = room;
                 }
-                if (Profile.MasterMode && Config.MasterCoinBonusPct > 0)
-                {
-                    int extra = Math.Max(1, coins * Config.MasterCoinBonusPct / 100);
-                    Wallet.AddCoins(extra); coins += extra; r.MasterCoins = extra;
-                }
+                if (extras > 0) Wallet.AddCoins(extras);
+                coins += extras;
                 // Usta teklifi için: üst üste ilk denemede 3 yıldız (tekrar oynamalar sayılmaz)
                 if (!r.IsReplay) Profile.ThreeStarStreak = stars >= 3 && run.Attempt <= 1 ? Profile.ThreeStarStreak + 1 : 0;
-                int perkCoins = Village.CoinBonus(Profile, coins);
-                coins += perkCoins; r.PerkCoins = perkCoins;
+                r.PerkCoins = perkCoins;
                 if (!r.IsReplay) { int mill = Village.OnNewLevelWon(Profile); ilmek += mill; r.PerkIlmek = mill; }
                 if (!r.IsReplay)
                 {

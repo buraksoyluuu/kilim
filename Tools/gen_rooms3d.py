@@ -2043,7 +2043,7 @@ DEPTH_OVERRIDE = {
 }
 
 # Stil sayısı (Home.cs ile aynı sıra)
-STYLES = {'r1-oda-2': 3, 'r1-mut-3': 3, 'r1-avl-4': 3, 'r1-tez-3': 3, 'r1-bah-1': 3, 'r2-yol-3': 3, 'r2-bag-4': 3,
+STYLES = {'r2-pek-3': 3, 'r1-oda-2': 3, 'r1-mut-3': 3, 'r1-avl-4': 3, 'r1-tez-3': 3, 'r1-bah-1': 3, 'r2-yol-3': 3, 'r2-bag-4': 3,
           'r2-sek-2': 3, 'r2-amb-4': 3, 'r3-oba-2': 3, 'r3-ahi-4': 3, 'r3-cay-2': 3, 'r3-kay-4': 3, 'r4-hay-3': 3,
           'r4-bas-3': 3, 'r4-sel-3': 3, 'r4-kap-3': 3, 'r4-hav-3': 3,
           'r5-ces-4': 3, 'r5-fir-4': 3, 'r5-deg-4': 3, 'r5-kah-4': 3, 'r5-paz-2': 3, 'r5-dug-4': 3,

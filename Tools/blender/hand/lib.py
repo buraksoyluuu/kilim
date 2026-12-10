@@ -272,6 +272,29 @@ def emit(col, strength=8.0):
     return _cache(('emit', col, strength), mk)
 
 
+def glow_mat(col='#FF8A3A', strength=3.0, alpha=0.45):
+    """Yarı saydam ışıma (yere/duvara vuran ateş ışığı): kenara doğru söner."""
+    def mk():
+        m, N, L, b = _new('glow')
+        b.inputs['Base Color'].default_value = lin(col)
+        b.inputs['Emission Color'].default_value = lin(col)
+        b.inputs['Emission Strength'].default_value = strength
+        tc = N.new('ShaderNodeTexCoord')
+        gr = N.new('ShaderNodeTexGradient'); gr.gradient_type = 'SPHERICAL'
+        mp = N.new('ShaderNodeMapping'); mp.inputs['Location'].default_value = (-0.5, -0.5, 0); mp.inputs['Scale'].default_value = (2, 2, 2)
+        L.new(tc.outputs['UV'], mp.inputs['Vector']); L.new(mp.outputs['Vector'], gr.inputs['Vector'])
+        mul = N.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.inputs[1].default_value = alpha
+        L.new(gr.outputs['Fac'], mul.inputs[0]); L.new(mul.outputs[0], b.inputs['Alpha'])
+        return m
+    return _cache(('glowm', col, strength, alpha), mk)
+
+
+def glow_floor(x, y, r, col='#FF8A3A', strength=3.0, alpha=0.45, z=0.012):
+    o = quad([(x - r, y - r, z), (x + r, y - r, z), (x + r, y + r, z), (x - r, y + r, z)], glow_mat(col, strength, alpha), 'glowfloor', uv='fit')
+    o.visible_shadow = False
+    return o
+
+
 def glass(tint='#E6F0F5'):
     def mk():
         m, N, L, b = _new('glass')

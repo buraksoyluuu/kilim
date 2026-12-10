@@ -127,7 +127,7 @@ namespace Kilim.Game
                 row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
                 _coins = Reward(row, Art.Coin, "+0");
                 _coinsShown = _r.Coins;
-                Fx.Count(_coins, 0, _r.Coins, 0.9f, n => $"+{n}", 1.2f, n => { if (n % 5 == 0) Audio.Play("coin", 0.25f); });
+                CoinBreakdown(card);
                 if (_r.Ilmek > 0)
                 {
                     var il = Reward(row, Art.Ilmek, $"+{_r.Ilmek}");
@@ -145,14 +145,9 @@ namespace Kilim.Game
 
                 if (_r.UnlocksNext.HasValue) Unlock(v, Art.Icon(_r.UnlocksNext.Value == Booster.Undo ? "undo" : _r.UnlocksNext.Value == Booster.Swap ? "swap" : "stitch"),
                     $"Yeni güçlendirici: {GameScreen.BoosterName(_r.UnlocksNext.Value)}", "Sıradaki bölümde 3 tane hediye!", null);
-                if (_r.MasterCoins > 0) Ui.Label(card, Loc.T($"Uzman bonusu +{_r.MasterCoins} coin"), 28, Theme.Primary, TextAnchor.MiddleCenter, true);
-                if (_r.ChallengeCoins > 0) Ui.Label(card, Loc.T($"Hız görevi tamam! +{_r.ChallengeCoins} coin"), 28, Theme.Primary, TextAnchor.MiddleCenter, true);
                 if (_r.EventTokens > 0) Ui.Label(card, Loc.T($"Nar Bereketi +{_r.EventTokens} nar tanesi"), 28, NarEventScreen.Nar, TextAnchor.MiddleCenter, true);
-                if (_r.KapCoins > 0 || _r.KapBooster != null)
-                    Ui.Label(card, (_r.KapCoins > 0 ? Loc.T($"Peri bacaları +{_r.KapCoins} coin") : "") + (_r.KapCoins > 0 && _r.KapBooster != null ? " · " : "")
-                        + (_r.KapBooster != null ? Loc.T($"Güvercin getirdi: {GameScreen.BoosterName(_r.KapBooster.Value)}") : ""), 30, Theme.Ok);
-                if (_r.PerkCoins > 0 || _r.PerkIlmek > 0)
-                    Ui.Label(card, (_r.PerkCoins > 0 ? Loc.T($"Kahvehane +{_r.PerkCoins} coin") : "") + (_r.PerkCoins > 0 && _r.PerkIlmek > 0 ? " · " : "") + (_r.PerkIlmek > 0 ? Loc.T($"Değirmen +{_r.PerkIlmek} ilmek") : ""), 30, Theme.Ok);
+                if (_r.KapBooster != null) Ui.Label(card, Loc.T($"Güvercin getirdi: {GameScreen.BoosterName(_r.KapBooster.Value)}"), 30, Theme.Ok);
+                if (_r.PerkIlmek > 0) Ui.Label(card, Loc.T($"Değirmen +{_r.PerkIlmek} ilmek"), 30, Theme.Ok);
                 if (_r.Goal != null) GoalStrip(v, _r.Goal);
                 else if (_r.TaskAffordable)
                 {
@@ -199,6 +194,79 @@ namespace Kilim.Game
             Ui.Button(row2, "Ana menü", () => app.LeaveWin(L.Id, app.GoHome), Theme.Panel, Theme.Ink, 120, 38);
             if (!hasNext && !_r.IsReplay) Ui.Label(v, "Yeni desenler yakında!", 32, Theme.Muted);
         }
+
+        /// <summary>
+        /// Coin dökümü: her kalem (bölüm ödülü, zorluk, Bereket, Uzman, Kahvehane, hız görevi, peri bacaları) sırayla belirir ve
+        /// toplam sayılarak artar (en çok ~2 sn; ekrana dokununca hemen tamamlanır). Kaçırılan Uzman bonusu soluk satırda
+        /// gösterilir: oyuncu tarzın coin'i etkilediğini burada öğrenir.
+        /// </summary>
+        private void CoinBreakdown(Transform card)
+        {
+            var lines = new System.Collections.Generic.List<(string label, int coins, bool faded)>();
+            int baseC = _r.BaseCoins > 0 ? _r.BaseCoins : _r.Coins;
+            lines.Add((_r.IsReplay ? Loc.T($"Bölüm ödülü ({_r.Stars}★, tekrar)") : Loc.T($"Bölüm ödülü ({_r.Stars}★)"), baseC, false));
+            if (_r.TierBonusCoins > 0) lines.Add((Loc.T($"{TierName(L.Tier)} bölüm bonusu"), _r.TierBonusCoins, false));
+            if (_r.BereketCoins > 0) lines.Add((Loc.T("Bereket motifi"), _r.BereketCoins, false));
+            if (_r.MasterCoins > 0) lines.Add((Loc.T("Uzman bonusu (%25)"), _r.MasterCoins, false));
+            if (_r.PerkCoins > 0) lines.Add((Loc.T("Kahvehane"), _r.PerkCoins, false));
+            if (_r.ChallengeCoins > 0) lines.Add((Loc.T("Hız görevi"), _r.ChallengeCoins, false));
+            if (_r.KapCoins > 0) lines.Add((Loc.T("Peri bacaları"), _r.KapCoins, false));
+            if (_r.MasterCoins == 0 && !_r.IsReplay && !App.Profile.MasterMode && App.Config.MasterCoinBonusPct > 0)
+                lines.Add((Loc.T($"Uzman tarzında +%{App.Config.MasterCoinBonusPct} olurdu"), Math.Max(1, baseC * App.Config.MasterCoinBonusPct / 100), true));
+            if (_r.CappedCoins > 0) lines.Add((Loc.T("Bölüm üst sınırı"), -_r.CappedCoins, true));
+
+            var box = Ui.VStack(card, 4, 0, TextAnchor.MiddleCenter);
+            var rows = new System.Collections.Generic.List<Transform>();
+            foreach (var (label, c, faded) in lines)
+            {
+                var row = Ui.HStack(box, 12, 0, TextAnchor.MiddleCenter, 44);
+                row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+                var col = faded ? Theme.WithAlpha(Theme.Muted, 0.7f) : Theme.Ink;
+                var l = Ui.Label(row, label, 28, col, TextAnchor.MiddleLeft, false, 40);
+                Ui.Size(l.gameObject, 520, 40, 0);
+                var v = Ui.Label(row, faded && c > 0 ? $"(+{c})" : c < 0 ? $"{c}" : $"+{c}", 30, faded ? col : Theme.Primary, TextAnchor.MiddleRight, true, 40);
+                Ui.Size(v.gameObject, 160, 40, 0);
+                row.gameObject.SetActive(false);
+                rows.Add(row);
+            }
+            // Kalemler sırayla: her biri ~0,22 sn; toplam sayaç kalemlerle birlikte artar (en çok 2 sn)
+            float step = Mathf.Min(0.28f, 1.6f / Mathf.Max(1, rows.Count));
+            int shown = 0;
+            bool done = false;
+            System.Action finish = null;
+            finish = () =>
+            {
+                if (done) return;
+                done = true;
+                foreach (var r in rows) if (r != null) r.gameObject.SetActive(true);
+                if (_coins != null) _coins.text = $"+{_r.Coins}";
+            };
+            for (int i = 0; i < rows.Count; i++)
+            {
+                int k = i;
+                App.Delay(0.9f + step * k, () =>
+                {
+                    if (done || rows[k] == null) return;
+                    rows[k].gameObject.SetActive(true);
+                    Fx.PopIn(rows[k], 0.25f, 0f);
+                    var (_, c, faded) = lines[k];
+                    if (!faded && c > 0)
+                    {
+                        int from = shown;
+                        shown = Math.Min(_r.Coins, shown + c);
+                        Fx.Count(_coins, from, shown, step * 0.9f, n => $"+{n}", 0f, n => { if (n % 5 == 0) Audio.Play("coin", 0.25f); });
+                    }
+                    if (k == rows.Count - 1) App.Delay(step, finish);
+                });
+            }
+            if (rows.Count == 0) finish();
+            // Dokununca atla
+            var skip = card.gameObject.GetComponent<Button>() ?? card.gameObject.AddComponent<Button>();
+            skip.onClick.AddListener(() => finish());
+        }
+
+        private static string TierName(LevelTier t) =>
+            t == LevelTier.Ultra ? Loc.T("Ultra Zor") : t == LevelTier.Extreme ? Loc.T("Ekstra Zor") : t == LevelTier.Boss ? Loc.T("Zorlu") : t == LevelTier.Hard ? Loc.T("Zor") : "";
 
         /// <summary>
         /// Sıradaki ilmek hedefi: "Fırını yak · 7/9 ilmek" çubuğu. Hedefe ulaşıldıysa dokununca ev/köy ya da tezgâh açılır.
