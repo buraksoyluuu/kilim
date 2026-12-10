@@ -78,5 +78,9 @@
    "idle": "sway_base",
    "amp": 1.6
   }
+ },
+ "glb": {
+  "sha256": "0cc6a37113971141e621e9e6866f09ab51bd51f64f53b0c62dae495a5d7ca9e7",
+  "bytes": 4608996
  }
 }

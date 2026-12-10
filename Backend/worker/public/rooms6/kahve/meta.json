@@ -127,5 +127,9 @@
    "anim": "pop",
    "styles": 1
   }
+ },
+ "glb": {
+  "sha256": "db45758915525629d7ff0a84f1c31cbe7259a39607d3aafb416d25b683ae0fcc",
+  "bytes": 4209404
  }
 }

@@ -100,5 +100,9 @@
    "anim": "pop",
    "styles": 1
   }
+ },
+ "glb": {
+  "sha256": "48c815ddc40e1edd8fba1060450f1100b4b72706bd6d75eb529e7c9116d20c12",
+  "bytes": 4551212
  }
 }
