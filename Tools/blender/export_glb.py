@@ -121,12 +121,26 @@ def bake_ao(meshes, samples=24):
             me.color_attributes.new('ao', 'BYTE_COLOR', 'POINT')
         me.color_attributes.active_color = me.color_attributes['ao']
         me.color_attributes.render_color_index = me.color_attributes.find('ao')
+    try:
+        sc.world.light_settings.distance = 0.8   # yalnız yakın köşe/eşya altı; odanın duvarları her şeyi karartmasın
+    except Exception:
+        pass
+    import re as _re
+    def tid_of(o):
+        m = _re.match(r'T:([^:]+):(\d+)', o.name)
+        return m.group(1) if m else None
     for o in meshes:
+        # Aynı eşyanın diğer stilleri aynı yerde durur: pişirirken onları gizle (yoksa birbirini kapatıp simsiyah çıkıyordu)
+        tid = tid_of(o)
+        hidden = [x for x in meshes if x is not o and tid and tid_of(x) == tid]
+        for x in hidden: x.hide_render = True
         try:
             with bpy.context.temp_override(active_object=o, selected_objects=[o], selected_editable_objects=[o], object=o):
                 bpy.ops.object.bake(type='AO')
         except Exception as e:
             print('ao bake atlandı', o.name, e)
+        finally:
+            for x in hidden: x.hide_render = False
 
 
 def export(key, out_root):
