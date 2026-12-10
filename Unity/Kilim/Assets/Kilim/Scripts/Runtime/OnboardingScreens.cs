@@ -13,8 +13,14 @@ namespace Kilim.Game
     public sealed class SplashScreen : UiScreen
     {
         public static readonly Color Blue = Theme.Hex("122C6C");
-        private const float S = 900f;                 // simge karesinin ekrandaki boyu (referans genişlik 1080)
-        private static Vector2 P(float x, float y) => new Vector2((x - 512f) * S / 1024f, (512f - y) * S / 1024f);
+
+        private static void Place(RectTransform rt, float cx, float cy, float w, float h)
+        {
+            // simge pikseli (1024 kare, y aşağı) → sahne içi bağıl çapa; sahne hangi boyda olursa olsun ölçeklenir
+            rt.anchorMin = new Vector2((cx - w / 2) / 1024f, 1 - (cy + h / 2) / 1024f);
+            rt.anchorMax = new Vector2((cx + w / 2) / 1024f, 1 - (cy - h / 2) / 1024f);
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+        }
 
         public override void Build(RectTransform root)
         {
@@ -23,10 +29,12 @@ namespace Kilim.Game
             var bg = all.gameObject.AddComponent<Image>();
             bg.color = Blue;
 
-            var stage = Ui.Rect(all, "Stage");
-            stage.anchorMin = stage.anchorMax = new Vector2(0.5f, 0.5f);
-            stage.sizeDelta = new Vector2(S, S);
-            stage.anchoredPosition = new Vector2(0, 150);
+            var stage = Ui.Rect(root, "Stage");
+            stage.anchorMin = new Vector2(0.02f, 0.6f); stage.anchorMax = new Vector2(0.98f, 0.6f);
+            stage.pivot = new Vector2(0.5f, 0.5f); stage.sizeDelta = Vector2.zero; stage.anchoredPosition = Vector2.zero;
+            var fit = stage.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectMode = AspectRatioFitter.AspectMode.WidthControlsHeight; fit.aspectRatio = 1f;
+            var stageGroup = stage.gameObject.AddComponent<CanvasGroup>();
 
             var baseSpr = Art.Get("splash_base");
             var tileSpr = Art.Get("splash_tile");
@@ -34,21 +42,18 @@ namespace Kilim.Game
             var bi = Ui.Rect(stage, "Base").Stretch().gameObject.AddComponent<Image>();
             bi.sprite = baseSpr; bi.raycastTarget = false;
 
+            // Son karo: simgedeki havadaki hâliyle başlar (merkez 814,732 · 30° · %110), boş yuvaya (773,740) oturur
             var tile = Ui.Rect(stage, "Tile");
-            tile.anchorMin = tile.anchorMax = new Vector2(0.5f, 0.5f);
-            tile.sizeDelta = new Vector2(254f, 260f) * (S / 1024f);
+            Place(tile, 814, 732, 254, 260);
             var ti = tile.gameObject.AddComponent<Image>();
             ti.sprite = tileSpr; ti.raycastTarget = false;
-            Vector2 from = P(814, 732), to = P(773, 740);
-            tile.anchoredPosition = from;
             tile.localEulerAngles = new Vector3(0, 0, 30f);
             tile.localScale = Vector3.one * 1.1f;
 
-            // Yazı (başta görünmez)
-            var words = Ui.Rect(all, "Words");
-            words.anchorMin = words.anchorMax = new Vector2(0.5f, 0.5f);
-            words.sizeDelta = new Vector2(1000, 300);
-            words.anchoredPosition = new Vector2(0, -S / 2 + 20);
+            // Yazı (karoların altında, başta görünmez)
+            var words = Ui.Rect(stage, "Words");
+            words.anchorMin = new Vector2(0, 0); words.anchorMax = new Vector2(1, 0); words.pivot = new Vector2(0.5f, 1);
+            words.sizeDelta = new Vector2(0, 300); words.anchoredPosition = new Vector2(0, 10);
             var wg = words.gameObject.AddComponent<CanvasGroup>();
             wg.alpha = 0;
             var title = Ui.Label(words, "Kilim", 168, Theme.Hex("F6EAD2"), TextAnchor.UpperCenter, true, 200);
@@ -65,28 +70,30 @@ namespace Kilim.Game
             // 1) Son karo süzülüp yerine oturur
             Fx.To(tile, 0.62f, Ease.OutBack, k =>
             {
-                tile.anchoredPosition = Vector2.LerpUnclamped(from, to, k);
+                Place(tile, Mathf.LerpUnclamped(814f, 773f, k), Mathf.LerpUnclamped(732f, 740f, k), 254, 260);
                 tile.localEulerAngles = new Vector3(0, 0, Mathf.LerpUnclamped(30f, 0f, k));
                 tile.localScale = Vector3.one * Mathf.LerpUnclamped(1.1f, 1f, k);
             }, () =>
             {
                 // 2) Oturma: tık + altın parıltı + karo kümesi hafifçe nefes alır
+                float w = stage.rect.width;
+                var at = new Vector2((773f - 512f) / 1024f * w, (512f - 740f) / 1024f * w);
                 Audio.Play("place", 0.8f);
                 Haptic.Light();
-                Fx.Flash(stage, to, 420f, new Color(1f, 0.82f, 0.38f, 0.85f), 0.55f);
-                Fx.Sparkles(stage, to, 12, new Color(1f, 0.86f, 0.45f), 200f);
-                Fx.Flash(stage, Vector2.zero, S * 1.15f, new Color(1f, 0.9f, 0.6f, 0.28f), 0.7f);
-                Fx.To(stage, 0.4f, Ease.OutQuad, k => stage.localScale = Vector3.one * (1f + 0.035f * Mathf.Sin(k * Mathf.PI)));
+                Fx.Flash(stage, at, w * 0.42f, new Color(1f, 0.82f, 0.38f, 0.85f), 0.55f);
+                Fx.Sparkles(stage, at, 12, new Color(1f, 0.86f, 0.45f), w * 0.2f);
+                Fx.Flash(stage, Vector2.zero, w * 1.1f, new Color(1f, 0.9f, 0.6f, 0.25f), 0.7f);
+                Fx.To(stage, 0.4f, Ease.OutQuad, k => stage.localScale = Vector3.one * (1f + 0.03f * Mathf.Sin(k * Mathf.PI)));
                 // 3) Ad ve alt yazı
                 Fx.To(words, 0.5f, Ease.OutCubic, k =>
                 {
                     wg.alpha = k;
-                    words.anchoredPosition = new Vector2(0, -S / 2 + 20 - 30f * (1 - k));
+                    words.anchoredPosition = new Vector2(0, 10 - 30f * (1 - k));
                 }, null, 0.1f);
-            }, 0.3f);
+            }, 0.35f);
 
             // 4) Ana ekrana yumuşak geçiş
-            App.Delay(2.15f, () => Fx.Fade(group, 1, 0, 0.3f, 0, Route));
+            App.Delay(2.2f, () => { Fx.Fade(stageGroup, 1, 0, 0.3f); Fx.Fade(group, 1, 0, 0.3f, 0, Route); });
         }
 
         public static void Route()
