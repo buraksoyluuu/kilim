@@ -24,6 +24,9 @@ namespace Kilim.Game
         private readonly Dictionary<string, ObjMeta> _meta = new Dictionary<string, ObjMeta>();
         private readonly Dictionary<string, Graphic> _glows = new Dictionary<string, Graphic>();
         private readonly List<RawImage> _ambs = new List<RawImage>();
+
+        /// <summary>Sallanan ağaç/çiçek katmanı hiç saydamlaşmaz (hayalet görünmesin): onarılmamış odada soluk-gri, onarıldıkça canlı.</summary>
+        private static Color AmbTint(float restored) => Color.Lerp(new Color(0.6f, 0.6f, 0.57f, 1f), Color.white, Mathf.Clamp01(restored));
         private Button _hotspot;
         private House _house;
         private int _area;
@@ -109,7 +112,7 @@ namespace Kilim.Game
                 art.anchorMin = new Vector2(am.X, am.Y);
                 art.anchorMax = new Vector2(am.X + am.W, am.Y + am.H);
                 art.offsetMin = art.offsetMax = Vector2.zero;
-                ai.color = new Color(1, 1, 1, v._new.color.a);
+                ai.color = AmbTint(v._new.color.a);
                 IdleAnim.Add(ai, string.IsNullOrEmpty(am.Idle) ? "sway_base" : am.Idle, am.Amp);
                 v._ambs.Add(ai);
             }
@@ -338,7 +341,7 @@ namespace Kilim.Game
             {
                 if (_new == null) return;
                 _new.color = new Color(1, 1, 1, Mathf.Lerp(from, toA, k));
-                foreach (var a in _ambs) if (a != null) a.color = _new.color;
+                foreach (var a in _ambs) if (a != null) a.color = AmbTint(_new.color.a);
             }, null, 0.35f);
             var idleKind = m != null ? m.Idle : null;
             var idleAmp = m != null ? m.Amp : 1f;
