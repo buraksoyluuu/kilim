@@ -30,8 +30,66 @@ namespace Kilim.Game
         private bool _dragging;
         private RawImage _img;
 
-        /// <summary>Oda için 3B veri var mı (meta.json → room3d).</summary>
-        public static bool Has(string key) => Data3D(key) != null;
+        /// <summary>Oda için 3B veri var mı: gerçek model (meta.json → glb) ya da eski görsel maketi (room3d).</summary>
+        public static bool Has(string key) => Glb(key) != null || Data3D(key) != null;
+
+        /// <summary>Gerçek 3B model bilgisi (meta.json → glb: {bytes, sha256}); model sunucudadır, açılınca iner.</summary>
+        public static Dictionary<string, object> Glb(string key)
+        {
+            var ta = Resources.Load<TextAsset>($"rooms/{key}/meta");
+            var text = ta != null ? ta.text : RoomAssets.CachedMeta(key);
+            if (text == null) return null;
+            return MiniJson.Parse(text) is Dictionary<string, object> root && root.TryGetValue("glb", out var g) ? g as Dictionary<string, object> : null;
+        }
+
+        /// <summary>Gerçek model ile kurulum (GLB baytları indirildikten sonra).</summary>
+        public static Room3D CreateGlb(RectTransform parent, byte[] glb, Func<string, int> styleOf, bool withBonus)
+        {
+            var holder = Ui.Rect(parent, "Room3D").Stretch();
+            var img = holder.gameObject.AddComponent<RawImage>();
+            var v = holder.gameObject.AddComponent<Room3D>();
+            v._img = img;
+            v.BuildGlb(glb, styleOf, withBonus);
+            return v;
+        }
+
+        private GlbModel _model;
+
+        private void BuildGlb(byte[] glb, Func<string, int> styleOf, bool withBonus)
+        {
+            _floor = 4f; _wallH = 2.4f;
+            _world = new GameObject("Room3DWorld");
+            _world.layer = Layer;
+            var holder = new GameObject("model");
+            holder.layer = Layer;
+            holder.transform.SetParent(_world.transform, false);
+            // Blender odası 10×10 birim, duvarlar 6: 0,4 ölçek → eski maketle aynı kamera; 180° → duvarlar x=0 / z=0 düzleminde
+            holder.transform.position = Origin;
+            holder.transform.rotation = Quaternion.Euler(0, 180f, 0);
+            holder.transform.localScale = Vector3.one * 0.4f;
+            _model = GlbLoader.Load(glb, Layer, holder.transform);
+            foreach (var kv in _model.Nodes)
+            {
+                string n = kv.Key;
+                if (n.StartsWith("T:"))
+                {
+                    var parts = n.Split(':');
+                    int st = parts.Length >= 3 ? styleOf(parts[1]) : -1;
+                    int want = parts.Length >= 3 && int.TryParse(parts[2], out var w) ? w : 0;
+                    kv.Value.SetActive(st >= 0 && Mathf.Max(0, st) == want);
+                }
+                else if (n.StartsWith("B:")) kv.Value.SetActive(withBonus);
+            }
+            SetLayer(holder.transform);
+            MakeCamera();
+            _pitch = _pitchT = 30f;
+        }
+
+        private static void SetLayer(Transform t)
+        {
+            t.gameObject.layer = Layer;
+            foreach (Transform c in t) SetLayer(c);
+        }
 
         private static Dictionary<string, object> Data3D(string key)
         {
@@ -153,6 +211,12 @@ namespace Kilim.Game
             Items(d.TryGetValue("objects", out var ob) ? ob as Dictionary<string, object> : null, false);
             if (withBonus) Items(d.TryGetValue("bonus", out var bo) ? bo as Dictionary<string, object> : null, true);
 
+            MakeCamera();
+            Place();
+        }
+
+        private void MakeCamera()
+        {
             // Kamera → RenderTexture
             var camGo = new GameObject("Room3DCam");
             camGo.transform.SetParent(_world.transform, false);
@@ -230,6 +294,7 @@ namespace Kilim.Game
             if (_rt != null) { _rt.Release(); Destroy(_rt); }
             foreach (var m in _mats) if (m != null) Destroy(m);
             foreach (var m in _meshes) if (m != null) Destroy(m);
+            _model?.Destroy();
             if (_world != null) Destroy(_world);
         }
     }
@@ -253,15 +318,100 @@ namespace Kilim.Game
             var holder = Ui.Rect(card, "View");
             Ui.Size(holder.gameObject, -1, 900);
             bool done = Home.DoneInArea(app.Profile, house, area) >= 4;
-            var v = Room3D.Create(holder, key, RoomView.StyleLookup(house, app.Profile, false), done);
-            if (v == null) { app.Nav.Close(card); return; }
-            app.Analytics.Track("room3d_open", ("room", key));
+            var styles = RoomView.StyleLookup(house, app.Profile, false);
+            Room3D v = null;
+            var glb = Room3D.Glb(key);
+            if (glb != null)
+            {
+                var wait = Ui.Label(holder, Loc.T("Oda hazırlanıyor…"), 34, Theme.Muted);
+                ((RectTransform)wait.transform).Stretch();
+                Room3DFiles.Get(app, key, Data.Str(glb, "sha256", ""), bytes =>
+                {
+                    if (holder == null) return;
+                    if (bytes == null) { wait.text = Loc.T("Oda indirilemedi. İnternet bağlantını kontrol et."); return; }
+                    try
+                    {
+                        UnityEngine.Object.Destroy(wait.gameObject);
+                        v = Room3D.CreateGlb(holder, bytes, styles, done);
+                        app.Analytics.Track("room3d_open", ("room", key), ("kind", "glb"));
+                    }
+                    catch (System.Exception e) { Debug.LogWarning("[Kilim][3B] " + e.Message); wait.text = Loc.T("Oda açılamadı."); }
+                });
+            }
+            else
+            {
+                v = Room3D.Create(holder, key, styles, done);
+                if (v == null) { app.Nav.Close(card); return; }
+            }
+            if (glb == null) app.Analytics.Track("room3d_open", ("room", key));
             var row = Ui.HStack(card, 14, 0, TextAnchor.MiddleCenter, 100);
             // Ok karakterleri yazı tipinde olmayabilir (iOS'ta ● gibi kayboluyordu): düz yazı
-            Ui.Button(row, "Sola dön", () => v.Turn(-40f), Theme.Panel, Theme.Ink, 90, 32);
-            Ui.Button(row, "Ortala", () => v.Turn(0f), Theme.Panel, Theme.Ink, 90, 32);
-            Ui.Button(row, "Sağa dön", () => v.Turn(40f), Theme.Panel, Theme.Ink, 90, 32);
+            Ui.Button(row, "Sola dön", () => v?.Turn(-40f), Theme.Panel, Theme.Ink, 90, 32);
+            Ui.Button(row, "Ortala", () => v?.Turn(0f), Theme.Panel, Theme.Ink, 90, 32);
+            Ui.Button(row, "Sağa dön", () => v?.Turn(40f), Theme.Panel, Theme.Ink, 90, 32);
             Ui.Button(card, "Kapat", () => app.Nav.Close(card), Theme.Primary, Color.white, 100, 36);
+        }
+    }
+}
+
+namespace Kilim.Game
+{
+    using System;
+    using System.Collections;
+    using Kilim.Core;
+    using UnityEngine;
+    using UnityEngine.Networking;
+
+    /// <summary>Oda modelleri (GLB) uygulamaya gömülmez: sunucudan (rooms6/&lt;oda&gt;/3d/room.glb) ilk açılışta iner, sha256 ile
+    /// doğrulanır, cihazda saklanır. Uygulama boyutu büyümez; yalnız açılan odanın modeli iner (~2–4 MB).</summary>
+    public static class Room3DFiles
+    {
+        private static string PathOf(string key) => System.IO.Path.Combine(Application.persistentDataPath, "rooms3d", key + ".glb");
+
+        public static void Get(App app, string key, string sha, Action<byte[]> done)
+        {
+            var path = PathOf(key);
+            try
+            {
+                if (System.IO.File.Exists(path))
+                {
+                    var b = System.IO.File.ReadAllBytes(path);
+                    if (string.IsNullOrEmpty(sha) || Sha(b) == sha) { done(b); return; }
+                }
+            }
+            catch (Exception e) { Debug.LogWarning("[Kilim][3B] önbellek: " + e.Message); }
+            if (app.Backend == null || string.IsNullOrEmpty(app.Backend.BaseUrl)) { done(null); return; }
+            app.StartCoroutine(Download(app.Backend.BaseUrl + "/rooms6/" + key + "/3d/room.glb", path, sha, done));
+        }
+
+        private static IEnumerator Download(string url, string path, string sha, Action<byte[]> done)
+        {
+            using (var req = UnityWebRequest.Get(url))
+            {
+                req.timeout = 60;
+                yield return req.SendWebRequest();
+                if (req.result != UnityWebRequest.Result.Success) { Debug.LogWarning("[Kilim][3B] indirme: " + req.error); done(null); yield break; }
+                var b = req.downloadHandler.data;
+                if (!string.IsNullOrEmpty(sha) && Sha(b) != sha) { Debug.LogWarning("[Kilim][3B] sha uyuşmadı"); done(null); yield break; }
+                try
+                {
+                    System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
+                    System.IO.File.WriteAllBytes(path, b);
+                }
+                catch (Exception e) { Debug.LogWarning("[Kilim][3B] yazma: " + e.Message); }
+                done(b);
+            }
+        }
+
+        private static string Sha(byte[] b)
+        {
+            using (var h = System.Security.Cryptography.SHA256.Create())
+            {
+                var d = h.ComputeHash(b);
+                var sb = new System.Text.StringBuilder(d.Length * 2);
+                foreach (var x in d) sb.Append(x.ToString("x2"));
+                return sb.ToString();
+            }
         }
     }
 }

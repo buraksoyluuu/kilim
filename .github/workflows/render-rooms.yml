@@ -45,7 +45,9 @@ jobs:
         run: |
           mkdir -p out
           python3 Tools/blender/rooms_blender.py out ${{ matrix.room }} --size ${{ inputs.size }} --samples ${{ inputs.samples }} 2>&1 | grep -v "Deprecation\|use_nodes\|^Fra:" | tail -40
-          ls -la out/${{ matrix.room }}
+          python3 Tools/blender/export_glb.py out_glb ${{ matrix.room }} 2>&1 | grep -E "^glb|Error|Traceback" || true
+          mkdir -p out/${{ matrix.room }}/3d && cp out_glb/${{ matrix.room }}/room.glb out/${{ matrix.room }}/3d/room.glb
+          ls -la out/${{ matrix.room }} out/${{ matrix.room }}/3d
       - uses: actions/upload-artifact@v4
         with: { name: 'room-${{ matrix.room }}', path: out/, retention-days: 7 }
   collect:

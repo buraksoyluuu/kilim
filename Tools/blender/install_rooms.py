@@ -23,7 +23,7 @@ def index(dst, key):
     for root, _, names in os.walk(dst):
         for f in sorted(names):
             rel = os.path.relpath(os.path.join(root, f), dst).replace(os.sep, '/')
-            if rel == 'index.json' or f.endswith('.meta'):
+            if rel == 'index.json' or f.endswith('.meta') or f.endswith('.glb'):
                 continue
             b = open(os.path.join(root, f), 'rb').read()
             files[rel] = {'sha256': hashlib.sha256(b).hexdigest(), 'bytes': len(b)}
@@ -37,15 +37,23 @@ def main(src):
         if not os.path.isfile(os.path.join(s, 'meta.json')):
             continue
         dst = os.path.join(LOCAL if key in local else REMOTE, key)
-        prev = os.path.join(LOCAL, key) if key in local else os.path.join(OLD_REMOTE, key)
-        had3d = os.path.isdir(os.path.join(prev, '3d'))
-        if key in local and os.path.isdir(dst):
+        if os.path.isdir(dst):
             shutil.rmtree(dst)
-        elif os.path.isdir(dst):
-            shutil.rmtree(dst)
-        shutil.copytree(s, dst)
-        if had3d:
-            subprocess.check_call([sys.executable, os.path.join(ROOT, 'Tools', 'room3d.py'), dst])
+        shutil.copytree(s, dst, ignore=shutil.ignore_patterns('3d'))
+        # Gerçek 3B model (GLB) her oda için sunucuda: uygulamaya gömülmez, "3B gez" açılınca iner
+        glb = os.path.join(s, '3d', 'room.glb')
+        had3d = False
+        if os.path.isfile(glb):
+            gdst = os.path.join(REMOTE, key, '3d')
+            os.makedirs(gdst, exist_ok=True)
+            shutil.copy(glb, os.path.join(gdst, 'room.glb'))
+            b = open(glb, 'rb').read()
+            mp = os.path.join(dst, 'meta.json')
+            meta = json.load(open(mp))
+            meta.pop('room3d', None)   # eski görsel maket kalktı
+            meta['glb'] = {'sha256': hashlib.sha256(b).hexdigest(), 'bytes': len(b)}
+            json.dump(meta, open(mp, 'w'), indent=1)
+            had3d = True
         if key not in local:
             index(dst, key)
         print('kuruldu', key, '→', os.path.relpath(dst, ROOT), '(3B gezinti)' if had3d else '')

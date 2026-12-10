@@ -227,6 +227,13 @@ namespace Kilim.Game
                 Save();
                 intent.Call("removeExtra", "qa");
                 if (qa == "winshot") Delay(6f, QaWinShot);   // kazanç ekranı (coin dökümü) sınaması
+                if (qa.StartsWith("room3d"))   // gerçek 3B oda modeli: room3d / room3d:<ev>:<alan>
+                {
+                    Config.Room3DOn = true;
+                    var parts = qa.Split(':');
+                    int hi = parts.Length > 1 && int.TryParse(parts[1], out var h1) ? h1 : 0, ai = parts.Length > 2 && int.TryParse(parts[2], out var a1) ? a1 : 0;
+                    Delay(6f, () => Room3DModal.Show(this, Home.Houses[System.Math.Min(hi, Home.Houses.Count - 1)], ai));
+                }
                 Debug.Log("[Kilim][QA] durum: " + qa);
             }
             catch (Exception e) { Debug.LogWarning("[Kilim][QA] " + e.Message); }

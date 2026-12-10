@@ -25,7 +25,7 @@ namespace UnityEngine
     }
     public class Behaviour : Component { public bool enabled; }
     public sealed class CanvasGroup : Behaviour { public float alpha = 1; public bool interactable, blocksRaycasts; }
-    public struct Quaternion { public static Quaternion LookRotation(Vector3 f) => default; public static Quaternion Euler(float x, float y, float z) => default; public static Quaternion identity => default; }
+    public struct Quaternion { public Quaternion(float x, float y, float z, float w) { } public static Quaternion LookRotation(Vector3 f) => default; public static Quaternion Euler(float x, float y, float z) => default; public static Quaternion identity => default; }
     public static class Random { public static float Range(float a, float b) => a; public static int Range(int a, int b) => a; public static float value => 0; }
     public class MonoBehaviour : Behaviour
     {
@@ -53,7 +53,7 @@ namespace UnityEngine
         public Vector3 TransformPoint(Vector3 p) => p; public Vector3 InverseTransformPoint(Vector3 p) => p;
         public int childCount => 0;
         public Transform Find(string n) => null;
-        public Vector3 localScale;
+        public Vector3 localScale; public Vector3 localPosition;
         public Quaternion localRotation, rotation; public Vector3 forward => default; public void LookAt(Vector3 p) { }
         public Transform GetChild(int i) => null;
         public void SetParent(Transform p, bool worldPositionStays) { }
@@ -99,12 +99,12 @@ namespace UnityEngine
         public Vector3(float x, float y, float z) { this.x = x; this.y = y; this.z = z; }
         public static Vector3 zero => default;
         public static Vector3 Lerp(Vector3 a, Vector3 b, float t) => a;
-        public static Vector3 one => default;
+        public static Vector3 one => default; public static Vector3 up => default;
         public static Vector3 operator +(Vector3 a, Vector3 b) => a; public static Vector3 operator -(Vector3 a, Vector3 b) => a;
         public static Vector3 operator *(float f, Vector3 a) => a; public static Vector3 operator *(Vector3 a, float f) => a;
         public float sqrMagnitude => 0; public Vector3 normalized => this;
     }
-    public struct Color32 { public static implicit operator Color32(Color c) => default; }
+    public struct Color32 { public Color32(byte r, byte g, byte b, byte a) { } public static implicit operator Color32(Color c) => default; }
     public struct Color
     {
         public float r, g, b, a;
@@ -117,6 +117,7 @@ namespace UnityEngine
     public static class ColorUtility { public static bool TryParseHtmlString(string s, out Color c) { c = default; return true; } }
     public static class Mathf
     {
+        public static float LinearToGammaSpace(float v) => v;
         public const float Deg2Rad = 0.0174533f; public static float MoveTowards(float a, float b, float d) => b;
         public static float PerlinNoise(float x, float y) => 0; public static float Exp(float x) => 0; public static int CeilToInt(float f) => 0;
         public static float Clamp01(float v) => v; public static float Min(float a, float b) => a; public static int Min(int a, int b) => a;
@@ -135,8 +136,9 @@ namespace UnityEngine
     public struct Vector4 { public Vector4(float x, float y, float z, float w) { } public static implicit operator Vector4(Vector2 v) => default; }
     public enum TextureWrapMode { Repeat, Clamp, Mirror, MirrorOnce }
     public class Texture : Object { public int width => 0; public int height => 0; public TextureWrapMode wrapMode { get; set; } }
-    public sealed class Texture2D : Texture { public Texture2D() { } public Texture2D(int w, int h) { } public static Texture2D blackTexture => null; public static Texture2D whiteTexture => null; }
-    public static class ImageConversion { public static bool LoadImage(this Texture2D t, byte[] data) => true; }
+    public enum TextureFormat { RGBA32, ARGB32 }
+    public sealed class Texture2D : Texture { public int anisoLevel; public Texture2D(int w, int h, TextureFormat f, bool mip) { } public Texture2D() { } public Texture2D(int w, int h) { } public static Texture2D blackTexture => null; public static Texture2D whiteTexture => null; }
+    public static class ImageConversion { public static bool LoadImage(this Texture2D t, byte[] data) => true; public static bool LoadImage(this Texture2D t, byte[] data, bool markNonReadable) => true; }
     public enum SpriteMeshType { FullRect, Tight }
     public sealed class Sprite : Object
     {
@@ -193,13 +195,17 @@ namespace UnityEngine
     public class Material : Object
     {
         public Material(Shader s) { } public HideFlags hideFlags;
-        public void SetFloat(int id, float v) { } public void SetVector(int id, Vector4 v) { } public void SetColor(int id, Color c) { }
+        public void SetFloat(int id, float v) { } public void SetFloat(string n, float v) { } public void SetColor(string n, Color c) { } public void SetVector(int id, Vector4 v) { } public void SetColor(int id, Color c) { }
         public void SetTexture(int id, Texture t) { } public Texture mainTexture; public Color color; public int renderQueue;
     }
     public enum RenderTextureFormat { ARGB32, DefaultHDR, Default }
-    public sealed class Mesh : Object { public Vector3[] vertices; public Vector2[] uv; public int[] triangles; public void RecalculateBounds() { } }
-    public sealed class MeshFilter : Component { public Mesh mesh; }
-    public sealed class MeshRenderer : Component { public Material material; }
+    public sealed class Mesh : Object { public Vector3[] vertices; public Vector2[] uv; public int[] triangles; public void RecalculateBounds() { }
+        public string name; public UnityEngine.Rendering.IndexFormat indexFormat; public int subMeshCount;
+        public void SetVertices(System.Collections.Generic.List<Vector3> v) { } public void SetNormals(System.Collections.Generic.List<Vector3> v) { }
+        public void SetUVs(int ch, System.Collections.Generic.List<Vector2> v) { } public void SetColors(System.Collections.Generic.List<Color32> v) { }
+        public void SetTriangles(int[] t, int sub, bool calc) { } }
+    public sealed class MeshFilter : Component { public Mesh mesh; public Mesh sharedMesh; }
+    public sealed class MeshRenderer : Component { public Material material; public Material[] sharedMaterials; }
     public sealed class RenderTexture : Texture
     {
         public RenderTextureFormat format => default; public RenderTexture(int w, int h, int d, RenderTextureFormat f) { } public int antiAliasing; public void Release() { }
@@ -345,3 +351,4 @@ namespace UnityEngine.UI
     public class Shadow : BaseMeshEffect { public bool useGraphicAlpha { get; set; } public Color effectColor; public Vector2 effectDistance; }
     public sealed class Outline : Shadow { }
 }
+namespace UnityEngine.Rendering { public enum IndexFormat { UInt16, UInt32 } public enum BlendMode { Zero, One, SrcAlpha = 5, OneMinusSrcAlpha = 10 } }

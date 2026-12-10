@@ -110,6 +110,25 @@ def bake_group(objs, name, parent):
     return empty
 
 
+def bake_ao(meshes, samples=24):
+    """Ortam gölgesini (köşe kararması, eşya altı gölge) köşe rengine pişirir: oyunda gerçek gölge maliyeti olmadan derinlik."""
+    sc = bpy.context.scene
+    sc.cycles.samples = samples
+    sc.render.bake.target = 'VERTEX_COLORS'
+    for o in meshes:
+        me = o.data
+        if 'ao' not in me.color_attributes:
+            me.color_attributes.new('ao', 'BYTE_COLOR', 'POINT')
+        me.color_attributes.active_color = me.color_attributes['ao']
+        me.color_attributes.render_color_index = me.color_attributes.find('ao')
+    for o in meshes:
+        try:
+            with bpy.context.temp_override(active_object=o, selected_objects=[o], selected_editable_objects=[o], object=o):
+                bpy.ops.object.bake(type='AO')
+        except Exception as e:
+            print('ao bake atlandı', o.name, e)
+
+
 def export(key, out_root):
     shell, tasks, fixed = G.AREAS[key]
     cx = R.BCtx(old=False)
@@ -153,12 +172,13 @@ def export(key, out_root):
     bake_group(base, 'base', root)
     for g, os_ in groups.items():
         bake_group(os_, g, root)
+    bake_ao([o for o in bpy.context.scene.objects if o.type == 'MESH'])
     d = os.path.join(out_root, key)
     os.makedirs(d, exist_ok=True)
     path = os.path.join(d, 'room.glb')
     kw = dict(filepath=path, export_format='GLB', export_yup=True, export_apply=True, export_image_format='JPEG',
               export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=7,
-              export_lights=False, export_cameras=False)
+              export_lights=False, export_cameras=False, export_vertex_color='ACTIVE')
     try:
         bpy.ops.export_scene.gltf(**kw)
     except TypeError:
