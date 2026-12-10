@@ -1,0 +1,49 @@
+"""Sürümü App Store incelemesine gönderir: "Yenilikler" metni (TR/EN), derleme kontrolü, inceleme gönderimi.
+Yalnızca elle tetiklenir (Burak "gönder" dedikten sonra). Ortam: VERSION, BUILD, APPSTORE_*."""
+import os
+exec(open('Tools/asc_prepare.py').read().split("app = call('GET'")[0])
+VERSION = os.environ['VERSION']
+BUILD = os.environ.get('BUILD', '').strip()
+NOTES = {
+    'tr': "• Yeni açılış ve karşılama ekranları\n"
+          "• Ev eşyalarında Klasik, Doğal ve Renkli seçenekleri artık gerçekten farklı görünüyor\n"
+          "• Odalarda 3B gezinti: gerçek modeller\n"
+          "• Takılınca yanlış giden hamleler akıllıca geri alınıyor; Geri Al güveyi de geri getiriyor\n"
+          "• Daha seyrek reklam, daha dengeli coin ödülleri ve ayrıntılı kazanç dökümü\n"
+          "• Hata düzeltmeleri ve iyileştirmeler",
+    'en': "• Brand-new opening and welcome screens\n"
+          "• Classic, Natural and Colourful home decor options now truly look different\n"
+          "• 3D room tours with real models\n"
+          "• Smarter rescue when you get stuck; Undo now brings the moth back too\n"
+          "• Fewer ads, fairer coin rewards and a detailed reward breakdown\n"
+          "• Bug fixes and improvements",
+}
+app = call('GET', f'/v1/apps?filter[bundleId]={BUNDLE}')['data'][0]
+aid = app['id']
+ver = [v for v in pages(f'/v1/apps/{aid}/appStoreVersions?filter[platform]=IOS') if v['attributes']['versionString'] == VERSION][0]
+vid = ver['id']
+print('sürüm', VERSION, ver['attributes']['appStoreState'])
+for l in pages(f'/v1/appStoreVersions/{vid}/appStoreVersionLocalizations'):
+    txt = NOTES['tr' if l['attributes']['locale'].startswith('tr') else 'en']
+    call('PATCH', f'/v1/appStoreVersionLocalizations/{l["id"]}', {'data': {'type': 'appStoreVersionLocalizations', 'id': l['id'], 'attributes': {'whatsNew': txt}}})
+    print('✓ yenilikler', l['attributes']['locale'])
+b = call('GET', f'/v1/appStoreVersions/{vid}/build', quiet=True)
+bv = (b or {}).get('data') and b['data']['attributes']['version']
+print('bağlı derleme', bv)
+if BUILD and bv != BUILD:
+    raise SystemExit(f'!! bağlı derleme {bv}, beklenen {BUILD}: gönderilmedi')
+subs = [s for s in pages(f'/v1/reviewSubmissions?filter[app]={aid}&filter[platform]=IOS')
+        if s['attributes'].get('state') in ('READY_FOR_REVIEW',)]
+if subs:
+    sid = subs[0]['id']
+else:
+    sid = call('POST', '/v1/reviewSubmissions', {'data': {'type': 'reviewSubmissions', 'attributes': {'platform': 'IOS'},
+               'relationships': {'app': {'data': {'type': 'apps', 'id': aid}}}}})['data']['id']
+items = pages(f'/v1/reviewSubmissions/{sid}/items')
+if not items:
+    call('POST', '/v1/reviewSubmissionItems', {'data': {'type': 'reviewSubmissionItems', 'relationships': {
+        'reviewSubmission': {'data': {'type': 'reviewSubmissions', 'id': sid}},
+        'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': vid}}}}})
+r = S.patch(API + f'/v1/reviewSubmissions/{sid}', json={'data': {'type': 'reviewSubmissions', 'id': sid, 'attributes': {'submitted': True}}})
+print('gönderim', r.status_code, r.text[:600])
+print('durum', call('GET', f'/v1/reviewSubmissions/{sid}')['data']['attributes'])

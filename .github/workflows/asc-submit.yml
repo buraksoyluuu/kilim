@@ -1,0 +1,19 @@
+name: ASC submit (incelemeye gönder)
+on:
+  workflow_dispatch:
+    inputs:
+      version: { description: 'Sürüm (ör. 0.5.1)', required: true }
+      build: { description: 'Bağlı olması gereken derleme numarası', required: true }
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography requests pillow
+      - run: python3 Tools/asc_submit.py
+        env:
+          VERSION: ${{ inputs.version }}
+          BUILD: ${{ inputs.build }}
+          APPSTORE_KEY_ID: U4H4GYWYG8
+          APPSTORE_ISSUER_ID: 3da5eccb-1939-4eb8-9db6-8ebf7aee4c9a
+          APPSTORE_P8: ${{ secrets.APPSTORE_P8 }}
