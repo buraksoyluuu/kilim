@@ -246,7 +246,7 @@ namespace Kilim.Game
         {
             var v = Ui.VStack(root, 18, 48, TextAnchor.UpperCenter).Stretch();
             Ui.Spacer(v, 10);
-            var mark = BrandUi.Mark(v, 210);
+            var mark = BrandUi.Mark(v, 250);
             Fx.PopIn(mark.transform, 0.45f);
             var hi = Ui.Label(v, "Hoş geldin!", 76, BrandUi.Text, TextAnchor.MiddleCenter, true, 96);
             Fx.PopIn(hi.transform, 0.45f, 0.05f);
@@ -254,7 +254,6 @@ namespace Kilim.Game
 
             // Seçim kartı: üstte büyük yıl, altında on yıl → yıl (iki adım tek kartta)
             var card = Ui.Card(v, 14, 30, Theme.Cream);
-            Ui.Size(card.gameObject, -1, -1, 1, 1);
             _display = Ui.Label(card, "— — — —", 92, Theme.Ink, TextAnchor.MiddleCenter, true, 110);
             _displayHint = Ui.Label(card, "Doğum yılın", 28, Theme.Muted, TextAnchor.MiddleCenter, false, 36);
             _decades = Ui.VStack(card, 12, 0);
@@ -276,6 +275,7 @@ namespace Kilim.Game
             Ui.Size(_years.gameObject, -1, 196);
             Ui.Label(_years, "Önce on yılı seç", 32, Theme.Muted, TextAnchor.MiddleCenter, false, 196);
 
+            Ui.Spacer(v);
             Ui.Label(v, "İsteğe bağlı: oyunu geliştirmek için anonim kullanım verisi. Hiçbir seçim oyunu kısıtlamaz.", 28, BrandUi.Soft, TextAnchor.MiddleCenter, false, 72);
             BrandUi.Link(v, "KVKK aydınlatma metnini oku ›", () => ConsentScreen.KvkkText(App), 56);
             _bottom = Ui.VStack(v, 12, 0);
@@ -297,8 +297,16 @@ namespace Kilim.Game
             else
             {
                 Ui.Spacer(_bottom, 96);
-                var go = Ui.Button(_bottom, _selected == 0 ? "Doğum yılını seç" : "Devam", () => Submit(false), Theme.Primary, Color.white, 130, 44);
-                Ui.SetEnabled(go, _selected != 0);
+                if (_selected == 0)
+                {
+                    // Pasif: laciverde gömülü, ince kenarlı yer tutucu (soluk kırmızı "bozuk düğme" görünmesin)
+                    var go = Ui.Button(_bottom, "Doğum yılını seç", null, new Color(1, 1, 1, 0.08f), BrandUi.Soft, 130, 40);
+                    go.interactable = false;
+                    var ol = go.gameObject.AddComponent<Outline>();
+                    ol.effectColor = new Color(0.79f, 0.84f, 0.95f, 0.35f); ol.effectDistance = new Vector2(2, -2);
+                    foreach (Transform c in go.transform) if (c.name == "Gloss") c.gameObject.SetActive(false);
+                }
+                else Ui.Button(_bottom, "Devam", () => Submit(false), Theme.Primary, Color.white, 130, 44);
             }
         }
 

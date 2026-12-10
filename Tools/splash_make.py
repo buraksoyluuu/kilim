@@ -16,8 +16,9 @@ bg+=np.random.RandomState(1).normal(0,1.2,bg.shape)
 BLUE=np.array([18,44,108],float)
 rr_=np.sqrt(((xx-512)/512)**2+((yy-490)/512)**2)
 kf=np.clip((1.0-rr_)/0.38,0,1); kf=(kf*kf*(3-2*kf))[...,None]
-bg=bg*kf+BLUE*(1-kf)
-base=Image.fromarray(np.clip(bg,0,255).astype('uint8')).convert('RGBA')
+# zemin saydam: yalnızca ortadaki ışıma (simgenin parlak mavisi) yumuşakça kaybolur; ekranın marka mavisiyle dikiş yapmaz
+glowA=np.clip((1.0-rr_)/0.6,0,1); glowA=(glowA*glowA*(3-2*glowA))*0.85
+base=Image.fromarray(np.clip(bg,0,255).astype('uint8')).convert('RGBA'); base.putalpha(Image.fromarray((glowA*255).astype('uint8')))
 xs=[(128,384),(386,642),(646,900)]; ys=[(105,340),(343,607),(610,870)]
 def rr_mask(w,h,r=30):
     m=Image.new('L',(w*4,h*4),0); ImageDraw.Draw(m).rounded_rectangle((2,2,w*4-3,h*4-3),r*4,fill=255)
@@ -56,12 +57,12 @@ t=Image.fromarray(cv2.cvtColor(tw,cv2.COLOR_BGR2RGB)).convert('RGBA'); t.putalph
 t.save('/tmp/spl/splash_tile.png')
 # preview: completed grid
 done=base.copy(); done.alpha_composite(t,(646,610)); done.resize((512,512)).save('/tmp/spl/done_s.png')
-base.convert('RGB').save('/tmp/spl/splash_base.jpg',quality=90)
+base.save('/tmp/spl/splash_base.png',optimize=True)
 # iOS açılış görseli = oyun içi açılışın ilk karesi (havadaki son karo simgedeki gibi 30° eğik)
 st=base.copy()
 tt=t.resize((int(254*1.1),int(260*1.1)),Image.LANCZOS).rotate(30,resample=Image.BICUBIC,expand=True)
 st.alpha_composite(tt,(814-tt.width//2,732-tt.height//2))
-st.convert('RGB').save('/tmp/spl/launch_ios.png',optimize=True)
+bgc=Image.new('RGBA',st.size,(18,44,108,255)); bgc.alpha_composite(st); bgc.convert('RGB').save('/tmp/spl/launch_ios.png',optimize=True); st=bgc
 c=Image.new('RGB',(1080,2340),(18,44,108)); c.paste(st.convert('RGB').resize((1036,1036)),(22,int(2340*0.4)-518)); c.resize((360,780)).save('/tmp/spl/prev.png')
 # Marka işareti: tamamlanmış 3x3 dokuma karo kümesi, saydam zemin (mavi ekranlarda başlık logosu)
 mk=Image.new('RGBA',(W,H),(0,0,0,0))
