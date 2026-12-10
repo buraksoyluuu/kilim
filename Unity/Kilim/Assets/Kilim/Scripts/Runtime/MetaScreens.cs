@@ -41,7 +41,8 @@ namespace Kilim.Game
             var card = Ui.Card(parent, 10, 28);
             Ui.Label(card, title, 44, Theme.Ink, TextAnchor.MiddleLeft, true);
             if (!string.IsNullOrEmpty(sub)) Ui.Label(card, sub, 32, Theme.Muted, TextAnchor.MiddleLeft, false, 90);
-            Ui.Button(card, App.Iap.LocalizedPrice(sku), () => App.Buy(sku, "shop", () => App.Nav.Show(new ShopScreen())), Theme.Primary, Color.white, 110, 40);
+            // Liste boyunca kırmızı şerit göz yoruyordu: satın alma düğmeleri marka laciverdi, kiremit yalnız ana eylemde
+            Ui.Button(card, App.Iap.LocalizedPrice(sku), () => App.Buy(sku, "shop", () => App.Nav.Show(new ShopScreen())), Theme.Navy, BrandUi.Text, 104, 38);
         }
 
         public override bool OnBack() { App.GoHome(); return true; }
