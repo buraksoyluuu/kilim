@@ -285,6 +285,20 @@ namespace Kilim.Game
                 }
                 if (qa == "map") Delay(6f, () => Nav.Show(new LevelMapScreen()));
                 if (qa == "autodemo") QaAutoDemo = true;   // açılan her bölüm kendiliğinden oynanır (günlük akış videosu)
+                if (qa == "dailyflow")   // ana ekran → Günün Deseni → kendiliğinden çözüm → kazanç → seri sayacı
+                {
+                    QaAutoDemo = true;
+                    Delay(9f, () => Nav.Show(new DailyScreen()));
+                    Delay(13f, StartDaily);
+                    bool shown = false;
+                    void Watch()
+                    {
+                        if (shown) return;
+                        if (Nav.Current is WinScreen) { shown = true; DelayGlobal(4.5f, () => { Nav.CloseAllModals(); Nav.Show(new DailyScreen()); }); return; }
+                        DelayGlobal(1f, Watch);
+                    }
+                    DelayGlobal(15f, Watch);
+                }
                 if (qa.StartsWith("repair:"))   // repair:<ev>:<alan> → alan tozlu hâline döner, 4 görev sırayla yapılır
                 {
                     var parts = qa.Split(':');
