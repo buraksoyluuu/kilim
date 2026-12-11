@@ -72,9 +72,10 @@ jobs:
               qa) adb shell am force-stop "$PKG"; sleep 2; adb shell am start -n "$PKG/$ACT" --es qa "$2" >/dev/null 2>&1 ;;
               back) adb shell input keyevent 4; sleep 2 ;;
               size) adb shell wm size "$2"; adb shell wm density "$3"; sleep 2; W=$(echo "$2" | cut -dx -f1); H=$(echo "$2" | cut -dx -f2) ;;
-              cap) adb shell am force-stop "$PKG"; sleep 2; adb shell "am start -n $PKG/$ACT --es qa '$2'" >/dev/null 2>&1
+              cap) adb logcat -c; adb shell am force-stop "$PKG"; sleep 2; adb shell "am start -n $PKG/$ACT --es qa '$2'" >/dev/null 2>&1
                    D="/sdcard/Android/data/$PKG/files/cap/$3"
-                   for i in $(seq 1 ${4:-900}); do adb logcat -d | grep -q "QaSfx\] capdone $3" && break; sleep 3; done
+                   for i in $(seq 1 ${4:-900}); do adb logcat -d | grep -q "QaSfx\] capdone" && break; sleep 3; done
+                   adb logcat -d > "out/$3.log"; adb logcat -c
                    adb shell "ls -la /sdcard/Android/data/$PKG/files/cap/ /storage/emulated/0/Android/data/$PKG/files/cap/$3 | head -5" > "out/$3.ls.txt" 2>&1
                    mkdir -p "out/cap_$3"; adb pull "$D/." "out/cap_$3/" >/dev/null 2>&1
                    command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null
