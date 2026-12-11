@@ -1,0 +1,5 @@
+--------- beginning of main
+12-11 16:00:53.909  1673  1834 W audio_hw_generic: Not supplying enough data to HAL, expected position 79962927 , only wrote 79770141
+12-11 16:00:58.921  1822  1822 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+12-11 16:00:59.032  1808  1808 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+12-11 16:01:00.015  2048  2048 D KeyguardClockSwitch: Updating clock: 401
