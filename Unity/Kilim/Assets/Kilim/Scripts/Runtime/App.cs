@@ -213,6 +213,26 @@ namespace Kilim.Game
                 // "<durum>@tr" / "@en": mağaza görüntüleri için dil
                 int at = qa.IndexOf('@');
                 if (at > 0) { var lg = qa.Substring(at + 1); qa = qa.Substring(0, at); p.Language = lg; Loc.Set(lg); }
+                // "<durum>#<ekran>": durum kurulduktan sonra o ekranı aç (görsel denetim)
+                int hs = qa.IndexOf('#');
+                if (hs > 0)
+                {
+                    var scr = qa.Substring(hs + 1); qa = qa.Substring(0, hs);
+                    Delay(7f, () =>
+                    {
+                        switch (scr)
+                        {
+                            case "shop": Nav.Show(new ShopScreen()); break;
+                            case "settings": Nav.Show(new SettingsScreen()); break;
+                            case "daily": Nav.Show(new DailyScreen()); break;
+                            case "loom": Nav.Show(new LoomScreen()); break;
+                            case "decor": Nav.Show(new DecorScreen()); break;
+                            case "race": Nav.Show(new RaceScreen()); break;
+                            case "pass": Nav.Show(new PassScreen()); break;
+                            case "lead": Nav.Show(new LeaderboardScreen()); break;
+                        }
+                    });
+                }
                 // early = yeni oyuncunun 12. bölümü (tezgâh yeni açıldı, etkinlikler kilitli); ev ilerlemesi yok.
                 bool early = qa == "early";
                 // kap = köy bitti, Kapadokya yeni açık (+ coin: yapı geliştirme); kapdone = Kapadokya da bitti (canlı sahneler)
@@ -436,6 +456,7 @@ namespace Kilim.Game
         /// <summary>Marka ekranlarında (açılış, yaş, rıza) mavi zemin; diğerlerinde krem dünya.</summary>
         public void SetBrandBackdrop(bool on)
         {
+            on = true;   // tek zemin kuralı: her ekran gece mavisi (krem dünya kaldırıldı)
             if (_brandBackdrop == null || _brandOn == on) return;
             _brandOn = on;
             _brandBackdrop.SetActive(on);

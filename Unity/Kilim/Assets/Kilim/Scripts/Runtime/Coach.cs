@@ -161,7 +161,7 @@ namespace Kilim.Game
                 Audio.Play("click", 0.6f);
                 if (last) app.Analytics.Track("coach_done", ("key", key), ("steps", steps.Count));
                 ShowStep(app, steps, i + 1, finish, key);
-            }, Theme.Primary, Color.white, 90, 34);
+            }, Theme.Primary, Theme.OnAccent, 90, 34);
             Fx.PopIn(bubble, 0.3f);
         }
     }

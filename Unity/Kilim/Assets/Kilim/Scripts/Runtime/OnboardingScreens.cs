@@ -25,7 +25,9 @@ namespace Kilim.Game
             return img;
         }
 
-        public static readonly Color BlueLight = Theme.Hex("23428E");
+        public static readonly Color BlueLight = Theme.Hex("2B427E");
+        /// <summary>Eski lacivert çerçeve + altın kenar (krem dünyada gerekliydi). Tek zemin kuralında kapalı.</summary>
+        public static bool Framed = false;
 
         /// <summary>
         /// Lacivert çerçeve: ekran kenarına (üst ya da alt) taşan zemin; içerik kremde kalır. Yığının ilk çocuğu olur
@@ -36,6 +38,7 @@ namespace Kilim.Game
             var rt = Ui.Rect(stack, top ? "ChromeTop" : "ChromeBottom");
             rt.SetAsFirstSibling();
             rt.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            if (!Framed) { rt.gameObject.SetActive(false); return rt; }   // tek zemin: tüm ekranlar zaten lacivert, çerçeve/geçiş yok
             var img = rt.gameObject.AddComponent<Image>();
             img.color = Blue; img.raycastTarget = false;
             if (Art.Pattern != null)
@@ -221,7 +224,7 @@ namespace Kilim.Game
             Ui.Size(_pageRoot.gameObject, -1, -1, -1, 1);
             _dots = Ui.HStack(v, 18, 0, TextAnchor.MiddleCenter, 40);
             _dots.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
-            var next = Ui.Button(v, "İleri", Next, Theme.Primary, Color.white, 150, 52);
+            var next = Ui.Button(v, "İleri", Next, Theme.Primary, Theme.OnAccent, 150, 52);
             _nextLabel = Ui.ButtonLabel(next);
             Render(0);
         }
@@ -342,7 +345,7 @@ namespace Kilim.Game
             var band = _selected == 0 ? AgeBand.Unknown : AgePolicy.BandFor(_selected, App.Clock.LocalDate());
             if (band == AgeBand.Adult)
             {
-                var accept = Ui.Button(_bottom, "Kabul et ve devam et", () => Submit(true), Theme.Primary, Color.white, 130, 44);
+                var accept = Ui.Button(_bottom, "Kabul et ve devam et", () => Submit(true), Theme.Primary, Theme.OnAccent, 130, 44);
                 Fx.Shimmer(accept.targetGraphic, 2.6f, 0.5f);
                 BrandUi.Chip(_bottom, "Yalnızca gerekli olanlar", () => Submit(false), 96, 32);
             }
@@ -358,7 +361,7 @@ namespace Kilim.Game
                     ol.effectColor = new Color(0.79f, 0.84f, 0.95f, 0.35f); ol.effectDistance = new Vector2(2, -2);
                     foreach (Transform c in go.transform) if (c.name == "Gloss") c.gameObject.SetActive(false);
                 }
-                else Ui.Button(_bottom, "Devam", () => Submit(false), Theme.Primary, Color.white, 130, 44);
+                else Ui.Button(_bottom, "Devam", () => Submit(false), Theme.Primary, Theme.OnAccent, 130, 44);
             }
         }
 
@@ -448,7 +451,7 @@ namespace Kilim.Game
             bool minor = App.Profile.Age != AgeBand.Adult;
             if (!minor)
             {
-                var accept = Ui.Button(v, "Kabul et ve devam et", () => Complete(App, true), Theme.Primary, Color.white, 130, 44);
+                var accept = Ui.Button(v, "Kabul et ve devam et", () => Complete(App, true), Theme.Primary, Theme.OnAccent, 130, 44);
                 Fx.Shimmer(accept.targetGraphic, 2.6f, 0.5f);
                 BrandUi.Chip(v, "Yalnızca gerekli olanlar", () => Complete(App, false), 96, 32);
             }

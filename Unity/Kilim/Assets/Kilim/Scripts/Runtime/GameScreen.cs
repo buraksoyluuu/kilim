@@ -220,7 +220,7 @@ namespace Kilim.Game
             if (hard)
             {
                 bool boss = L.Tier == LevelTier.Boss, extreme = L.Tier == LevelTier.Extreme, ultra = L.Tier == LevelTier.Ultra;
-                var rib = Ui.Box(card, "HardRibbon", ultra ? Theme.Hex("1A1010") : extreme ? Theme.Hex("6A2C7A") : boss ? Theme.Ink : Theme.Primary, -1, 84);
+                var rib = Ui.Box(card, "HardRibbon", ultra ? Theme.Hex("1A1010") : extreme ? Theme.Hex("6A2C7A") : boss ? Theme.NavyDeep : Theme.Primary, -1, 84);
                 Ui.Round(rib, 1f, Art.Pill);
                 var rt = Ui.Label(rib.transform, ultra ? "ULTRA ZOR BÖLÜM" : extreme ? "EKSTRA ZOR BÖLÜM" : boss ? "ZORLU BÖLÜM" : "ZOR BÖLÜM", 48,
                                   ultra ? Theme.Danger : boss || extreme ? Theme.Gold : Color.white, TextAnchor.MiddleCenter, true);
@@ -317,7 +317,7 @@ namespace Kilim.Game
                 else app.Nav.Close(card);
             }
 
-            Ui.Button(card, "Başla", Begin, Theme.Primary, Color.white, 130, 46);
+            Ui.Button(card, "Başla", Begin, Theme.Primary, Theme.OnAccent, 130, 46);
             if (hard) Ui.Button(card, "Vazgeç", () =>
             {
                 begun = true;
@@ -473,7 +473,7 @@ namespace Kilim.Game
             Ui.Icon(reset.transform, Art.Icon("replay"), 46, Theme.Ink);
             if (_timerOn)
             {
-                _timerBg = Ui.Box(top, "Timer", Theme.Ink, 150, 112);
+                _timerBg = Ui.Box(top, "Timer", Theme.NavyDeep, 150, 112);
                 Ui.Size(_timerBg.gameObject, 150, 112, 0);
                 Ui.Gloss(_timerBg, 0.6f);
                 var tv = Ui.VStack(_timerBg.transform, 0, 0, TextAnchor.MiddleCenter);
@@ -518,7 +518,7 @@ namespace Kilim.Game
             float t2 = (float)L.Star2Cells / L.Star3Cells;
             _star2 = Marker(barHolder, t2, "★★");
             _star3 = Marker(barHolder, 1f, "★★★");
-            var pctBox = Ui.Box(barRow, "Percent", Theme.Ink, 112, 52);
+            var pctBox = Ui.Box(barRow, "Percent", Theme.NavyDeep, 112, 52);
             Ui.Round(pctBox, 1f, Art.Pill);
             Ui.Size(pctBox.gameObject, 112, 52, 0);
             _percent = Ui.Label(pctBox.transform, "%0", 32, Color.white, TextAnchor.MiddleCenter, true);
@@ -529,7 +529,7 @@ namespace Kilim.Game
 
         private static Text Marker(RectTransform holder, float t, string label)
         {
-            var m = Ui.Box(holder, "Marker", Theme.Ink);
+            var m = Ui.Box(holder, "Marker", Theme.NavyDeep);
             m.sprite = null;
             m.type = Image.Type.Simple;
             m.raycastTarget = false;
@@ -705,7 +705,7 @@ namespace Kilim.Game
                             // Güve söküğü: renk solar, sökük izi; Nazarlık onarana kadar desene sayılmaz.
                             img.color = Color.Lerp(Theme.Motif(col), Theme.CellEmpty, 0.5f);
                             g.sprite = Art.Sokuk;
-                            g.color = Theme.WithAlpha(Theme.Ink, 0.55f);
+                            g.color = Theme.WithAlpha(Theme.InkDark, 0.55f);
                             g.enabled = Art.Sokuk != null;
                         }
                     }
@@ -825,7 +825,7 @@ namespace Kilim.Game
                 if (S.Tray[i] != null && S.Tray[i].Shape.DistinctRotations().Count > 1) { slot = i; break; }
             if (slot < 0) return;
             var host = (RectTransform)_slots[slot].transform;
-            var bubble = Ui.Box(host, "RotateCoach", Theme.Ink);
+            var bubble = Ui.Box(host, "RotateCoach", Theme.NavyDeep);
             var rt = (RectTransform)bubble.transform;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
             rt.pivot = new Vector2(0.5f, 0f);
@@ -1172,7 +1172,7 @@ namespace Kilim.Game
                     // Renk akışı: koyu → bakır (%35) → kırmızı (son 5 sn); %35'ten sonra her saniye hafif nabız.
                     _timerBg.color = whole <= 5 ? Theme.Primary
                         : frac < 0.35f ? Color.Lerp(Theme.Primary, Theme.Hex("8E5A1E"), Mathf.InverseLerp(5f / Mathf.Max(1, _timeTotal), 0.35f, frac))
-                        : Theme.Ink;
+                          : Theme.NavyDeep;
                     if (whole <= 5 && whole > 0)
                     {
                         Juice.Squash(_timerBg.transform, 0.16f, 0.35f);
@@ -1222,7 +1222,7 @@ namespace Kilim.Game
                 {
                     if (!app.Ads.RewardedReady) { app.Nav.Toast("Reklam hazırlanıyor, birkaç saniye sonra tekrar dene."); return; }
                     app.ShowRewarded(RvPlacement.TimeExtend, () => { _extendsAd++; Extend(); });
-                }, Theme.Gold, Theme.Ink, 120, 40);
+                }, Theme.Gold, Theme.OnAccent, 120, 40);
                 Fx.Shimmer(ad.targetGraphic, 2f, 0.6f);
                 var adText = ad.GetComponentInChildren<Text>();
                 void AdState()
@@ -1242,7 +1242,7 @@ namespace Kilim.Game
                 {
                     if (w.TrySpend(cfg.TimeExtendCoins)) { app.Save(); Extend(); }
                     else CoinPacks.Show(app, cfg.TimeExtendCoins - w.Coins, null);
-                }, ok ? Theme.Primary : Theme.Neutral, ok ? Color.white : Theme.Ink, 120, 40);
+                }, ok ? Theme.Primary : Theme.Neutral, ok ? Theme.OnAccent : Theme.Ink, 120, 40);
             }
             bool inf = app.Meta.Lives.Unlimited;
             Ui.Button(card, inf ? "Tekrar dene · ∞ can" : free ? "Tekrar dene · can gitmez" : "Tekrar dene · ❤ 1 can", () =>
@@ -1553,7 +1553,7 @@ namespace Kilim.Game
                 if (badge != null)
                 {
                     badge.text = m.Sleep > 0 ? "z" : S.MothTurnIn.ToString();
-                    badge.color = S.MothTurnIn == 1 && m.Sleep == 0 ? Theme.Heart : Theme.Ink;
+                    badge.color = S.MothTurnIn == 1 && m.Sleep == 0 ? Theme.Heart : Theme.InkDark;
                 }
             }
         }
@@ -1688,7 +1688,7 @@ namespace Kilim.Game
 
         private void HintButton()
         {
-            var btn = Ui.Button(_boosterRow, "", OnHintTap, Theme.Gold, Theme.Ink, 140, 30);
+            var btn = Ui.Button(_boosterRow, "", OnHintTap, Theme.Gold, Theme.OnAccent, 140, 30);
             var label = Ui.ButtonLabel(btn);
             label.text = "";
             var inner = Ui.VStack(btn.transform, 2, 6, TextAnchor.MiddleCenter);
@@ -1733,7 +1733,7 @@ namespace Kilim.Game
             {
                 // Hak bitti: fiyat net okunsun (dar rozette "●150" taşıp silik görünüyordu).
                 var pb = Ui.Badge(btn.transform, $"● {cfg.BoosterPrice[b]}", Theme.Gold);
-                pb.color = Theme.Ink;
+                pb.color = Theme.NavyDeep;
                 Ui.Fit(pb, 0.6f);
                 ((RectTransform)pb.transform.parent).sizeDelta = new Vector2(118, 52);
             }
@@ -2390,7 +2390,7 @@ namespace Kilim.Game
                 ((RectTransform)t.transform).Stretch();
             }
             Ui.Label(card, string.IsNullOrEmpty(_rank.Intro) ? "Desenler büyüyor; daha az ipucuyla doku." : _rank.Intro, 34, Theme.Muted);
-            Ui.Button(card, "Dokumaya devam", () => App.Nav.Close(card), Theme.Primary, Color.white, 120, 40);
+            Ui.Button(card, "Dokumaya devam", () => App.Nav.Close(card), Theme.Primary, Theme.OnAccent, 120, 40);
             Audio.Stinger("win", 2.5f);
             Haptic.Success();
             Juice.Impact(1f, new Color(1f, 0.92f, 0.7f));

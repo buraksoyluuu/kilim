@@ -284,7 +284,7 @@ namespace Kilim.Game
         {
             if (!_meta.TryGetValue(t.Id, out var m)) return;
             if (_hotspot != null) UnityEngine.Object.Destroy(_hotspot.gameObject);
-            var b = Ui.Button(_cam, "!", () => _onTap?.Invoke(t), Theme.Gold, Theme.Ink, 92, 56, 92);
+            var b = Ui.Button(_cam, "!", () => _onTap?.Invoke(t), Theme.Gold, Theme.OnAccent, 92, 56, 92);
             var rt = (RectTransform)b.transform;
             float ax = m.X + m.W * 0.5f, ay = Mathf.Min(0.94f, m.Y + m.H * 0.85f);
             rt.anchorMin = rt.anchorMax = new Vector2(ax, ay);
@@ -434,7 +434,7 @@ namespace Kilim.Game
             Ui.Label(tags, "Sonra ▶", 32, Theme.Primary, TextAnchor.MiddleRight, true);
             var w = root.gameObject.AddComponent<CompareWipe>();
             w.Init(root, mask, old.rectTransform, lrt);
-            Ui.Button(card, "Harika", () => { app.Nav.Close(card); then?.Invoke(); }, Theme.Primary, Color.white, 120, 40);
+            Ui.Button(card, "Harika", () => { app.Nav.Close(card); then?.Invoke(); }, Theme.Primary, Theme.OnAccent, 120, 40);
             Audio.Play("unlock");
         }
     }

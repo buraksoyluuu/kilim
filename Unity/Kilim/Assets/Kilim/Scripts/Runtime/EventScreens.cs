@@ -41,7 +41,7 @@ namespace Kilim.Game
             Fx.Breathe(ticon.transform, 0.04f, 2f);
             var tok = Ui.Label(head, Fmt.N(p.EventTokens), 56, Color.white, TextAnchor.MiddleLeft, true, 80);
             Ui.Size(tok.gameObject, 170, 80, 0);
-            var timer = Ui.Box(head, "Timer", Theme.WithAlpha(Theme.Ink, 0.5f), 230, 64);
+            var timer = Ui.Box(head, "Timer", Theme.WithAlpha(Theme.NavyDeep, 0.5f), 230, 64);
             Ui.Round(timer, 1f, Art.Pill);
             Ui.Size(timer.gameObject, 230, 64, 0);
             var span = phase == EventPhase.Live ? NarEvent.Remaining(c, now) : c.EndUtc.AddDays(c.ClaimDays) - now;
@@ -128,7 +128,7 @@ namespace Kilim.Game
                 Fx.Confetti(app.Nav.Overlay, Vector2.zero, 50, 0.9f);
                 string msg = Loc.T(got.Label) + (got.Cosmetic != null ? "\n" + Loc.T("Nar Kilimi müzende sergileniyor!") : "");
                 app.Nav.Confirm(Loc.T("Bereket!"), msg, Loc.T("Teşekkürler Nine!"), () => app.Nav.Show(new NarEventScreen()), null, null);
-            }, Theme.Primary, Color.white, 80, 34, 150);
+            }, Theme.Primary, Theme.OnAccent, 80, 34, 150);
             Fx.Breathe(b.transform, 0.04f, 1.4f);
         }
     }

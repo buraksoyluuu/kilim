@@ -12,36 +12,40 @@ namespace Kilim.Game
     public static class Theme
     {
         // Yüzeyler (zeminden öne): kâğıt → krem kart → sıcak beyaz panel
-        public static readonly Color Bg = Hex("F3EADB");
-        public static readonly Color Sand = Hex("EFE2CB");
-        public static readonly Color Cream = Hex("FFF9EF");
-        public static readonly Color Panel = Hex("FFFDF8");
-        public static readonly Color Neutral = Hex("EEE5D6");
-        public static readonly Color Line = Hex("E2D5C0");
+        public static readonly Color Bg = Hex("1E2F5C");
+        public static readonly Color Sand = Hex("26396D");
+        public static readonly Color Cream = Hex("2B427E");
+        public static readonly Color Panel = Hex("2B427E");
+        public static readonly Color Neutral = Hex("26396D");
+        public static readonly Color Line = Hex("3D5596");
         // Metin hiyerarşisi
-        public static readonly Color Ink = Hex("33291F");
-        public static readonly Color Muted = Hex("857868");
+        public static readonly Color Ink = Hex("FFF4E2");
+        public static readonly Color Muted = Hex("AFBBD8");
         // Vurgu (logo enerjisi; yalnız odakta)
-        public static readonly Color Primary = Hex("AE402F");
-        public static readonly Color PrimaryDark = Hex("8A2F22");
-        public static readonly Color Gold = Hex("D3A04A");
-        public static readonly Color Ok = Hex("5B8A55");
-        public static readonly Color Navy = Hex("122C6C");   // simgenin laciverdi (açılış görseliyle aynı)
+        public static readonly Color Primary = Hex("F2A93B");
+        public static readonly Color PrimaryDark = Hex("C9832A");
+        public static readonly Color Gold = Hex("F2A93B");
+        public static readonly Color Ok = Hex("7DBA7A");
+        public static readonly Color Navy = Hex("1E2F5C");   // simgenin laciverdi (açılış görseliyle aynı)
         // Durum ve oyun içi vurgular (tek yerden)
         public static readonly Color Heart = Hex("D9483B");
         public static readonly Color HeartLost = Hex("B8352F");
         public static readonly Color Danger = Hex("E8574A");
         public static readonly Color StarOn = Hex("F2B63C");
-        public static readonly Color StarOff = Hex("D3C6AE");
-        public static readonly Color Locked = Hex("E4D8C3");
-        public static readonly Color Mat = Hex("FBF4E6");
-        public static readonly Color NavyDeep = Hex("1E2A4A");
+        public static readonly Color StarOff = Hex("4A5E96");
+        public static readonly Color Locked = Hex("33497F");
+        public static readonly Color Mat = Hex("2B427E");
+        /// <summary>Altın/turuncu dolgunun üstündeki yazı (krem yazı altında okunmuyor).</summary>
+        public static readonly Color OnAccent = Hex("3A2406");
+        /// <summary>Açık çizimlerin (hücre, güve, madalyon) üstündeki koyu yazı/işaret.</summary>
+        public static readonly Color InkDark = Hex("33291F");
+        public static readonly Color NavyDeep = Hex("16244A");
         // Oyun alanı
         public static readonly Color BoardBg = Hex("5B4636");
         public static readonly Color CellEmpty = Hex("EADFCB");
         // Katman
-        public static readonly Color Dim = new Color(0.10f, 0.07f, 0.05f, 0.55f);
-        public static readonly Color ShadowCol = new Color(0.28f, 0.18f, 0.09f, 0.13f);
+        public static readonly Color Dim = new Color(0.04f, 0.07f, 0.16f, 0.62f);
+        public static readonly Color ShadowCol = new Color(0.03f, 0.06f, 0.16f, 0.30f);
 
         // Köşe yarıçapı (9-dilim çarpanı: büyüdükçe köşe küçülür) ve aralıklar
         public const float RadiusCard = 1.15f, RadiusButton = 1.35f, RadiusChip = 1.6f;
@@ -135,12 +139,15 @@ namespace Kilim.Game
         /// <summary>Kilim kenar bandı (ekran üstü süsü).</summary>
         public static void Band(Transform parent, float h = 44)
         {
+            return;   // tek zemin kuralı: başlık üstündeki kilim şeridi kaldırıldı (renk yalnız sahnede)
+#pragma warning disable CS0162
             var img = Box(parent, "Band", Color.white, -1, h);
             img.sprite = Art.Band;
             img.color = new Color(1f, 1f, 1f, 0.82f);   // kilim şeridi: ekranı boğmayan ölçülü canlılık
             img.type = Image.Type.Tiled;
             img.pixelsPerUnitMultiplier = 64f / h;
             img.raycastTarget = false;
+#pragma warning restore CS0162
         }
 
         public static Image Icon(Transform parent, Sprite s, float size, Color? tint = null)
@@ -211,7 +218,7 @@ namespace Kilim.Game
             Depth(img, color, 5);
             if (color == Theme.Primary || color == Theme.Gold || color == Theme.Ok) { Gloss(img, 0.55f); Mats.ApplyShine(img); }
             img.gameObject.AddComponent<PressFx>();
-            var label = Label(img.transform, text, fontSize, fg ?? Color.white, TextAnchor.MiddleCenter, true);
+            var label = Label(img.transform, text, fontSize, fg ?? (color == Theme.Primary || color == Theme.Gold || color == Theme.StarOn ? Theme.OnAccent : Theme.Ink), TextAnchor.MiddleCenter, true);
             ((RectTransform)label.transform).Stretch(16, 0, 16, 6);
             Fit(label);
             btn.onClick.AddListener(() => { Audio.Click(); onClick?.Invoke(); });
@@ -272,7 +279,7 @@ namespace Kilim.Game
         /// <summary>Küçük sayaç rozeti (sağ üst köşe).</summary>
         public static Text Badge(Transform parent, string text, Color? bg = null)
         {
-            var b = Box(parent, "Badge", bg ?? Theme.Primary);
+            var b = Box(parent, "Badge", bg == null || bg == Theme.Primary ? Theme.Heart : bg.Value);
             Round(b, 1f, Art.Pill);
             var rt = (RectTransform)b.transform;
             rt.anchorMin = rt.anchorMax = new Vector2(1, 1);

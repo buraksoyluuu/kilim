@@ -119,7 +119,7 @@ namespace Kilim.Game
             Ui.Label(titles, master ? Loc.T($"Usta {cur} / {SeasonPass.Levels}") : $"Seviye {cur} / {SeasonPass.Levels}", 50, master ? Theme.Gold : Color.white, TextAnchor.MiddleLeft, true, 62);
             int spoolsLeft = SeasonPass.SpoolsPerLevel - pass.SpoolsInLevel(p);
             Ui.Label(titles, cur >= SeasonPass.Levels ? (master ? Loc.T("Usta Yolu tamamlandı!") : Loc.T("Ödüllerini al, Usta Yolu açılsın!")) : Loc.T($"Sıradaki seviyeye {spoolsLeft} bölüm kaldı"), 32, Color.white, TextAnchor.MiddleLeft, true, 40);
-            var timer = Ui.Box(head, "Timer", Theme.WithAlpha(Theme.Ink, 0.55f), 210, 64);
+            var timer = Ui.Box(head, "Timer", Theme.WithAlpha(Theme.NavyDeep, 0.55f), 210, 64);
             Ui.Round(timer, 1f, Art.Pill);
             Ui.Size(timer.gameObject, 210, 64, 0);
             var tt = Ui.Label(timer.transform, "⏱ " + Fmt.Span(pass.Remaining), 30, Color.white, TextAnchor.MiddleCenter, true);
@@ -131,7 +131,7 @@ namespace Kilim.Game
                 : "Kazandığın her bölüm seni ilerletir: 10 bölüm 1 seviye. 30. seviyeden sonra Usta Yolu açılır. Sezon bitince alınmamış ödüller kaybolur.", 30, Color.white, TextAnchor.MiddleCenter, false, 84);
             // Sezonun büyük ödülü hep görünür (oyuncuyu sezon sonuna çeken hedef)
             var grand = SeasonPass.GoldReward(SeasonPass.Levels, theme, round);
-            var grandRow = Ui.Box(banner, "Grand", Theme.WithAlpha(Theme.Ink, 0.5f), 0, 64);
+            var grandRow = Ui.Box(banner, "Grand", Theme.WithAlpha(Theme.NavyDeep, 0.5f), 0, 64);
             Ui.Round(grandRow, 1f, Art.Pill);
             var gl = Ui.Label(grandRow.transform, "", 28, Theme.Gold, TextAnchor.MiddleCenter, true);
             gl.text = "★ " + Loc.T("Büyük ödül") + " (30): " + Loc.T(grand.Label);
@@ -147,7 +147,7 @@ namespace Kilim.Game
                     tCoins += gr.Coins; tBoost += gr.BoosterCount; tMin += gr.UnlimitedMinutes; if (!string.IsNullOrEmpty(gr.Cosmetic)) tCos++;
                 }
                 Ui.Label(pad, Loc.T($"Altın Yol'da: {tCoins.ToString("N0")} coin · {tBoost} güçlendirici · {tMin / 60} saat sınırsız can · {tCos} özel süs"), 28, Theme.Ink, TextAnchor.MiddleCenter, true, 40);
-                var gold = Ui.Button(pad, Loc.T("Altın Yol'u aç") + " · " + app.Iap.LocalizedPrice(Skus.GoldPass), () => app.Buy(Skus.GoldPass, "pass", () => app.Nav.Show(new PassScreen())), Theme.Gold, Theme.Ink, 112, 40);
+                var gold = Ui.Button(pad, Loc.T("Altın Yol'u aç") + " · " + app.Iap.LocalizedPrice(Skus.GoldPass), () => app.Buy(Skus.GoldPass, "pass", () => app.Nav.Show(new PassScreen())), Theme.Gold, Theme.OnAccent, 112, 40);
                 Fx.Shimmer(gold.targetGraphic, 2.2f, 0.6f);
             }
 
@@ -233,7 +233,7 @@ namespace Kilim.Game
                 Audio.Play("unlock");
                 Fx.Confetti(app.Nav.Overlay, Vector2.zero, 50, 0.9f);
                 app.Nav.Show(new PassScreen());
-            }, Theme.Primary, Color.white, 100, 38);
+            }, Theme.Primary, Theme.OnAccent, 100, 38);
             Fx.Breathe(b.transform, 0.04f, 1.4f);
         }
 
@@ -322,7 +322,7 @@ namespace Kilim.Game
                 // Sıradaki adım: altın çerçeve + "Sıradaki" etiketi (kazanılan/aktif/kilitli ayrımı)
                 var o = b.targetGraphic.gameObject.AddComponent<Outline>();
                 o.effectColor = Theme.Gold; o.effectDistance = new Vector2(5, -5);
-                var nb = Ui.Badge(b.transform, "Sıradaki", Theme.Ink);
+                var nb = Ui.Badge(b.transform, "Sıradaki", Theme.NavyDeep);
                 nb.fontSize = 22;
                 // Kartın İÇİNE, sol üste: kenardan taşınca kaydırma maskesi kesiyordu ("Sıradak")
                 var nbr = (RectTransform)nb.transform.parent;
@@ -435,7 +435,7 @@ namespace Kilim.Game
                         d.OpenChest(p, true);
                         app.Save();
                         RewardPopup.Coins(app, p.Wallet.Coins - c0, "Günlük hediye ×2", () => app.Nav.Show(new DailyScreen()));
-                    }), Theme.Gold, Theme.Ink, 120, 36);
+                    }), Theme.Gold, Theme.OnAccent, 120, 36);
             }
             else Ui.Label(body, "Sandık yarın yine burada.", 32, Theme.Muted);
 
@@ -454,7 +454,7 @@ namespace Kilim.Game
                         wk.Open(p, true);
                         app.Save();
                         RewardPopup.Coins(app, p.Wallet.Coins - c0, "Haftalık sandık ×2", () => app.Nav.Show(new DailyScreen()));
-                    }), Theme.Gold, Theme.Ink, 120, 36);
+                    }), Theme.Gold, Theme.OnAccent, 120, 36);
             }
         }
 
@@ -626,7 +626,7 @@ namespace Kilim.Game
             Haptic.Medium();
             Juice.Impact(0.6f);
             Fx.Confetti(app.Nav.Overlay, Vector2.zero, 36, 0.7f);
-            var b = Ui.Button(card, "Topla", () => { app.Nav.Close(card); then?.Invoke(); }, Theme.Primary, Color.white, 120, 46);
+            var b = Ui.Button(card, "Topla", () => { app.Nav.Close(card); then?.Invoke(); }, Theme.Primary, Theme.OnAccent, 120, 46);
             Fx.Shimmer(b.targetGraphic, 2f, 0.6f);
         }
     }

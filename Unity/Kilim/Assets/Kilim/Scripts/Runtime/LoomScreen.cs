@@ -75,7 +75,7 @@ namespace Kilim.Game
             _dots.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
             _stageText = Ui.Label(body, "", 32, Theme.Ink, TextAnchor.MiddleCenter, true, 44);
 
-            _weave = Ui.Button(body, "", Weave, Theme.Primary, Color.white, 130, 44, 760);
+            _weave = Ui.Button(body, "", Weave, Theme.Primary, Theme.OnAccent, 130, 44, 760);
 
             if (Village.Has(p, Village.Dugun)) Ui.Label(body, "Düğün meydanı sayesinde dokuma %20 ucuz", 26, Theme.Ok, TextAnchor.MiddleCenter, false, 34);
 
@@ -132,7 +132,7 @@ namespace Kilim.Game
                 : can ? Loc.T($"Dokumaya devam · {cost} ilmek") : Loc.T($"{cost - p.Wallet.Ilmek} ilmek daha gerekli");
             Ui.Fit(Ui.ButtonLabel(_weave), 0.6f);
             _weave.targetGraphic.color = can ? Theme.Primary : Theme.Neutral;
-            Ui.ButtonLabel(_weave).color = can ? Color.white : Theme.Ink;   // pasif düğmede beyaz yazı açık zeminde kayboluyordu
+            Ui.ButtonLabel(_weave).color = can ? Theme.OnAccent : Theme.Ink;   // pasif düğmede beyaz yazı açık zeminde kayboluyordu
             if (can) Fx.Breathe(_weave.transform, 0.03f, 1.6f);
 
             Ui.Clear(_museum);

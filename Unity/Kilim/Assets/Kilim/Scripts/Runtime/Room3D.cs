@@ -349,7 +349,7 @@ namespace Kilim.Game
             Ui.Button(row, "Sola dön", () => v?.Turn(-40f), Theme.Panel, Theme.Ink, 90, 32);
             Ui.Button(row, "Ortala", () => v?.Turn(0f), Theme.Panel, Theme.Ink, 90, 32);
             Ui.Button(row, "Sağa dön", () => v?.Turn(40f), Theme.Panel, Theme.Ink, 90, 32);
-            Ui.Button(card, "Kapat", () => app.Nav.Close(card), Theme.Primary, Color.white, 100, 36);
+            Ui.Button(card, "Kapat", () => app.Nav.Close(card), Theme.Primary, Theme.OnAccent, 100, 36);
         }
     }
 }

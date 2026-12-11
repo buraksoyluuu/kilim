@@ -32,7 +32,7 @@ namespace Kilim.Game
             var s = app.Score.Summary;
 
             // Benim kartım
-            var me = Ui.Card(_body, 10, 30, Theme.Ink);
+            var me = Ui.Card(_body, 10, 30, Theme.NavyDeep);
             Ui.Label(me, s != null && !string.IsNullOrEmpty(s.Nick) ? s.Nick : Loc.T("Sen"), 34, Theme.WithAlpha(Color.white, 0.8f), TextAnchor.MiddleCenter, true);
             var tot = Ui.Label(me, "0", 96, Theme.Gold, TextAnchor.MiddleCenter, true, 110);
             Fx.Count(tot, 0, s?.Total ?? 0, 0.8f, n => Fmt.N(n));

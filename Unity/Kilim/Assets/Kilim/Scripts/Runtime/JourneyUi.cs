@@ -64,6 +64,29 @@ namespace Kilim.Game
         }
 
         /// <summary>Ana ekran şeridi: Kapadokya açılana kadar yol ilerlemesi + okunmamış mektup.</summary>
+        /// <summary>Ana ekrandaki "Yol" kutusu gösterilsin mi (mektup kazanılmışsa; Kapadokya'dayken yalnız okunmamış mektup varsa).</summary>
+        public static bool RoadVisible(PlayerProfile p) =>
+            Cappadocia.House != null && Journey.Earned(p).Count > 0 && (!Cappadocia.Unlocked(p) || Journey.Unread(p) > 0);
+
+        public static string RoadSub(PlayerProfile p)
+        {
+            int un = Journey.Unread(p);
+            if (un > 0) return Loc.T($"{un} mektup");
+            return Loc.T($"{Cappadocia.TasksLeft(p)} görev");
+        }
+
+        public static void OpenRoad(App app)
+        {
+            var p = app.Profile;
+            var l = Journey.NextUnread(p);
+            if (l != null) { ShowLetter(app, l, () => app.GoHome()); return; }
+            var e = Journey.Earned(p);
+            if (e.Count == 0) return;
+            int at = Journey.NextLetterLevel(p);
+            ShowLetter(app, e[e.Count - 1]);
+            if (at > 0) app.Nav.Toast(Loc.T($"Sıradaki mektup {at}. bölümde"));
+        }
+
         public static void RoadStrip(Transform v, App app)
         {
             var p = app.Profile;
@@ -74,7 +97,7 @@ namespace Kilim.Game
                 int un = Journey.Unread(p);
                 if (un <= 0) return;
                 var lb = Ui.Button(v, Loc.T("Hatice teyzeden mektup") + " · " + Loc.T($"{un} mektup"), () => { var l = Journey.NextUnread(p); if (l != null) ShowLetter(app, l, () => app.GoHome()); },
-                    Theme.WithAlpha(Theme.Gold, 0.95f), Theme.Ink, 84, 30);
+                    Theme.WithAlpha(Theme.Gold, 0.95f), Theme.OnAccent, 84, 30);
                 Fx.Breathe(lb.transform, 0.02f, 1.6f);
                 return;
             }

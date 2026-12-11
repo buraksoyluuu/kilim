@@ -139,7 +139,7 @@ namespace Kilim.Game
                 if (_r.RaceFlag) Ui.Label(card, "Tezgâh Yarışı: +1 bayrak", 32, Theme.Ok);
                 if (_r.PassLevelAfter > _r.PassLevelBefore)
                 {
-                    var nb = Ui.Button(card, $"YENİ ÖDÜL · Sezon kartı seviye {_r.PassLevelAfter} ›", () => app.Nav.Show(new PassScreen()), Theme.Ok, Color.white, 70, 30);
+                    var nb = Ui.Button(card, $"YENİ ÖDÜL · Sezon kartı seviye {_r.PassLevelAfter} ›", () => app.Nav.Show(new PassScreen()), Theme.Ok, Theme.OnAccent, 70, 30);
                     Fx.Pulse(nb.targetGraphic, Theme.Ok, Theme.WithAlpha(Theme.Gold, 0.9f), 1.2f);
                 }
                 Fx.PopIn(card, 0.4f, 0.5f);   // önce 1,0 sn: ekranın ortası uzun süre boş kalıyordu
@@ -173,7 +173,7 @@ namespace Kilim.Game
                             Audio.Play("coin");
                             _double.gameObject.SetActive(false);
                         }
-                    }), Theme.Gold, Theme.Ink, 120, 40);
+                    }), Theme.Gold, Theme.OnAccent, 120, 40);
             }
 
             Ui.Spacer(v);
@@ -186,7 +186,7 @@ namespace Kilim.Game
             int next = _r.IsReplay ? app.Profile.CurrentLevel : L.Id + 1;
             if (app.Levels.Get(next) != null)
             {
-                var play = Ui.Button(v, _r.IsReplay ? $"Bölüm {next}'e dön" : $"Bölüm {next} ▶", () => app.LeaveWin(L.Id, () => app.StartLevel(next)), Theme.Primary, Color.white, 150, 52);
+                var play = Ui.Button(v, _r.IsReplay ? $"Bölüm {next}'e dön" : $"Bölüm {next} ▶", () => app.LeaveWin(L.Id, () => app.StartLevel(next)), Theme.Primary, Theme.OnAccent, 150, 52);
                 Fx.PopIn(play.transform, 0.4f, 0.9f);
                 App.Delay(1.8f, () => { if (play != null) Fx.Breathe(play.transform, 0.03f, 1.5f); });
             }
@@ -317,7 +317,7 @@ namespace Kilim.Game
             hg.childForceExpandWidth = false;
             hg.padding = new RectOffset(26, 26, 10, 10);
             var bg = row.gameObject.AddComponent<Image>();
-            bg.color = Theme.Ink;
+            bg.color = Theme.NavyDeep;
             Ui.Round(bg, 1f, Art.Pill);
             Ui.Icon(row, Art.Star, 76, Theme.Gold);
             var col = Ui.VStack(row, 0, 0, TextAnchor.MiddleLeft);
@@ -476,7 +476,7 @@ namespace Kilim.Game
             if (!s.IsOnSolutionPath())
             {
                 int hc = app.Config.RewindGuideCoins;
-                Ui.Button(card, Loc.T($"Yol göster · ● {hc}"), () => { if (game.RewindAndGuide()) { Close(); game.Resume(); } }, Theme.Gold, Theme.Ink, 120, 40);
+                Ui.Button(card, Loc.T($"Yol göster · ● {hc}"), () => { if (game.RewindAndGuide()) { Close(); game.Resume(); } }, Theme.Gold, Theme.OnAccent, 120, 40);
                 Ui.Label(card, "Hatalı hamleler geri alınır, doğru hamle parlar.", 28, Theme.Muted);
             }
 
@@ -499,7 +499,7 @@ namespace Kilim.Game
                     Ui.Button(card, $"Devam · ● {Fmt.N(price)}", () =>
                     {
                         if (ladder.TryContinueWithCoins(wallet, run.Session)) Done("coin");
-                    }, Theme.Primary, Color.white, 120, 42);
+                    }, Theme.Primary, Theme.OnAccent, 120, 42);
                 }
                 else
                 {
@@ -508,7 +508,7 @@ namespace Kilim.Game
                         app.Buy(sku, "continue", () =>
                         {
                             if (ladder.TryContinueWithCoins(wallet, run.Session)) Done("iap");
-                        }), Theme.Primary, Color.white, 120, 42);
+                        }), Theme.Primary, Theme.OnAccent, 120, 42);
                     Ui.Label(card, $"Coin {Fmt.N(wallet.Coins)} / {Fmt.N(price)} · {Fmt.N(Skus.CoinsOf(sku))} coin paketi alınır, {Fmt.N(price)} harcanır", 26, Theme.Muted);
                 }
 
@@ -519,7 +519,7 @@ namespace Kilim.Game
                         app.ShowRewarded(RvPlacement.Continue, () =>
                         {
                             if (ladder.ContinueWithRewardedAd(wallet, run.Session)) Done("ad");
-                        }), Theme.Gold, Theme.Ink, 120, 40);
+                        }), Theme.Gold, Theme.OnAccent, 120, 40);
                 }
                 else if (adPossible && !app.Backend.Online)
                     Ui.Label(card, "İnternet yok: reklamla devam şu an kullanılamıyor.", 28, Theme.Muted);
@@ -528,7 +528,7 @@ namespace Kilim.Game
 
             // 3) Her zaman: yeniden başla ve ana menü (etik kural: eşit boy, her durumda görünür).
             if (early)
-                Ui.Button(card, app.Config.RestartCostsLife && !app.Meta.Lives.Unlimited ? "Tekrar dene · 1 can" : "Tekrar dene", () => { Close(); app.GiveUp(run, "fail"); app.Save(); app.StartLevel(run.Level.Id); }, Theme.Primary, Color.white, 130, 46);
+                Ui.Button(card, app.Config.RestartCostsLife && !app.Meta.Lives.Unlimited ? "Tekrar dene · 1 can" : "Tekrar dene", () => { Close(); app.GiveUp(run, "fail"); app.Save(); app.StartLevel(run.Level.Id); }, Theme.Primary, Theme.OnAccent, 130, 46);
             var exits = Ui.HStack(card, 16, 0, TextAnchor.MiddleCenter, 120);
             if (!early) Ui.Button(exits, "Yeniden başla", () => { Close(); GiveUpConfirm(run, game, restart: true); }, Theme.Neutral, Theme.Ink, 120, 38);
             Ui.Button(exits, "Ana menü", () => { Close(); GiveUpConfirm(run, game, restart: false); }, Theme.Neutral, Theme.Ink, 120, 38);

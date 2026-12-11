@@ -157,7 +157,7 @@ namespace Kilim.Game
             {
                 var (label, action) = options[i];
                 Ui.Button(card, label, () => { Close(card); action?.Invoke(); },
-                    i == 0 ? Theme.Primary : Theme.Neutral, i == 0 ? Color.white : Theme.Ink);
+                    i == 0 ? Theme.Primary : Theme.Neutral, i == 0 ? Theme.OnAccent : Theme.Ink);
             }
         }
 
