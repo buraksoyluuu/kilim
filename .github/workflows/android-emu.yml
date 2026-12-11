@@ -44,6 +44,7 @@ jobs:
           aapt=$(ls $ANDROID_HOME/build-tools/*/aapt | tail -1); unzip -l "$APK" | grep "lib/" | awk '{print $4}' | cut -d/ -f2 | sort -u > out/abis.txt
           adb shell getprop ro.product.cpu.abilist >> out/abis.txt
           adb install -r -g "$APK" > out/install.txt 2>&1
+          adb logcat -G 16M || true
           adb logcat -c
           adb shell settings put global sysui_demo_allowed 1 || true
           adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1 || true
@@ -70,7 +71,7 @@ jobs:
               qa) adb shell am force-stop "$PKG"; sleep 2; adb shell am start -n "$PKG/$ACT" --es qa "$2" >/dev/null 2>&1 ;;
               back) adb shell input keyevent 4; sleep 2 ;;
               size) adb shell wm size "$2"; adb shell wm density "$3"; sleep 2; W=$(echo "$2" | cut -dx -f1); H=$(echo "$2" | cut -dx -f2) ;;
-              rec) adb shell screenrecord --bit-rate 20000000 --time-limit "$3" "/sdcard/$2.mp4" >/dev/null 2>&1 & ;;
+              rec) echo "$2 $(adb shell date +%s.%N | tr -d '\r')" >> out/rec_times.txt; adb shell screenrecord --bit-rate 20000000 --time-limit "$3" "/sdcard/$2.mp4" >/dev/null 2>&1 & ;;
               drag) adb shell input swipe $(python3 -c "print(int($2*$W), int($3*$H), int($4*$W), int($5*$H))") "${6:-900}"; sleep 1 ;;
               swipe) adb shell input swipe $(python3 -c "print(int($2*$W), int($3*$H), int($4*$W), int($5*$H))") 500; sleep 2 ;;
             esac

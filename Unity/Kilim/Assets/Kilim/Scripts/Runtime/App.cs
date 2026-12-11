@@ -213,6 +213,7 @@ namespace Kilim.Game
                 // "<durum>@tr" / "@en": mağaza görüntüleri için dil
                 int at = qa.IndexOf('@');
                 if (at > 0) { var lg = qa.Substring(at + 1); qa = qa.Substring(0, at); p.Language = lg; Loc.Set(lg); }
+                Audio.QaLog = true; Coach.Suppress = true;
                 // "<durum>#<ekran>": durum kurulduktan sonra o ekranı aç (görsel denetim)
                 int hs = qa.IndexOf('#');
                 if (hs > 0)

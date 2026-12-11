@@ -104,10 +104,14 @@ namespace Kilim.Game
 
         public static void Play(string name, float volume = 1f)
         {
+            if (QaLog) Debug.Log($"[QaSfx] sfx {name} {volume:0.00} {(System.DateTime.UtcNow - new System.DateTime(1970, 1, 1)).TotalSeconds:0.000}");
             if (!Sfx || _sfx == null) return;
             var c = Clip(name);
             if (c != null) _sfx.PlayOneShot(c, volume);
         }
+
+        /// <summary>QA: ses olaylarını zaman damgasıyla loglar (tanıtım videosuna sesi sonradan eşlemek için).</summary>
+        public static bool QaLog;
 
         public const float MusicVolume = 0.38f;
         private static bool _musicOn = true;
@@ -128,6 +132,7 @@ namespace Kilim.Game
         public static void Track(string name)
         {
             _track = name;
+            if (QaLog) Debug.Log($"[QaSfx] music {name} 1 {(System.DateTime.UtcNow - new System.DateTime(1970, 1, 1)).TotalSeconds:0.000}");
             if (_music == null || !_musicOn) return;
             var clip = Clip(name);
             if (clip == null) return;
