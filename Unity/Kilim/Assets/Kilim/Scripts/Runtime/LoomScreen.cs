@@ -173,6 +173,20 @@ namespace Kilim.Game
             if (p.LoomIndex == 0 && !p.Cosmetics.Contains(NarEvent.KilimCosmetic)) Ui.Label(_museum, "Müzen ilk kilimini bekliyor", 26, Theme.Muted, TextAnchor.MiddleLeft, false, 160);
         }
 
+        /// <summary>QA (tanıtım videosu): kilimin kalan aşamalarını sırayla dokur; bitince anlam penceresi açılır.</summary>
+        public void QaWeaveAll(float gap = 1.6f)
+        {
+            int start = App.Profile.LoomIndex;
+            void Step()
+            {
+                if (Closed || App.Profile.LoomIndex != start) return;
+                if (App.Profile.Wallet.Ilmek < Loom.StageCost(App.Profile)) App.Meta.Wallet.AddIlmek(Loom.StageCost(App.Profile) + 5);
+                Weave();
+                App.Delay(gap, Step);
+            }
+            App.Delay(2.5f, Step);
+        }
+
         private void Weave()
         {
             var app = App;

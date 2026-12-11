@@ -90,6 +90,7 @@ namespace Kilim.Game
 
         public override void Build(RectTransform root)
         {
+            if (App.QaAutoDemo) App.Delay(3f, () => QaDemo());
             if (!_lifeInit) { _lifeInit = true; _lifeHeld = !_run.IsDaily && !App.Meta.Lives.Unlimited; }
             _boosters = new BoosterService(App.Meta.Wallet, App.Config.Economy);
             Audio.Track(MusicFor(L, _run.IsDaily));
@@ -1369,6 +1370,37 @@ namespace Kilim.Game
             App.Delay(seconds, () => { if (Closed) return; _ghost.Clear(); RefreshBoard(); });
         }
 
+        /// <summary>QA (tanıtım videosu): kalan hamleleri sırayla, parçayı tezgâhtan tahtaya uçurarak oynar.</summary>
+        public void QaDemo(float gap = 1.0f)
+        {
+            App.Profile.RotateLearned = true;
+            HideRotateCoach();
+            void Next()
+            {
+                if (Closed || S.State != SessionState.Playing || App.Nav.HasModal) { if (!Closed && S.State == SessionState.Playing) App.Delay(0.5f, Next); return; }
+                var mv = HintPolicy.NextMove(L, S);
+                if (mv == null || S.Tray[mv.Slot] == null) return;
+                int slot = mv.Slot;
+                var target = Shape.From(mv.Cells);
+                for (int k = 0; k < 4 && !S.Tray[slot].Shape.Equals(target); k++) { S.Rotate(slot); _slots[slot].Spin(); }
+                Refresh();
+                int r0 = int.MaxValue, c0 = int.MaxValue; float sr = 0, sc = 0;
+                foreach (var c in mv.Cells) { r0 = System.Math.Min(r0, c.Row); c0 = System.Math.Min(c0, c.Col); sr += c.Row; sc += c.Col; }
+                sr /= mv.Cells.Count; sc /= mv.Cells.Count;
+                float cell = _pitch - CellGap;
+                var world = _board.TransformPoint(new Vector2(BoardPad + sc * _pitch + cell / 2, -(BoardPad + sr * _pitch + cell / 2)));
+                var anchor = new Cell(r0, c0);
+                App.Delay(0.35f, () => _slots[slot].QaFly(world, 0.5f, () =>
+                {
+                    if (Closed) return;
+                    OnDrop(slot, anchor);
+                    Refresh();
+                    App.Delay(gap, Next);
+                }));
+            }
+            App.Delay(0.8f, Next);
+        }
+
         /// <summary>QA (mağaza görüntüsü): kayıtlı çözümün ilk n adımını yerleştirir.</summary>
         public void QaFill(int n)
         {
@@ -2537,6 +2569,44 @@ namespace Kilim.Game
             Fx.Kill(_bg);
             if (on && _slot < GameSession.TraySlots && _game.PieceAt(_slot) != null) Fx.Pulse(_bg, Theme.WithAlpha(Theme.Sand, 0.85f), Theme.WithAlpha(Theme.Gold, 0.9f), 0.8f);
             else _bg.color = Theme.WithAlpha(Theme.Sand, 0.85f);
+        }
+
+        /// <summary>QA: parçayı sürükleniyormuş gibi tahtadaki hedefe uçurur (tanıtım videosu).</summary>
+        public void QaFly(Vector3 worldTarget, float dur, System.Action done)
+        {
+            var p = _game.PieceAt(_slot);
+            if (p == null) { done?.Invoke(); return; }
+            var overlay = App.I.Nav.Overlay;
+            Vector2 ToLocal(Vector3 w)
+            {
+                var sp = RectTransformUtility.WorldToScreenPoint(App.I.UiCamera, w);
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(overlay, sp, App.I.UiCamera, out var l);
+                var size = overlay.rect.size;
+                return new Vector2(l.x + size.x * overlay.pivot.x, l.y + size.y * overlay.pivot.y);
+            }
+            var from = ToLocal(transform.position);
+            var to = ToLocal(worldTarget);
+            var fl = Ui.Rect(overlay, "QaFly");
+            fl.anchorMin = fl.anchorMax = new Vector2(0, 0);
+            fl.pivot = new Vector2(0.5f, 0.5f);
+            fl.anchoredPosition = from;
+            float cell = _game.Pitch - GameScreen.CellGap;
+            PieceRenderer.Draw(fl, p.Shape, p.Color, cell, GameScreen.CellGap, topLeftOrigin: false, lifted: true);
+            _content.gameObject.SetActive(false);
+            Fx.Scale(fl, 0.6f, 1.06f, 0.2f, Ease.OutBack);
+            var lift = new Vector2(0, 120);
+            Fx.To(fl, dur, Ease.OutCubic, k =>
+            {
+                if (fl == null) return;
+                var a = Vector2.Lerp(from, to, k) + lift * Mathf.Sin(k * Mathf.PI) * 0.6f;
+                fl.anchoredPosition = a;
+                fl.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(k * Mathf.PI) * -6f);
+            }, () =>
+            {
+                if (fl != null) Destroy(fl.gameObject);
+                if (_content != null) _content.gameObject.SetActive(true);
+                done?.Invoke();
+            });
         }
 
         public void OnPointerClick(PointerEventData e)

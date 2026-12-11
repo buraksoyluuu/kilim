@@ -279,8 +279,24 @@ namespace Kilim.Game
                     Coach.Suppress = true;
                     Delay(6f, () => StartLevel(lv));
                     if (fill > 0) Delay(12f, () => { if (Nav.Current is GameScreen gs) gs.QaFill(fill); });
+                    if (pp.Length > 2 && pp[2] == "demo") QaAutoDemo = true;   // play:<bölüm>:<dolu>:demo → kalan hamleler kendiliğinden
                 }
                 if (qa == "map") Delay(6f, () => Nav.Show(new LevelMapScreen()));
+                if (qa == "autodemo") QaAutoDemo = true;   // açılan her bölüm kendiliğinden oynanır (günlük akış videosu)
+                if (qa.StartsWith("repair:"))   // repair:<ev>:<alan> → alan tozlu hâline döner, 4 görev sırayla yapılır
+                {
+                    var parts = qa.Split(':');
+                    int hi = int.Parse(parts[1]), ai = int.Parse(parts[2]);
+                    var qh = Home.Houses[System.Math.Min(hi, Home.Houses.Count - 1)];
+                    for (int k = 0; k < hi; k++) foreach (var t in Home.Houses[k].Tasks) p.HomeTasksDone.Add(t.Id);
+                    foreach (var t in qh.Tasks.Skip(ai * 4)) p.HomeTasksDone.Remove(t.Id);
+                    foreach (var t in qh.Tasks.Take(ai * 4)) p.HomeTasksDone.Add(t.Id);
+                    p.HousesIntroduced.Add(qh.Id);
+                    p.Wallet.AddIlmek(200);
+                    Save();
+                    Delay(6f, () => RoomAssets.EnsureHouse(this, qh, ok => { var ds = new DecorScreen(qh, ai); Nav.Show(ds); ds.QaRepairAll(); }));
+                }
+                if (qa == "loomdemo") { p.Wallet.AddIlmek(200); Save(); Delay(6f, () => { var ls = new LoomScreen(); Nav.Show(ls); ls.QaWeaveAll(); }); }
                 if (qa == "loomlow") { p.Wallet.TrySpendIlmek(p.Wallet.Ilmek - 1); Save(); Delay(6f, () => Nav.Show(new LoomScreen())); }
                 if (qa.StartsWith("room3d"))   // gerçek 3B oda modeli: room3d / room3d:<ev>:<alan>
                 {
@@ -449,6 +465,9 @@ namespace Kilim.Game
             vig.SetAsFirstSibling();
             bg.SetAsFirstSibling();
         }
+
+        /// <summary>QA: açılan bölüm kendiliğinden oynanır (tanıtım videoları).</summary>
+        public static bool QaAutoDemo;
 
         private GameObject _brandBackdrop;
         private bool _brandOn;

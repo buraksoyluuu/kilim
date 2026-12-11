@@ -45,6 +45,11 @@ jobs:
           adb shell getprop ro.product.cpu.abilist >> out/abis.txt
           adb install -r -g "$APK" > out/install.txt 2>&1
           adb logcat -c
+          adb shell settings put global sysui_demo_allowed 1 || true
+          adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1 || true
+          adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941 >/dev/null 2>&1 || true
+          adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1 || true
+          adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1 || true
           $aapt dump badging "$APK" | grep -E "package:|launchable|sdkVersion" > out/activity.txt 2>&1 || true
           adb shell pm list packages | grep -i kilim >> out/activity.txt
           ACT=$($aapt dump badging "$APK" | grep launchable-activity | sed "s/.*name='\([^']*\)'.*/\1/")
@@ -65,9 +70,12 @@ jobs:
               qa) adb shell am force-stop "$PKG"; sleep 2; adb shell am start -n "$PKG/$ACT" --es qa "$2" >/dev/null 2>&1 ;;
               back) adb shell input keyevent 4; sleep 2 ;;
               size) adb shell wm size "$2"; adb shell wm density "$3"; sleep 2; W=$(echo "$2" | cut -dx -f1); H=$(echo "$2" | cut -dx -f2) ;;
+              rec) adb shell screenrecord --bit-rate 20000000 --time-limit "$3" "/sdcard/$2.mp4" >/dev/null 2>&1 & ;;
+              drag) adb shell input swipe $(python3 -c "print(int($2*$W), int($3*$H), int($4*$W), int($5*$H))") "${6:-900}"; sleep 1 ;;
               swipe) adb shell input swipe $(python3 -c "print(int($2*$W), int($3*$H), int($4*$W), int($5*$H))") 500; sleep 2 ;;
             esac
           done
+          sleep 3; for f in $(adb shell 'ls /sdcard/*.mp4' 2>/dev/null | tr -d '\r'); do adb pull "$f" out/ >/dev/null 2>&1; done
           adb logcat -d > out/logcat.txt
           PID=$(adb shell pidof "$PKG"); echo "pid $PID" >> out/activity.txt; grep -E " ${PID:-x} |AndroidRuntime" out/logcat.txt > out/logcat-filtered.txt || true
           EOF

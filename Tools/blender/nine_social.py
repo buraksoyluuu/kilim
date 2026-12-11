@@ -80,10 +80,17 @@ def shot(out, expr, kind, size, samples):
     else:
         camera((2.2, -13, 1.6), (0, 0, 0.95), lens=36 * 14 / 3.6)
         studio((0, 0, 1.0), 1.4)
-        # zemin gölgesi için görünmez yakalayıcı
-        bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, -0.2))
-        p = bpy.context.object; p.is_shadow_catcher = True
     render(out)
+    if kind != 'yuz':   # yumuşak zemin gölgesi (gölge yakalayıcı gri bir alan bırakıyordu)
+        from PIL import Image, ImageDraw, ImageFilter
+        im = Image.open(out).convert('RGBA'); W, H = im.size
+        a = im.getchannel('A'); bb = a.getbbox()
+        sh = Image.new('L', (W, H), 0)
+        cx, by = (bb[0] + bb[2]) / 2, bb[3]
+        ImageDraw.Draw(sh).ellipse((cx - (bb[2] - bb[0]) * 0.55, by - H * 0.025, cx + (bb[2] - bb[0]) * 0.55, by + H * 0.025), fill=110)
+        sh = sh.filter(ImageFilter.GaussianBlur(W * 0.02))
+        base = Image.new('RGBA', (W, H), (20, 16, 30, 0)); base.putalpha(sh)
+        base.alpha_composite(im); base.save(out)
 
 
 if __name__ == '__main__':
@@ -92,6 +99,6 @@ if __name__ == '__main__':
     samples = int(sys.argv[3]) if len(sys.argv) > 3 else 64
     os.makedirs(out, exist_ok=True)
     for expr in ('gulen', 'sasiran', 'goz_kirpan'):
-        for kind in ('yuz', 'tam_boy'):
+        for kind in (os.environ.get('KINDS', 'yuz tam_boy').split()):
             shot(os.path.join(out, f'G3_nine_{kind}_{expr}.png'), expr, kind, size, samples)
             print('ok', expr, kind)

@@ -312,9 +312,9 @@ namespace Kilim.Game
             inner.Stretch(4, 8, 4, 14);
             var ic = Ui.Icon(inner, Art.Icon(icon), 72, locked ? Theme.Muted : Theme.Gold);
             Ui.Size(ic.gameObject, 72, 72, 0);
-            var t = Ui.Label(inner, title, 44, locked ? Theme.Muted : Theme.Ink, TextAnchor.MiddleCenter, true, 36);
+            var t = Ui.Label(inner, title, 44, locked ? Theme.Muted : Theme.Ink, TextAnchor.MiddleCenter, true, 54);
             Ui.Fit(t, 0.6f);
-            var s = Ui.Label(inner, sub, 32, Theme.Muted, TextAnchor.MiddleCenter, false, 38);
+            var s = Ui.Label(inner, sub, 32, Theme.Muted, TextAnchor.MiddleCenter, false, 44);
             Ui.Fit(s, 0.6f);
             if (attention) Dot(b.transform);
             return s;
@@ -1042,6 +1042,22 @@ namespace Kilim.Game
             HomeScreen.NineSays(card, h.Intro, 140);
             Ui.Button(card, "Başlayalım", () => App.Nav.Close(card));
             Audio.Play("unlock");
+        }
+
+        /// <summary>QA (tanıtım videosu): alandaki kalan görevleri sırayla, aynı kamera açısından yapar.</summary>
+        public void QaRepairAll(float gap = 3.2f)
+        {
+            void Step()
+            {
+                if (Closed) return;
+                if (App.Nav.HasModal) { App.Delay(0.5f, Step); return; }
+                var t = _house.Tasks.Skip(_area * 4).Take(4).FirstOrDefault(x => !App.Profile.HomeTasksDone.Contains(x.Id));
+                if (t == null) return;
+                if (App.Meta.Wallet.Ilmek < Home.CostOf(t)) App.Meta.Wallet.AddIlmek(Home.CostOf(t) + 5);
+                SelectTask(t, false);
+                App.Delay(1.0f, () => { if (Closed) return; DoTask(t); App.Delay(gap, Step); });
+            }
+            App.Delay(2.5f, Step);
         }
 
         private void DoTask(HomeTask t)
