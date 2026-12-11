@@ -435,10 +435,15 @@ namespace Kilim.Game
             var card = app.Nav.Modal();
             var icon = Ui.Icon(card, Art.Icon("stuck"), 130, Theme.Primary);
             Fx.PopIn(icon.transform, 0.4f, 0.05f);
-            Ui.Label(card, "Az kaldı!", 60, Theme.Ink, TextAnchor.MiddleCenter, true);
+            Ui.Label(card, s.PatternShort ? "Desen tutmadı" : "Az kaldı!", 60, Theme.Ink, TextAnchor.MiddleCenter, true);
             if (ladder.IsLastChance) Ui.Label(card, "Son şans", 36, Theme.Primary, TextAnchor.MiddleCenter, true);
             int holes = s.Board.PlayableCells - s.Board.FilledCount;
-            Ui.Label(card, s.RemainingPieces > 0
+            if (s.PatternShort)
+            {
+                int pctNow = (int)Math.Round(s.PatternPercent * 100), need = (int)Math.Ceiling(100.0 * s.MinMatchToWin / Math.Max(1, s.Board.PlayableCells));
+                Ui.Label(card, Loc.T($"Tahta doldu ama desen %{pctNow}. Geçmek için en az %{need} gerekli. Hatalı hamleleri geri alıp düzeltebilirsin."), 36, Theme.Muted);
+            }
+            else Ui.Label(card, s.RemainingPieces > 0
                 ? $"Kalan {s.RemainingPieces} parça şimdilik sığmıyor. Bir hamle geri alıp sürdürebilirsin."
                 : $"Parçalar bitti, {holes} boş hücre kaldı. Bir hamle geri alıp sürdürebilirsin.", 36, Theme.Muted);
 
@@ -475,7 +480,7 @@ namespace Kilim.Game
             // 1b) Yol göster: çözüm yolundan sapan hamleleri geri sarar ve doğru hamleyi gösterir (kilitlenmeye her zaman çıkış).
             if (!s.IsOnSolutionPath())
             {
-                int hc = app.Config.RewindGuideCoins;
+                int hc = app.Config.HintCoins;
                 Ui.Button(card, Loc.T($"Yol göster · ● {hc}"), () => { if (game.RewindAndGuide()) { Close(); game.Resume(); } }, Theme.Gold, Theme.OnAccent, 120, 40);
                 Ui.Label(card, "Hatalı hamleler geri alınır, doğru hamle parlar.", 28, Theme.Muted);
             }
@@ -491,6 +496,7 @@ namespace Kilim.Game
                     app.Save();
                     Close();
                     game.Resume();
+                    game.GuideAfterContinue();
                 }
 
                 Ui.Label(card, "Devam paketi: +2 Tek İlmek ve +1 Değiştir", 32, Theme.Ink, TextAnchor.MiddleCenter, true);

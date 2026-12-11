@@ -81,6 +81,15 @@ namespace Kilim.Core
         /// (AutoUndoOnStuck/ZenMode sınırsızdır, hak harcamaz). Hak bitince tıkanma kayıptır.
         /// </summary>
         public int StuckForgive { get; set; }
+
+        /// <summary>
+        /// Geçmek için gereken en az desen eşleşmesi (hücre). 0 = tahtayı doldurmak yeter (Sakin, günlük, ilk bölümler).
+        /// Dolu tahta bu eşiğin altındaysa bölüm kazanılmaz: "desen tutmadı" kaybı (geri alıp düzeltilebilir).
+        /// </summary>
+        public int MinMatchToWin { get; set; }
+
+        /// <summary>Tahta doldu ama desen eşiğin altında kaldı (kayıp nedeni).</summary>
+        public bool PatternShort => State == SessionState.Failed && Board.IsFull;
         /// <summary>Bu oturumda kendiliğinden geri alınan tıkanma sayısı.</summary>
         public int AutoUndoCount { get; private set; }
         /// <summary>Son kendiliğinden sökmede kaç hamle geri alındı (1 = yalnızca son hamle).</summary>
@@ -234,7 +243,11 @@ namespace Kilim.Core
 
             AfterPlacement(piece, cells);
 
-            if (Board.IsFull) SetState(SessionState.Won);
+            if (Board.IsFull)
+            {
+                if (Board.MatchCount >= MinMatchToWin) SetState(SessionState.Won);
+                else { FailCount++; SetState(SessionState.Failed); }
+            }
             else EvaluateFail();
 
             return new PlaceResult(true, cells, matchedNow);

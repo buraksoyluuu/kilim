@@ -221,6 +221,33 @@ namespace Kilim.Core.Tests
             System.Console.WriteLine($"    zen: {levels} bölüm, {rewinds} geri sarma");
         }
 
+        [Test("WIN-PATTERN")]
+        public static void FullBoardBelowPatternThresholdIsNotAWin()
+        {
+            // Dengeli/Uzman: tahta dolsa da desen eşiğin altındaysa kazanılmaz; kayıtlı çözüm hep geçer.
+            var l = All.First(x => x.Id == 40);
+            var s = new GameSession(l) { MinMatchToWin = l.Star3Cells + 1 };
+            var rng = new System.Random(3);
+            int guard = 0;
+            while (s.State == SessionState.Playing && guard++ < 200)
+            {
+                var mv = HintPolicy.NextMove(l, s);
+                if (mv == null) break;
+                PlaceCells(s, mv.Slot, mv.Cells);
+            }
+            Assert.True(s.Board.IsFull && s.State == SessionState.Failed && s.PatternShort, $"eşik üstü: kayıp beklenir ({s.State})");
+            Assert.True(s.Undo() && s.State == SessionState.Playing, "geri alınca oyun sürer");
+            var s2 = new GameSession(l) { MinMatchToWin = (int)System.Math.Ceiling(s.Board.PlayableCells * 0.5) };
+            guard = 0;
+            while (s2.State == SessionState.Playing && guard++ < 200)
+            {
+                var mv = HintPolicy.NextMove(l, s2);
+                if (mv == null) break;
+                PlaceCells(s2, mv.Slot, mv.Cells);
+            }
+            Assert.True(s2.State == SessionState.Won, $"çözüm %50 eşiği geçer ({s2.State})");
+        }
+
         [Test("UNDO-MOTH")]
         public static void UndoRestoresCaughtMothAndKnots()
         {

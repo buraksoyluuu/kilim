@@ -433,7 +433,7 @@ namespace Kilim.Game
             { "+2 Tek İlmek ve +1 Değiştir eklenir, tahta olduğu gibi kalır.", "You'll get +2 Single Knots and +1 Swap; the board stays as it is." },
             { "Devam · ● {0}", "Continue · ● {0}" }, { "Devam · {0}", "Continue · {0}" },
             { "Coin {0} / {1} · {2} coin paketi alınır, {3} harcanır", "Coins {0} / {1} · buys the {2}-coin pack and spends {3}" },
-            { "Reklam izle · ücretsiz devam", "Watch ad · continue free" }, { "Pes et", "Give up" },
+            { "Reklam izle · ücretsiz devam", "Watch ad · continue free" }, { "Desen tutmadı", "Pattern missed" }, { "Tahta doldu ama desen %{0}. Geçmek için en az %{1} gerekli. Hatalı hamleleri geri alıp düzeltebilirsin.", "The loom is full but the pattern is {0}%. You need at least {1}% to pass. Undo the wrong moves to fix it." }, { "Hatalı hamleleri geri aldık. Parlayan yere koy.", "We undid the wrong moves. Place it on the glowing spot." }, { "Pes et", "Give up" },
             { "Zor bir bölüm! Sana 1 Geri Al hediye ediyoruz.", "Tough one! Here's a free Undo." },
 
             // Reklam / satın alma

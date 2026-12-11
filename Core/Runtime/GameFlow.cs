@@ -154,6 +154,9 @@ namespace Kilim.Core
                     : level.Id <= Config.Lives.FreeUntilLevel || Profile.EasyMode || StuckAssist(level.Id)),
                 StuckForgive = isDaily || Profile.MasterMode ? 0 : Config.StuckForgive,   // ilk tıkanma kayıp değil: son hamle geri alınır
             };
+            // Dengeli/Uzman: tahtayı rastgele doldurmak yetmez, desenin en az yarısı tutmalı (test geri bildirimi)
+            if (!isDaily && !Profile.EasyMode && level.Id >= Config.WinMinPatternFrom && Config.WinMinPatternPct > 0)
+                session.MinMatchToWin = Math.Min(level.Star3Cells, (int)Math.Ceiling(session.Board.PlayableCells * Config.WinMinPatternPct / 100.0));
             // Uyarlanır yardım: kademe 1 bir bağış fazla, kademe 2'den itibaren tıkanma hiç kayıp değil (sökülür, Nine gösterir)
             int assist = isDaily ? 0 : Assist.Level(Profile, Config, level.Id);
             if (assist >= 1) session.StuckForgive += 1;

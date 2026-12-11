@@ -45,6 +45,8 @@ namespace Kilim.Core
         {
             // Büyük tahtada kısa bütçe "bilinmiyor" deyip her şeyi geri saldırıyordu (Bölüm 110: %7'ye dönüş).
             // Şimdi: geniş bütçeyle en az geri alma; toplam süre sınırı aşılırsa kayıtlı çözüme dönülür.
+            // Dolu ama deseni tutmayan tahta: "tamamlanabilir" sayılır ama çözüm değildir → kayıtlı çözüme dön
+            if (s.Board.IsFull) return s.RewindToSolutionPath();
             int n = 0;
             var clock = System.Diagnostics.Stopwatch.StartNew();
             while (!s.IsOnSolutionPath() && clock.ElapsedMilliseconds < 2500)

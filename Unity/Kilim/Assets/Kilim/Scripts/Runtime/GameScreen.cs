@@ -521,6 +521,7 @@ namespace Kilim.Game
             // Yıldız eşikleri çubuğun ALTINDA (başlıkla çakışmaz).
             float t2 = (float)L.Star2Cells / L.Star3Cells;
             _star2 = Marker(barHolder, t2, "★★");
+            if (S.MinMatchToWin > 0 && S.MinMatchToWin < L.Star2Cells) Marker(barHolder, (float)S.MinMatchToWin / L.Star3Cells, "★");   // geçme eşiği
             _star3 = Marker(barHolder, 1f, "★★★");
             var pctBox = Ui.Box(barRow, "Percent", Theme.NavyDeep, 112, 52);
             Ui.Round(pctBox, 1f, Art.Pill);
@@ -1290,7 +1291,7 @@ namespace Kilim.Game
             {
                 ("Devam et", () => { ShowNextMoveGhost(3f); }),
             };
-            if (!S.IsOnSolutionPath()) opts.Add((Loc.T($"Yol göster · ● {app.Config.RewindGuideCoins}"), () => { RewindAndGuide(); }));
+            if (!S.IsOnSolutionPath()) opts.Add((Loc.T($"Yol göster · ● {app.Config.HintCoins}"), () => { RewindAndGuide(); }));
             opts.Add((app.Meta.ResetIsFree(_run) ? "Tezgâhı sıfırla" : "Tezgâhı sıfırla · ❤ 1 can", () => ResetBoard(false)));   // aynı düzen, "Tezgâhı sıfırla" ile aynı akış
             app.Nav.Choice("Biraz yardım ister misin?", lifeCost
                 ? Loc.T($"Son ilmeği söktük, kaldığın yerden sürdürebilirsin. İlerlemen: %{MatchedPercent()}. Yeniden başlarsan 1 can gider (kalan {app.Meta.Lives.Count} olur).")
@@ -1436,10 +1437,24 @@ namespace Kilim.Game
             Refresh();
         }
 
+        /// <summary>
+        /// Devam (reklam ya da coin) sonrası: tahta çözülemez hâldeyse hatalı hamleler ücretsiz geri alınır ve doğru yer
+        /// gösterilir. Eskiden reklam izleyen oyuncu aynı tıkalı tahtaya dönüyor, hemen ardından 100 coin isteniyordu.
+        /// </summary>
+        public void GuideAfterContinue()
+        {
+            if (S.State != SessionState.Playing) return;
+            if (!S.Board.IsFull && HintSolver.Solvable(L, S) == true) return;
+            int n = HintPolicy.RewindUntilSolvable(L, S);
+            Refresh();
+            if (n > 0) App.Nav.Toast(Loc.T("Hatalı hamleleri geri aldık. Parlayan yere koy."), 2.6f);
+            ShowNextMoveGhost(4f);
+        }
+
         /// <summary>Kayıp kartından "Yol göster": hatalı hamleleri geri sarar, sıradaki doğru hamleyi gösterir (coin karşılığı).</summary>
         public bool RewindAndGuide()
         {
-            int cost = App.Config.RewindGuideCoins;
+            int cost = App.Config.HintCoins;   // İpucu ile aynı iş, aynı fiyat (üç yerde üç fiyat vardı)
             if (!App.Meta.Wallet.TrySpend(cost)) { CoinPacks.Show(App, cost - App.Meta.Wallet.Coins, Refresh); return false; }
             HintPolicy.RewindUntilSolvable(L, S);
             App.Save();

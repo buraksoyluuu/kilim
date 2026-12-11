@@ -140,6 +140,10 @@ namespace Kilim.Core
         public int AreaUnlimitedLivesMinutes = 30;
         /// <summary>Coinle ipucu: sıradaki doğru hamleyi gösterir.</summary>
         public int HintCoins = 100;
+        /// <summary>Dengeli/Uzman tarzda geçmek için en az desen yüzdesi (1★). Sakin, günlük ve ilk bölümlerde yok. Uzak: win_min_pattern_pct.</summary>
+        public int WinMinPatternPct = 50;
+        /// <summary>Desen eşiğinin başladığı bölüm. Uzak: win_min_pattern_from.</summary>
+        public int WinMinPatternFrom = 11;
         public int RewindGuideCoins = 200;   // "Yol göster": hatalı hamleleri geri alır + yol gösterir (Geri Al'dan güçlü, ondan ucuz olmasın)
         /// <summary>Reklamlarda Google test birimleri (beta). Yayında 0.</summary>
         public bool AdsTestMode;
@@ -175,6 +179,8 @@ namespace Kilim.Core
             lv.RefillCoins = Data.Int(d, "lives_refill_coins", lv.RefillCoins);
             lv.FreeUntilLevel = Data.Int(d, "lives_free_until", lv.FreeUntilLevel);
             HintCoins = Data.Int(d, "hint_coins", HintCoins);
+            WinMinPatternPct = Math.Max(0, Math.Min(100, Data.Int(d, "win_min_pattern_pct", WinMinPatternPct)));
+            WinMinPatternFrom = Math.Max(1, Data.Int(d, "win_min_pattern_from", WinMinPatternFrom));
             RewindGuideCoins = Data.Int(d, "rewind_guide_coins", RewindGuideCoins);
             Home.CostMultiplier = Data.Double(d, "task_cost_mult", Home.CostMultiplier);
 
