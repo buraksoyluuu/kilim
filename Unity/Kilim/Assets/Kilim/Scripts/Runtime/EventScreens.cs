@@ -82,7 +82,7 @@ namespace Kilim.Game
         {
             var p = app.Profile;
             bool done = NarEvent.PatternDone(p, day), isOpen = day < open;
-            var card = Ui.Box(parent, "Day", isOpen ? (done ? Theme.WithAlpha(Theme.Gold, 0.35f) : Theme.Panel) : Theme.Locked, -1, 220);
+            var card = Ui.Box(parent, "Day", isOpen ? (done ? Theme.WithAlpha(Theme.Gold, 0.22f) : Theme.Panel) : Theme.Locked, -1, 220);
             Ui.Round(card, 1f);
             var col = Ui.VStack(card.transform, 4, 8, TextAnchor.MiddleCenter);
             ((RectTransform)col).Stretch();
@@ -107,7 +107,7 @@ namespace Kilim.Game
             var row = Ui.HStack(parent, 16, 18, TextAnchor.MiddleLeft, 110);
             row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
             var bg = row.gameObject.AddComponent<Image>();
-            bg.color = can ? Theme.WithAlpha(Theme.Gold, 0.4f) : claimed ? Theme.WithAlpha(Theme.Panel, 0.6f) : Theme.Panel;
+            bg.color = can ? Theme.WithAlpha(Theme.Gold, 0.22f) : claimed ? Theme.WithAlpha(Theme.Panel, 0.6f) : Theme.Panel;
             Ui.Round(bg, 1f);
             var ni = Ui.Icon(row, Art.Icon("nar"), 46, Nar);
             Ui.Size(ni.gameObject, 46, 46, 0);

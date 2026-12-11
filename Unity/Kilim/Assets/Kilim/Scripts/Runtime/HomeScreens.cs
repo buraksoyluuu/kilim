@@ -45,7 +45,7 @@ namespace Kilim.Game
             var gap = Ui.Rect(top, "Gap");
             Ui.Size(gap.gameObject, -1, 10, 1);
             // Oyun tarzı etiketi: seçim hep görünür, tek dokunuşla değişir (soru yalnız bir kez sorulur).
-            if (p.StyleAsked || p.CurrentLevel >= PlayStyles.AskFromLevel)
+            if (false && (p.StyleAsked || p.CurrentLevel >= PlayStyles.AskFromLevel))   // tek zemin: tarz seçimi Ayarlar'da (ana ekranı kalabalıklaştırıyordu)
             {
                 // Renkli ve iki satırlı: "Oyun tarzı" başlığı + seçim. Renk tarzı anlatır (Sakin yeşil, Dengeli altın, Usta kırmızı);
                 // hafif nefes animasyonu göze çarpsın diye (düz krem düğme fark edilmiyordu).
@@ -141,7 +141,7 @@ namespace Kilim.Game
             }
 
             // Üç eşit kutu: Yol · Tezgâh · Etkinlik (ikincil; aynı panel, altın simge, krem yazı, dikkat = küçük kırmızı nokta)
-            var row = Ui.HStack(v, 16, 0, TextAnchor.MiddleCenter, 176, "Tiles");
+            var row = Ui.HStack(v, 16, 0, TextAnchor.MiddleCenter, 196, "Tiles");
             bool roadOn = JourneyUi.RoadVisible(p);
             if (roadOn) Tile(row, "suyolu", Cappadocia.Unlocked(p) ? "Mektup" : "Yol", JourneyUi.RoadSub(p), () => JourneyUi.OpenRoad(app), Journey.Unread(p) > 0);
             else Tile(row, "daily", "Günlük", dailyDone ? $"Seri {m.Daily.CurrentStreak(p)} ✓" : "Yeni desen", () => app.Nav.Show(new DailyScreen()), bDaily);
@@ -222,7 +222,7 @@ namespace Kilim.Game
             if (gifts == 0) return;
             string label = gifts > 1 ? Loc.T($"{gifts} hediye seni bekliyor!") : firin ? Loc.T("Fırından taze hediye var!") : cesme ? Loc.T("Çeşmeden su iç: canlar dolsun!")
                 : magara ? Loc.T("Mağara evde bugünün ipucu hazır!") : Loc.T("Balon turu hazır: hadi uç!");
-            var b = Ui.Button(v, "🎁 " + label, null, Theme.WithAlpha(Theme.Gold, 0.95f), Theme.OnAccent, 84, 30);
+            var b = Ui.Button(v, "🎁 " + label, null, Theme.Panel, Theme.Gold, 84, 30);
             Fx.Breathe(b.transform, 0.025f, 1.5f);
             b.onClick.AddListener(() =>
             {
@@ -305,15 +305,15 @@ namespace Kilim.Game
         private static Text Tile(Transform parent, string icon, string title, string sub, Action tap, bool attention, bool locked = false)
         {
             // Tek dil: aynı panel, altın simge, krem başlık, soluk alt yazı. Dikkat = küçük kırmızı nokta (dolgu rengi değişmez).
-            var b = Ui.Button(parent, "", tap, locked ? Theme.WithAlpha(Theme.Panel, 0.55f) : Theme.Panel, Theme.Ink, 176, 28);
+            var b = Ui.Button(parent, "", tap, locked ? Theme.WithAlpha(Theme.Panel, 0.55f) : Theme.Panel, Theme.Ink, 196, 28);
             foreach (Transform c in b.transform) if (c.name == "Gloss") c.gameObject.SetActive(false);
             var inner = Ui.VStack(b.transform, 2, 6, TextAnchor.MiddleCenter);
             inner.Stretch(4, 8, 4, 14);
-            var ic = Ui.Icon(inner, Art.Icon(icon), 64, locked ? Theme.Muted : Theme.Gold);
-            Ui.Size(ic.gameObject, 64, 64, 0);
-            var t = Ui.Label(inner, title, 30, locked ? Theme.Muted : Theme.Ink, TextAnchor.MiddleCenter, true, 36);
+            var ic = Ui.Icon(inner, Art.Icon(icon), 72, locked ? Theme.Muted : Theme.Gold);
+            Ui.Size(ic.gameObject, 72, 72, 0);
+            var t = Ui.Label(inner, title, 38, locked ? Theme.Muted : Theme.Ink, TextAnchor.MiddleCenter, true, 36);
             Ui.Fit(t, 0.6f);
-            var s = Ui.Label(inner, sub, 24, Theme.Muted, TextAnchor.MiddleCenter, false, 30);
+            var s = Ui.Label(inner, sub, 28, Theme.Muted, TextAnchor.MiddleCenter, false, 34);
             Ui.Fit(s, 0.6f);
             if (attention) Dot(b.transform);
             return s;
@@ -529,7 +529,7 @@ namespace Kilim.Game
             Ui.Size(title.gameObject, -1, 80, 1);
             var holder = Ui.Rect(cap, "Bar");
             Ui.Size(holder.gameObject, 240, 28, 0);
-            Ui.Bar(holder, 28, Theme.Ok, Theme.Neutral)(Home.Progress(p, house));
+            Ui.Bar(holder, 20, Theme.Gold, Theme.NavyDeep)(Home.Progress(p, house));
             ((RectTransform)holder.GetChild(0)).Stretch();
             var pct = Ui.Label(cap, Loc.Pct(Mathf.RoundToInt(Home.Progress(p, house) * 100)), 34, Theme.Ink, TextAnchor.MiddleRight, true);
             Ui.Size(pct.gameObject, 100, 80, 0);
@@ -1363,9 +1363,10 @@ namespace Kilim.Game
             string name = RegionNames[(region - 1) % RegionNames.Length];
             // İki satır: üstte rütbe/bölge (büyük), altta bölge adı (küçük) — tek satırda şeride sığmıyordu
             string top = rankGate ? Loc.T($"Rütbe: {rank.Name}") : Loc.T($"Bölge {region}");
-            var t1 = Ui.Label(rib.transform, top, 36, Theme.Cream, TextAnchor.MiddleCenter, true);
+            var ribText = reached && !rankGate ? Theme.OnAccent : Theme.Ink;
+            var t1 = Ui.Label(rib.transform, top, 36, ribText, TextAnchor.MiddleCenter, true);
             ((RectTransform)t1.transform).Stretch(56, 10, 56, 52);
-            var t2 = Ui.Label(rib.transform, Loc.T(name), 28, Theme.WithAlpha(Theme.Cream, 0.85f), TextAnchor.MiddleCenter, false);
+            var t2 = Ui.Label(rib.transform, Loc.T(name), 28, Theme.WithAlpha(ribText, 0.85f), TextAnchor.MiddleCenter, false);
             ((RectTransform)t2.transform).Stretch(56, 58, 56, 12);
             if (reached) Fx.Breathe(med.transform, 0.02f, 2.4f);
         }

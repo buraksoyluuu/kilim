@@ -281,7 +281,7 @@ namespace Kilim.Game
             hg.childForceExpandWidth = false;
             hg.padding = new RectOffset(24, 24, 12, 12);
             var bg = row.gameObject.AddComponent<Image>();
-            bg.color = g.Affordable ? Theme.WithAlpha(Theme.Gold, 0.9f) : Theme.Cream;
+            bg.color = Theme.Panel;
             Ui.Round(bg, 1f, Art.Pill);
             Ui.Icon(row, g.Kind == "loom" ? Art.Ilmek : Art.Icon("home"), 72, Theme.Primary);
             var col = Ui.VStack(row, 6, 0, TextAnchor.MiddleLeft);

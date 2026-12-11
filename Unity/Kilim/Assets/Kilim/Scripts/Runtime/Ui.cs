@@ -33,7 +33,7 @@ namespace Kilim.Game
         public static readonly Color Danger = Hex("E8574A");
         public static readonly Color StarOn = Hex("F2B63C");
         public static readonly Color StarOff = Hex("4A5E96");
-        public static readonly Color Locked = Hex("33497F");
+        public static readonly Color Locked = Hex("1A2A55");
         public static readonly Color Mat = Hex("2B427E");
         /// <summary>Altın/turuncu dolgunun üstündeki yazı (krem yazı altında okunmuyor).</summary>
         public static readonly Color OnAccent = Hex("3A2406");

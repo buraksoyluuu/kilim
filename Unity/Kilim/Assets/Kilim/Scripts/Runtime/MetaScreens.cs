@@ -513,7 +513,7 @@ namespace Kilim.Game
             {
                 var e = group[i];
                 var row = Ui.HStack(rows, 12, 16, TextAnchor.MiddleLeft, 90);
-                row.gameObject.AddComponent<Image>().color = e.IsPlayer ? Theme.WithAlpha(Theme.Gold, 0.45f) : Theme.Panel;
+                row.gameObject.AddComponent<Image>().color = e.IsPlayer ? Theme.WithAlpha(Theme.Gold, 0.22f) : Theme.Panel;
                 Ui.Label(row, $"{i + 1}", 36, Theme.Ink, TextAnchor.MiddleLeft, true);
                 var nl = Ui.Label(row, "", 36, Theme.Ink, TextAnchor.MiddleLeft, e.IsPlayer);
                 nl.text = e.IsPlayer ? e.Name + " " + Loc.T("(sen)") : e.Name;   // adlar çevrilmez

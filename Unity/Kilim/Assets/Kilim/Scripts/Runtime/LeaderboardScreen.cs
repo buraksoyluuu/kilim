@@ -82,7 +82,7 @@ namespace Kilim.Game
                     hg.childForceExpandWidth = false;
                     hg.padding = new RectOffset(18, 18, 4, 4);
                     var bg = row.gameObject.AddComponent<Image>();
-                    bg.color = r.Me ? Theme.WithAlpha(Theme.Gold, 0.45f) : Theme.WithAlpha(Color.white, 0.5f);
+                    bg.color = r.Me ? Theme.WithAlpha(Theme.Gold, 0.22f) : Theme.Panel;
                     Ui.Round(bg, 1f, Art.Pill);
                     var rk = Ui.Label(row, s.ShowRank && rank > 0 ? Fmt.N(rank) + "." : "", 30, Theme.Muted, TextAnchor.MiddleLeft, true);
                     Ui.Size(rk.gameObject, 140, 60, 0);

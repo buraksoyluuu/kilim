@@ -97,7 +97,7 @@ namespace Kilim.Game
                 int un = Journey.Unread(p);
                 if (un <= 0) return;
                 var lb = Ui.Button(v, Loc.T("Hatice teyzeden mektup") + " · " + Loc.T($"{un} mektup"), () => { var l = Journey.NextUnread(p); if (l != null) ShowLetter(app, l, () => app.GoHome()); },
-                    Theme.WithAlpha(Theme.Gold, 0.95f), Theme.OnAccent, 84, 30);
+                    Theme.Panel, Theme.Gold, 84, 30);
                 Fx.Breathe(lb.transform, 0.02f, 1.6f);
                 return;
             }
@@ -107,7 +107,7 @@ namespace Kilim.Game
             hg.childForceExpandWidth = false;
             hg.padding = new RectOffset(22, 22, 8, 8);
             var bg = row.gameObject.AddComponent<Image>();
-            bg.color = unread > 0 ? Theme.WithAlpha(Theme.Gold, 0.95f) : Theme.Cream;
+            bg.color = Theme.Panel;
             Ui.Round(bg, 1f, Art.Pill);
             Thumb(row, "balon", 112, 84);
             var col = Ui.VStack(row, 4, 0, TextAnchor.MiddleLeft);
@@ -153,7 +153,7 @@ namespace Kilim.Game
             hg.childForceExpandWidth = false;
             hg.padding = new RectOffset(24, 24, 10, 10);
             var bg = row.gameObject.AddComponent<Image>();
-            bg.color = Theme.WithAlpha(Theme.Gold, 0.95f);
+            bg.color = Theme.Panel;
             Ui.Round(bg, 1f, Art.Pill);
             Thumb(row, l.Place, 120, 90);
             var col = Ui.VStack(row, 4, 0, TextAnchor.MiddleLeft);
