@@ -2230,7 +2230,7 @@ namespace Kilim.Game
             switch (code)
             {
                 case "K": return "kırmızı";
-                case "L": return "lacivert";
+                case "L": return "turkuaz";
                 case "S": return "safran sarısı";
                 case "Z": return "zeytin yeşili";
                 case "M": return "mürdüm";
@@ -2353,7 +2353,7 @@ namespace Kilim.Game
             if (FirstMoveForced)
             {
                 var step = L.Solution[0];
-                string colorName = L.Queue[step.QueueIndex].Color == "L" ? "Lacivert" : "Bu";
+                string colorName = L.Queue[step.QueueIndex].Color == "L" ? "Turkuaz" : "Bu";
                 _hintText.text = Loc.T($"Nine: \"{colorName} parçayı aynı renkli izin üstüne koy.\"");
                 SetGhostSilently(Shape.From(step.Cells), new Cell(MinRow(step.Cells), MinCol(step.Cells)), L.Queue[step.QueueIndex].Color);
             }

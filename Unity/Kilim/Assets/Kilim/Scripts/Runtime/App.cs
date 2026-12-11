@@ -833,7 +833,7 @@ namespace Kilim.Game
             void Pick(PlayStyle s) { SetPlayStyle(s, source); Nav.Toast(Loc.T($"Oyun tarzı: {Loc.T(PlayStyles.Name(s))}"), 2f); then?.Invoke(); }
             int pct = Config.MasterCoinBonusPct;
             Nav.Choice("Nasıl oynamak istersin?",
-                Loc.T("Bölümler aynı, kurallar değişir. İstediğin zaman ana ekrandan değiştirebilirsin.") + "\n\n"
+                Loc.T("Bölümler aynı, kurallar değişir. Seçimini istediğin zaman Ayarlar'dan değiştirebilirsin.") + "\n\n"
                 + Loc.T("Sakin: süre yok, tıkanınca son ilmek sökülür, ipucu hep tahtada.") + "\n"
                 + Loc.T("Dengeli: süre var, bölüm başına bir tıkanma bağışlanır.") + "\n"
                 + (pct > 0 ? Loc.T($"Uzman: ipucu ve bağışlama yok, süre daha sıkı; kazanılan coin +%{pct}.") : Loc.T("Uzman: ipucu ve bağışlama yok, süre daha sıkı.")),
@@ -843,6 +843,18 @@ namespace Kilim.Game
                     (Mark(PlayStyle.Balanced, "Dengeli"), () => Pick(PlayStyle.Balanced)),
                     (Mark(PlayStyle.Master, "Uzman") + (pct > 0 ? Loc.T($" · coin +%{pct}") : ""), () => Pick(PlayStyle.Master)),
                 });
+        }
+
+        /// <summary>İlk tarz seçiminden sonra bir kez: ayarlar düğmesi vurgulanır ("Oyun tarzını buradan değiştirebilirsin").</summary>
+        private void ShowStyleWhere()
+        {
+            if (!(Nav.Current is HomeScreen hs)) return;
+            var gear = hs.SettingsButton;
+            if (gear == null) return;
+            Coach.Run(this, "style_where", new System.Collections.Generic.List<Coach.Step>
+            {
+                new Coach.Step(gear, "Oyun tarzını buradan değiştirebilirsin", "Ayarlar › Oyun tarzı: istediğin zaman Sakin, Dengeli ya da Uzman'a geçebilirsin."),
+            });
         }
 
         /// <summary>Ana ekrana gelişte: tarz sorusu (bir kez, 3. bölümden sonra) ya da Usta teklifi (üst üste 3 yıldız). Pencere açtıysa true.</summary>
@@ -857,7 +869,7 @@ namespace Kilim.Game
             if (!p.StyleAsked && !_styleAskedNow && p.CurrentLevel >= PlayStyles.AskFromLevel)
             {
                 _styleAskedNow = true;
-                ChoosePlayStyle("first_ask", () => Nav.Show(new HomeScreen()));
+                ChoosePlayStyle("first_ask", () => { Nav.Show(new HomeScreen()); DelayGlobal(0.8f, ShowStyleWhere); });
                 return true;
             }
             if (p.StyleAsked && Assist.MasterOfferDue(p, Config, PlayStyles.MasterOfferStreak))

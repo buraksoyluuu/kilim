@@ -73,10 +73,10 @@ namespace Kilim.Game
             switch (code)
             {
                 case "K": return Hex("B23A2E");   // kırmızı
-                case "L": return Hex("26385F");   // lacivert
+                case "L": return Hex("1FA2A6");   // turkuaz (gece mavisi zeminde lacivert kayboluyordu)
                 case "S": return Hex("D9A23A");   // safran
                 case "Z": return Hex("6B7A2E");   // zeytin
-                case "M": return Hex("6E3A5E");   // mürdüm
+                case "M": return Hex("9B4F8A");   // mürdüm (koyu zeminde ayırt edilsin diye açıldı)
                 default: return Hex("9C948A");    // Tek İlmek / bilinmeyen
             }
         }

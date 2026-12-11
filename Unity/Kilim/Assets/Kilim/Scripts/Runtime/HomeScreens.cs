@@ -16,6 +16,7 @@ namespace Kilim.Game
     {
         private Text _starterTimer, _raceTimer, _lives;
         private static bool _nineShown;
+        public RectTransform SettingsButton { get; private set; }
 
         public override void Build(RectTransform root)
         {
@@ -63,7 +64,7 @@ namespace Kilim.Game
                 nm.text = Loc.T(PlayStyles.Name(style)) + " ›";
                 nm.raycastTarget = false;
             }
-            IconButton(top, "settings", () => app.Nav.Show(new SettingsScreen()), 96);
+            SettingsButton = (RectTransform)IconButton(top, "settings", () => app.Nav.Show(new SettingsScreen()), 96).transform;
 
             // Rozet bütçesi: aynı anda en fazla 2 "!" (her şey önemliyse hiçbiri önemli görünmez). Öncelik sırası:
             // ev görevi > tezgâh > günlük > sezon ödülü > kumbara > yeni bölümler.

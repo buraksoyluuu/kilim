@@ -1,7 +1,7 @@
-"""Emülatör kaydına oyunun sesini ekler ve teslim biçimine getirir.
-Kullanım: python3 Tools/social_video.py <emu_klasörü> <çıktı_klasörü> <ad=çıktı_adı[:kırp_baş:süre]> ...
-- Ses: logcat'teki "[QaSfx] sfx|music <ad> <ses> <unix_zaman>" satırları, kaydın başlama zamanına (rec_times.txt) göre yerleştirilir.
-- Görüntü: 1080 genişlik, 60 fps sabit kare hızı, H.264 (yuv420p), AAC 192k.
+"""Kare kare kaydedilmiş (QaCapture, 60 fps) emülatör videolarına oyunun sesini ekler.
+Kullanım: python3 Tools/social_video.py <emu_klasörü> <çıktı_klasörü> <kayıt_adı=çıktı_adı> ...
+Ses olayları logcat'te: "[QaSfx] sfx|music <ad> <ses> <oyun_zamanı> <duvar>", "[QaSfx] capstart <oyun_zamanı>", "[QaSfx] capdone".
+Oyun zamanı kayıtta kare/60 olduğu için sesler kareye tam oturur.
 """
 import os, re, subprocess, sys
 import numpy as np
@@ -11,80 +11,85 @@ R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 AUD = f'{R}/Unity/Kilim/Assets/Kilim/Resources/audio'
 SR = 48000
 MUSIC_VOL = 0.38
+_cache = {}
 
 
 def load(name):
+    if name in _cache: return _cache[name]
     p = f'{AUD}/{name}.wav'
-    if not os.path.exists(p): return None
-    a, sr = sf.read(p, dtype='float32', always_2d=True)
-    if a.shape[1] == 1: a = np.repeat(a, 2, axis=1)
-    if sr != SR:
-        n = int(len(a) * SR / sr); x = np.linspace(0, len(a) - 1, n)
-        a = np.stack([np.interp(x, np.arange(len(a)), a[:, c]) for c in range(2)], 1).astype('float32')
+    a = None
+    if os.path.exists(p):
+        a, sr = sf.read(p, dtype='float32', always_2d=True)
+        if a.shape[1] == 1: a = np.repeat(a, 2, axis=1)
+        if sr != SR:
+            n = int(len(a) * SR / sr); x = np.linspace(0, len(a) - 1, n)
+            a = np.stack([np.interp(x, np.arange(len(a)), a[:, c]) for c in range(2)], 1).astype('float32')
+    _cache[name] = a
     return a
 
 
-def events(logcat):
-    ev = []
+def sessions(logcat):
+    """Her kayıt (capstart..capdone) için: (capstart oyun zamanı, o oturumdaki olaylar)."""
+    out, cur = [], []
     for line in open(logcat, errors='ignore'):
-        m = re.search(r'\[QaSfx\] (sfx|music) (\S+) ([\d.]+) ([\d.]+)', line)
-        if m: ev.append((float(m.group(4)), m.group(1), m.group(2), float(m.group(3))))
-    return sorted(ev)
+        m = re.search(r'\[QaSfx\] (\w+)(.*)', line)
+        if not m: continue
+        kind, rest = m.group(1), m.group(2).split()
+        if kind in ('sfx', 'music') and len(rest) >= 3:
+            cur.append((kind, rest[0], float(rest[1]), float(rest[2])))
+        elif kind == 'capstart':
+            cur.append(('start', '', 0.0, float(rest[0])))
+        elif kind == 'capdone':
+            out.append(cur); cur = []
+    return out
 
 
-def build_audio(ev, t0, dur, music_hint=None):
+def build_audio(ev, dur):
+    st = next((t for k, _, _, t in ev if k == 'start'), 0.0)
     n = int(dur * SR); mix = np.zeros((n, 2), 'float32')
-    # müzik: kayıttan önceki son parça + kayıt içindeki geçişler
-    tracks = [(t - t0, name) for t, kind, name, v in ev if kind == 'music']
-    before = [x for x in tracks if x[0] <= 0]
-    seq = ([(0.0, before[-1][1])] if before else ([(0.0, music_hint)] if music_hint else [])) + [x for x in tracks if 0 < x[0] < dur]
-    for i, (st, name) in enumerate(seq):
+    music = [(t - st, name) for k, name, _, t in ev if k == 'music']
+    before = [x for x in music if x[0] <= 0]
+    seq = ([(0.0, before[-1][1])] if before else []) + [x for x in music if 0 < x[0] < dur]
+    for i, (s0, name) in enumerate(seq):
         clip = load(name)
         if clip is None: continue
-        end = seq[i + 1][0] if i + 1 < len(seq) else dur
-        a, b = int(st * SR), int(end * SR)
+        e0 = seq[i + 1][0] if i + 1 < len(seq) else dur
+        a, b = int(s0 * SR), int(e0 * SR)
+        off = int(max(0, -min(0, s0)) * SR)
         reps = int(np.ceil((b - a) / len(clip))) + 1
         seg = np.tile(clip, (reps, 1))[: b - a] * MUSIC_VOL
-        fade = min(len(seg), int(0.6 * SR))
-        seg[:fade] *= np.linspace(0, 1, fade)[:, None]
+        f = min(len(seg), int(0.5 * SR)); seg[:f] *= np.linspace(0, 1, f)[:, None]
         mix[a:b] += seg
-    for t, kind, name, v in ev:
-        if kind != 'sfx': continue
-        st = t - t0
-        if st < 0 or st >= dur: continue
+    for k, name, v, t in ev:
+        if k != 'sfx': continue
+        s0 = t - st
+        if s0 < 0 or s0 >= dur: continue
         clip = load(name)
         if clip is None: continue
-        a = int(st * SR); b = min(n, a + len(clip))
-        mix[a:b] += clip[: b - a] * v
+        a = int(s0 * SR); b = min(n, a + len(clip)); mix[a:b] += clip[: b - a] * v
+    tail = int(min(1.2, dur / 4) * SR); mix[-tail:] *= np.linspace(1, 0, tail)[:, None]
     peak = np.abs(mix).max()
-    if peak > 0.98: mix *= 0.98 / peak
+    if peak > 0.97: mix *= 0.97 / peak
     return mix
 
 
 def main():
     src, out = sys.argv[1], sys.argv[2]
     os.makedirs(out, exist_ok=True)
-    starts = dict(l.split()[:2] for l in open(f'{src}/rec_times.txt'))
-    ev = events(f'{src}/logcat.txt')
-    for spec in sys.argv[3:]:
-        name, rest = spec.split('=')
-        parts = rest.split(':'); target = parts[0]
-        ss = float(parts[1]) if len(parts) > 1 else 0.0
-        dur = float(parts[2]) if len(parts) > 2 else None
+    order = [l.split()[0] for l in open(f'{src}/order.txt')] if os.path.exists(f'{src}/order.txt') else None
+    ses = sessions(f'{src}/logcat.txt')
+    for i, spec in enumerate(sys.argv[3:]):
+        name, target = spec.split('=')
         mp4 = f'{src}/{name}.mp4'
         if not os.path.exists(mp4): print('yok', name); continue
-        full = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp4], capture_output=True, text=True).stdout)
-        dur = dur or (full - ss)
-        t0 = float(starts[name]) + ss
-        hint = 'music_game_0' if any(k in name for k in ('v1', 'v2', 'v5')) else 'music_menu'
+        idx = order.index(name) if order else i
+        ev = ses[idx] if idx < len(ses) else []
+        dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp4], capture_output=True, text=True).stdout)
         wav = f'/tmp/{name}_mix.wav'
-        sf.write(wav, build_audio(ev, t0, dur, hint), SR)
-        dst = os.path.join(out, target)
-        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-ss', f'{ss}', '-t', f'{dur}', '-i', mp4, '-i', wav,
-                        '-map', '0:v', '-map', '1:a', '-vf', 'scale=1080:-2:flags=lanczos,fps=60',
-                        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p',
-                        '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', dst], check=True)
-        print('✓', target, f'{dur:.1f} sn')
+        sf.write(wav, build_audio(ev, dur), SR)
+        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', mp4, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
+                        '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', os.path.join(out, target)], check=True)
+        print('✓', target, f'{dur:.1f} sn', len([e for e in ev if e[0] == 'sfx']), 'ses')
 
 
 if __name__ == '__main__':

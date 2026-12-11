@@ -287,7 +287,7 @@ namespace Kilim.Core
     /// </summary>
     public static class PlayStyles
     {
-        public const int AskFromLevel = 4;          // oyuncu oyunu gördükten sonra sorulur
+        public const int AskFromLevel = 2;          // ilk (öğretici) bölümden hemen sonra, ana ekrana ilk gelişte sorulur
         public const int MasterOfferStreak = 5;     // üst üste ilk denemede 3 yıldız → Usta teklifi
         public const double MasterTimerMult = 0.85;
 
