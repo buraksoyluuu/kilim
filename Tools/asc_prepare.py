@@ -76,7 +76,11 @@ if app['attributes'].get('contentRightsDeclaration') != 'DOES_NOT_USE_THIRD_PART
 print('✓ telif beyanı')
 
 # 2) Gizlilik bağlantısı (uygulama bilgisi, dil başına) + yaş derecelendirmesi
-info = [i for i in pages(f'/v1/apps/{aid}/appInfos') if (i['attributes'].get('appStoreState') or i['attributes'].get('state')) != 'READY_FOR_DISTRIBUTION'][0]
+_infos = pages(f'/v1/apps/{aid}/appInfos')
+_st = lambda i: i['attributes'].get('state') or i['attributes'].get('appStoreState') or ''
+print('  uygulama bilgileri', [_st(i) for i in _infos])
+_ed = [i for i in _infos if _st(i) in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY')]
+info = (_ed or [i for i in _infos if _st(i) not in ('READY_FOR_DISTRIBUTION', 'READY_FOR_SALE', 'REPLACED_WITH_NEW_INFO')] or _infos)[0]
 for l in pages(f'/v1/appInfos/{info["id"]}/appInfoLocalizations'):
     url = f'{BASE}/gizlilik' if l['attributes']['locale'].startswith('tr') else f'{BASE}/privacy'
     if l['attributes'].get('privacyPolicyUrl') != url:
