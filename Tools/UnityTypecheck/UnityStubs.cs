@@ -34,7 +34,6 @@ namespace UnityEngine
     public sealed class Coroutine { }
     public class YieldInstruction { }
     public sealed class WaitForEndOfFrame : YieldInstruction { }
-    public static class ScreenCapture { public static Texture2D CaptureScreenshotAsTexture() => null; }
     public sealed class WaitForSecondsRealtime : CustomYieldInstruction { public WaitForSecondsRealtime(float s) { } public override bool keepWaiting => false; }
     public abstract class CustomYieldInstruction : IEnumerator
     {
@@ -138,8 +137,8 @@ namespace UnityEngine
     public struct Vector4 { public Vector4(float x, float y, float z, float w) { } public static implicit operator Vector4(Vector2 v) => default; }
     public enum TextureWrapMode { Repeat, Clamp, Mirror, MirrorOnce }
     public class Texture : Object { public int width => 0; public int height => 0; public TextureWrapMode wrapMode { get; set; } }
-    public enum TextureFormat { RGBA32, ARGB32 }
-    public sealed class Texture2D : Texture { public int anisoLevel; public Texture2D(int w, int h, TextureFormat f, bool mip) { } public Texture2D() { } public Texture2D(int w, int h) { } public static Texture2D blackTexture => null; public static Texture2D whiteTexture => null; }
+    public enum TextureFormat { RGBA32, ARGB32, RGB24 }
+    public sealed class Texture2D : Texture { public int anisoLevel; public Texture2D(int w, int h, TextureFormat f, bool mip) { } public Texture2D() { } public Texture2D(int w, int h) { } public void ReadPixels(Rect r, int x, int y, bool m) { } public static Texture2D blackTexture => null; public static Texture2D whiteTexture => null; }
     public static class ImageConversion { public static byte[] EncodeToJPG(this Texture2D t, int q) => null; public static bool LoadImage(this Texture2D t, byte[] data) => true; public static bool LoadImage(this Texture2D t, byte[] data, bool markNonReadable) => true; }
     public enum SpriteMeshType { FullRect, Tight }
     public sealed class Sprite : Object

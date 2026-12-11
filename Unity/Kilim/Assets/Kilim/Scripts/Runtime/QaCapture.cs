@@ -34,13 +34,14 @@ namespace Kilim.Game
             for (int i = 0; i < _skip; i++) yield return null;
             Debug.Log($"[QaSfx] capstart {Tm.Now:0.000}");
             var wait = new WaitForEndOfFrame();
+            var tex = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
             for (int i = 0; i < _len; i++)
             {
                 yield return wait;
-                var tex = ScreenCapture.CaptureScreenshotAsTexture();
+                tex.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0, false);
                 File.WriteAllBytes(Path.Combine(_dir, $"f{i:00000}.jpg"), tex.EncodeToJPG(90));
-                Destroy(tex);
             }
+            Destroy(tex);
             File.WriteAllText(Path.Combine(_dir, "done.txt"), _len.ToString());
             Debug.Log("[QaSfx] capdone");
             yield return null;
