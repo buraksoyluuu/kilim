@@ -208,6 +208,8 @@ namespace Kilim.Game
         /// Zor/ekstra/ultra bölümlerin şeridi, coin bonusu ve güçlendirici teklifi de burada (eskiden ayrı pencereydi).
         /// Tekrar denemede ve ileri bölümlerde kısa gösterim: dokununca ya da kendiliğinden geçer.
         /// </summary>
+        private System.Action _goalBegin;
+
         private void ShowGoalIntro()
         {
             var app = App;
@@ -318,6 +320,7 @@ namespace Kilim.Game
                 else app.Nav.Close(card);
             }
 
+            _goalBegin = Begin;
             Ui.Button(card, "Başla", Begin, Theme.Primary, Theme.OnAccent, 130, 46);
             if (hard) Ui.Button(card, "Vazgeç", () =>
             {
@@ -1375,9 +1378,22 @@ namespace Kilim.Game
         {
             App.Profile.RotateLearned = true;
             HideRotateCoach();
+            float waited = 0;
             void Next()
             {
-                if (Closed || S.State != SessionState.Playing || App.Nav.HasModal) { if (!Closed && S.State == SessionState.Playing) App.Delay(0.5f, Next); return; }
+                if (!Closed && App.Nav.HasModal)
+                {
+                    // Desen kartı 3 sn görünür, sonra "Başla"; başka pencere (rütbe vb.) kapatılır
+                    waited += 0.5f;
+                    if (waited >= 3f)
+                    {
+                        waited = 0;
+                        if (_goalBegin != null) { var b = _goalBegin; _goalBegin = null; b(); }
+                        else App.Nav.CloseAllModals();
+                    }
+                    App.Delay(0.5f, Next); return;
+                }
+                if (Closed || S.State != SessionState.Playing) return;
                 var mv = HintPolicy.NextMove(L, S);
                 if (mv == null || S.Tray[mv.Slot] == null) return;
                 int slot = mv.Slot;
