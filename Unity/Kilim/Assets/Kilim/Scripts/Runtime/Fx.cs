@@ -60,7 +60,7 @@ namespace Kilim.Game
         private void Update()
         {
             if (_add.Count > 0) { _list.AddRange(_add); _add.Clear(); }
-            float dt = Time.unscaledDeltaTime;
+            float dt = Tm.Dt;
             for (int i = _list.Count - 1; i >= 0; i--)
             {
                 var t = _list[i];

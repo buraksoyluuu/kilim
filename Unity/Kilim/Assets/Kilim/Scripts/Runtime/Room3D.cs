@@ -259,7 +259,14 @@ namespace Kilim.Game
         private void Update()
         {
             if (_cam == null) return;
-            float dt = Time.unscaledDeltaTime;
+            float dt = Tm.Dt;
+            if (Tm.Capture && !_dragging)   // QA tanıtım videosu: yavaş, sinematik gezinti (sağa-sola süzülme + hafif yaklaşma)
+            {
+                float t = Tm.Now;
+                _yawT = 36f * Mathf.Sin(t * 0.32f);
+                _pitchT = 30f + 7f * Mathf.Sin(t * 0.21f + 1f);
+                _distT = 9.2f - 1.6f * Mathf.Clamp01(t / 30f);
+            }
             _yaw = Mathf.Lerp(_yaw, _yawT, 1 - Mathf.Exp(-10f * dt));
             _pitch = Mathf.Lerp(_pitch, _pitchT, 1 - Mathf.Exp(-10f * dt));
             _dist = Mathf.Lerp(_dist, _distT, 1 - Mathf.Exp(-10f * dt));
@@ -281,8 +288,8 @@ namespace Kilim.Game
         private float _lastTap;
         public void OnPointerClick(PointerEventData e)
         {
-            if (Time.unscaledTime - _lastTap < 0.3f) _distT = _distT > 8f ? 6.6f : 9.5f;
-            _lastTap = Time.unscaledTime;
+            if (Tm.Now - _lastTap < 0.3f) _distT = _distT > 8f ? 6.6f : 9.5f;
+            _lastTap = Tm.Now;
         }
 
         /// <summary>Düğmelerden: sola/sağa 40° döndür, ortala.</summary>

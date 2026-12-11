@@ -341,7 +341,7 @@ namespace Kilim.Game
             var res = App.Score.LastResult;
             if (res == null)
             {
-                _scoreWait += Time.unscaledDeltaTime;
+                _scoreWait += Tm.Dt;
                 if (!App.Score.Pending || _scoreWait > 8f) { _scoreDone = true; _scoreRank.text = ScoreService.RankLine(App.Score.Summary); }
                 return;
             }

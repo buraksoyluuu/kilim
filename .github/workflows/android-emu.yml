@@ -71,6 +71,13 @@ jobs:
               qa) adb shell am force-stop "$PKG"; sleep 2; adb shell am start -n "$PKG/$ACT" --es qa "$2" >/dev/null 2>&1 ;;
               back) adb shell input keyevent 4; sleep 2 ;;
               size) adb shell wm size "$2"; adb shell wm density "$3"; sleep 2; W=$(echo "$2" | cut -dx -f1); H=$(echo "$2" | cut -dx -f2) ;;
+              cap) adb shell am force-stop "$PKG"; sleep 2; adb shell am start -n "$PKG/$ACT" --es qa "$2" >/dev/null 2>&1
+                   D="/sdcard/Android/data/$PKG/files/cap/$3"
+                   for i in $(seq 1 ${4:-900}); do adb shell "test -f $D/done.txt" && break; sleep 2; done
+                   mkdir -p "out/cap_$3"; adb pull "$D/." "out/cap_$3/" >/dev/null 2>&1
+                   command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null
+                   ffmpeg -y -v error -framerate 60 -i "out/cap_$3/f%05d.jpg" -c:v libx264 -preset veryfast -crf 17 -pix_fmt yuv420p "out/$3.mp4" || true
+                   ls "out/cap_$3" | wc -l > "out/$3.frames.txt"; rm -rf "out/cap_$3"; adb shell rm -rf "$D"; sleep 1 ;;
               rec) echo "$2 $(adb shell date +%s.%N | tr -d '\r')" >> out/rec_times.txt; adb shell screenrecord --bit-rate 9000000 --time-limit "$3" "/sdcard/$2.mp4" >/dev/null 2>&1 & ;;
               drag) adb shell input swipe $(python3 -c "print(int($2*$W), int($3*$H), int($4*$W), int($5*$H))") "${6:-900}"; sleep 1 ;;
               swipe) adb shell input swipe $(python3 -c "print(int($2*$W), int($3*$H), int($4*$W), int($5*$H))") 500; sleep 2 ;;

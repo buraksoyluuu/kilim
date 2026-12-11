@@ -470,7 +470,7 @@ namespace Kilim.Game
         private void Update()
         {
             if (_user) return;
-            _t += Time.unscaledDeltaTime;
+            _t += Tm.Dt;
             _pos = 0.5f + 0.42f * Mathf.Sin(_t * 1.3f);
             Apply();
         }
@@ -529,8 +529,8 @@ namespace Kilim.Game
 
         private void Update()
         {
-            if (!_dragging) _target = Mathf.Lerp(_target, 0, 1 - Mathf.Exp(-3.5f * Time.unscaledDeltaTime));
-            Look = Mathf.Lerp(Look, _target, 1 - Mathf.Exp(-12f * Time.unscaledDeltaTime));
+            if (!_dragging) _target = Mathf.Lerp(_target, 0, 1 - Mathf.Exp(-3.5f * Tm.Dt));
+            Look = Mathf.Lerp(Look, _target, 1 - Mathf.Exp(-12f * Tm.Dt));
             if (Cam != null) Cam.localRotation = Quaternion.Euler(0, -Look * MaxYaw, 0);
         }
 
@@ -573,7 +573,7 @@ namespace Kilim.Game
         private void LateUpdate()
         {
             if (_rt == null) return;
-            float t = Time.unscaledTime * _sp + _ph;
+            float t = Tm.Now * _sp + _ph;
             switch (Kind)
             {
                 case "sway_top":
@@ -626,7 +626,7 @@ namespace Kilim.Game
         private void Update()
         {
             if (_rt == null) return;
-            float t = Time.unscaledTime * 0.45f + _phase;
+            float t = Tm.Now * 0.45f + _phase;
             var o = new Vector2(Mathf.Sin(t) * Amount, Mathf.Cos(t * 0.8f) * Amount * 0.5f);
             o.x += RoomLook.Look * (8f + 46f * Depth);   // önde olan daha çok kayar
             _rt.offsetMin = _min + o;

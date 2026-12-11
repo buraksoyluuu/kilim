@@ -33,6 +33,8 @@ namespace UnityEngine
     }
     public sealed class Coroutine { }
     public class YieldInstruction { }
+    public sealed class WaitForEndOfFrame : YieldInstruction { }
+    public static class ScreenCapture { public static Texture2D CaptureScreenshotAsTexture() => null; }
     public sealed class WaitForSecondsRealtime : CustomYieldInstruction { public WaitForSecondsRealtime(float s) { } public override bool keepWaiting => false; }
     public abstract class CustomYieldInstruction : IEnumerator
     {
@@ -138,7 +140,7 @@ namespace UnityEngine
     public class Texture : Object { public int width => 0; public int height => 0; public TextureWrapMode wrapMode { get; set; } }
     public enum TextureFormat { RGBA32, ARGB32 }
     public sealed class Texture2D : Texture { public int anisoLevel; public Texture2D(int w, int h, TextureFormat f, bool mip) { } public Texture2D() { } public Texture2D(int w, int h) { } public static Texture2D blackTexture => null; public static Texture2D whiteTexture => null; }
-    public static class ImageConversion { public static bool LoadImage(this Texture2D t, byte[] data) => true; public static bool LoadImage(this Texture2D t, byte[] data, bool markNonReadable) => true; }
+    public static class ImageConversion { public static byte[] EncodeToJPG(this Texture2D t, int q) => null; public static bool LoadImage(this Texture2D t, byte[] data) => true; public static bool LoadImage(this Texture2D t, byte[] data, bool markNonReadable) => true; }
     public enum SpriteMeshType { FullRect, Tight }
     public sealed class Sprite : Object
     {
@@ -152,7 +154,7 @@ namespace UnityEngine
         public void Play() { } public void Stop() { } public void PlayOneShot(AudioClip c, float v) { }
     }
     public enum RuntimePlatform { IPhonePlayer, Android, WindowsEditor, OSXEditor }
-    public static class Time { public static float realtimeSinceStartup => 0; public static float unscaledTime => 0; public static float unscaledDeltaTime => 0; public static int frameCount => 0; }
+    public static class Time { public static float realtimeSinceStartup => 0; public static float unscaledTime => 0; public static float unscaledDeltaTime => 0; public static int frameCount => 0; public static int captureFramerate; }
     public static class PlayerPrefs
     {
         public static string GetString(string k, string d) => d; public static void SetString(string k, string v) { }
@@ -161,7 +163,7 @@ namespace UnityEngine
     }
     public enum LogType { Error, Assert, Warning, Log, Exception }
     public static class Application
-    { public delegate void LogCallback(string condition, string stackTrace, LogType type); public static event LogCallback logMessageReceived;
+    { public static void Quit() { } public delegate void LogCallback(string condition, string stackTrace, LogType type); public static event LogCallback logMessageReceived;
         public static RuntimePlatform platform => RuntimePlatform.Android;
         public static SystemLanguage systemLanguage => SystemLanguage.Turkish; public static bool isEditor => true; public static bool isFocused => true;
         public static string persistentDataPath => ""; public static string version => "";

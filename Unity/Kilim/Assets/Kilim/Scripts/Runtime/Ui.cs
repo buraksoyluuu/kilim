@@ -9,6 +9,18 @@ namespace Kilim.Game
     /// Logodaki canlılık (lacivert, kiremit, altın) yalnız odakta: ana eylem, seçili öğe, ilerleme, ödül.
     /// Renk körlüğü için her motif renginin bir şekli var (UAT A11Y-01).
     /// </summary>
+    /// <summary>
+    /// Arayüz zamanı. Normalde gerçek zaman; tanıtım videosu kaydında (QA) her kare tam 1/60 sn sayılır, böylece yavaş
+    /// cihazda da kare kare 60 fps kayıt alınır (animasyonlar ve gecikmeler oyun zamanıyla ilerler).
+    /// </summary>
+    public static class Tm
+    {
+        public static bool Capture;
+        public static int StartFrame;
+        public static float Dt => Capture ? 1f / 60f : Time.unscaledDeltaTime;
+        public static float Now => Capture ? (Time.frameCount - StartFrame) / 60f : Time.unscaledTime;
+    }
+
     public static class Theme
     {
         // Yüzeyler (zeminden öne): kâğıt → krem kart → sıcak beyaz panel

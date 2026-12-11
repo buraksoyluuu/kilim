@@ -465,7 +465,7 @@ namespace Kilim.Game
         public override void Tick()
         {
             // Oda görseli sonradan indiyse (pencere açıkken indirme bitmiş olabilir) kartı yenile
-            if (_cardPending && (_cardCheck += Time.unscaledDeltaTime) > 1f)
+            if (_cardPending && (_cardCheck += Tm.Dt) > 1f)
             {
                 _cardCheck = 0;
                 if (_house != null && RoomView.HasArt(_house, HouseView.CardArea(App.Profile, _house)) && !App.Nav.HasModal && !Coach.Running)

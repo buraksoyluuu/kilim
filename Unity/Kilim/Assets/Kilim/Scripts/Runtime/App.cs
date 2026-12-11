@@ -210,6 +210,13 @@ namespace Kilim.Game
                 var qa = intent.Call<string>("getStringExtra", "qa");
                 if (string.IsNullOrEmpty(qa)) return;
                 var p = Meta.Profile;
+                // "<durum>|cap:<ad>:<atla_sn>:<süre_sn>": kare kare 60 fps kayıt (tanıtım videosu), bitince uygulama kapanır
+                int cp = qa.IndexOf("|cap:");
+                if (cp > 0)
+                {
+                    var cparts = qa.Substring(cp + 5).Split(':'); qa = qa.Substring(0, cp);
+                    QaCapture.Begin(cparts[0], float.Parse(cparts[1], System.Globalization.CultureInfo.InvariantCulture), float.Parse(cparts[2], System.Globalization.CultureInfo.InvariantCulture));
+                }
                 // "<durum>@tr" / "@en": mağaza görüntüleri için dil
                 int at = qa.IndexOf('@');
                 if (at > 0) { var lg = qa.Substring(at + 1); qa = qa.Substring(0, at); p.Language = lg; Loc.Set(lg); }
@@ -517,7 +524,8 @@ namespace Kilim.Game
 
         private static IEnumerator DelayCo(float s, Action a, UiScreen owner)
         {
-            yield return new WaitForSecondsRealtime(s);
+            if (Tm.Capture) { float t = 0; while (t < s) { yield return null; t += Tm.Dt; } }
+            else yield return new WaitForSecondsRealtime(s);
             if (owner != null && owner.Closed) yield break;
             try { a?.Invoke(); }
             catch (Exception e) { Debug.LogException(e); }   // bir gecikmeli iş hata verirse oyun akışı sürsün (rapor yine gider)

@@ -99,7 +99,7 @@ namespace Kilim.Game
 
         private void Update()
         {
-            float dt = Time.unscaledDeltaTime;
+            float dt = Tm.Dt;
             _punch = Mathf.MoveTowards(_punch, 0, dt * 3.2f);
             _flash = Mathf.MoveTowards(_flash, 0, dt * 2.4f);
         }
@@ -184,7 +184,7 @@ namespace Kilim.Game
         private void Update()
         {
             if (_ps.Count == 0) return;
-            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            float dt = Mathf.Min(Tm.Dt, 0.05f);
             for (int i = _ps.Count - 1; i >= 0; i--)
             {
                 var p = _ps[i];
@@ -433,7 +433,7 @@ namespace Kilim.Game
 
         private void Update()
         {
-            _t += Time.unscaledDeltaTime * Rate;
+            _t += Tm.Dt * Rate;
             while (_t >= 1f) { _t -= 1f; Spawn(0); }
         }
 

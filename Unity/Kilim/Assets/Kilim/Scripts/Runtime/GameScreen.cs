@@ -1149,7 +1149,7 @@ namespace Kilim.Game
             // Bekçi: bölüm bitti/süre doldu ama açık pencere yoksa (ör. kullanıcı kapattı) ekran kilitli kalmasın.
             if ((_ending || _timeUpShown) && S.State != SessionState.Won && !App.Nav.HasModal && App.Nav.Current == this)
             {
-                _stuck += Time.unscaledDeltaTime;
+                _stuck += Tm.Dt;
                 if (_stuck > 1.2f)
                 {
                     _stuck = 0;
@@ -1159,12 +1159,12 @@ namespace Kilim.Game
                 return;
             }
             _stuck = 0;
-            _livesTick += Time.unscaledDeltaTime;
+            _livesTick += Tm.Dt;
             if (_livesTick >= 1f) { _livesTick = 0; UpdateLives(); }
             GuideTick();
             AssistIdleTick();
             if (!_timerOn || !_timerStarted || _timeUpShown || _ending || S.State != SessionState.Playing || App.Nav.HasModal || Coach.Active) return;
-            _timeLeft -= Time.unscaledDeltaTime;
+            _timeLeft -= Tm.Dt;
             int whole = Mathf.CeilToInt(Mathf.Max(0, _timeLeft));
             if (whole != _lastWholeSec)
             {
@@ -1350,7 +1350,7 @@ namespace Kilim.Game
         private void AssistIdleTick()
         {
             if (!Assisted || _assistIdleCounted || !IsPlaying || Coach.Active) { _assistIdle = 0; return; }
-            _assistIdle += Time.unscaledDeltaTime;
+            _assistIdle += Tm.Dt;
             if (_assistIdle < App.Config.AssistIdleSeconds) return;
             _assistIdleCounted = true;
             int lv = App.Meta.Struggle(L.Id, StruggleReason.Idle);
@@ -2300,7 +2300,7 @@ namespace Kilim.Game
         private void GuideTick()
         {
             if (!Guided || _guideShowing || !IsPlaying || Coach.Active) { _idle = 0; return; }
-            _idle += Time.unscaledDeltaTime;
+            _idle += Tm.Dt;
             if (_idle >= (L.Id <= 2 ? 5f : 8f)) { _idle = 0; ShowGuide(-1); }
         }
 
