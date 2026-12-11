@@ -1,0 +1,55 @@
+package: name='com.kilimgames.kilim' versionCode='170' versionName='0.5.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'24'
+launchable-activity: name='com.unity3d.player.UnityPlayerGameActivity'  label='' icon=''
+package:com.kilimgames.kilim
+  bash arg: -p
+  bash arg: com.kilimgames.kilim
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+args: [-p, com.kilimgames.kilim, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.kilimgames.kilim"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.kilimgames.kilim"
+data="android.intent.category.LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=165ms (0ms mobile, 0ms wifi, 165ms not connected)
+Activity Resolver Table:
+  Schemes:
+      fbconnect:
+        a4862c7 com.kilimgames.kilim/com.facebook.CustomTabActivity filter eee2b7d
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+--
+        bd4e0f4 com.kilimgames.kilim/com.unity3d.player.UnityPlayerGameActivity filter 5af8dd4
+          Action: "android.intent.action.MAIN"
+          Category: "android.intent.category.LAUNCHER"
+
+--
+    primaryCpuAbi=x86_64
+    secondaryCpuAbi=null
+    versionCode=170 minSdk=24 targetSdk=36
+    versionName=0.5.1
+    splits=[base]
+    apkSigningVersion=2
+--
+    User 0: ceDataInode=131487 installed=true hidden=false suspended=false stopped=false notLaunched=false enabled=0 instant=false virtual=false
+      gids=[3003]
+      runtime permissions:
+      enabledComponents:
+        androidx.work.impl.background.systemjob.SystemJobService
+
+Package Changes:
+Starting: Intent { cmp=com.kilimgames.kilim/com.unity3d.player.UnityPlayerGameActivity }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.kilimgames.kilim/com.unity3d.player.UnityPlayerGameActivity
+TotalTime: 0
+WaitTime: 7
+Complete
+pid 12967
