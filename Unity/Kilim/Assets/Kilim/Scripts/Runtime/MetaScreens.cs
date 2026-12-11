@@ -105,7 +105,7 @@ namespace Kilim.Game
             var banner = Ui.VStack(pad, 10, 26, TextAnchor.UpperCenter, "Banner");
             var bimg = banner.gameObject.AddComponent<Image>();
             // Usta Yolu ayrı bir yol gibi görünsün: koyu lacivert zemin, altın yazı ("başa sardık" hissi olmasın)
-            var tcol = master ? Theme.NavyDeep : Theme.Hex(theme.Color);
+            var tcol = Theme.NavyDeep;   // tek zemin: sezon rengi yalnız madalyon/çubukta (altın zeminde krem yazı okunmuyordu)
             bimg.color = tcol;
             Ui.Round(bimg, 1.2f);
             Ui.Depth(bimg, tcol, 10);   // parlama bandı kaldırıldı: kartın tepesinde boş şerit gibi görünüyordu
@@ -116,7 +116,7 @@ namespace Kilim.Game
             Fx.Breathe(med.transform, 0.03f, 2.2f);
             var titles = Ui.VStack(head, 2, 0, TextAnchor.MiddleLeft);
             Ui.Size(titles.gameObject, -1, 120, 1);
-            Ui.Label(titles, master ? Loc.T($"Usta {cur} / {SeasonPass.Levels}") : $"Seviye {cur} / {SeasonPass.Levels}", 50, master ? Theme.Gold : Color.white, TextAnchor.MiddleLeft, true, 62);
+            Ui.Label(titles, master ? Loc.T($"Usta {cur} / {SeasonPass.Levels}") : $"Seviye {cur} / {SeasonPass.Levels}", 50, Theme.Gold, TextAnchor.MiddleLeft, true, 62);
             int spoolsLeft = SeasonPass.SpoolsPerLevel - pass.SpoolsInLevel(p);
             Ui.Label(titles, cur >= SeasonPass.Levels ? (master ? Loc.T("Usta Yolu tamamlandı!") : Loc.T("Ödüllerini al, Usta Yolu açılsın!")) : Loc.T($"Sıradaki seviyeye {spoolsLeft} bölüm kaldı"), 32, Color.white, TextAnchor.MiddleLeft, true, 40);
             var timer = Ui.Box(head, "Timer", Theme.WithAlpha(Theme.NavyDeep, 0.55f), 210, 64);
@@ -124,7 +124,7 @@ namespace Kilim.Game
             Ui.Size(timer.gameObject, 210, 64, 0);
             var tt = Ui.Label(timer.transform, "⏱ " + Fmt.Span(pass.Remaining), 30, Color.white, TextAnchor.MiddleCenter, true);
             ((RectTransform)tt.transform).Stretch(0, 0, 0, 2);
-            var setBar = Ui.Bar(banner, 44, master ? Theme.Gold : Color.white, Theme.WithAlpha(Theme.Ink, 0.45f));
+            var setBar = Ui.Bar(banner, 32, Theme.Gold, Theme.Panel);
             setBar((float)pass.SpoolsInLevel(p) / SeasonPass.SpoolsPerLevel);
             Ui.Label(banner, master
                 ? "Sezon yolunu bitirdin, şimdi Usta Yolu'ndasın: 30 yeni seviye, ödüller yaklaşık iki kat. Altın Yol'un burada da geçerli."

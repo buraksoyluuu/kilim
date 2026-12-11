@@ -108,7 +108,8 @@ namespace Kilim.Game
             string upKey = Home.IsComplete(p, Village.House) ? Village.Upgradable(p) : null;
             string note = next != null ? next.NineNote
                 : upKey != null ? "Köy büyüyor! Yapıları geliştirirsek avantajları da büyür."
-                : "Bütün köy pırıl pırıl oldu! Tezgâhta kilim dokuyalım.";
+                : Village.Keys.All(k => Village.Level(p, k) >= Village.MaxLevel) ? "Köyümüz bütün yörede dillere destan! Tezgâhta yeni kilimler dokuyalım."
+                : "Bütün köy pırıl pırıl oldu! Coin biriktir, yapıları geliştirelim; tezgâhta da kilim dokuyalım.";
             if (next != null && next.House == Village.HouseId && Home.DoneInArea(p, Home.HouseOf(next), System.Array.IndexOf(Home.HouseOf(next).Areas, next.Area)) == 0)
                 note = Village.PerkText[Home.HouseOf(next).AreaArt[System.Array.IndexOf(Home.HouseOf(next).Areas, next.Area)]];
             var hc = FindByName(v, "HouseCard");
@@ -311,9 +312,9 @@ namespace Kilim.Game
             inner.Stretch(4, 8, 4, 14);
             var ic = Ui.Icon(inner, Art.Icon(icon), 72, locked ? Theme.Muted : Theme.Gold);
             Ui.Size(ic.gameObject, 72, 72, 0);
-            var t = Ui.Label(inner, title, 38, locked ? Theme.Muted : Theme.Ink, TextAnchor.MiddleCenter, true, 36);
+            var t = Ui.Label(inner, title, 44, locked ? Theme.Muted : Theme.Ink, TextAnchor.MiddleCenter, true, 36);
             Ui.Fit(t, 0.6f);
-            var s = Ui.Label(inner, sub, 28, Theme.Muted, TextAnchor.MiddleCenter, false, 34);
+            var s = Ui.Label(inner, sub, 32, Theme.Muted, TextAnchor.MiddleCenter, false, 38);
             Ui.Fit(s, 0.6f);
             if (attention) Dot(b.transform);
             return s;
@@ -407,7 +408,7 @@ namespace Kilim.Game
             ((RectTransform)inner).Stretch(8, 4, 8, 14);
             var ic = Ui.Icon(inner, Art.Icon(icon), 70, Theme.Gold);
             Ui.Size(ic.gameObject, 70, 70, 0);
-            var t = Ui.Label(inner, title, 36, BrandUi.Text, TextAnchor.MiddleLeft, true);
+            var t = Ui.Label(inner, title, 42, Theme.Ink, TextAnchor.MiddleLeft, true);
             t.horizontalOverflow = HorizontalWrapMode.Overflow;
             Ui.Size(t.gameObject, 190, 100, 0);
             if (attention) Dot(b.transform);
@@ -1139,7 +1140,7 @@ namespace Kilim.Game
             for (int i = rFirst; i < rFirst + Levels.PerRegion; i++) rStars += w.BestStars(i);
             // Sezon rozeti (dokununca sezon kartı)
             var th = app.Meta.Pass.Theme;
-            var sb = Ui.Button(sumRow, $"{th.Flag} {th.Name} · {Fmt.Span(app.Meta.Pass.Remaining)}".Trim(), () => app.Nav.Show(new PassScreen()), Theme.Hex(th.Color), Color.white, 60, 26);
+            var sb = Ui.Button(sumRow, $"{th.Flag} {th.Name} · {Fmt.Span(app.Meta.Pass.Remaining)}".Trim(), () => app.Nav.Show(new PassScreen()), Theme.Panel, Theme.Gold, 60, 26);
             Ui.Size(sb.gameObject, 230, 60, 0);
             // Bölge yıldızı: bulunduğun bölgenin hedefi
             var sum = Ui.Box(sumRow, "StarPill", Theme.NavyDeep);
@@ -1525,7 +1526,7 @@ namespace Kilim.Game
         private void NineBubble(RectTransform holder, RectTransform pin, int id)
         {
             var app = App;
-            var bubble = Ui.Box(holder, "NineBubble", Color.white);
+            var bubble = Ui.Box(holder, "NineBubble", Theme.NavyDeep);
             Ui.Round(bubble, 1.4f);
             Ui.Soft(bubble, 8);
             var bo = bubble.gameObject.AddComponent<Outline>();   // krem zeminde kayboluyordu: belirgin kenar
