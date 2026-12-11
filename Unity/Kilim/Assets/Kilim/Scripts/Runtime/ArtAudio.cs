@@ -86,8 +86,17 @@ namespace Kilim.Game
         private static AudioSource _sfx, _music;
         private static readonly Dictionary<string, AudioClip> Clips = new Dictionary<string, AudioClip>();
 
+        /// <summary>Katmanlı oyun müziği (Uşşak): dem+bas · ud · kanun · ney+def. Desen ilerledikçe katmanlar açılır.</summary>
+        public const string LayeredGame = "music_game_layers";
+        private static GameObject _host;
+        private static AudioSource[] _layers;
+        private static readonly float[] _layerTarget = new float[4];
+        private static float _duckUntil, _duckLevel = 1f;
+        private static bool _layersOn;
+
         public static void Init(GameObject host)
         {
+            _host = host;
             _sfx = host.AddComponent<AudioSource>();
             _sfx.playOnAwake = false;
             _music = host.AddComponent<AudioSource>();
@@ -123,7 +132,71 @@ namespace Kilim.Game
             _musicOn = on;
             if (_music == null) return;
             if (on) Track(_track);
-            else _music.Stop();
+            else { _music.Stop(); StopLayers(true); }
+        }
+
+        /// <summary>Desen yüzdesine göre katmanlar: %25 ud, %50 kanun, %75 ney ve def. Geçişler yumuşak (≈1,5 sn).</summary>
+        public static void Layer(float pct)
+        {
+            if (!_layersOn) return;
+            _layerTarget[0] = 1f;
+            _layerTarget[1] = pct >= 0.25f ? 1f : 0f;
+            _layerTarget[2] = pct >= 0.5f ? 1f : 0f;
+            _layerTarget[3] = pct >= 0.75f ? 1f : 0f;
+        }
+
+        private static void StartLayers()
+        {
+            if (_host == null) return;
+            if (_layers == null)
+            {
+                _layers = new AudioSource[4];
+                for (int i = 0; i < 4; i++)
+                {
+                    var a = _host.AddComponent<AudioSource>();
+                    a.playOnAwake = false; a.loop = true; a.volume = 0;
+                    a.clip = Clip("music_game_L" + i);
+                    _layers[i] = a;
+                }
+                _host.AddComponent<LayerMixer>();
+            }
+            if (_music.isPlaying)
+                Fx.To(_music, 0.35f, Ease.Linear, k => _music.volume = MusicVolume * (1 - k), () => _music.Stop(), 0, "vol");
+            for (int i = 0; i < 4; i++) _layerTarget[i] = i == 0 ? 1f : 0f;
+            if (!_layersOn)
+            {
+                double at = AudioSettings.dspTime + 0.15;
+                foreach (var a in _layers) { if (a.clip == null) continue; a.volume = 0; a.PlayScheduled(at); }
+            }
+            _layersOn = true;
+        }
+
+        private static void StopLayers(bool now = false)
+        {
+            if (!_layersOn || _layers == null) return;
+            _layersOn = false;
+            for (int i = 0; i < 4; i++) _layerTarget[i] = 0f;
+            if (now) foreach (var a in _layers) a.Stop();
+        }
+
+        /// <summary>Katman seslerini hedefe doğru yumuşakça taşır; kazanma ezgisinde müziği kısar.</summary>
+        private sealed class LayerMixer : MonoBehaviour
+        {
+            private void Update()
+            {
+                if (_layers == null) return;
+                float duck = Tm.Now < _duckUntil ? _duckLevel : 1f;
+                float k = 1 - Mathf.Exp(-2.2f * Tm.Dt);
+                bool any = false;
+                for (int i = 0; i < _layers.Length; i++)
+                {
+                    var a = _layers[i];
+                    float target = _layersOn && _musicOn ? _layerTarget[i] * MusicVolume * duck : 0f;
+                    a.volume = Mathf.Lerp(a.volume, target, k);
+                    if (a.volume > 0.002f) any = true;
+                }
+                if (!_layersOn && !any) foreach (var a in _layers) if (a.isPlaying) a.Stop();
+            }
         }
 
         /// <summary>
@@ -132,6 +205,8 @@ namespace Kilim.Game
         public static void Track(string name)
         {
             _track = name;
+            if (name == LayeredGame) { if (_music != null && _musicOn) StartLayers(); return; }
+            StopLayers();
             if (QaLog) Debug.Log($"[QaSfx] music {name} 1 {Tm.Now:0.000} {(System.DateTime.UtcNow - new System.DateTime(1970, 1, 1)).TotalSeconds:0.000}");
             if (_music == null || !_musicOn) return;
             var clip = Clip(name);
@@ -151,6 +226,7 @@ namespace Kilim.Game
         public static void Stinger(string name, float seconds)
         {
             Play(name);
+            if (_layersOn) { _duckLevel = 0.15f; _duckUntil = Tm.Now + seconds; return; }
             if (_music == null || !_musicOn || !_music.isPlaying) return;
             Fx.To(_music, 0.2f, Ease.Linear, k => _music.volume = MusicVolume * (1 - 0.85f * k), null, 0, "vol");
             Fx.To(_music, 0.8f, Ease.Linear, k => _music.volume = MusicVolume * (0.15f + 0.85f * k), null, seconds, "vol2");

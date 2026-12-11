@@ -1109,10 +1109,8 @@ namespace Kilim.Game
         /// <summary>Müzik: her 10 bölümde makam/tempo değişir; usta bölümünde gergin parça, günlükte sakin ney.</summary>
         public static string MusicFor(LevelData l, bool daily)
         {
-            if (daily) return "music_game_2";
-            if (l.Boss) return "music_game_boss";
-            int band = (l.Id - 1) / 10;
-            return $"music_game_{band % 7}";
+            if (l.Boss && !daily) return "music_game_boss";
+            return Audio.LayeredGame;   // desen ilerledikçe açılan katmanlı müzik
         }
 
         /// <summary>Süre ilk dokunuşta başlar (okuma/öğretici sırasında süre gitmez).</summary>
@@ -1933,6 +1931,7 @@ namespace Kilim.Game
             float pct = (float)S.PatternPercent;
             _bar(pct);
             _percent.text = Loc.Pct(Mathf.RoundToInt(pct * 100));
+            Audio.Layer(pct);
             _bonusRow.gameObject.SetActive(S.Tray[GameSession.TraySlots] != null || S.Tray[GameSession.TraySlots + 1] != null);
             BuildBoosters();
             BuildPowers();
@@ -2102,7 +2101,7 @@ namespace Kilim.Game
             {
                 _ending = true;
                 if (_swapMode) ExitSwapMode();
-                Audio.Stinger("win", 4.2f);
+                Audio.Stinger(S.Stars >= 3 ? "win3" : "win1", 4.2f);
                 Haptic.Success();
                 Refresh();
                 // 9.3 son parça oturunca dokuma dalgası + konfeti, sonra Kazandın

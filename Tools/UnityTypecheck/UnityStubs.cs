@@ -33,6 +33,7 @@ namespace UnityEngine
     }
     public sealed class Coroutine { }
     public class YieldInstruction { }
+    public static class AudioSettings { public static double dspTime => 0; }
     public sealed class WaitForEndOfFrame : YieldInstruction { }
     public sealed class WaitForSecondsRealtime : CustomYieldInstruction { public WaitForSecondsRealtime(float s) { } public override bool keepWaiting => false; }
     public abstract class CustomYieldInstruction : IEnumerator
@@ -148,7 +149,7 @@ namespace UnityEngine
     }
     public sealed class AudioClip : Object { }
     public sealed class AudioSource : Behaviour
-    {
+    { public void PlayScheduled(double t) { }
         public bool playOnAwake, loop; public float volume; public AudioClip clip; public bool isPlaying => false;
         public void Play() { } public void Stop() { } public void PlayOneShot(AudioClip c, float v) { }
     }
