@@ -9,11 +9,11 @@ on:
       version:
         description: Sürüm (metinler için)
         required: false
+        default: '0.5.1'
       ss_replace:
         description: '1 = mağaza ekran görüntülerini silip Tools/store içindekilerle yeniden yükle'
         required: false
         default: '0'
-        default: '0.5.1'
 jobs:
   prepare:
     runs-on: ubuntu-latest
