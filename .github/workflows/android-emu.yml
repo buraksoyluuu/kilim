@@ -12,11 +12,12 @@ on:
         default: 'wait 40;shot acilis'
       api: { description: 'Android API', required: false, default: '30' }
       skin: { description: 'Ekran boyutu (ör. 1290x2796); boş = varsayılan', required: false, default: '' }
+      drop: { description: 'Sonuç dalı', required: false, default: 'emu-drop' }
 permissions: { contents: write, actions: read }
 jobs:
   emu:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 110
     steps:
       - name: KVM
         run: |
@@ -102,7 +103,7 @@ jobs:
       - if: always()
         name: Sonuçları emu-drop dalına yaz (artifact indirilemeyen ortamlar için)
         run: |
-          cd out && git init -q && git checkout -q -b emu-drop
+          cd out && git init -q && git checkout -q -b ${{ inputs.drop || 'emu-drop' }}
           git config user.name ci && git config user.email ci@kilim.app
           git add -A && git commit -q -m "emu ${{ inputs.run_id }}"
-          git push -f -q https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} emu-drop
+          git push -f -q https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} ${{ inputs.drop || 'emu-drop' }}
