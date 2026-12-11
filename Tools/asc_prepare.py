@@ -112,7 +112,14 @@ for _ in range(10):
 
 # 3) Sürüm: telif hakkı, destek bağlantısı, inceleme bilgisi, ekran görüntüleri
 ver = [v for v in pages(f'/v1/apps/{aid}/appStoreVersions?filter[platform]=IOS')
-       if v['attributes'].get('appStoreState') in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')][0]
+       if v['attributes'].get('appStoreState') in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')]
+if not ver:   # önceki sürüm yayında: yeni sürüm oluştur (Apple ekran görüntülerini ve metinleri öncekinden taşır)
+    nv = os.environ.get('VERSION', '').strip()
+    r = call('POST', '/v1/appStoreVersions', {'data': {'type': 'appStoreVersions', 'attributes': {'platform': 'IOS', 'versionString': nv},
+             'relationships': {'app': {'data': {'type': 'apps', 'id': aid}}}}})
+    print('✓ yeni sürüm oluşturuldu', nv)
+    ver = [r['data']]
+ver = ver[0]
 vid = ver['id']
 call('PATCH', f'/v1/appStoreVersions/{vid}', {'data': {'type': 'appStoreVersions', 'id': vid, 'attributes': {'copyright': '2026 Kilim Games', 'releaseType': 'MANUAL'}}})
 print('✓ telif hakkı satırı', ver['attributes']['versionString'])

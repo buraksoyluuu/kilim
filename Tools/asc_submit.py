@@ -5,17 +5,17 @@ exec(open('Tools/asc_prepare.py').read().split("app = call('GET'")[0])
 VERSION = os.environ['VERSION']
 BUILD = os.environ.get('BUILD', '').strip()
 NOTES = {
-    'tr': "• Yeni açılış ve karşılama ekranları\n"
-          "• Ev eşyalarında Klasik, Doğal ve Renkli seçenekleri artık gerçekten farklı görünüyor\n"
-          "• Odalarda 3B gezinti: gerçek modeller\n"
-          "• Takılınca yanlış giden hamleler akıllıca geri alınıyor; Geri Al güveyi de geri getiriyor\n"
-          "• Daha seyrek reklam, daha dengeli coin ödülleri ve ayrıntılı kazanç dökümü\n"
+    'tr': "• Desen taşları gece zemininde daha net: lacivert yerine turkuaz, mürdüm daha açık\n"
+          "• Oyun tarzını (Sakin, Dengeli, Uzman) en başta seçebilir, istediğin zaman Ayarlar'dan değiştirebilirsin\n"
+          "• Yeni müzikler: desen ilerledikçe çalgılar birer birer katılıyor\n"
+          "• Devam edince yanlış giden hamleler ücretsiz geri alınıyor, doğru yer gösteriliyor\n"
+          "• Dengeli ve Uzman tarzda desenin en az yarısını tutturmak gerekiyor\n"
           "• Hata düzeltmeleri ve iyileştirmeler",
-    'en': "• Brand-new opening and welcome screens\n"
-          "• Classic, Natural and Colourful home decor options now truly look different\n"
-          "• 3D room tours with real models\n"
-          "• Smarter rescue when you get stuck; Undo now brings the moth back too\n"
-          "• Fewer ads, fairer coin rewards and a detailed reward breakdown\n"
+    'en': "• Pattern tiles are clearer on the night background: turquoise instead of navy, brighter plum\n"
+          "• Choose your play style (Calm, Balanced, Expert) right away and change it anytime in Settings\n"
+          "• New music: instruments join one by one as your pattern grows\n"
+          "• When you continue, wrong moves are undone for free and the right spot is shown\n"
+          "• Balanced and Expert now ask you to match at least half of the pattern\n"
           "• Bug fixes and improvements",
 }
 app = call('GET', f'/v1/apps?filter[bundleId]={BUNDLE}')['data'][0]
