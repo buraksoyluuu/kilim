@@ -183,6 +183,44 @@ namespace Kilim.Core.Tests
             System.Console.WriteLine($"    çıkmaz: {deadEnds} kez yakalandı, en kötü süre {worst} ms");
         }
 
+        [Test("DEADEND-ZEN")]
+        public static void ZenModesNeverLoopInDeadEnd()
+        {
+            // Günün Deseni / Sakin: kayıp yok, sökme sınırsız. Oyuncu rastgele oynar; kesin çıkmaz ya da tıkanma sökmesi
+            // sonrası kanıtlanamayan dizilim en az geri almayla çözülebilir hâle döner ve oyun hep biter (video: %81 döngüsü).
+            var rng = new System.Random(11);
+            int levels = 0, rewinds = 0;
+            foreach (var l in All.Where((x, i) => i % 5 == 0).Take(30))
+            {
+                var s = new GameSession(l) { ZenMode = true };
+                s.AutoUndone += _ => { if (s.State == SessionState.Playing && HintSolver.Solvable(l, s) != true) { rewinds++; HintPolicy.RewindUntilSolvable(l, s); } };
+                int guard = 0, sameStuck = 0, lastAuto = 0;
+                while (s.State == SessionState.Playing && guard++ < 600)
+                {
+                    var opts = new System.Collections.Generic.List<(int, Cell)>();
+                    for (int k = 0; k < 4 && opts.Count == 0; k++)
+                    {
+                        if (k > 0) for (int i = 0; i < GameSession.TraySlots; i++) if (s.Tray[i] != null) s.Rotate(i);
+                        for (int i = 0; i < GameSession.TraySlots; i++)
+                            for (int r = 0; r < l.Size; r++)
+                                for (int c = 0; c < l.Size; c++)
+                                    if (s.Tray[i] != null && s.CanPlace(i, new Cell(r, c))) opts.Add((i, new Cell(r, c)));
+                    }
+                    if (opts.Count == 0) break;
+                    // Oyuncu üçte bir rastgele, kalanında gösterilen yola uyar (gerçek oyuncu gibi yavaş yavaş öğrenir).
+                    var mv = rng.Next(3) == 0 ? null : HintPolicy.NextMove(l, s);
+                    if (mv != null) PlaceCells(s, mv.Slot, mv.Cells);
+                    else { var (slot, at) = opts[rng.Next(opts.Count)]; s.Place(slot, at); }
+                    if (s.State == SessionState.Playing && !s.Board.IsFull && HintSolver.Solvable(l, s) == false) { rewinds++; HintPolicy.RewindUntilSolvable(l, s); }
+                    if (s.AutoUndoCount > lastAuto) { sameStuck++; lastAuto = s.AutoUndoCount; }
+                }
+                Assert.True(s.State == SessionState.Won, $"bölüm {l.Id}: zen oyunu bitmedi ({s.State}, {guard} adım, {sameStuck} tıkanma)");
+                levels++;
+            }
+            Assert.True(levels >= 20, "yeterli bölüm");
+            System.Console.WriteLine($"    zen: {levels} bölüm, {rewinds} geri sarma");
+        }
+
         [Test("UNDO-MOTH")]
         public static void UndoRestoresCaughtMothAndKnots()
         {

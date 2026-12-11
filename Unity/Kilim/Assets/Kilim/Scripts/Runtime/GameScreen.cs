@@ -106,7 +106,9 @@ namespace Kilim.Game
             {
                 _streak = 0; _undoneThisMove = true;   // sökülen hamle için "Harika!" gibi övgü çıkmasın
                 // Parça sığsa da desen tamamlanamıyorsa oyuncu aynı çıkmaza döner: tamamlanabilir hâle kadar sök.
-                int extraUndo = _run.IsDaily || !(L.Id < HintPolicy.NoneFrom || App.Profile.EasyMode) || HintSolver.Solvable(L, S) != false ? 0 : HintPolicy.RewindDeadEnd(L, S);
+                // Tüm modlarda (Günün Deseni dahil): tamamlanabildiği kanıtlanamıyorsa en az geri almayla çözülebilir hâle dön.
+                // Eskiden Günün Deseni ve 31+ bölümler hariçti; oyuncu %81'de aynı sökülen hamleyle sonsuz döngüye giriyordu.
+                int extraUndo = S.State == SessionState.Playing && HintSolver.Solvable(L, S) != true ? HintPolicy.RewindUntilSolvable(L, S) : 0;
                 Refresh();
                 Audio.Play("rotate", 0.7f);
                 App.Analytics.Track("stuck_undo", ("level", L.Id), ("count", S.AutoUndoCount), ("daily", _run.IsDaily));
@@ -128,7 +130,7 @@ namespace Kilim.Game
                         ? Loc.T("Desen tıkanmıştı, son {0} hamleyi söktük. Kalan parçalar artık sığıyor.").Replace("{0}", undoSteps.ToString())
                         : Loc.T("Bir ilmek söktük. Parçayı başka bir yere dene."), 3f);
                     if (assist >= 2) NineHelp();
-                    else if (!_run.IsDaily && (L.Id <= App.Config.Lives.FreeUntilLevel || App.Profile.EasyMode)) ShowNextMoveGhost(3f);
+                    else if (extraUndo > 0 || _run.IsDaily || L.Id <= App.Config.Lives.FreeUntilLevel || App.Profile.EasyMode) ShowNextMoveGhost(3f);
                     return;
                 }
                 StuckDecision();
@@ -1040,13 +1042,17 @@ namespace Kilim.Game
         /// </summary>
         private bool GuardUnsolvable()
         {
-            if (_run.IsDaily || S.State != SessionState.Playing || S.Board.IsFull) return false;
-            if (!Guided) return false;   // yalnızca rehberli bölümler: sonrasında desene uymayan yerleşim serbest
-            if (HintSolver.Solvable(L, S) == true) return false;
+            if (S.State != SessionState.Playing || S.Board.IsFull) return false;
+            // Rehberli bölümler: kanıtlanamayan her dizilim geri alınır. Kaybın olmadığı modlar (Günün Deseni, Sakin, sınırsız
+            // sökme): yalnızca KESİN çıkmaz geri alınır; yoksa oyuncu %80'lerde tıkanıp sökülen hamleyle döngüye giriyordu.
+            bool zen = _run.IsDaily || App.Profile.EasyMode || S.ZenMode || S.AutoUndoOnStuck;
+            if (!Guided && !zen) return false;
+            var ok = HintSolver.Solvable(L, S);
+            if (ok == true || (!Guided && ok != false)) return false;
             App.Delay(0.6f, () =>
             {
                 if (Closed || S.State != SessionState.Playing) return;
-                int n = HintPolicy.RewindDeadEnd(L, S);
+                int n = Guided ? HintPolicy.RewindDeadEnd(L, S) : HintPolicy.RewindUntilSolvable(L, S);
                 if (n == 0) return;
                 _streak = 0; _undoneThisMove = true;
                 Refresh();
