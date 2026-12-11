@@ -40,9 +40,12 @@ namespace Kilim.Game
         public static bool Seen(App app, string key) => app.Profile.CoachSeen.Contains(key);
 
         /// <summary>Tur daha önce görülmediyse (ve ekranda başka pencere yoksa) gösterir.</summary>
+        /// <summary>QA (mağaza görüntüsü): rehber balonları gösterilmez.</summary>
+        public static bool Suppress;
+
         public static void Run(App app, string key, List<Step> steps, Action done = null)
         {
-            if (Running || Seen(app, key) || steps == null || steps.Count == 0) { done?.Invoke(); return; }
+            if (Suppress || Running || Seen(app, key) || steps == null || steps.Count == 0) { done?.Invoke(); return; }
             _running = true;
             app.Profile.CoachSeen.Add(key);   // gösterildiği an görüldü: kapatılmasa da bir daha çıkmaz
             app.Save();

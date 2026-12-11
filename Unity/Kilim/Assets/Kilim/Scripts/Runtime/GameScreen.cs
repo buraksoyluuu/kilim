@@ -1363,6 +1363,25 @@ namespace Kilim.Game
             App.Delay(seconds, () => { if (Closed) return; _ghost.Clear(); RefreshBoard(); });
         }
 
+        /// <summary>QA (mağaza görüntüsü): kayıtlı çözümün ilk n adımını yerleştirir.</summary>
+        public void QaFill(int n)
+        {
+            if (L.Solution == null) return;
+            for (int i = 0; i < n && i < L.Solution.Count; i++)
+            {
+                var st = L.Solution[i];
+                int slot = -1;
+                for (int k = 0; k < GameSession.TraySlots; k++) if (S.Tray[k] != null && S.Tray[k].QueueIndex == st.QueueIndex) { slot = k; break; }
+                if (slot < 0) break;
+                var target = Shape.From(st.Cells);
+                for (int k = 0; k < 4 && !S.Tray[slot].Shape.Equals(target); k++) S.Rotate(slot);
+                int r0 = int.MaxValue, c0 = int.MaxValue;
+                foreach (var c in st.Cells) { r0 = System.Math.Min(r0, c.Row); c0 = System.Math.Min(c0, c.Col); }
+                S.Place(slot, new Cell(r0, c0));
+            }
+            Refresh();
+        }
+
         /// <summary>Kayıp kartından "Yol göster": hatalı hamleleri geri sarar, sıradaki doğru hamleyi gösterir (coin karşılığı).</summary>
         public bool RewindAndGuide()
         {

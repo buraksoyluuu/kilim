@@ -253,9 +253,12 @@ namespace Kilim.Game
                 }
                 if (qa.StartsWith("play:"))   // play:<bölüm> → o bölüm doğrudan açılır (mağaza görüntüsü)
                 {
-                    int lv = int.Parse(qa.Substring(5));
+                    var pp = qa.Substring(5).Split(':');
+                    int lv = int.Parse(pp[0]), fill = pp.Length > 1 ? int.Parse(pp[1]) : 0;
                     p.CurrentLevel = System.Math.Max(p.CurrentLevel, lv); Save();
+                    Coach.Suppress = true;
                     Delay(6f, () => StartLevel(lv));
+                    if (fill > 0) Delay(12f, () => { if (Nav.Current is GameScreen gs) gs.QaFill(fill); });
                 }
                 if (qa == "map") Delay(6f, () => Nav.Show(new LevelMapScreen()));
                 if (qa == "loomlow") { p.Wallet.TrySpendIlmek(p.Wallet.Ilmek - 1); Save(); Delay(6f, () => Nav.Show(new LoomScreen())); }
