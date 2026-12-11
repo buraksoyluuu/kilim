@@ -1,0 +1,404 @@
+--------- beginning of main
+12-11 16:08:38.616  1720  1801 D AF::Track: interceptBuffer: took 1679us to intercept 0 tracks
+12-11 16:08:38.898  1720  1801 D AF::Track: interceptBuffer: took 334us to intercept 0 tracks
+12-11 16:08:39.018  1720  1801 D AF::Track: interceptBuffer: took 312us to intercept 0 tracks
+12-11 16:08:39.144  1720  1801 D AF::Track: interceptBuffer: took 855us to intercept 0 tracks
+12-11 16:08:39.187  1720  1801 D AF::Track: interceptBuffer: took 659us to intercept 0 tracks
+12-11 16:08:39.240  1720  1801 D AF::Track: interceptBuffer: took 236us to intercept 0 tracks
+12-11 16:08:39.296  1720  1801 D AF::Track: interceptBuffer: took 975us to intercept 0 tracks
+12-11 16:08:39.465  9548  9597 I Unity   : [QaSfx] capdone
+12-11 16:08:39.465  9548  9597 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-11 16:08:39.465  9548  9597 I Unity   : Kilim.Game.<Run>d__4:MoveNext()
+12-11 16:08:39.465  9548  9597 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-11 16:08:39.465  9548  9597 I Unity   : 
+12-11 16:08:39.485  9548  9597 I Unity   : Quit requested
+12-11 16:08:39.485  9548  9548 D GameActivity: ************** mainWorkCallback *********
+12-11 16:08:39.517  1720  1801 D AF::Track: interceptBuffer: took 2259us to intercept 0 tracks
+12-11 16:08:39.548  1902  2959 W InputReader: Device has associated, but no associated display id.
+12-11 16:08:39.549  1902  2959 I chatty  : uid=1000(system) Binder:1902_11 identical 28 lines
+12-11 16:08:39.549  1902  2959 W InputReader: Device has associated, but no associated display id.
+12-11 16:08:39.575  1696  1713 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-11 16:08:39.655  9548  9597 I Unity   : Handle cmd APP_CMD_PAUSE(14)
+12-11 16:08:39.657  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:39.657  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+--------- beginning of system
+12-11 16:08:39.680  1902  1902 W ActivityManager: Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+12-11 16:08:39.680  1902  1902 W RemoteAppPredictionService: could not bind to Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } using flags 67108865
+12-11 16:08:39.684  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:39.684  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:39.700  1696  1764 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-11 16:08:39.736  9548  9562 I ilimgames.kili: Background young concurrent copying GC freed 158043(6012KB) AllocSpace objects, 0(0B) LOS objects, 37% free, 10232KB/15MB, paused 13.468ms total 172.378ms
+12-11 16:08:39.794  1696  1764 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-11 16:08:39.870  9548  9548 D gti.InputConnection: onApplyWindowInsetsfalse
+12-11 16:08:39.870  9548  9548 V GameActivity: onImeInsetsChanged from Text Listener
+12-11 16:08:39.870  9548  9548 D gti.InputConnection: onApplyWindowInsetsfalse
+12-11 16:08:39.870  9548  9548 V GameActivity: onImeInsetsChanged from Text Listener
+12-11 16:08:39.870  9548  9548 D gti.InputConnection: onApplyWindowInsetsfalse
+12-11 16:08:39.870  9548  9548 V GameActivity: onImeInsetsChanged from Text Listener
+12-11 16:08:39.877  9548  9548 D gti.InputConnection: onApplyWindowInsetsfalse
+12-11 16:08:39.877  9548  9548 V GameActivity: onImeInsetsChanged from Text Listener
+12-11 16:08:39.877  2535  3029 D EGL_emulation: eglMakeCurrent: 0x7f145b04b940: ver 3 0 (tinfo 0x7f145b018da0)
+12-11 16:08:39.887  1720  1801 D AF::Track: interceptBuffer: took 494us to intercept 0 tracks
+12-11 16:08:39.895  9548  9548 D gti.InputConnection: onApplyWindowInsetsfalse
+12-11 16:08:39.895  9548  9548 V GameActivity: onImeInsetsChanged from Text Listener
+12-11 16:08:39.899  9548  9700 D UnityNotifications: Checking for invalid notification IDs still hanging around
+12-11 16:08:39.919  1720  1801 D AudioFlinger: mixer(0x73f8c33eac40) throttle end: throttle time(3)
+12-11 16:08:39.922  1696  7098 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-11 16:08:39.922  1696  7098 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-11 16:08:39.927  2912  3225 D EGL_emulation: eglMakeCurrent: 0xd9a1b800: ver 3 0 (tinfo 0xd9a0fda0)
+12-11 16:08:39.929  1696  1713 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-11 16:08:39.931  9548  9597 D EGL_emulation: eglMakeCurrent: 0x7f1459507ce0: ver 3 0 (tinfo 0x7f14073d9080)
+12-11 16:08:39.945  9548  9597 D AAudio  : AAudioStream_requestStop(s#1) called
+12-11 16:08:39.945  9548  9597 D AudioTrack: stop(33): called with 16067798 frames delivered
+12-11 16:08:39.946  9548  9597 D         : PlayerBase::stop() from IPlayer
+12-11 16:08:39.949  9548  9597 I Unity   : Handle cmd APP_CMD_LOST_FOCUS(8)
+12-11 16:08:39.950  9548  9597 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-11 16:08:39.950  9548  9597 I chatty  : uid=10146(com.kilimgames.kilim) identical 3 lines
+12-11 16:08:39.950  9548  9597 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-11 16:08:39.973  1902  1923 W InputReader: Device has associated, but no associated display id.
+12-11 16:08:39.974  1902  1923 I chatty  : uid=1000(system) android.anim identical 8 lines
+12-11 16:08:39.974  1902  1923 W InputReader: Device has associated, but no associated display id.
+12-11 16:08:39.984  1696  1764 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 5312512
+12-11 16:08:39.997  1720  1801 D AF::Track: interceptBuffer: took 999us to intercept 0 tracks
+12-11 16:08:40.023  1902  1922 I ActivityManager: Killing 3657:com.google.android.apps.messaging/u0a131 (adj 985): empty for 2284s
+12-11 16:08:40.039  9548  9597 I Unity   : Handle cmd APP_CMD_TERM_WINDOW(2)
+12-11 16:08:40.049  1725  2322 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-11 16:08:40.049  1725  2322 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-11 16:08:40.054  9548 10531 D HostConnection: HostConnection::get() New Host Connection established 0x7f1344acab00, tid 10531
+12-11 16:08:40.055  9548 10531 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-11 16:08:40.057  9548 10531 D EGL_emulation: eglCreateContext: 0x7f1344acaba0: maj 3 min 0 rcv 3
+12-11 16:08:40.060  9548 10531 D EGL_emulation: eglMakeCurrent: 0x7f1344acaba0: ver 3 0 (tinfo 0x7f1347fab440)
+12-11 16:08:40.074  1662  1662 I Zygote  : Process 3657 exited due to signal 9 (Killed)
+12-11 16:08:40.137  1902  1930 I libprocessgroup: Successfully killed process cgroup uid 10131 pid 3657 in 98ms
+12-11 16:08:40.146  2535  2550 W System  : A resource failed to call release. 
+12-11 16:08:40.146  2535  2550 W System  : A resource failed to call release. 
+12-11 16:08:40.282  1902  3093 W system_server: Long monitor contention with owner Binder:1902_F (2957) at void com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied()(ActivityManagerService.java:1503) waiters=0 in void com.android.server.am.ActivityManagerService.publishService(android.os.IBinder, android.content.Intent, android.os.IBinder) for 198ms
+12-11 16:08:40.287  1902  7642 D HostConnection: HostConnection::get() New Host Connection established 0x7f1409f7c7a0, tid 7642
+12-11 16:08:40.291  2295  2308 I gle.android.gm: WaitForGcToComplete blocked Background on None for 10.954ms
+12-11 16:08:40.306  2912  2912 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-11 16:08:40.314  1902  7642 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-11 16:08:40.320  1902  7642 D EGL_emulation: eglCreateContext: 0x7f1409f7d600: maj 3 min 0 rcv 3
+12-11 16:08:40.323  9548  9597 I Unity   : Handle cmd APP_CMD_STOP(15)
+12-11 16:08:40.345  1902  7642 D EGL_emulation: eglMakeCurrent: 0x7f1409f7d600: ver 3 0 (tinfo 0x7f140b5e2cc0)
+12-11 16:08:40.352  2912  3196 W SessionLifecycleManager: Handover failed. Creating new session controller.
+12-11 16:08:40.359  9548  9548 I IL2CPP  : JNI_OnUnload
+12-11 16:08:40.359  9548  9597 I Unity   : Handle cmd APP_CMD_DESTROY(16)
+12-11 16:08:40.359  9548  9597 I Unity   : UnityApplication::DestroyInstance
+12-11 16:08:40.370  1902  5559 D ConnectivityService: requestNetwork for uid/pid:10146/9548 NetworkRequest [ TRACK_DEFAULT id=58, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10146] ]
+12-11 16:08:40.371  1902  2006 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=58, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10146] ] with score 60 and serial -1
+12-11 16:08:40.371  1902  2006 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=58, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10146] ] with score 60 and serial -1
+12-11 16:08:40.371  2378  2378 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=58, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10146] ] with score 60 and serial -1
+12-11 16:08:40.394  9548  9597 E libEGL  : call to OpenGL ES API with no current context (logged once per thread)
+12-11 16:08:40.424  2912  3196 W ThreadPoolDumper: Queue length for executor Lightweight is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-11 16:08:40.473  2061  2086 I ndroid.systemu: NativeAlloc concurrent copying GC freed 17130(1111KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 5354KB/10MB, paused 22.262ms total 432.589ms
+12-11 16:08:40.505  9548  9597 D AAudio  : AAudioStream_requestStop(s#1) called
+12-11 16:08:40.505  9548  9597 D         : PlayerBase::stop() from IPlayer
+12-11 16:08:40.505  9548  9597 D AAudio  : AAudioStream_close(s#1) called ---------------
+12-11 16:08:40.546  9548  9597 D AAudio  : AAudioStream_close(s#1) returned 0 ---------
+12-11 16:08:40.569  2912 10552 W LocationOracle: No location history returned by ContextManager
+12-11 16:08:40.599  9548  9630 E libEGL  : call to OpenGL ES API with no current context (logged once per thread)
+12-11 16:08:40.607  9548  9597 D EGL_emulation: eglMakeCurrent: 0x7f1459507ce0: ver 3 0 (tinfo 0x7f14073d9080)
+12-11 16:08:40.625  2912  3196 I MicroDetectionWorker: #startMicroDetector [speakerMode: 0]
+12-11 16:08:40.630  2912  3196 I AudioController: Created new AudioSource
+12-11 16:08:40.641  2912  3196 I MicroDetectionWorker: onReady
+12-11 16:08:40.649  2912 10552 I MicroRecognitionRunner: Starting detection.
+12-11 16:08:40.649  2912 10552 I MultipleReaderAudioSrc: Using micInputStream
+12-11 16:08:40.651  2912 10545 I MicrophoneInputStream: mic_starting  SR : 16000 CC : 16 SO : 1999
+12-11 16:08:40.687  1720 10556 I AudioFlinger: AudioFlinger's thread 0x73f8be71f480 tid=10556 ready to run
+12-11 16:08:40.698  1902  2195 I AudioService.RecordingActivityMonitor: rec update riid:175 uid:10122 session:153 src:HOTWORD pack:com.google.android.googlequicksearchbox
+12-11 16:08:40.699  2912 10545 I MicrophoneInputStream: mic_started  SR : 16000 CC : 16 SO : 1999
+12-11 16:08:40.718  2044  3344 W GCoreFlp: No location to return for getLastLocation()
+12-11 16:08:40.734  2912 10552 W SpeechLevelGenerator: Really low audio levels detected. The audio input may have issues.
+12-11 16:08:40.734  2912  3196 I MicroDetectionWorker: onReady
+12-11 16:08:40.758  1902  1913 I system_server: NativeAlloc concurrent copying GC freed 34186(1675KB) AllocSpace objects, 2(104KB) LOS objects, 35% free, 11MB/17MB, paused 478us total 199.181ms
+12-11 16:08:40.758  9548  9886 D         : PlayerBase::~PlayerBase()
+12-11 16:08:40.776  2044  2456 E ModuleIdSetter: exception when setting module id
+12-11 16:08:40.776  2044  2456 E ModuleIdSetter: java.lang.IllegalStateException: Unable to get current module info in ModuleManager created with non-module Context
+12-11 16:08:40.776  2044  2456 E ModuleIdSetter: 	at com.google.android.chimera.config.ModuleManager.getCurrentModule(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-11 16:08:40.776  2044  2456 E ModuleIdSetter: 	at aewd.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):4)
+12-11 16:08:40.776  2044  2456 E ModuleIdSetter: 	at aewg.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):9)
+12-11 16:08:40.776  2044  2456 E ModuleIdSetter: 	at aeso.a(Unknown Source:0)
+12-11 16:08:40.776  2044  2456 E ModuleIdSetter: 	at rpm.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-11 16:08:40.776  2044  2456 E ModuleIdSetter: 	at rlv.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-11 16:08:40.776  2044  2456 E ModuleIdSetter: 	at rlt.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-11 16:08:40.776  2044  2456 E ModuleIdSetter: 	at rok.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):6)
+12-11 16:08:40.776  2044  2456 E ModuleIdSetter: 	at rok.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):6)
+12-11 16:08:40.776  2044  2456 E ModuleIdSetter: 	at rok.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):10)
+12-11 16:08:40.776  2044  2456 E ModuleIdSetter: 	at rok.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):17)
+12-11 16:08:40.776  2044  2456 E ModuleIdSetter: 	at rok.g(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+12-11 16:08:40.776  2044  2456 E ModuleIdSetter: 	at sdr.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-11 16:08:40.776  2044  2456 E ModuleIdSetter: 	at scr.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):10)
+12-11 16:08:40.776  2044  2456 E ModuleIdSetter: 	at sci.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-11 16:08:40.776  2044  2456 E ModuleIdSetter: 	at scl.handleMessage(:com.google.android.gms@202414023@20.24.14 (040800-319035315):28)
+12-11 16:08:40.776  2044  2456 E ModuleIdSetter: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+12-11 16:08:40.776  2044  2456 E ModuleIdSetter: 	at aekz.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-11 16:08:40.776  2044  2456 E ModuleIdSetter: 	at aekz.dispatchMessage(:com.google.android.gms@202414023@20.24.14 (040800-319035315):14)
+12-11 16:08:40.776  2044  2456 E ModuleIdSetter: 	at android.os.Looper.loop(Looper.java:214)
+12-11 16:08:40.776  2044  2456 E ModuleIdSetter: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-11 16:08:40.796  2044  3344 W GCoreFlp: No location to return for getLastLocation()
+12-11 16:08:40.797  2044  9509 W ctxmgr  : [AclManager] No 3 for (accnt=account#-517948760#, com.google.android.gms(10119):UserVelocityProducer, vrsn=202414023, 0, 3pPkg = null ,  3pMdlId = null ,  pid = 2044). Was: 3 for 1, account#-517948760# [CONTEXT service_id=47 ]
+12-11 16:08:40.803  9548  9633 I SwappyDisplayManager: Terminating looper thread
+12-11 16:08:40.804  9548  9597 E Surface : getSlotFromBufferLocked: unknown buffer: 0x0
+12-11 16:08:40.804  1725  1939 E BufferQueueProducer: [SurfaceView - com.kilimgames.kilim/com.unity3d.player.UnityPlayerGameActivity#0] disconnect: not connected (req=1)
+12-11 16:08:40.805  9548  9597 W libEGL  : EGLNativeWindowType 0x7f1407359010 disconnect failed
+12-11 16:08:40.809  9548  9597 I Unity   : Quitting process
+12-11 16:08:40.825  2044  9510 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-11 16:08:40.851  2044  2044 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-11 16:08:40.854  1902  1994 W InputDispatcher: channel '10e782e com.kilimgames.kilim/com.unity3d.player.UnityPlayerGameActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-11 16:08:40.856  1902  1994 E InputDispatcher: channel '10e782e com.kilimgames.kilim/com.unity3d.player.UnityPlayerGameActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-11 16:08:40.856  1902  2195 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=56, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10146] ], android.os.BinderProxy@32b3d0c)
+12-11 16:08:40.856  1902  2289 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=57, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10146] ], android.os.BinderProxy@33cc03f)
+12-11 16:08:40.856  1902  2958 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=53, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10146] ], android.os.BinderProxy@94ad655)
+12-11 16:08:40.856  1902  2958 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=51, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10146] ], android.os.BinderProxy@ce9586a)
+12-11 16:08:40.856  1902  2958 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=52, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10146] ], android.os.BinderProxy@447215b)
+12-11 16:08:40.857  1902  2289 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=54, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10146] ], android.os.BinderProxy@5d51df8)
+12-11 16:08:40.857  1902  4603 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=55, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10146] ], android.os.BinderProxy@af82d1)
+12-11 16:08:40.857  1902  2289 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=58, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10146] ], android.os.BinderProxy@33c9136)
+12-11 16:08:40.857  1902  2009 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=57, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10146] ] (release request)
+12-11 16:08:40.858  1902  2009 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=53, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10146] ] (release request)
+12-11 16:08:40.858  1902  2009 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=51, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10146] ] (release request)
+12-11 16:08:40.858  1902  2009 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=54, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10146] ] (release request)
+12-11 16:08:40.859  1902  2009 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=58, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10146] ] (release request)
+12-11 16:08:40.859  1902  2009 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=56, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10146] ] (release request)
+12-11 16:08:40.859  1902  3082 I WindowManager: WIN DEATH: Window{10e782e u0 com.kilimgames.kilim/com.unity3d.player.UnityPlayerGameActivity}
+12-11 16:08:40.859  1902  3082 W InputDispatcher: Attempted to unregister already unregistered input channel '10e782e com.kilimgames.kilim/com.unity3d.player.UnityPlayerGameActivity (server)'
+12-11 16:08:40.861  1902  2289 I ActivityManager: Process com.kilimgames.kilim (pid 9548) has died: cch CRE 
+12-11 16:08:40.867  1661  1661 I Zygote  : Process 9548 exited cleanly (0)
+12-11 16:08:40.872  1902  2289 I ActivityManager: Killing 9656:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0/u0a146i4 (adj 0): isolated not needed
+12-11 16:08:40.886  1902  1922 W ActivityManager: setHasOverlayUi called on unknown pid: 9548
+12-11 16:08:40.904  1902  1930 I libprocessgroup: Successfully killed process cgroup uid 10146 pid 9548 in 41ms
+12-11 16:08:40.904  1902  1930 I libprocessgroup: Successfully killed process cgroup uid 99004 pid 9656 in 0ms
+12-11 16:08:40.927  2044  2044 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-11 16:08:40.934  2268  2268 I Zygote  : Process 9656 exited cleanly (0)
+12-11 16:08:40.945  1902  1933 D KernelCpuUidUserSysTimeReader: Removing uids 99003-99003
+12-11 16:08:40.952  2044  9510 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-11 16:08:40.953  2044 10560 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+12-11 16:08:40.953  2044  9510 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-11 16:08:40.957  2044  9509 I ctxmgr  : [ProducerStatusImpl] updateStateForNewContextData: inactive, contextName=7 [CONTEXT service_id=47 ]
+12-11 16:08:40.958  2044  3344 W GCoreFlp: No location to return for getLastLocation()
+12-11 16:08:40.982  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:40.985  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:40.986  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:40.986  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:40.988  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:40.988  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:40.988  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:40.988  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:40.988  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:40.988  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:40.991  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:40.991  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:40.992  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:40.992  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:40.994  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:40.994  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:40.994  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:40.994  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:40.994  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:40.994  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:40.994  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:40.994  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.000  2044  3344 W GCoreFlp: No location to return for getLastLocation()
+12-11 16:08:40.994  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.005  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.006  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.006  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.008  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.008  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.028  2044  9511 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-11 16:08:41.040  2044  9511 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-11 16:08:41.044  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.044  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.044  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.044  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.045  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.045  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.045  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.045  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.045  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.045  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.045  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.045  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.046  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.046  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.046  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.046  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.046  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.047  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.047  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.047  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.047  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.047  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.047  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.047  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.051  2044 10564 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-11 16:08:41.064  2044 10566 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-11 16:08:41.082  2044 10560 I LogUtils: [Places]: ?: PlacesBleScanner start() with priority 2 [CONTEXT service_id=253 ]
+12-11 16:08:41.082  2044 10560 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 1 [CONTEXT service_id=253 ]
+12-11 16:08:41.083  2044  3344 W GCoreFlp: No location to return for getLastLocation()
+12-11 16:08:41.093  2044  2044 E BeaconBle: Missing BluetoothAdapter [CONTEXT service_id=111 ]
+12-11 16:08:41.093  2044  2044 I BeaconBle: BLE 'KK+' software access layer enabled [CONTEXT service_id=111 ]
+12-11 16:08:41.105  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.105  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.105  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.105  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.105  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.105  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.105  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.105  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.105  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.105  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.106  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.106  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.106  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.106  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.107  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.107  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.107  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.107  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.107  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.107  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.108  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.108  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.111  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.111  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.112  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.112  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.112  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.112  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.112  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.112  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.113  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.113  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.113  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.113  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.113  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.113  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.114  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.114  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.114  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.114  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.115  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.115  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.116  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.116  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.116  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.117  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.117  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.117  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.117  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.117  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.118  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.118  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.118  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.118  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.119  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.119  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.119  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.119  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.119  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.120  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.121  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.121  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.121  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.121  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.122  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.122  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.122  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.122  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.123  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.123  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.134  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.134  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.140  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.140  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.140  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.140  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.142  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.143  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.143  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.143  2044  2044 I BeaconBle: Client requested scan, settings=BleSettings [scanMode=ZERO_POWER, callbackType=ALL_MATCHES, reportDelayMillis=0, 1 filters, 0 clients, callingClientName=Places] [CONTEXT service_id=111 ]
+12-11 16:08:41.144  2044  2044 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+12-11 16:08:41.143  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.144  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.144  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.144  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.144  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.144  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.144  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.145  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.145  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.145  2044  2044 E BeaconBle: Scan couldn't start for Places [CONTEXT service_id=111 ]
+12-11 16:08:41.145  2044  2044 W Places  : BLE failure while scanning - code 5
+12-11 16:08:41.145  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.149  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.149  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.149  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.152  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.152  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.153  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.153  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.153  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.153  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.157  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.157  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.158  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.158  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.165  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.165  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.170  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.170  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.177  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.177  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.181  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.181  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.187  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.187  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.198  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.198  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.202  2044 10566 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-11 16:08:41.203  2044 10566 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-11 16:08:41.203  2044 10566 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-11 16:08:41.208  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.208  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.212  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.213  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.218  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.218  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.227  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.227  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.237  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.237  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.245  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.245  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.252  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.252  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.258  2044 10566 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-11 16:08:41.258  2044 10566 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-11 16:08:41.258  2044 10566 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-11 16:08:41.265  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.265  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.282  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.282  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.290  1902  1927 E memtrack: Couldn't load memtrack module
+12-11 16:08:41.290  1902  1927 W android.os.Debug: failed to get memory consumption info: -1
+12-11 16:08:41.304  2044 10560 W LogUtils: [Places]: ?: Failed to download inference model weights SLS
+12-11 16:08:41.304  2044 10560 W LogUtils: ckdr: NOT_FOUND: Requested entity was not found.
+12-11 16:08:41.304  2044 10560 W LogUtils: 	at ckdq.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+12-11 16:08:41.304  2044 10560 W LogUtils: 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):57)
+12-11 16:08:41.304  2044 10560 W LogUtils: 	at bjxj.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-11 16:08:41.304  2044 10560 W LogUtils: 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-11 16:08:41.304  2044 10560 W LogUtils: 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+12-11 16:08:41.304  2044 10560 W LogUtils: 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+12-11 16:08:41.304  2044 10560 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-11 16:08:41.304  2044 10560 W LogUtils: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-11 16:08:41.304  2044 10560 W LogUtils: 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-11 16:08:41.304  2044 10560 W LogUtils: 	at java.lang.Thread.run(Thread.java:919)
+12-11 16:08:41.304  2044 10560 W LogUtils: 
+12-11 16:08:41.304  2044 10560 W LogUtils: [CONTEXT service_id=253 ]
+12-11 16:08:41.304  2044 10560 W PlacesLogger: [PlaceInferenceEngine]: Failed to download model weights. Status code: 7 [CONTEXT service_id=253 ]
+12-11 16:08:41.312  2044  9511 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-11 16:08:41.312  2044 10566 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-11 16:08:41.611  1902  2289 D WificondControl: Scan result ready event
+12-11 16:08:43.109  1668  1668 W audio_hw_generic: Not supplying enough data to HAL, expected position 98779059 , only wrote 98529321
+12-11 16:09:00.002  2061  2061 D KeyguardClockSwitch: Updating clock: 409
