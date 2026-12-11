@@ -172,6 +172,7 @@ namespace Kilim.Core
                 session.MotifChain = Config.MotifChain;
                 int moths = Moths.Count(level, Config);
                 if (Profile.EasyMode) moths = Math.Min(moths, 1);
+                session.MothAssist = Config.MothAssist;
                 session.SetMoths(Moths.SelectStart(level, moths, session.Board.Knots), Config.MothEvery + (Profile.EasyMode ? 2 : 0));
             }
             return session;

@@ -161,6 +161,96 @@ namespace Kilim.Core
             MothEvery = Math.Max(1, every);
             foreach (var c in cells)
                 if (Board.IsFree(c.Row, c.Col) && _moths.All(m => !m.At.Equals(c))) _moths.Add(new Moth(c));
+            EnsureMothCoverable();
+        }
+
+        // ---------- Güve penceresi garantisi (geri bildirim B2) ----------
+        // Her güve turu penceresinde (MothEvery hamle) güveyi desene uygun örtebilecek bir parça tepside ya da sıradaki
+        // olmalı. Kural değişmez, parça eklenmez: yalnızca bekleyen kuyruğun sırası değişir ve bu YALNIZCA çözücü yeni
+        // sırayla tahtanın hâlâ tamamlanabildiğini kanıtlarsa yapılır (kanıt yoksa hiçbir şey değişmez).
+
+        /// <summary>Güve garantisi açık mı (varsayılan açık; uzak ayar moth_assist).</summary>
+        public bool MothAssist { get; set; } = true;
+        /// <summary>Bu oturumda garanti için kaç kez sıra değişti (test/analitik).</summary>
+        public int MothAssistCount { get; private set; }
+        public const int MothAssistTries = 3;
+
+        /// <summary>Parça (herhangi bir döndürmeyle) hedef hücreyi, kapladığı tüm hücreler desene uyacak şekilde örtebilir mi.</summary>
+        public bool CanCoverMatched(Shape baseShape, string color, Cell target)
+        {
+            if (baseShape == null || string.IsNullOrEmpty(color) || !Board.IsFree(target.Row, target.Col)) return false;
+            foreach (var rot in baseShape.DistinctRotations())
+                foreach (var o in rot.Cells)
+                {
+                    var anchor = new Cell(target.Row - o.Row, target.Col - o.Col);
+                    if (!Board.CanPlace(rot, anchor)) continue;
+                    bool all = true;
+                    foreach (var c in rot.Cells)
+                        if (!_level.Matches(anchor.Row + c.Row, anchor.Col + c.Col, color)) { all = false; break; }
+                    if (all) return true;
+                }
+            return false;
+        }
+
+        /// <summary>Güveyi örtebilen tepsi parçası var mı (tepside, kuyruk yuvalarında).</summary>
+        public bool TrayCanCover(Cell target)
+        {
+            for (int i = 0; i < TraySlots; i++)
+                if (_tray[i] != null && !_tray[i].IsSingleStitch && CanCoverMatched(_tray[i].BaseShape, _tray[i].Color, target)) return true;
+            return false;
+        }
+
+        private bool PendingCovers(int pendingPos, Cell target)
+        {
+            var d = _level.Queue[_pending[pendingPos]];
+            return CanCoverMatched(d.Shape, d.Color, target);
+        }
+
+        /// <summary>
+        /// Kayıtlı çözüm (ipucu yedeği, Su Yolu, çözüm yoluna dönüş) yeni sırayla da adım adım oynanabilir kalmalı:
+        /// çözümün k. adımındaki parça en geç (4 + k). çekilişte tezgâha gelmeli. Öne alma 0..j-1'deki parçaları bir geri
+        /// iter; bunlardan biri sınırı aşacaksa öne alma yapılmaz.
+        /// </summary>
+        private bool KeepsRecordedSolution(int j)
+        {
+            if (_level.Solution == null || _level.Solution.Count == 0) return true;
+            if (_solIndex == null)
+            {
+                _solIndex = new Dictionary<int, int>();
+                for (int k = 0; k < _level.Solution.Count; k++) _solIndex[_level.Solution[k].QueueIndex] = k;
+            }
+            int drawn = _level.Queue.Count - _pending.Count;
+            for (int p = 0; p < j; p++)
+            {
+                if (!_solIndex.TryGetValue(_pending[p], out int k)) return false;
+                if (drawn + p + 1 > TraySlots - 1 + k) return false;
+            }
+            return true;
+        }
+        private Dictionary<int, int> _solIndex;
+
+        /// <summary>Pencere başında: güveyi örtecek parça tepside ya da sıradakiyse dokunma; değilse çözücü onaylı öne al.</summary>
+        public void EnsureMothCoverable()
+        {
+            if (!MothAssist || _moths.Count == 0 || State != SessionState.Playing || Board.IsFull) return;
+            foreach (var m in _moths.ToList())
+            {
+                if (m.Sleep > 0) continue;
+                var t = m.At;
+                if (TrayCanCover(t) || (_pending.Count > 0 && PendingCovers(0, t))) continue;
+                int tries = 0;
+                for (int j = 1; j < _pending.Count && tries < MothAssistTries; j++)
+                {
+                    if (!PendingCovers(j, t) || !KeepsRecordedSolution(j)) continue;
+                    tries++;
+                    int q = _pending[j];
+                    _pending.RemoveAt(j);
+                    _pending.Insert(0, q);
+                    if (HintSolver.Solvable(_level, this, 60000, 250) == true) { MothAssistCount++; break; }
+                    _pending.RemoveAt(0);
+                    _pending.Insert(j, q);
+                }
+            }
         }
 
         public GameSession(LevelData level)
@@ -293,6 +383,7 @@ namespace Kilim.Core
             {
                 _mothActedAt = PlacementCount;
                 foreach (var m in _moths) LastMothSteps.Add(MothTurn(m));
+                EnsureMothCoverable();
             }
         }
 
