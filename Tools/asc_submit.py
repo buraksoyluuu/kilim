@@ -26,7 +26,7 @@ print('sürüm', VERSION, ver['attributes']['appStoreState'])
 
 # İncelemede bekleyen eski gönderim varsa geri çek (yeni derleme gönderilecek)
 import time
-if os.environ.get('REPLACE') == '1':
+if os.environ.get('REPLACE') in ('1', '2'):   # 2 = yalnız geri çek (görsel değişikliği için)
     for s_ in pages(f'/v1/reviewSubmissions?filter[app]={aid}&filter[platform]=IOS'):
         if s_['attributes'].get('state') in ('WAITING_FOR_REVIEW', 'IN_REVIEW', 'UNRESOLVED_ISSUES'):
             r = S.patch(API + f'/v1/reviewSubmissions/{s_["id"]}', json={'data': {'type': 'reviewSubmissions', 'id': s_['id'], 'attributes': {'canceled': True}}})
@@ -37,6 +37,8 @@ if os.environ.get('REPLACE') == '1':
         if st in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED'):
             break
         time.sleep(15)
+    if os.environ.get('REPLACE') == '2':
+        print('yalnız geri çekildi'); raise SystemExit(0)
     if BUILD:
         bs = pages(f'/v1/builds?filter[app]={aid}&filter[processingState]=VALID&sort=-uploadedDate&limit=10')
         bb = next((x for x in bs if x['attributes']['version'] == BUILD), None)
