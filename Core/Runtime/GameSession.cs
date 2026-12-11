@@ -169,6 +169,16 @@ namespace Kilim.Core
         // olmalı. Kural değişmez, parça eklenmez: yalnızca bekleyen kuyruğun sırası değişir ve bu YALNIZCA çözücü yeni
         // sırayla tahtanın hâlâ tamamlanabildiğini kanıtlarsa yapılır (kanıt yoksa hiçbir şey değişmez).
 
+        /// <summary>Güvenin sıradaki turunda sökebileceği ilmekler: komşu, desene uyan dokunmuş hücreler (yalnız okur).</summary>
+        public List<Cell> MothThreats(Moth m)
+        {
+            var res = new List<Cell>();
+            if (m == null || m.Sleep > 0) return res;
+            foreach (var n in Mechanics.Neighbors(m.At))
+                if (n.Row >= 0 && n.Col >= 0 && n.Row < Board.Size && n.Col < Board.Size && Board.IsMatchAt(n.Row, n.Col)) res.Add(n);
+            return res;
+        }
+
         /// <summary>Güve garantisi açık mı (varsayılan açık; uzak ayar moth_assist).</summary>
         public bool MothAssist { get; set; } = true;
         /// <summary>Bu oturumda garanti için kaç kez sıra değişti (test/analitik).</summary>

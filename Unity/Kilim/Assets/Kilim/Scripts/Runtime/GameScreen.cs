@@ -1144,6 +1144,11 @@ namespace Kilim.Game
 
         public override void Tick()
         {
+            if (!string.IsNullOrEmpty(_nineLine) && Time.unscaledTime >= _nineUntil && _hintText != null)
+            {
+                if (_hintText.text == _nineLine) _hintText.text = "";
+                _nineLine = null;
+            }
             SyncHintBubble();
             // Bekçi: bölüm bitti/süre doldu ama açık pencere yoksa (ör. kullanıcı kapattı) ekran kilitli kalmasın.
             if ((_ending || _timeUpShown) && S.State != SessionState.Won && !App.Nav.HasModal && App.Nav.Current == this)
@@ -1585,13 +1590,79 @@ namespace Kilim.Game
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = CellCenter(at);
             img.raycastTarget = false;
-            var badge = Ui.Label(img.transform, "", 30, Color.white, TextAnchor.MiddleCenter, true, 40);
-            var brt = (RectTransform)badge.transform;
-            brt.anchorMin = brt.anchorMax = new Vector2(1, 1);
-            brt.sizeDelta = new Vector2(44, 44);
-            brt.anchoredPosition = new Vector2(-6, -6);
+            // Sayaç rozeti: koyu daire içinde kıpırdamaya kalan hamle (B1: tek başına sayı anlaşılmıyordu)
+            var disc = Ui.Box(img.transform, "MothBadge", Theme.NavyDeep, 46, 46);
+            Ui.Round(disc, 1f, Art.Pill);
+            var drt = (RectTransform)disc.transform;
+            drt.anchorMin = drt.anchorMax = new Vector2(1, 1);
+            drt.sizeDelta = new Vector2(46, 46);
+            drt.anchoredPosition = new Vector2(-4, -4);
+            disc.raycastTarget = false;
+            var badge = Ui.Label(disc.transform, "", 30, Theme.Ink, TextAnchor.MiddleCenter, true, 46);
+            ((RectTransform)badge.transform).Stretch();
             badge.raycastTarget = false;
+            // Hamle noktaları: güvenin altında, her yerleşimde biri söner (kum saati gibi)
+            var pips = Ui.Rect(img.transform, "MothPips");
+            pips.anchorMin = pips.anchorMax = new Vector2(0.5f, 0f);
+            pips.pivot = new Vector2(0.5f, 1f);
+            pips.sizeDelta = new Vector2(90, 16);
+            pips.anchoredPosition = new Vector2(0, 2);
+            // Güveye dokununca Nine ne olduğunu anlatır (sürükle-bırak hesapla çalışır, dokunma onu engellemez)
+            img.raycastTarget = true;
+            var b = img.gameObject.AddComponent<Button>();
+            b.targetGraphic = img;
+            b.onClick.AddListener(() => { if (!Closed) NineSay(MothExplain(), 6f); });
             return img;
+        }
+
+        /// <summary>Nine güveyi oyun tarzına göre anlatır (N2).</summary>
+        private string MothExplain()
+        {
+            var m = S.Moths.Count > 0 ? S.Moths[0] : null;
+            if (m != null && m.Sleep > 0) return Loc.T("Nazarlık güveyi uyuttu evladım. Uyanmadan üstüne bir parça koy, yakala!");
+            if (App.Profile.EasyMode)
+                return Loc.T($"Güve uyuşuk, {S.MothEvery} hamlede bir kıpırdar. Üstüne bir parça koy, yakala!");
+            if (App.Profile.MasterMode)
+                return Loc.T($"Güve {S.MothEvery} hamlede bir kıpırdar; dokunmuş ilmeğe yanaşınca söker. Önce onu kıstır.");
+            return Loc.T("Üstündeki sayı, güvenin kıpırdamasına kalan hamle. Sayı bitince yanındaki ilmeği söker ya da ilerler. Üstüne parça koy, yakala!");
+        }
+
+        private readonly List<Image> _threatViews = new List<Image>();
+
+        /// <summary>Güvenin bir sonraki turda sökebileceği ilmekler kırmızı kesikli çerçeveyle yanıp söner (yalnızca son hamlede).</summary>
+        private void SyncThreats()
+        {
+            foreach (var v in _threatViews) if (v != null) Object.Destroy(v.gameObject);
+            _threatViews.Clear();
+            if (_mothLayer == null || S.State != SessionState.Playing) return;
+            foreach (var m in S.Moths)
+            {
+                if (m.Sleep > 0 || S.MothTurnIn != 1) continue;
+                foreach (var c in S.MothThreats(m))
+                {
+                    var o = Ui.Icon(_mothLayer, Art.Get("tile_outline", 40) ?? Art.TileFlat, (_pitch - CellGap) * 1.02f, Theme.Heart);
+                    var rt = (RectTransform)o.transform;
+                    rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+                    rt.anchoredPosition = CellCenter(c);
+                    rt.SetAsFirstSibling();
+                    o.raycastTarget = false;
+                    Fx.Breathe(rt, 0.06f, 0.8f);
+                    _threatViews.Add(o);
+                }
+            }
+        }
+
+        private bool _mothMoveExplained, _mothAteExplained;
+        private string _nineLine;
+        private float _nineUntil;
+
+        /// <summary>Nine oyunda konuşur: tahtanın altındaki balonda kısa süre (oyunu durdurmaz, dokunuşu engellemez).</summary>
+        private void NineSay(string text, float seconds = 5f)
+        {
+            if (Closed || _hintText == null || string.IsNullOrEmpty(text)) return;
+            _nineLine = text;
+            _nineUntil = Time.unscaledTime + seconds;
+            _hintText.text = text;
         }
 
         /// <summary>Güve görünümlerini oturumdaki güvelere eşitler (animate: hareketi kaydırarak göster).</summary>
@@ -1611,12 +1682,34 @@ namespace Kilim.Game
                 else rt.anchoredPosition = to;
                 img.color = m.Sleep > 0 ? Theme.WithAlpha(Color.white, 0.55f) : Color.white;
                 var badge = img.GetComponentInChildren<Text>();
+                bool last = S.MothTurnIn == 1 && m.Sleep == 0;
                 if (badge != null)
                 {
                     badge.text = m.Sleep > 0 ? "z" : S.MothTurnIn.ToString();
-                    badge.color = S.MothTurnIn == 1 && m.Sleep == 0 ? Theme.Heart : Theme.InkDark;
+                    badge.color = Theme.Ink;
+                    var disc = badge.transform.parent.GetComponent<Image>();
+                    if (disc != null) disc.color = last ? Theme.Heart : Theme.NavyDeep;
                 }
+                var pips = FindRt(img.transform, "MothPips");
+                if (pips != null)
+                {
+                    for (int k = pips.childCount - 1; k >= 0; k--) Object.Destroy(pips.GetChild(k).gameObject);
+                    int total = Mathf.Clamp(S.MothEvery, 1, 6), left = m.Sleep > 0 ? 0 : Mathf.Clamp(S.MothTurnIn, 0, total);
+                    float w = 14f, gap = 5f, x0 = -(total * w + (total - 1) * gap) / 2f + w / 2f;
+                    for (int k = 0; k < total; k++)
+                    {
+                        var d = Ui.Box(pips, "Pip", k < left ? (last ? Theme.Heart : Theme.Gold) : Theme.WithAlpha(Theme.Ink, 0.25f), w, w);
+                        Ui.Round(d, 1f, Art.Pill);
+                        var drt = (RectTransform)d.transform;
+                        drt.anchorMin = drt.anchorMax = drt.pivot = new Vector2(0.5f, 0.5f);
+                        drt.sizeDelta = new Vector2(w, w);
+                        drt.anchoredPosition = new Vector2(x0 + k * (w + gap), 0);
+                        d.raycastTarget = false;
+                    }
+                }
+                if (last && animate) Fx.Shake(rt, 6, 0.3f);
             }
+            SyncThreats();
         }
 
         private void CatchFx()
@@ -1662,9 +1755,22 @@ namespace Kilim.Game
                 Fx.Shake((RectTransform)_cells[c.Row, c.Col].transform, 12, 0.35f);
                 Particles.Emit(Burst.Dust, _board, CellCenter(c), 8, Theme.Muted, _pitch / 120f);
             }
+            if (!firstAte.HasValue && S.LastMothSteps.Count > 0)
+            {
+                // Tur sonunda ne olduğu açıkça söylenir (B1: "3 bitti, yemedi, yine 3 oldu" bug sanılıyordu)
+                var st0 = S.LastMothSteps[0];
+                string what = st0.Slept ? "Güve uyuyor" : !st0.From.Equals(st0.To) ? "Güve kıpırdadı" : "Güve kıstırıldı";
+                Fx.FloatText(_board, CellCenter(st0.To) + new Vector2(0, 50), Loc.T(what), Theme.Ink, 44);
+                if (!_mothMoveExplained && !st0.Slept)
+                {
+                    _mothMoveExplained = true;
+                    NineSay(Loc.T(!st0.From.Equals(st0.To) ? "Güve yanında sökecek ilmek bulamadı, desene doğru yürüdü. Yanına ilmek dokununca söker!" : "Güve kıstırıldı, kıpırdayamıyor. Şimdi üstüne bir parça koy!"), 6f);
+                }
+            }
             if (firstAte.HasValue)
             {
                 Fx.FloatText(_board, CellCenter(firstAte.Value) + new Vector2(0, 50), "Güve söktü!", Theme.Heart, 52);
+                if (!_mothAteExplained) { _mothAteExplained = true; NineSay(Loc.T("Güve bir ilmek söktü. Nazarlık taşı söküğü onarır; güveyi yakalamak için üstüne parça koy."), 6f); }
                 Audio.Play("invalid", 0.6f);
                 Haptic.Light();
                 App.Analytics.Track("moth_ate", ("level", L.Id), ("total", S.CellsEaten), ("placement", S.PlacementCount));
@@ -2377,8 +2483,10 @@ namespace Kilim.Game
             else if (!_run.IsDaily && L.Id == 5 && S.PlacementCount == 0) _hintText.text = Loc.T("Parçaya dokun: saat yönünde döner.");
             else if (_run.IsDaily) _hintText.text = Loc.T("Süre yok, kaybetmek yok.");
             else if (_hint != HintLevel.Full && S.PlacementCount == 0 && L.Id <= 30) _hintText.text = Loc.T("Desen kartına dokun: hedef deseni gör.");
-            else _hintText.text = "";
+            else _hintText.text = NineLineActive ? _nineLine : "";
         }
+
+        private bool NineLineActive => !string.IsNullOrEmpty(_nineLine) && Time.unscaledTime < _nineUntil;
 
         /// <summary>Öğretici hayaleti bir kez çizer (Refresh döngüsüne girmeden).</summary>
         private void SetGhostSilently(Shape shape, Cell anchor, string color)
@@ -2418,8 +2526,19 @@ namespace Kilim.Game
             {
                 App.Profile.CoachSeen.Add("moth_intro");
                 App.Save();
-                NewThing("Güve geldi!", "Güve boş bir karede bekler. Her 3 yerleşimde yanındaki desene uyan ilmeği söker ve desene doğru ilerler.\nÜstüne parça koyarak yakala!", Art.Moth);
+                NewThing("Güve geldi!", Loc.T($"Güvenin üstündeki sayı ve altındaki noktalar, kıpırdamasına kalan hamle.\nSayı bitince yanındaki desene uyan ilmeği söker; sökecek ilmek yoksa desene doğru yürür.\nÜstüne parça koyarak yakala!"), Art.Moth);
             }
+            // Nine ilk 3 güveli bölümde tarzına göre anlatır (N2)
+            if (S.Moths.Count > 0 && !_run.IsDaily)
+                for (int k = 1; k <= 3; k++)
+                {
+                    string key = "moth_nine_" + k;
+                    if (Coach.Seen(App, key)) continue;
+                    App.Profile.CoachSeen.Add(key);
+                    App.Save();
+                    App.Delay(1.2f, () => NineSay(MothExplain(), 7f));
+                    break;
+                }
             if (S.PowersEnabled && L.Id == App.Config.MotifFromLevel && !Coach.Seen(App, "motif_intro"))
             {
                 App.Profile.CoachSeen.Add("motif_intro");
