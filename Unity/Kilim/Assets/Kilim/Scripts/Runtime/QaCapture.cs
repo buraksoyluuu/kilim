@@ -43,7 +43,7 @@ namespace Kilim.Game
             }
             Destroy(tex);
             File.WriteAllText(Path.Combine(_dir, "done.txt"), _len.ToString());
-            Debug.Log("[QaSfx] capdone");
+            Debug.Log("[QaSfx] capdone " + Path.GetFileName(_dir) + " " + _dir);
             yield return null;
             Application.Quit();
         }

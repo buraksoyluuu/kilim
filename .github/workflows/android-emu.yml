@@ -74,7 +74,8 @@ jobs:
               size) adb shell wm size "$2"; adb shell wm density "$3"; sleep 2; W=$(echo "$2" | cut -dx -f1); H=$(echo "$2" | cut -dx -f2) ;;
               cap) adb shell am force-stop "$PKG"; sleep 2; adb shell "am start -n $PKG/$ACT --es qa '$2'" >/dev/null 2>&1
                    D="/sdcard/Android/data/$PKG/files/cap/$3"
-                   for i in $(seq 1 ${4:-900}); do adb shell "test -f $D/done.txt" && break; sleep 2; done
+                   for i in $(seq 1 ${4:-900}); do adb logcat -d | grep -q "QaSfx\] capdone $3" && break; sleep 3; done
+                   adb shell "ls -la /sdcard/Android/data/$PKG/files/cap/ /storage/emulated/0/Android/data/$PKG/files/cap/$3 | head -5" > "out/$3.ls.txt" 2>&1
                    mkdir -p "out/cap_$3"; adb pull "$D/." "out/cap_$3/" >/dev/null 2>&1
                    command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null
                    ffmpeg -y -v error -framerate 60 -i "out/cap_$3/f%05d.jpg" -c:v libx264 -preset veryfast -crf 17 -pix_fmt yuv420p "out/$3.mp4" || true
