@@ -47,10 +47,10 @@ def g2():
         save(lock, f'G2_logo_yatay_{name}.png')
 
 # ---------------- G4 motif taşları: oyundaki karo (renk) + işaret, 512 şeffaf; motif güç taşları
-MOTIFS = [('K', 'circle', 'elibelinde', (178, 58, 46)), ('L', 'square', 'yildiz', (38, 56, 95)),
+MOTIFS = [('K', 'circle', 'elibelinde', (178, 58, 46)), ('L', 'square', 'yildiz', (31, 162, 166)),
           ('S', 'triangle', 'kocboynuzu', (217, 162, 58)), ('Z', 'diamond', 'hayat_agaci', (107, 122, 46)),
-          ('M', 'cross', 'goz_nazar', (110, 58, 94))]
-POWERS = [('kocboynuzu', 'koçboynuzu', (178, 58, 46)), ('nazarlik', 'nazarlık', (38, 56, 95)),
+          ('M', 'cross', 'goz_nazar', (155, 79, 138))]
+POWERS = [('kocboynuzu', 'koçboynuzu', (178, 58, 46)), ('nazarlik', 'nazarlık', (31, 162, 166)),
           ('suyolu', 'su_yolu', (107, 122, 46)), ('bereket', 'bereket', (217, 162, 58))]
 
 def stone(color, glyph, n=512, glyph_scale=0.62):
