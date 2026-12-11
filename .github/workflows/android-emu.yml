@@ -11,6 +11,7 @@ on:
         required: false
         default: 'wait 40;shot acilis'
       api: { description: 'Android API', required: false, default: '30' }
+      skin: { description: 'Ekran boyutu (ör. 1290x2796); boş = varsayılan', required: false, default: '' }
 permissions: { contents: write, actions: read }
 jobs:
   emu:
@@ -77,7 +78,7 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim ${{ inputs.skin != '' && format('-skin {0}', inputs.skin) || '' }}
           script: bash run.sh
       - if: always()
         uses: actions/upload-artifact@v4
