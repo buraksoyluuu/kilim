@@ -231,6 +231,7 @@ namespace Kilim.Game
                             case "race": Nav.Show(new RaceScreen()); break;
                             case "pass": Nav.Show(new PassScreen()); break;
                             case "lead": Nav.Show(new LeaderboardScreen()); break;
+                            case "event": Nav.Show(new NarEventScreen()); break;
                         }
                     });
                 }
@@ -293,6 +294,7 @@ namespace Kilim.Game
                     foreach (var t in qh.Tasks.Skip(ai * 4)) p.HomeTasksDone.Remove(t.Id);
                     foreach (var t in qh.Tasks.Take(ai * 4)) p.HomeTasksDone.Add(t.Id);
                     p.HousesIntroduced.Add(qh.Id);
+                    if (hi >= Home.Houses.Count - 1) p.CurrentLevel = System.Math.Max(p.CurrentLevel, 210);
                     p.Wallet.AddIlmek(200);
                     Save();
                     Delay(6f, () => RoomAssets.EnsureHouse(this, qh, ok => { var ds = new DecorScreen(qh, ai); Nav.Show(ds); ds.QaRepairAll(); }));
