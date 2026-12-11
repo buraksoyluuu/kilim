@@ -153,3 +153,59 @@ namespace Kilim.Core.Tests
         }
     }
 }
+
+namespace Kilim.Core.Tests
+{
+    /// <summary>Sürpriz Desen: altın ilmek sayımı, ödül (yalnız ilk kazanış), varyant dönüşümü, veri kuralları.</summary>
+    public static class SurpriseTests
+    {
+        [Test("GOLD-01")]
+        public static void GoldCountsOnlyMatchedAndPaysOnce()
+        {
+            var l = All.First(x => x.Id == 40);
+            l = l.Variant(0);
+            var gold = l.Solution.Take(3).Select(st => st.Cells[0]).ToList();
+            var withGold = new LevelData
+            {
+                Id = l.Id, Region = l.Region, Size = l.Size, Boss = l.Boss, Tier = l.Tier, Blocked = l.Blocked, Motif = l.Motif,
+                Queue = l.Queue, Solution = l.Solution, Star2Cells = l.Star2Cells, Star3Cells = l.Star3Cells, PerfectPossible = true,
+                SurpriseKind = "gold", SurprisePalette = "bayram", Gold = gold,
+            };
+            Assert.True(withGold.Validate().Count == 0, "geçerli");
+            var p = new PlayerProfile { CurrentLevel = withGold.Id };
+            var meta = new Meta(p, GameConfig.Default, new ManualClock(new System.DateTime(2026, 12, 1, 9, 0, 0, System.DateTimeKind.Utc)));
+            var run = meta.StartLevel(withGold);
+            var s = run.Session;
+            foreach (var st in withGold.Solution) PlaceCells(s, SlotOf(s, st.QueueIndex), st.Cells);
+            Assert.Equal(SessionState.Won, s.State);
+            Assert.True(s.GoldMatched >= 1 && s.GoldMatched <= 3, $"altın sayımı {s.GoldMatched}");
+            var r = meta.CompleteWin(run);
+            Assert.Equal(s.GoldMatched * GameConfig.Default.GoldCoin, r.GoldCoins, "ilk kazanış ödülü");
+            // Tekrar oynama: altın ödülü yok
+            var run2 = meta.StartLevel(withGold);
+            foreach (var st in run2.Level.Solution) PlaceCells(run2.Session, SlotOf(run2.Session, st.QueueIndex), st.Cells);
+            var r2 = meta.CompleteWin(run2);
+            Assert.Equal(0, r2.GoldCoins, "tekrarda altın ödülü verilmez");
+            // Varyant: altın hücreler dönüşümle taşınır, oynanabilir kalır
+            for (int v = 1; v <= 7; v++)
+            {
+                var lv = withGold.Variant(v);
+                Assert.True(lv.Validate().Count == 0, $"varyant {v} geçerli");
+                Assert.Equal(3, lv.Gold.Count);
+                Assert.Equal("gold", lv.SurpriseKind);
+            }
+        }
+
+        [Test("SURPRISE-DATA")]
+        public static void SurpriseLevelsFollowTheRule()
+        {
+            // 1–25 dokunulmaz; sürpriz yalnız 35, 45, …; altın ilmekler oynanabilir hücrede.
+            foreach (var l in All)
+            {
+                if (l.Id <= 25) Assert.True(!l.IsSurprise && l.Gold.Count == 0, $"bölüm {l.Id}: ilk 25 sade");
+                if (l.IsSurprise) Assert.True(l.Id >= 35 && l.Id % 10 == 5, $"bölüm {l.Id}: sürpriz sırası");
+                Assert.True(l.Validate().Count == 0, $"bölüm {l.Id}: {string.Join(";", l.Validate())}");
+            }
+        }
+    }
+}
