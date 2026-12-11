@@ -211,6 +211,7 @@ namespace Kilim.Game
             if (_r.MasterCoins > 0) lines.Add((Loc.T("Uzman bonusu (%25)"), _r.MasterCoins, false));
             if (_r.PerkCoins > 0) lines.Add((Loc.T("Kahvehane"), _r.PerkCoins, false));
             if (_r.ChallengeCoins > 0) lines.Add((Loc.T("Hız görevi"), _r.ChallengeCoins, false));
+            if (_r.GoldCoins > 0) lines.Add((Loc.T($"Altın ilmek ×{_r.GoldMatched}"), _r.GoldCoins, false));
             if (_r.KapCoins > 0) lines.Add((Loc.T("Peri bacaları"), _r.KapCoins, false));
             if (_r.MasterCoins == 0 && !_r.IsReplay && !App.Profile.MasterMode && App.Config.MasterCoinBonusPct > 0)
                 lines.Add((Loc.T($"Uzman tarzında +%{App.Config.MasterCoinBonusPct} olurdu"), Math.Max(1, baseC * App.Config.MasterCoinBonusPct / 100), true));

@@ -45,6 +45,12 @@ namespace Kilim.Core
         public string[,] Motif { get; set; }
         public IReadOnlyList<PieceDef> Queue { get; set; }
         public IReadOnlyList<SolutionStep> Solution { get; set; }
+        /// <summary>Sürpriz Desen (her 10 bölümde bir): tür (shapes, gold, giant, hole) ve görsel palet; normal bölümde null.</summary>
+        public string SurpriseKind { get; set; }
+        public string SurprisePalette { get; set; }
+        public bool IsSurprise => !string.IsNullOrEmpty(SurpriseKind);
+        /// <summary>Altın ilmekler: üstüne desene uyan parça gelirse bölüm sonunda ek coin (kural değiştirmez).</summary>
+        public IReadOnlyList<Cell> Gold { get; set; } = Array.Empty<Cell>();
 
         public int PlayableCells
         {
@@ -141,6 +147,7 @@ namespace Kilim.Core
                 Id = Id, Region = Region, Size = Size, Boss = Boss, Tutorial = Tutorial, Tier = Tier, PlayerWinRate = PlayerWinRate,
                 PerfectPossible = PerfectPossible, Star2Cells = Star2Cells, Star3Cells = Star3Cells,
                 Blocked = blocked, Motif = motif, Queue = queue, Solution = sol,
+                SurpriseKind = SurpriseKind, SurprisePalette = SurprisePalette, Gold = Gold.Select(Map).ToList(),
             };
         }
 
@@ -159,6 +166,8 @@ namespace Kilim.Core
             for (int r = 0; r < Size; r++)
                 for (int c = 0; c < Size; c++)
                     if (Blocked[r, c] != (Motif[r, c] == "")) errors.Add($"motif/blocked uyuşmuyor {r},{c}");
+            foreach (var g in Gold)
+                if (!IsPlayable(g.Row, g.Col)) errors.Add($"altın ilmek oynanamaz hücrede {g}");
             return errors;
         }
     }
@@ -227,6 +236,12 @@ namespace Kilim.Core
                 PerfectPossible = o.TryGetValue("perfectPossible", out var pp) && pp is bool pb && pb,
                 PlayerWinRate = o.TryGetValue("playerWinRate", out var wr) && wr is double wd ? wd : 0,
             };
+            if (o.TryGetValue("surprise", out var su) && su is Dictionary<string, object> sd)
+            {
+                level.SurpriseKind = sd.TryGetValue("kind", out var sk) ? sk as string : null;
+                level.SurprisePalette = sd.TryGetValue("palette", out var sp) ? sp as string : null;
+            }
+            if (o.TryGetValue("gold", out var go) && go is List<object> gl) level.Gold = gl.Select(ToCell).ToList();
             level.Star3Cells = stars.ContainsKey("3") ? Convert.ToInt32(stars["3"]) : level.PlayableCells;
             level.Star2Cells = stars.ContainsKey("2") ? Convert.ToInt32(stars["2"]) : (int)Math.Ceiling(level.PlayableCells * 0.6);
             return level;

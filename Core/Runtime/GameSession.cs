@@ -274,6 +274,17 @@ namespace Kilim.Core
 
         // ---------- Sorgular ----------
 
+        /// <summary>Desene uygun dokunmuş altın ilmek sayısı (sökülen sayılmaz).</summary>
+        public int GoldMatched
+        {
+            get
+            {
+                int n = 0;
+                foreach (var g in _level.Gold) if (Board.IsMatchAt(g.Row, g.Col)) n++;
+                return n;
+            }
+        }
+
         public double PatternPercent => Board.PlayableCells == 0 ? 0 : (double)Board.MatchCount / Board.PlayableCells;
 
         /// <summary>Spec 1 §4: 1★ bitir · 2★ eşleşen ≥ stars.2 · 3★ eşleşen = tüm hücreler.</summary>

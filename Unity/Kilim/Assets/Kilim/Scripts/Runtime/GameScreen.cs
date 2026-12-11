@@ -231,6 +231,16 @@ namespace Kilim.Game
                 Fx.PopIn(rib.transform, 0.4f);
                 if (ultra || extreme) Juice.Shake(8f, 0.25f);
             }
+            if (L.IsSurprise && !_run.IsDaily && !hard)
+            {
+                var rib = Ui.Box(card, "SurpriseRibbon", SurpriseTint(L.SurprisePalette), -1, 84);
+                Ui.Round(rib, 1f, Art.Pill);
+                var rt = Ui.Label(rib.transform, Loc.T($"SÜRPRİZ DESEN · {SurpriseName(L.SurprisePalette)}").ToUpper(), 44, Theme.InkDark, TextAnchor.MiddleCenter, true);
+                ((RectTransform)rt.transform).Stretch();
+                Ui.Fit(rt, 0.6f);
+                Fx.PopIn(rib.transform, 0.4f);
+                Particles.Emit(Burst.Stars, (RectTransform)card, Vector2.zero, 14, Theme.Gold, 1f);
+            }
             Ui.Label(card, _run.EventDay >= 0 ? "Kış Deseni" : _run.IsFree ? "Serbest dokuma" : _run.IsDaily ? "Günün deseni" : "Bu deseni doku", 52, Theme.Ink, TextAnchor.MiddleCenter, true);
 
             // Büyük hedef (sağ üstteki kartın aynısı: ahşap çerçeve + açık paspas)
@@ -255,6 +265,7 @@ namespace Kilim.Game
             var info = new List<string> { Loc.T($"{colors} renk"), Loc.T($"{L.Queue.Count} parça") };
             if (S.Board.Knots.Count > 0) info.Add(Loc.T($"{S.Board.Knots.Count} düğüm"));
             if (S.Moths.Count > 0) info.Add(Loc.T($"{S.Moths.Count} güve"));
+            if (L.Gold.Count > 0 && !_run.IsDaily) info.Add(Loc.T($"{L.Gold.Count} altın ilmek"));
             if (_timerOn) info.Add(Loc.T($"{Clock(_timeTotal)} süre"));
             Ui.Label(card, string.Join("  ·  ", info), 34, Theme.Muted, TextAnchor.MiddleCenter, true);
 
@@ -493,6 +504,7 @@ namespace Kilim.Game
                 : App.Config.TierOn && App.Config.TierBadgeOn && L.Tier == LevelTier.Extreme ? $"Bölüm {L.Id} · Ekstra Zor"
                 : App.Config.TierOn && App.Config.TierBadgeOn && L.Tier == LevelTier.Boss ? $"Bölüm {L.Id} · Zorlu"
                 : App.Config.TierOn && App.Config.TierBadgeOn && L.Tier == LevelTier.Hard ? $"Bölüm {L.Id} · Zor"
+                : L.IsSurprise ? Loc.T($"Bölüm {L.Id} · Sürpriz")
                 : $"Bölüm {L.Id}";
             // Başlık kısa kalsın: zorluk etiketi varsa rütbe yazılmaz (3 parçalı başlık sığmıyordu); zorluk renkli.
             bool tierTag = title.Contains(" · ");
@@ -625,6 +637,7 @@ namespace Kilim.Game
             var bg = Ui.Box(holder, "Board", Color.white);
             if (Art.FrameWood != null) { bg.sprite = Art.FrameWood; bg.type = Image.Type.Sliced; }
             else { bg.color = Theme.BoardBg; Ui.Round(bg, 1.4f); }
+            if (L.IsSurprise && !_run.IsDaily && Art.FrameWood != null) bg.color = SurpriseTint(L.SurprisePalette);
             Ui.Soft(bg, 14);
             _board = (RectTransform)bg.transform;
             _board.anchorMin = _board.anchorMax = new Vector2(0.5f, 1);
@@ -1583,6 +1596,91 @@ namespace Kilim.Game
             Refresh();
         }
 
+        /// <summary>Sürpriz Desen paleti: yalnızca çerçeve ve şerit rengi (parça renkleri ve kurallar aynı).</summary>
+        public static Color SurpriseTint(string palette)
+        {
+            switch (palette)
+            {
+                case "bayram": return Theme.Hex("F6C96B");
+                case "kis": return Theme.Hex("BFD9F4");
+                case "bahar": return Theme.Hex("BFE6A8");
+                case "gece": return Theme.Hex("D2B4EE");
+                default: return Color.white;
+            }
+        }
+
+        public static string SurpriseName(string palette)
+        {
+            switch (palette)
+            {
+                case "bayram": return Loc.T("Bayram");
+                case "kis": return Loc.T("Kış");
+                case "bahar": return Loc.T("Bahar");
+                case "gece": return Loc.T("Gece Pazarı");
+                default: return Loc.T("Sürpriz");
+            }
+        }
+
+        private string SurpriseLine()
+        {
+            switch (L.SurpriseKind)
+            {
+                case "gold": return Loc.T($"Altın ilmekleri desene uygun doku evladım, her biri +{App.Config.GoldCoin} coin!");
+                case "giant": return Loc.T("Bu desende dev bir parça var. Yerini önceden düşün, sonra koy!");
+                case "hole": return Loc.T("Tablanın ortası motif biçiminde boş. Kenarlardan başla, içe doğru doku.");
+                default: return Loc.T("Bu desende yeni biçimli parçalar var. Dokun, döndür, yerini bul!");
+            }
+        }
+
+        private readonly List<Image> _goldViews = new List<Image>();
+        private int _goldShown = -1;
+
+        /// <summary>Altın ilmek işaretleri: boşken nefes alır, desene uygun dokununca parlar.</summary>
+        private void SyncGold()
+        {
+            if (_mothLayer == null || L.Gold == null || L.Gold.Count == 0 || _run.IsDaily) return;
+            if (_goldViews.Count == 0)
+                foreach (var g in L.Gold)
+                {
+                    var o = Ui.Icon(_mothLayer, Art.Sparkle ?? Art.Star, (_pitch - CellGap) * 0.62f, Theme.Gold);
+                    var rt = (RectTransform)o.transform;
+                    rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+                    rt.anchoredPosition = CellCenter(g);
+                    rt.SetAsFirstSibling();
+                    o.raycastTarget = false;
+                    Fx.Breathe(rt, 0.1f, 1.1f);
+                    _goldViews.Add(o);
+                }
+            int n = 0;
+            for (int i = 0; i < L.Gold.Count && i < _goldViews.Count; i++)
+            {
+                var g = L.Gold[i];
+                bool ok = S.Board.IsMatchAt(g.Row, g.Col);
+                if (ok) n++;
+                bool filled = S.Board.OwnerAt(g.Row, g.Col) != Board.Empty;
+                _goldViews[i].color = ok ? Theme.Gold : filled ? Theme.WithAlpha(Theme.Muted, 0.5f) : Theme.WithAlpha(Theme.Gold, 0.85f);
+            }
+            if (_goldShown >= 0 && n > _goldShown)
+            {
+                Fx.FloatText(_board, new Vector2(BoardSize / 2f, -BoardSize / 2f), Loc.T($"Altın ilmek +{App.Config.GoldCoin}"), Theme.Gold, 54);
+                Audio.Play("star2", 0.7f);
+            }
+            _goldShown = n;
+        }
+
+        private static string ShapeKey(Shape sh)
+        {
+            string best = null;
+            foreach (var r in sh.DistinctRotations()) { var k = r.ToString(); if (best == null || string.CompareOrdinal(k, best) < 0) best = k; }
+            return best;
+        }
+
+        private static bool IsBasicShape(Shape sh)
+        {
+            int h = sh.Height, w = sh.Width;
+            return sh.Count == h * w && (h == 1 || w == 1 || (h == 2 && w == 2) || (h * w == 6));
+        }
+
         private Image NewMothView(Cell at)
         {
             var img = Ui.Icon(_mothLayer, Art.Moth, (_pitch - CellGap) * 0.92f, Color.white);
@@ -1710,6 +1808,7 @@ namespace Kilim.Game
                 if (last && animate) Fx.Shake(rt, 6, 0.3f);
             }
             SyncThreats();
+            SyncGold();
         }
 
         private void CatchFx()
@@ -2527,6 +2626,22 @@ namespace Kilim.Game
                 App.Profile.CoachSeen.Add("moth_intro");
                 App.Save();
                 NewThing("Güve geldi!", Loc.T($"Güvenin üstündeki sayı ve altındaki noktalar, kıpırdamasına kalan hamle.\nSayı bitince yanındaki desene uyan ilmeği söker; sökecek ilmek yoksa desene doğru yürür.\nÜstüne parça koyarak yakala!"), Art.Moth);
+            }
+            // Sürpriz Desen ve yeni parça biçimi: Nine bir cümleyle karşılar (B3)
+            if (!_run.IsDaily && L.IsSurprise) App.Delay(0.9f, () => NineSay(SurpriseLine(), 7f));
+            else if (!_run.IsDaily && L.Id > 25)
+            {
+                foreach (var q in L.Queue)
+                {
+                    string key = "shape_" + ShapeKey(q.Shape);
+                    if (q.Shape.Count < 3 || Coach.Seen(App, key)) continue;
+                    bool basic = IsBasicShape(q.Shape);
+                    App.Profile.CoachSeen.Add(key);
+                    if (basic) continue;
+                    App.Save();
+                    App.Delay(0.9f, () => NineSay(Loc.T("Bu desende yeni biçimli bir parça var. Dokunup döndür, yerini bul!"), 6f));
+                    break;
+                }
             }
             // Nine ilk 3 güveli bölümde tarzına göre anlatır (N2)
             if (S.Moths.Count > 0 && !_run.IsDaily)

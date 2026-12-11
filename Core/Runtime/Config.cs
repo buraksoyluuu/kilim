@@ -158,6 +158,8 @@ namespace Kilim.Core
         public int MothEvery = 3;
         /// <summary>Güve penceresinde örtücü parça garantisi (uzak ayar: moth_assist).</summary>
         public bool MothAssist = true;
+        /// <summary>Sürpriz Desen altın ilmeği başına coin (uzak ayar: gold_coin; yalnızca ilk kazanışta).</summary>
+        public int GoldCoin = 10;
         /// <summary>KVKK rızası yokken Firebase'e kimliksiz (Consent Mode: analytics_storage=denied) ölçüm gitsin mi.</summary>
         public bool AnalyticsAnonymousOn = true;
 
@@ -226,6 +228,7 @@ namespace Kilim.Core
             MothFromLevel = Math.Max(1, Data.Int(d, "moth_from_level", MothFromLevel));
             MothEvery = Math.Max(2, Data.Int(d, "moth_every", MothEvery));
             MothAssist = Data.Int(d, "moth_assist", MothAssist ? 1 : 0) == 1;
+            GoldCoin = Math.Max(0, Data.Int(d, "gold_coin", GoldCoin));
             AnalyticsAnonymousOn = Data.Int(d, "analytics_anonymous", AnalyticsAnonymousOn ? 1 : 0) == 1;
             IapTestStore = Data.Int(d, "iap_test_store", IapTestStore ? 1 : 0) == 1;
             ContinueAdEnabled = Data.Bool(d, "continue_ad_enabled", ContinueAdEnabled);

@@ -43,6 +43,8 @@ namespace Kilim.Core
         public int CappedCoins;
         /// <summary>Bereket taşı bonusu (Coins'e dahil).</summary>
         public int BereketCoins;
+        /// <summary>Altın ilmek ödülü (Sürpriz Desen) ve tutturulan altın ilmek sayısı.</summary>
+        public int GoldCoins, GoldMatched;
         public int MothsCaught, CellsEaten;
         /// <summary>Kahvehane avantajı (Coins'e dahil) ve Değirmen bonus ilmeği (Ilmek'e dahil).</summary>
         /// <summary>Usta tarzı coin bonusu (Coins içinde).</summary>
@@ -311,6 +313,12 @@ namespace Kilim.Core
                 Assist.OnWin(Profile, Config, run.Level.Id, run.Attempt, r.DurationSeconds,
                     LevelTimer.Seconds(run.Level, run.Session.Board.Knots.Count, Profile.EasyMode, Config.TimerMult), stars,
                     run.HintsUsed > 0 || run.BoostersUsed.Count > 0 || run.AssistLevel > 0, r.IsReplay);
+                r.GoldMatched = run.Session.GoldMatched;
+                if (!r.IsReplay && r.GoldMatched > 0 && Config.GoldCoin > 0)
+                {
+                    r.GoldCoins = r.GoldMatched * Config.GoldCoin;
+                    Wallet.AddCoins(r.GoldCoins); coins += r.GoldCoins;
+                }
                 r.MothsCaught = run.Session.MothsCaught;
                 r.CellsEaten = run.Session.CellsEaten;
                 Profile.FailsByLevel.Remove(run.Level.Id);
