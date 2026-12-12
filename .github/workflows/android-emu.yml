@@ -71,6 +71,7 @@ jobs:
               relaunch) adb shell am force-stop "$PKG"; sleep 2; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 ;;
               qa) adb shell am force-stop "$PKG"; sleep 2; adb shell am start -n "$PKG/$ACT" --es qa "$2" >/dev/null 2>&1 ;;
               back) adb shell input keyevent 4; sleep 2 ;;
+              grant) adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS || true; sleep 1 ;;
               shade) adb shell cmd statusbar expand-notifications; sleep 2 ;;
               unshade) adb shell cmd statusbar collapse; sleep 1 ;;
               notifdump) adb shell dumpsys notification --noredact | grep -iE -A6 "pkg=$PKG|kilim" > "out/notif_$2.txt" 2>&1 || true; adb shell dumpsys alarm | grep -iE -B1 -A3 "$PKG" | head -80 > "out/alarm_$2.txt" 2>&1 || true ;;
