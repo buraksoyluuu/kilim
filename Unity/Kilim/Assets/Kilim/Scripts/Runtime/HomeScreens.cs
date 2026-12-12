@@ -85,7 +85,7 @@ namespace Kilim.Game
             int raceAt = legacy ? 15 : RaceFromLevel, passAt = legacy ? 20 : PassFromLevel;
             bool showRace = lvlNow >= raceAt, showPass = lvlNow >= passAt;
             bool showPiggy = legacy ? lvlNow >= 8 || m.Wallet.Piggy > 0 : lvlNow >= PiggyFromLevel;
-            int budget = 2;
+            int budget = 1;   // aynı anda tek kırmızı nokta (12.12): en önemlisi yanar
             bool B(bool want) { if (!want || budget <= 0) return false; budget--; return true; }
             bool bTask = B(nextT != null && m.Wallet.Ilmek >= Home.CostOf(nextT));
             bool bLoom = B(Loom.Unlocked(p) && Loom.CanWeave(p));
@@ -163,7 +163,7 @@ namespace Kilim.Game
             NavTile(bottom, "home", next != null && next.House == Village.HouseId ? "Köy" : next != null && next.House == Cappadocia.HouseId ? "Kapadokya" : "Ev", () => app.Nav.Show(new DecorScreen()), bTask, true);
             if (Loom.Unlocked(p)) NavTile(bottom, "kocboynuzu", "Tezgâh", () => app.Nav.Show(new LoomScreen()), bLoom, true);
             else NavTile(bottom, "kocboynuzu", "Tezgâh", () => app.Nav.Toast(Loc.T($"{Loom.OpenFromLevel}. bölümde açılır")), false, true, locked: true);
-            NavTile(bottom, "shop", "Mağaza", () => app.Nav.Show(new ShopScreen()), m.Starter.IsVisible(p) && !p.StarterBought, true);
+            NavTile(bottom, "shop", "Mağaza", () => app.Nav.Show(new ShopScreen()), false, true);   // mağazada satış noktası yok (çocuk dostu)
             Tick();
 
             // İlk açılış rehberi (bir kez): ekrandaki her bölüm ne işe yarar
@@ -357,15 +357,15 @@ namespace Kilim.Game
             ol.effectDistance = new Vector2(2, -2);
             var rt = (RectTransform)bub.transform;
             rt.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            rt.anchorMin = new Vector2(0, 0); rt.anchorMax = new Vector2(1, 0);
+            rt.anchorMin = rt.anchorMax = new Vector2(0, 0);
             rt.pivot = new Vector2(0, 0);
-            rt.offsetMin = new Vector2(176, 0); rt.offsetMax = new Vector2(-18, 0);
-            rt.sizeDelta = new Vector2(rt.sizeDelta.x, 128);
-            rt.anchoredPosition = new Vector2(176, 122);
+            rt.anchoredPosition = new Vector2(176, 150);
             bub.raycastTarget = false;
-            var t = Ui.Label(bub.transform, $"\"{Loc.T(note)}\"", 30, Theme.Ink, TextAnchor.MiddleLeft, false);
-            ((RectTransform)t.transform).Stretch(22, 8, 18, 8);
-            Ui.Fit(t, 0.6f);
+            var t = Ui.Label(bub.transform, Loc.T(note), 30, Theme.Ink, TextAnchor.MiddleLeft, false);
+            ((RectTransform)t.transform).Stretch(22, 10, 20, 10);
+            // Balon söze göre: kısa sözde küçük, en fazla sahne genişliği kadar (12.12)
+            float sw = stage.rect.width > 10 ? stage.rect.width : 1000f;
+            Ui.FitBubble(rt, t, sw - 176 - 18, 22, 20, 72);
             var cg = bub.gameObject.AddComponent<CanvasGroup>();
             cg.blocksRaycasts = false;
             cg.alpha = 0;
@@ -374,7 +374,7 @@ namespace Kilim.Game
                 if (cg == null) return;
                 Fx.Fade(cg, cg.alpha, 1, 0.3f);
                 Fx.PopIn(rt, 0.3f);
-                App.Delay(12f, () => { if (cg != null) Fx.Fade(cg, 1, 0, 0.5f); });
+                App.Delay(6f, () => { if (cg != null) Fx.Fade(cg, 1, 0, 0.5f); });
             }
             face.raycastTarget = true;
             var fb = face.gameObject.AddComponent<Button>();

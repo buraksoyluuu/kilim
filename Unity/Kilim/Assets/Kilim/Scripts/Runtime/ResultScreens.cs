@@ -173,7 +173,12 @@ namespace Kilim.Game
                             Audio.Play("coin");
                             _double.gameObject.SetActive(false);
                         }
-                    }), Theme.Gold, Theme.OnAccent, 120, 40);
+                    }), Theme.Panel, Theme.Gold, 104, 36);
+                // Reklam butonu ikincil: çerçeveli, ana "Bölüm N" butonuyla yarışmasın (12.12)
+                var dol = _double.gameObject.AddComponent<Outline>();
+                dol.effectColor = Theme.WithAlpha(Theme.Gold, 0.85f);
+                dol.effectDistance = new Vector2(3, -3);
+                foreach (Transform c in _double.transform) if (c.name == "Gloss") c.gameObject.SetActive(false);
             }
 
             Ui.Spacer(v);

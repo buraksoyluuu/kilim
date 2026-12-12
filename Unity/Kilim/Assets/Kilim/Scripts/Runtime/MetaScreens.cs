@@ -18,31 +18,80 @@ namespace Kilim.Game
             // Bütün satın alınabilir ürünler mağazada bulunur (App Review 2.1(b): can, sınırsız can, başlangıç paketi ve kumbara
             // yalnız belirli anlarda/ileri bölümlerde çıktığı için incelemede bulunamamıştı).
             if (!app.Profile.StarterBought)
-                Item(list, "Başlangıç paketi · bir kez", "2.000 coin + 3'er güçlendirici + 24 sa reklamsız", Skus.Starter);
+                Item(list, "Başlangıç paketi · bir kez", "2.000 coin + 3'er güçlendirici + 24 sa reklamsız", Skus.Starter, "gift");
             if (!app.Profile.NoAds)
-                Item(list, "Reklamsız", "Tam ekran reklamlar kapanır; ödüllü reklamlar isteğe bağlı kalır.", Skus.NoAds);
-            Item(list, "Canları doldur", "Tüm canlar hemen dolar. Canların doluysa 1 saat sınırsız can verir.", Skus.Lives);
-            Item(list, "7 gün sınırsız can", "7 gün boyunca can harcamadan oyna.", Skus.Lives7);
+                Item(list, "Reklamsız", "Tam ekran reklamlar kapanır; ödüllü reklamlar isteğe bağlı kalır.", Skus.NoAds, "noads");
+            Item(list, "Canları doldur", "Tüm canlar hemen dolar. Canların doluysa 1 saat sınırsız can verir.", Skus.Lives, "heart");
+            Item(list, "7 gün sınırsız can", "7 gün boyunca can harcamadan oyna.", Skus.Lives7, "heart");
             int evBonus = NarEvent.CoinBonus(app.Config.Event, app.Profile, app.Clock.UtcNow, 100);   // yüzde (yetişkin + etkinlik canlıyken)
             foreach (var p in Skus.CoinPacks)
                 Item(list, evBonus > 0 ? $"{Fmt.N(p.coins)} + {Fmt.N(p.coins * evBonus / 100)} coin" : $"{Fmt.N(p.coins)} coin",
-                    evBonus > 0 ? Loc.T($"Nar Bereketi: +%{evBonus} coin") + " · " + Loc.T(CoinUse) : p.badge == null ? Loc.T(CoinUse) : Loc.T(p.badge) + " · " + Loc.T(CoinUse), p.sku);
-            Ui.Button(list, "Sezon kartı · Altın Yol", () => app.Nav.Show(new PassScreen()), Theme.Neutral, Theme.Ink);
-            Ui.Button(list, "Kumbara", () => app.Nav.Show(new PiggyScreen()), Theme.Neutral, Theme.Ink);
-            Ui.Button(list, "Satın alımları geri yükle", app.RestorePurchases, Theme.Neutral, Theme.Ink);
+                    evBonus > 0 ? Loc.T($"Nar Bereketi: +%{evBonus} coin") : Loc.T("Ev süsleri, güçlendiriciler, ipuçları"), p.sku, "coin", p.badge);
+            Ui.Spacer(list, 10);
+            Row(list, "pass", "Sezon kartı · Altın Yol", () => app.Nav.Show(new PassScreen()));
+            Row(list, "piggy", Loc.T("Kumbara") + $" · {Fmt.N(app.Meta.Wallet.Piggy)}/{Fmt.N(app.Config.Economy.PiggyCap)}", () => app.Nav.Show(new PiggyScreen()));
+            Row(list, "refresh", "Satın alımları geri yükle", app.RestorePurchases);
             Ui.Label(list, "Kullanım koşulları · Gizlilik", 30, Theme.Muted);
             Ui.Label(list, "Ganimet kutusu ve rastgele ödüllü satın alma yoktur.", 28, Theme.Muted);
         }
 
         private const string CoinUse = "Ev süsleri, güçlendiriciler ve ipuçları için.";
 
-        private void Item(Transform parent, string title, string sub, string sku)
+        /// <summary>
+        /// Ürün kartı (12.12): solda simge, ortada ad ve kısa açıklama, sağda altın fiyat butonu. Kartın tamamı dokunulabilir;
+        /// fiyat artık etiket değil, belli bir buton. "En popüler" yalnız rozetli pakette, altın çerçeveyle.
+        /// </summary>
+        private void Item(Transform parent, string title, string sub, string sku, string icon, string badge = null)
         {
-            var card = Ui.Card(parent, 10, 28);
-            Ui.Label(card, title, 44, Theme.Ink, TextAnchor.MiddleLeft, true);
-            if (!string.IsNullOrEmpty(sub)) Ui.Label(card, sub, 32, Theme.Muted, TextAnchor.MiddleLeft, false, 90);
-            // Liste boyunca kırmızı şerit göz yoruyordu: satın alma düğmeleri marka laciverdi, kiremit yalnız ana eylemde
-            Ui.Button(card, App.Iap.LocalizedPrice(sku), () => App.Buy(sku, "shop", () => App.Nav.Show(new ShopScreen())), Theme.Navy, BrandUi.Text, 104, 38);
+            System.Action buy = () => App.Buy(sku, "shop", () => App.Nav.Show(new ShopScreen()));
+            var card = Ui.Card(parent, 0, 22);
+            if (!string.IsNullOrEmpty(badge))
+            {
+                var ol = card.GetComponent<Image>()?.gameObject.AddComponent<Outline>();
+                if (ol != null) { ol.effectColor = Theme.Gold; ol.effectDistance = new Vector2(4, -4); }
+            }
+            var row = Ui.HStack(card, 18, 0, TextAnchor.MiddleLeft, 128);
+            row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+            var ic = Ui.Icon(row, icon == "coin" ? Art.Coin : Art.Icon(icon) ?? Art.Coin, 84, Color.white);
+            Ui.Size(ic.gameObject, 84, 84, 0);
+            var mid = Ui.VStack(row, 2, 0, TextAnchor.MiddleLeft);
+            Ui.Size(mid.gameObject, -1, 120, 1);
+            var tl = Ui.Label(mid, title, 40, Theme.Ink, TextAnchor.MiddleLeft, true, 54);
+            Ui.Fit(tl, 0.6f);
+            if (!string.IsNullOrEmpty(badge))
+            {
+                var bt = Ui.Label(mid, Loc.T(badge), 28, Theme.Gold, TextAnchor.MiddleLeft, true, 36);
+                Ui.Fit(bt, 0.6f);
+            }
+            if (!string.IsNullOrEmpty(sub)) { var sl = Ui.Label(mid, sub, 28, Theme.Muted, TextAnchor.MiddleLeft, false, 64); Ui.Fit(sl, 0.6f); }
+            var price = Ui.Button(row, App.Iap.LocalizedPrice(sku), buy, Theme.Gold, Theme.OnAccent, 104, 36);
+            Ui.Size(price.gameObject, 280, 104, 0);
+            // Kartın tamamı da dokunulabilir
+            var img = card.GetComponent<Image>();
+            if (img != null)
+            {
+                img.raycastTarget = true;
+                var cb = card.gameObject.AddComponent<Button>();
+                cb.targetGraphic = img;
+                cb.onClick.AddListener(() => { Audio.Click(); buy(); });
+            }
+        }
+
+        /// <summary>Liste satırı: simge + ad + "›" (düz yazı gibi görünmesin).</summary>
+        private static void Row(Transform parent, string icon, string title, System.Action tap)
+        {
+            var b = Ui.Button(parent, "", tap, Theme.Neutral, Theme.Ink, 120, 34);
+            foreach (Transform c in b.transform) if (c.name == "Gloss") c.gameObject.SetActive(false);
+            var row = Ui.HStack(b.transform, 18, 0, TextAnchor.MiddleLeft);
+            row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+            ((RectTransform)row).Stretch(30, 0, 30, 0);
+            var ic = Ui.Icon(row, Art.Icon(icon) ?? Art.Coin, 56, Theme.Gold);
+            Ui.Size(ic.gameObject, 56, 56, 0);
+            var t = Ui.Label(row, title, 36, Theme.Ink, TextAnchor.MiddleLeft, true);
+            Ui.Size(t.gameObject, -1, 100, 1);
+            Ui.Fit(t, 0.6f);
+            var ch = Ui.Label(row, "›", 56, Theme.Muted, TextAnchor.MiddleRight, true);
+            Ui.Size(ch.gameObject, 40, 100, 0);
         }
 
         public override bool OnBack() { App.GoHome(); return true; }

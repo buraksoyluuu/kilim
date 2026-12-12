@@ -1057,6 +1057,7 @@ namespace Kilim.Game
             { "{0} altın ilmek", "{0} golden stitches" },
             { "Bu desende yeni biçimli bir parça var. Dokunup döndür, yerini bul!", "There's a new piece shape in this pattern. Tap to rotate and find its spot!" },
             { "Altın ilmek ×{0}", "Golden stitch ×{0}" },
+            { "Ev süsleri, güçlendiriciler, ipuçları", "Home decor, boosters, hints" },
         };
     }
 }

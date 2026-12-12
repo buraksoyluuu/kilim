@@ -124,14 +124,14 @@ namespace Kilim.Game
                 App.Save();
                 if (Assisted && App.Meta.ShouldOfferChurnHelp(L.Id))
                 {
-                    App.Nav.Toast(Loc.T("Desen tıkanmıştı, son hamleleri söktük."), 2f);
+                    ToastWhenFree(Loc.T("Desen tıkanmıştı, son hamleleri söktük."), 2f);
                     App.AssistOffer(L.Id, () => { if (!Closed) { Refresh(); ShowNextMoveGhost(4f); } }, inLevel: true);
                     return;
                 }
                 if (_run.IsDaily || App.Profile.EasyMode || S.AutoUndoCount < 3 || assist >= 2)   // Sakin tarzda pencere hiç açılmaz
                 {
                     int undoSteps = S.LastAutoUndoSteps + extraUndo;
-                    App.Nav.Toast(undoSteps > 1
+                    ToastWhenFree(undoSteps > 1
                         ? Loc.T("Desen tıkanmıştı, son {0} hamleyi söktük. Kalan parçalar artık sığıyor.").Replace("{0}", undoSteps.ToString())
                         : Loc.T("Bir ilmek söktük. Parçayı başka bir yere dene."), 3f);
                     if (assist >= 2) NineHelp();
@@ -354,6 +354,7 @@ namespace Kilim.Game
 
         private RectTransform _hintBubble;
         private CanvasGroup _hintGroup;
+        private RectTransform _hintZone;
         private string _hintShown;
 
         /// <summary>
@@ -372,23 +373,24 @@ namespace Kilim.Game
             ol.effectColor = Theme.WithAlpha(Theme.Gold, 0.9f);
             ol.effectDistance = new Vector2(3, -3);
             _hintBubble = (RectTransform)bub.transform;
-            _hintBubble.anchorMin = new Vector2(0.03f, 0.5f);
-            _hintBubble.anchorMax = new Vector2(0.97f, 0.5f);
-            _hintBubble.pivot = new Vector2(0.5f, 0.5f);
-            _hintBubble.sizeDelta = new Vector2(0, 116);
+            // Balon metne göre boyutlanır (sol kenar sabit, Nine'nin yüzü solda); kısa sözde küçük kalır
+            _hintBubble.anchorMin = _hintBubble.anchorMax = new Vector2(0.03f, 0.5f);
+            _hintBubble.pivot = new Vector2(0f, 0.5f);
+            _hintBubble.sizeDelta = new Vector2(600, 96);
+            _hintZone = zone;
             _hintGroup = bub.gameObject.AddComponent<CanvasGroup>();
             _hintGroup.alpha = 0;
             // Bildirimler bu boş alanda çıksın (altta güçlendirici düğmelerini kapatıyordu)
             var zoneRt = zone;
             App.Nav.ToastWorldY = () => zoneRt != null && !Closed ? zoneRt.position.y : (float?)null;
-            var face = Ui.Icon(bub.transform, Art.Nine, 96);
+            var face = Ui.Icon(bub.transform, Art.Nine, 76);
             var frt = (RectTransform)face.transform;
             frt.anchorMin = frt.anchorMax = frt.pivot = new Vector2(0, 0.5f);
-            frt.anchoredPosition = new Vector2(14, 0);
-            frt.sizeDelta = new Vector2(96, 96);
-            _hintText = Ui.Label(bub.transform, "", 34, Theme.Ink, TextAnchor.MiddleLeft, true);
-            ((RectTransform)_hintText.transform).Stretch(Art.Nine != null ? 124 : 28, 8, 24, 8);
-            _hintText.resizeTextForBestFit = true; _hintText.resizeTextMinSize = 22; _hintText.resizeTextMaxSize = 34;
+            frt.anchoredPosition = new Vector2(12, 0);
+            frt.sizeDelta = new Vector2(76, 76);
+            _hintText = Ui.Label(bub.transform, "", 30, Theme.Ink, TextAnchor.MiddleLeft, false);
+            ((RectTransform)_hintText.transform).Stretch(Art.Nine != null ? 100 : 24, 10, 22, 10);
+            _hintText.resizeTextForBestFit = false;
             _hintShown = "";
         }
 
@@ -406,6 +408,8 @@ namespace Kilim.Game
             Fx.Fade(_hintGroup, _hintGroup.alpha, on ? 1 : 0, 0.25f);
             if (on)
             {
+                float zw = _hintZone != null && _hintZone.rect.width > 10 ? _hintZone.rect.width : 1000f;
+                Ui.FitBubble(_hintBubble, _hintText, zw * 0.94f, Art.Nine != null ? 100 : 24, 22, 92);
                 Fx.PopIn(_hintBubble, 0.35f);
                 Audio.Play("click", 0.35f);
             }
@@ -1608,7 +1612,8 @@ namespace Kilim.Game
                 int undone = HintPolicy.NextMove(L, S) == null ? HintPolicy.RewindUntilSolvable(L, S) : 0;
                 if (undone > 0) App.Analytics.Track("suyolu_rewind", ("level", L.Id), ("undone", undone));
                 // Uzun not tahtanın üstünde kenarlardan taşıyordu: tahta ile tezgâh arasındaki bildirim alanında, iki satıra sığar
-                App.Nav.Toast(undone > 0 ? Loc.T($"Su Yolu yanlış giden {undone} parçayı geri aldı ve yolu gösteriyor.") : Loc.T("Su Yolu: parlayan parçayı parlayan yere koy"), 3.2f);
+                if (undone > 0) App.Nav.Toast(Loc.T($"Su Yolu yanlış giden {undone} parçayı geri aldı ve yolu gösteriyor."), 3.2f);
+                else if (OnceOf("su_toast", 2)) App.Nav.Toast(Loc.T("Su Yolu: parlayan parçayı parlayan yere koy"), 3.2f);
             }
             else
             {
@@ -1691,6 +1696,28 @@ namespace Kilim.Game
                 Audio.Play("star2", 0.7f);
             }
             _goldShown = n;
+        }
+
+        /// <summary>Bir bilgi notunu toplamda en fazla n kez göster (profilde sayılır).</summary>
+        private bool OnceOf(string key, int n)
+        {
+            for (int k = 1; k <= n; k++)
+            {
+                string id = key + "_" + k;
+                if (Coach.Seen(App, id)) continue;
+                App.Profile.CoachSeen.Add(id);
+                App.Save();
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>Açık pencere varken bildirim düğmelerin üstüne binmesin: pencere kapanınca gösterilir.</summary>
+        private void ToastWhenFree(string text, float seconds, int tries = 0)
+        {
+            if (Closed) return;
+            if (App.Nav.HasModal && tries < 40) { App.Delay(0.5f, () => ToastWhenFree(text, seconds, tries + 1)); return; }
+            App.Nav.Toast(text, seconds);
         }
 
         private static string ShapeKey(Shape sh)
@@ -2149,7 +2176,7 @@ namespace Kilim.Game
                     _suNoPath = true;
                     mv = HintPolicy.NextMove(L, S);
                     if (mv != null && S.Tray[mv.Slot] != null) { _ghostColor = S.Tray[mv.Slot].Color; foreach (var c in mv.Cells) _ghost.Add(c); _guideSlot = mv.Slot; }
-                    App.Nav.Toast(Loc.T("Su Yolu: parlayan parçayı parlayan yere koy"), 2.6f);
+                    if (OnceOf("su_toast", 2)) App.Nav.Toast(Loc.T("Su Yolu: parlayan parçayı parlayan yere koy"), 2.6f);
                 }
                 _suGuide = true;
             }
@@ -2240,41 +2267,7 @@ namespace Kilim.Game
                 _guideFx.Add(box.gameObject);
                 sum += rt.position; n++;
             }
-            // Parçadan hedefe çizgi
-            TraySlotView from = null;
-            foreach (var s in _slots) if (s.Slot == _guideSlot) from = s;
-            if (from == null || n == 0 || Root == null) return;
-            Vector2 a = Root.InverseTransformPoint(from.transform.position);
-            Vector2 b = Root.InverseTransformPoint(sum * (1f / n));
-            Vector2 d = b - a;
-            float len = (float)System.Math.Sqrt(d.x * d.x + d.y * d.y);
-            if (len < 40f) return;
-            var line = Ui.Box(Root, "GuideLine", Theme.WithAlpha(Theme.Gold, 0.8f));
-            line.sprite = null; line.raycastTarget = false;
-            var lrt = (RectTransform)line.transform;
-            lrt.anchorMin = lrt.anchorMax = new Vector2(0.5f, 0.5f);
-            lrt.pivot = new Vector2(0, 0.5f);
-            lrt.sizeDelta = new Vector2(len, 22);
-            lrt.anchoredPosition = a;
-            lrt.localRotation = Quaternion.Euler(0, 0, (float)(System.Math.Atan2(d.y, d.x) * 180.0 / System.Math.PI));
-            var lle = line.gameObject.GetComponent<LayoutElement>() ?? line.gameObject.AddComponent<LayoutElement>();
-            lle.ignoreLayout = true;
-            Ui.Round(line, 1f, Art.Pill);
-            Fx.Pulse(line, Theme.WithAlpha(Theme.Gold, 0.45f), Theme.WithAlpha(Theme.Gold, 0.95f), 0.9f);
-            _guideFx.Add(line.gameObject);
-            // Çizginin ucunda hedefi gösteren dolu nokta (ok ucu yerine: yön, parçadan hedefe doğru büyüyen nokta ile okunur)
-            var dot = Ui.Box(Root, "GuideDot", Color.white);
-            Ui.Round(dot, 1f, Art.Pill);
-            dot.raycastTarget = false;
-            var drt = (RectTransform)dot.transform;
-            drt.anchorMin = drt.anchorMax = drt.pivot = new Vector2(0.5f, 0.5f);
-            drt.sizeDelta = new Vector2(54, 54);
-            drt.anchoredPosition = b;
-            var dle = dot.gameObject.GetComponent<LayoutElement>() ?? dot.gameObject.AddComponent<LayoutElement>();
-            dle.ignoreLayout = true;
-            Fx.Pulse(dot, Theme.WithAlpha(Theme.Gold, 0.6f), Color.white, 0.9f);
-            Fx.Breathe(dot.transform, 0.18f, 0.9f);
-            _guideFx.Add(dot.gameObject);
+            // Ok/çizgi kaldırıldı (12.12, Burak): parlayan parça ve parlayan yer yeterli.
         }
         private int _guideSlot = -1;
         private bool _suNoPath;
@@ -2667,7 +2660,8 @@ namespace Kilim.Game
                     App.Profile.CoachSeen.Add(key);
                     if (basic) continue;
                     App.Save();
-                    App.Delay(0.9f, () => NineSay(Loc.T("Bu desende yeni biçimli bir parça var. Dokunup döndür, yerini bul!"), 6f));
+                    // Toplamda ilk 3 kez söyler; sonrası dırdır olur (yeni biçimler artık sık)
+                    if (OnceOf("shape_line", 3)) App.Delay(0.9f, () => NineSay(Loc.T("Bu desende yeni biçimli bir parça var. Dokunup döndür, yerini bul!"), 6f));
                     break;
                 }
             }
