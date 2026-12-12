@@ -1,0 +1,31 @@
+<!-- Boyut (13.12): kod ayıklama "Low" seviyesine çıktı. Yansıma (reflection) kullanabilen SDK'lar ve kendi kodumuz
+     tamamen korunur; yalnız hiç kullanılmayan motor/sistem kodu atılır. -->
+<linker>
+  <assembly fullname="Kilim.Core" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Kilim.Game" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Assembly-CSharp" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Firebase.App" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Firebase.Analytics" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Firebase.Crashlytics" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Firebase.Platform" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Firebase.TaskExtension" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="GoogleMobileAds" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="GoogleMobileAds.Common" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="GoogleMobileAds.Core" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="GoogleMobileAds.Android" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="GoogleMobileAds.iOS" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="GoogleMobileAds.Ump" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="GoogleMobileAds.Ump.Android" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="GoogleMobileAds.Ump.iOS" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Facebook.Unity" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Facebook.Unity.Android" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Facebook.Unity.IOS" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Facebook.Unity.Settings" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="UnityEngine.Purchasing" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="UnityEngine.Purchasing.Stores" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="UnityEngine.Purchasing.SecurityCore" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Unity.Services.Core" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Unity.Notifications.Android" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Unity.Notifications.iOS" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Unity.Notifications.Unified" preserve="all" ignoreIfMissing="1"/>
+</linker>

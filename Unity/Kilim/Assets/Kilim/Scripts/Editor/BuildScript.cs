@@ -47,6 +47,13 @@ namespace Kilim.EditorTools
             // Android: IL2CPP + ARM64 (Play zorunluluğu), min API 24
             PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            // Boyut (13.12): IL2CPP kodu boyuta göre üretilir, kullanılmayan kod "Low" seviyede ayıklanır (SDK'lar link.xml ile korunur)
+            foreach (var nt in new[] { UnityEditor.Build.NamedBuildTarget.Android, UnityEditor.Build.NamedBuildTarget.iOS })
+            {
+                PlayerSettings.SetIl2CppCodeGeneration(nt, UnityEditor.Build.Il2CppCodeGeneration.OptimizeSize);
+                PlayerSettings.SetManagedStrippingLevel(nt, ManagedStrippingLevel.Low);
+            }
+            PlayerSettings.stripEngineCode = true;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
             PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36; // Play: hedef API ≥ 36
             ConfigureAndroidSymbols();
