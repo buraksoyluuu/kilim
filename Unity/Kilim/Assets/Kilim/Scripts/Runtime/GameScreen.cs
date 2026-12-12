@@ -634,15 +634,24 @@ namespace Kilim.Game
         {
             var holder = Ui.Rect(parent, "BoardHolder");
             Ui.Size(holder.gameObject, -1, BoardSize);
+            if (L.IsSurprise && !_run.IsDaily)
+            {
+                // Sürpriz Desen: tablanın çevresinde palet renginde kalın halka (uzaktan fark edilsin; parça renkleri aynı)
+                var ring = Ui.Box(holder, "SurpriseRing", SurpriseTint(L.SurprisePalette));
+                Ui.Round(ring, 1.3f);
+                ring.raycastTarget = false;
+                var rrt = (RectTransform)ring.transform;
+                rrt.anchorMin = rrt.anchorMax = rrt.pivot = new Vector2(0.5f, 1f);
+                rrt.sizeDelta = new Vector2(BoardSize + 34, BoardSize + 34);
+                rrt.anchoredPosition = new Vector2(0, 17);
+                Fx.Breathe(rrt, 0.008f, 2.4f);
+            }
             var bg = Ui.Box(holder, "Board", Color.white);
             if (Art.FrameWood != null) { bg.sprite = Art.FrameWood; bg.type = Image.Type.Sliced; }
             else { bg.color = Theme.BoardBg; Ui.Round(bg, 1.4f); }
             if (L.IsSurprise && !_run.IsDaily && Art.FrameWood != null)
             {
-                bg.color = SurpriseTint(L.SurprisePalette);
-                var glow = bg.gameObject.AddComponent<Outline>();
-                glow.effectColor = Theme.WithAlpha(SurpriseTint(L.SurprisePalette), 0.9f);
-                glow.effectDistance = new Vector2(7, -7);
+                bg.color = Color.Lerp(Color.white, SurpriseTint(L.SurprisePalette), 0.5f);
             }
             Ui.Soft(bg, 14);
             _board = (RectTransform)bg.transform;
