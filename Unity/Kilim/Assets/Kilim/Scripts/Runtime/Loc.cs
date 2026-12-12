@@ -1058,6 +1058,9 @@ namespace Kilim.Game
             { "Bu desende yeni biçimli bir parça var. Dokunup döndür, yerini bul!", "There's a new piece shape in this pattern. Tap to rotate and find its spot!" },
             { "Altın ilmek ×{0}", "Golden stitch ×{0}" },
             { "Ev süsleri, güçlendiriciler, ipuçları", "Home decor, boosters, hints" },
+            { "Hadi bir desen daha dokuyalım evladım!", "Let's weave one more pattern, dear!" },
+            { "Her ilmek bir dua, her desen bir hikâye.", "Every stitch a wish, every pattern a story." },
+            { "Acele etme, kilim sabırla dokunur.", "No rush, a kilim is woven with patience." },
         };
     }
 }

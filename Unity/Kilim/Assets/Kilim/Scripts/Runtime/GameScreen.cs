@@ -868,8 +868,10 @@ namespace Kilim.Game
             var host = (RectTransform)_slots[slot].transform;
             var bubble = Ui.Box(host, "RotateCoach", Theme.NavyDeep);
             var rt = (RectTransform)bubble.transform;
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
-            rt.pivot = new Vector2(0.5f, 0f);
+            // Kenardaki yuvada balon ekrandan taşmasın: soldaysa sola, sağdaysa sağa yaslanır
+            float ax = slot == 0 ? 0f : slot == GameSession.TraySlots - 1 ? 1f : 0.5f;
+            rt.anchorMin = rt.anchorMax = new Vector2(ax, 1f);
+            rt.pivot = new Vector2(ax, 0f);
             rt.sizeDelta = new Vector2(300, 64);
             rt.anchoredPosition = new Vector2(0, 10);
             var t = Ui.Label(bubble.transform, "Dokun → döner ↻", 30, Color.white, TextAnchor.MiddleCenter, true, 64);

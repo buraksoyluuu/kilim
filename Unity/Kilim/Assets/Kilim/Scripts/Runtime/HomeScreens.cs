@@ -149,7 +149,7 @@ namespace Kilim.Game
             // Üç eşit kutu: Yol · Tezgâh · Etkinlik (ikincil; aynı panel, altın simge, krem yazı, dikkat = küçük kırmızı nokta)
             var row = Ui.HStack(v, 16, 0, TextAnchor.MiddleCenter, 196, "Tiles");
             bool roadOn = JourneyUi.RoadVisible(p);
-            if (roadOn) Tile(row, "suyolu", Cappadocia.Unlocked(p) ? "Mektup" : "Yol", JourneyUi.RoadSub(p), () => JourneyUi.OpenRoad(app), Journey.Unread(p) > 0);
+            if (roadOn) Tile(row, "suyolu", Cappadocia.Unlocked(p) ? "Mektup" : "Yol", JourneyUi.RoadSub(p), () => JourneyUi.OpenRoad(app), B(Journey.Unread(p) > 0));
             else Tile(row, "daily", "Günlük", dailyDone ? $"Seri {m.Daily.CurrentStreak(p)} ✓" : "Yeni desen", () => app.Nav.Show(new DailyScreen()), bDaily);
             // Serbest hep ana ekranda (B2/U2: Etkinlik içinde kayboluyordu); Tezgâh alt menüye taşındı.
             if (lvlNow >= FreeWeave.FromLevel) Tile(row, "pattern", "Serbest", Loc.T("Süre yok, kayıp yok"), () => app.StartFreeWeave(), false);
@@ -343,6 +343,12 @@ namespace Kilim.Game
         /// </summary>
         private void NineCorner(RectTransform stage, string note, bool speakNow)
         {
+            // Sözü olmayan görevde boş balon çıkmasın: Nine'nin genel sözlerinden biri
+            if (string.IsNullOrWhiteSpace(note))
+            {
+                var stock = new[] { "Hadi bir desen daha dokuyalım evladım!", "Her ilmek bir dua, her desen bir hikâye.", "Acele etme, kilim sabırla dokunur." };
+                note = stock[(System.DateTime.Now.Minute + App.Profile.CurrentLevel) % stock.Length];
+            }
             var face = Ui.Icon(stage, Art.Nine, 150);
             var frt = (RectTransform)face.transform;
             frt.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
