@@ -1077,8 +1077,11 @@ namespace Kilim.Game
             if (Time.unscaledTime < _gateUntil) { ok(); return; }
             var rng = new System.Random();
             int a = rng.Next(6, 10), b = rng.Next(6, 10), right = a * b;
-            var opts = new List<int> { right, right + (rng.Next(2) == 0 ? a : -a), right + (rng.Next(2) == 0 ? b + 1 : -(b + 1)) };
-            opts = opts.Distinct().OrderBy(_ => rng.Next()).ToList();
+            var opts = new List<int> { right };
+            foreach (var d in new[] { a, b + 2, 10, -a, -(b + 2), -10 })
+                if (opts.Count < 3 && !opts.Contains(right + d) && rng.Next(3) > 0) opts.Add(right + d);
+            foreach (var d in new[] { 11, -11, 12 }) if (opts.Count < 3 && !opts.Contains(right + d)) opts.Add(right + d);   // her zaman üç seçenek
+            opts = opts.OrderBy(_ => rng.Next()).ToList();
             var card = Nav.Modal(true);
             Ui.Label(card, Loc.T("Ebeveyn onayı"), 50, Theme.Ink, TextAnchor.MiddleCenter, true, 70);
             Ui.Label(card, Loc.T("Devam etmek için bir yetişkin cevaplasın:") + "\n" + a + " × " + b + " = ?", 38, Theme.Muted, TextAnchor.MiddleCenter, false, 130);
