@@ -116,7 +116,8 @@ namespace Kilim.Core
         /// 12.12: Yaş sorulmuyor; herkes aynı korumayla oynar: kişiselleştirilmiş reklam ve takip YOK (çocuklara
         /// yönelik/karma kitle politikaları: Apple 1.3/5.1.4, Google Play Aileler, COPPA, KVKK). Reklam herkese, bağlama göre.
         /// </summary>
-        public static bool PersonalizedAdsAllowed(PlayerProfile p, bool umpConsentPersonalized) => false;
+        public static bool PersonalizedAdsAllowed(PlayerProfile p, bool umpConsentPersonalized) =>
+            p.Age == AgeBand.Adult && umpConsentPersonalized;   // 12.12 (akşam): nötr yaş sorusu geri; yalnız 18+ ve rızayla
     }
 
     /// <summary>Başlangıç paketi (Spec 2 §3): bölüm 8 sonrası, 48 saat, bir kez. Sayaç gerçek süre (UAT OFFER-02).</summary>

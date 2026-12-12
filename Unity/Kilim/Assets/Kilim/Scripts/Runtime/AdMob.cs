@@ -62,16 +62,16 @@ namespace Kilim.Game
 
         public void Initialize(bool personalized, bool underAge)
         {
-            _personalized = false;   // takip yok: her istek npa=1
+            _personalized = personalized && !underAge;   // yalnız 18+ ve rıza
 #pragma warning disable 618
             MobileAds.RaiseAdEventsOnUnityMainThread = true;   // geri çağrılar UI'ye dokunuyor
 #pragma warning restore 618
-            // Yaş sorulmuyor (12.12): tüm oyunculara çocuk/karma kitle korumasıyla, kişiselleştirilmemiş ve "G" içerikli reklam
+            // Karma kitle: 18 altı (yaş bilinmiyorsa da) çocuk korumalı, kişiselleştirilmemiş, "G" içerik; 18+ normal (rızaya göre)
             MobileAds.SetRequestConfiguration(new RequestConfiguration
             {
-                TagForChildDirectedTreatment = TagForChildDirectedTreatment.True,
-                TagForUnderAgeOfConsent = TagForUnderAgeOfConsent.True,
-                MaxAdContentRating = MaxAdContentRating.G,
+                TagForChildDirectedTreatment = underAge ? TagForChildDirectedTreatment.True : TagForChildDirectedTreatment.False,
+                TagForUnderAgeOfConsent = underAge ? TagForUnderAgeOfConsent.True : TagForUnderAgeOfConsent.False,
+                MaxAdContentRating = underAge ? MaxAdContentRating.G : MaxAdContentRating.PG,
             });
             if (_inited) { EnsureUnits(); return; }
             if (_initStarted) return;

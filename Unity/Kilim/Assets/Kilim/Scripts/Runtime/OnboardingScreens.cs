@@ -180,10 +180,11 @@ namespace Kilim.Game
         {
             var app = App.I;
             var p = app.Profile;
-            // 12.12: Yaş ve rıza ekranı yok. Herkes aynı korumayla (genel kitle: kişiselleştirilmemiş reklam, takip yok,
-            // kişisel veri yok) doğrudan oyuna girer. Analitik izni Ayarlar'da isteğe bağlı kalır (varsayılan kapalı).
-            if (p.Age == AgeBand.Unknown || p.Age == AgeBand.Blocked) { p.Age = AgeBand.Teen; app.Save(); }
-            if (!p.ConsentDone) { p.ConsentDone = true; p.AnalyticsConsent = false; p.UmpDone = false; app.Save(); app.Analytics.RefreshConsent(); }
+            // Nötr yaş sorusu (karma kitle): ilk açılışta bir kez doğum yılı. 0.5.4 test sürümünde sessizce "genç" sayılanlara da bir kez sorulur.
+            // 13 altı engellenmez: 18 altı herkes aynı çocuk korumasıyla oynar (kişiselleştirilmemiş reklam, takip yok, analitik yok).
+            if (p.Age == AgeBand.Unknown || (!p.AgeChosen && p.Age != AgeBand.Adult)) { app.Nav.Show(new AgeGateScreen()); return; }
+            if (p.Age == AgeBand.Blocked) { p.Age = AgeBand.Teen; app.Save(); }
+            if (!p.ConsentDone) { app.Nav.Show(new ConsentScreen()); return; }
             app.InitSdksAfterConsent(p.UmpDone);
             // Yeni oyuncu doğrudan 1. bölüme girer (ilk hamle öne alındı); tanıtım hikâyesi ilk kez ana ekrana
             // gelirken gösterilir (App.GoHome). Oynanışı 1. bölümdeki rehber anlatır.
@@ -405,8 +406,10 @@ namespace Kilim.Game
             p.BirthYear = _selected;
             p.Age = AgePolicy.BandFor(_selected, App.Clock.LocalDate());
             App.Analytics.Track("age_gate", ("band", AgePolicy.AnalyticsBand(p.Age)));
+            if (p.Age == AgeBand.Blocked) p.Age = AgeBand.Teen;   // 13 altı engellenmez; 18 altı ile aynı koruma
+            p.AgeChosen = true;
             App.Save();
-            if (p.Age == AgeBand.Blocked || p.Age == AgeBand.Unknown) { SplashScreen.Route(); return; }
+            if (p.Age == AgeBand.Unknown) { SplashScreen.Route(); return; }
             ConsentScreen.Complete(App, analytics && p.Age == AgeBand.Adult);
         }
     }
@@ -528,7 +531,7 @@ namespace Kilim.Game
                 app.Save();
                 // iOS izleme izni (ATT) yetişkinde burada, ilk açılışta ve hiçbir veri toplanmadan önce sorulur
                 // (App Review 2.1: ilk bölümden sonraya alınınca incelemede bulunamamıştı). Sistem penceresi doğrudan açılır.
-                if (false && p.Age == AgeBand.Adult && app.Consent.AttSupported && !p.AttAsked)   // takip yok: ATT sorulmaz
+                if (p.Age == AgeBand.Adult && app.Consent.AttSupported && !p.AttAsked)
                 {
                     p.AttAsked = true;
                     app.Save();

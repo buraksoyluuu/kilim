@@ -696,8 +696,6 @@ namespace Kilim.Game
         private bool AskAttOnce()
         {
             var p = Profile;
-            return false;   // 12.12: takip yok, ATT hiç sorulmaz
-#pragma warning disable 162
             if (p.Age != AgeBand.Adult || !p.ConsentDone || p.AttAsked || !Consent.AttSupported) return false;
             // Ana ekran yerleşsin; başka pencere (ev tanıtımı, ödül) açıksa bu gelişte sorma, sonrakinde sor.
             DelayGlobal(1.2f, () =>
@@ -709,7 +707,6 @@ namespace Kilim.Game
                     "Devam", () => Consent.RequestAtt(_ => { Analytics.RefreshConsent(); }), null, null);
             });
             return true;
-#pragma warning restore 162
         }
 
         public void StartLevel(int levelId) => StartLevel(levelId, false);
