@@ -370,7 +370,8 @@ namespace Kilim.Game
             var t = Ui.Label(bub.transform, Loc.T(note), 30, Theme.Ink, TextAnchor.MiddleLeft, false);
             ((RectTransform)t.transform).Stretch(22, 10, 20, 10);
             // Balon söze göre: kısa sözde küçük, en fazla sahne genişliği kadar (12.12)
-            float sw = stage.rect.width > 10 ? stage.rect.width : 1000f;
+            // Sahne genişliği kurulum anında henüz hesaplanmamış olabilir: tuval referans genişliği (1080) esas
+            float sw = Mathf.Max(stage.rect.width, 1000f);
             Ui.FitBubble(rt, t, sw - 176 - 18, 22, 20, 72);
             var cg = bub.gameObject.AddComponent<CanvasGroup>();
             cg.blocksRaycasts = false;
