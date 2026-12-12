@@ -399,6 +399,7 @@ namespace Kilim.Game
             if (clean != raw) { _hintText.text = clean; }
             _hintShown = _hintText.text;
             bool on = !string.IsNullOrEmpty(_hintShown);
+            Debug.Log($"[Kilim][NineBubble] {(on ? "on" : "off")} {_hintShown}");
             Fx.Fade(_hintGroup, _hintGroup.alpha, on ? 1 : 0, 0.25f);
             if (on)
             {
@@ -1786,6 +1787,7 @@ namespace Kilim.Game
             _nineLine = text;
             _nineUntil = Time.unscaledTime + seconds;
             _hintText.text = text;
+            Debug.Log($"[Kilim][Nine] {text}");
         }
 
         /// <summary>Güve görünümlerini oturumdaki güvelere eşitler (animate: hareketi kaydırarak göster).</summary>
