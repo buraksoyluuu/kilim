@@ -89,6 +89,25 @@ namespace Kilim.Game
 #endif
         }
 
+        /// <summary>Durum metni (ayarlar ekranı): açık, izin bekliyor ya da sistemden kapalı.</summary>
+        public static string State(PlayerProfile p) =>
+            !p.Notifications ? "off" : Permitted ? "on" : Denied ? "blocked" : "ask";
+
+        /// <summary>QA/destek: birkaç saniye sonra Nine'den deneme bildirimi (izin varsa).</summary>
+        public static void Test(int seconds = 6)
+        {
+#if KILIM_NOTIF
+            Init();
+            NotificationCenter.ScheduleNotification(new Notification
+            {
+                Identifier = 999,
+                Title = "🧶 " + Loc.T("Nine seni çağırıyor"),
+                Text = Loc.T("Tezgâh boş kalmasın, bir bölüm daha oynayalım."),
+                Data = "home|Story|9",
+            }, new NotificationDateTimeSchedule(DateTime.Now.AddSeconds(seconds)));
+#endif
+        }
+
         /// <summary>Planı kurar ve tetik zamanlarını profile yazar (açılmayanları saymak için). İzin yoksa plan kurulmaz.</summary>
         public static void Reschedule(Meta m)
         {
@@ -105,7 +124,7 @@ namespace Kilim.Game
                 NotificationCenter.ScheduleNotification(new Notification
                 {
                     Identifier = n.Id,
-                    Title = Loc.T(n.Title),
+                    Title = "🧶 " + Loc.T(n.Title),
                     Text = Loc.T(n.Body),
                     Data = n.Deeplink + "|" + n.Kind + "|" + n.Variant,   // açılınca ölçüm: hangi tür, hangi metin
                 }, new NotificationDateTimeSchedule(when));

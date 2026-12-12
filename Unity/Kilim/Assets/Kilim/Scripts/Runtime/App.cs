@@ -180,12 +180,16 @@ namespace Kilim.Game
                 int n = Profile.NotifAskCount;
                 Analytics.Track("notif_preprompt", ("n", n));
                 Nav.Confirm("Nine seni çağırsın mı?",
-                    "Kilimin yarım kalınca, canların dolunca ve günün deseni hazır olunca haber verelim. Günde en fazla 3 kez.",
+                    "Kilimin yarım kalınca, canların dolunca ve günün deseni hazır olunca Nine haber versin. Günde en fazla 3 kez, gece hiç.",
                     "Evet, çağırsın", () =>
                     {
                         Analytics.Track("notif_preprompt_yes", ("n", n));
-                        if (Push.Denied && n > 1) { Push.OpenSettings(); return; }   // sistem bir daha sormaz: ayarlardan açılır
-                        StartCoroutine(Push.RequestPermission(ok => Analytics.Track("notif_permission", ("granted", ok ? "1" : "0"), ("n", n))));
+                        if (Push.Denied) { Push.OpenSettings(); return; }   // sistem bir daha sormaz: ayarlardan açılır
+                        StartCoroutine(Push.RequestPermission(ok =>
+                        {
+                            Analytics.Track("notif_permission", ("granted", ok ? "1" : "0"), ("n", n));
+                            if (ok) Push.Reschedule(Meta);   // plan hemen kurulsun (arka plana geçişi beklemesin)
+                        }));
                     },
                     "Şimdi değil", () => Analytics.Track("notif_preprompt_no", ("n", n)));
             });
@@ -297,6 +301,8 @@ namespace Kilim.Game
                     if (pp.Length > 2 && pp[2] == "demo") QaAutoDemo = true;   // play:<bölüm>:<dolu>:demo → kalan hamleler kendiliğinden
                 }
                 if (qa == "map") Delay(6f, () => Nav.Show(new LevelMapScreen()));
+                if (qa == "notif")   // bildirim uçtan uca: izin → deneme bildirimi (6 sn) → plan kurulur
+                    Delay(4f, () => StartCoroutine(Push.RequestPermission(ok => { Push.Test(6); Push.Reschedule(Meta); Debug.Log("[notif] permitted=" + Push.Permitted + " plan=" + NotificationPlanner.Plan(Meta).Count); })));
                 if (qa == "autodemo") QaAutoDemo = true;   // açılan her bölüm kendiliğinden oynanır (günlük akış videosu)
                 if (qa == "dailyflow")   // ana ekran → Günün Deseni → kendiliğinden çözüm → kazanç → seri sayacı
                 {

@@ -612,11 +612,27 @@ namespace Kilim.Game
                 app.Nav.Show(new SettingsScreen());
             }, Theme.Neutral, Theme.Ink, 110, 36);
             Ui.Button(list, "Hikâyeyi yeniden izle", () => app.Nav.Show(new IntroScreen(() => app.Nav.Show(new SettingsScreen()))), Theme.Neutral, Theme.Ink, 110, 40);
+            // Bildirim: oyundaki anahtar açık ama sistem izni yoksa bildirim gelmez; bunu açıkça göster ve düzeltme yolu ver
+            var nst = Push.State(p);
+            if (nst == "ask" || nst == "blocked")
+            {
+                var nb = Ui.Button(list, "", () =>
+                {
+                    if (nst == "blocked") Push.OpenSettings();
+                    else app.StartCoroutine(Push.RequestPermission(ok =>
+                    {
+                        app.Analytics.Track("notif_permission", ("granted", ok ? "1" : "0"), ("n", 0));
+                        if (ok) { Push.Reschedule(app.Meta); app.Nav.Toast(Loc.T("Nine artık seni çağırabilir.")); }
+                        app.Nav.Show(new SettingsScreen());
+                    }));
+                }, Theme.Gold, Theme.Ink, 110, 34);
+                Ui.ButtonLabel(nb).text = Loc.T(nst == "blocked" ? "Bildirimler telefonda kapalı · Aç ›" : "Bildirim izni yok · İzin ver ›");
+            }
             ConsentScreen.Toggle(list, "Bildirimler", p.Notifications, on =>
             {
                 p.Notifications = on;
                 app.Save();
-                if (on) app.StartCoroutine(Push.RequestPermission(null));
+                if (on) app.StartCoroutine(Push.RequestPermission(_ => app.Nav.Show(new SettingsScreen())));
             });
             Ui.Button(list, Loc.Lang == "tr" ? "Dil: Türkçe" : "Dil: English", () =>
             {

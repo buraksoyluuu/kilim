@@ -35,6 +35,10 @@ namespace Kilim.EditorTools
                 Meta(doc, app, "com.facebook.sdk.ClientToken", token);
             }
             Meta(doc, app, "com.facebook.sdk.AdvertiserIDCollectionEnabled", "false");
+            // Bildirimler: Android 13+ izni, telefon yeniden başlayınca planın korunması (Unity Mobile Notifications bunu okur)
+            Perm(doc, "android.permission.POST_NOTIFICATIONS");
+            Perm(doc, "android.permission.RECEIVE_BOOT_COMPLETED");
+            Meta(doc, app, "reschedule_notifications_on_restart", "true");
             // Android 11+ paket görünürlüğü: Facebook SDK'nın uyardığı <queries> tanımı.
             var root = doc.DocumentElement;
             if (root.SelectSingleNode("queries") == null)
@@ -50,6 +54,16 @@ namespace Kilim.EditorTools
             }
             doc.Save(file);
             WriteFirebaseResources(path);
+        }
+
+        private static void Perm(XmlDocument doc, string name)
+        {
+            var root = doc.DocumentElement;
+            foreach (XmlNode n in root.SelectNodes("uses-permission"))
+                if (n is XmlElement e && e.GetAttribute("name", Ns) == name) return;
+            var p = doc.CreateElement("uses-permission");
+            p.SetAttribute("name", Ns, name);
+            root.PrependChild(p);
         }
 
         /// <summary>

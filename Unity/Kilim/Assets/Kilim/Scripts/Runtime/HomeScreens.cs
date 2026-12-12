@@ -146,24 +146,46 @@ namespace Kilim.Game
                 else Ui.Label(v, "Yeni desenler yakında", 40, Theme.Muted, TextAnchor.MiddleCenter, true, 90);
             }
 
-            // Üç eşit kutu: Yol · Tezgâh · Etkinlik (ikincil; aynı panel, altın simge, krem yazı, dikkat = küçük kırmızı nokta)
-            var row = Ui.HStack(v, 16, 0, TextAnchor.MiddleCenter, 196, "Tiles");
+            // Kademeli açılış (12.12): yeni oyuncu önce yalnız "Oyna" ve evi görür; sistemler oynadıkça birer birer gelir
+            // (Ev/Harita/Mağaza 3, Serbest 5, Günlük 8, Tezgâh 12, Etkinlik 15). İleri bölümdeki oyuncu için hiçbir şey değişmez.
             bool roadOn = JourneyUi.RoadVisible(p);
-            if (roadOn) Tile(row, "suyolu", Cappadocia.Unlocked(p) ? "Mektup" : "Yol", JourneyUi.RoadSub(p), () => JourneyUi.OpenRoad(app), B(Journey.Unread(p) > 0));
-            else Tile(row, "daily", "Günlük", dailyDone ? $"Seri {m.Daily.CurrentStreak(p)} ✓" : "Yeni desen", () => app.Nav.Show(new DailyScreen()), bDaily);
-            // Serbest hep ana ekranda (B2/U2: Etkinlik içinde kayboluyordu); Tezgâh alt menüye taşındı.
-            if (lvlNow >= FreeWeave.FromLevel) Tile(row, "pattern", "Serbest", Loc.T("Süre yok, kayıp yok"), () => app.StartFreeWeave(), false);
-            else Tile(row, "pattern", "Serbest", Loc.T($"{FreeWeave.FromLevel}. bölümde"), () => app.Nav.Toast(Loc.T($"{FreeWeave.FromLevel}. bölümde açılır")), false, locked: true);
-            bool evAttention = (roadOn && bDaily) || bPass || bPiggy;
-            Tile(row, "bereket", "Etkinlik", Loc.T("Günlük, yarış…"), () => EventsSheet(app, roadOn, showRace, showPass, showPiggy, raceAt, passAt), evAttention);
+            bool dailyOn = roadOn || lvlNow >= UnlockDaily, freeOn = lvlNow >= FreeWeave.FromLevel, eventsOn = lvlNow >= UnlockEvents;
+            RectTransform tDaily = null, tFree = null, tEvents = null, nLoom = null;
+            if (dailyOn || freeOn || eventsOn)
+            {
+                // Üç eşit kutu (ikincil; aynı panel, altın simge, krem yazı, dikkat = küçük kırmızı nokta)
+                var row = Ui.HStack(v, 16, 0, TextAnchor.MiddleCenter, 196, "Tiles");
+                if (roadOn) { Tile(row, "suyolu", Cappadocia.Unlocked(p) ? "Mektup" : "Yol", JourneyUi.RoadSub(p), () => JourneyUi.OpenRoad(app), B(Journey.Unread(p) > 0)); tDaily = Last(row); }
+                else if (dailyOn) { Tile(row, "daily", "Günlük", dailyDone ? $"Seri {m.Daily.CurrentStreak(p)} ✓" : "Yeni desen", () => app.Nav.Show(new DailyScreen()), bDaily); tDaily = Last(row); }
+                // Serbest hep ana ekranda (Etkinlik içinde kayboluyordu)
+                if (freeOn) { Tile(row, "pattern", "Serbest", Loc.T("Süre yok, kayıp yok"), () => app.StartFreeWeave(), false); tFree = Last(row); }
+                bool evAttention = (roadOn && bDaily) || bPass || bPiggy;
+                if (eventsOn) { Tile(row, "bereket", "Etkinlik", Loc.T("Günlük, yarış…"), () => EventsSheet(app, roadOn, showRace, showPass, showPiggy, raceAt, passAt), evAttention); tEvents = Last(row); }
+            }
 
-            // Alt menü: Harita · Ev · Mağaza (başlangıç paketi afişi mağazada; burada yalnız rozet)
-            var bottom = Ui.HStack(v, 12, 0, TextAnchor.MiddleCenter, 140, "BottomNav");
-            NavTile(bottom, "map", "Harita", () => app.Nav.Show(new LevelMapScreen()), bMap, true);
-            NavTile(bottom, "home", next != null && next.House == Village.HouseId ? "Köy" : next != null && next.House == Cappadocia.HouseId ? "Kapadokya" : "Ev", () => app.Nav.Show(new DecorScreen()), bTask, true);
-            if (Loom.Unlocked(p)) NavTile(bottom, "kocboynuzu", "Tezgâh", () => app.Nav.Show(new LoomScreen()), bLoom, true);
-            else NavTile(bottom, "kocboynuzu", "Tezgâh", () => app.Nav.Toast(Loc.T($"{Loom.OpenFromLevel}. bölümde açılır")), false, true, locked: true);
-            NavTile(bottom, "shop", "Mağaza", () => app.Nav.Show(new ShopScreen()), false, true);   // mağazada satış noktası yok (çocuk dostu)
+            // Alt menü: Harita · Ev · Tezgâh · Mağaza
+            if (lvlNow >= UnlockNav)
+            {
+                var bottom = Ui.HStack(v, 12, 0, TextAnchor.MiddleCenter, 140, "BottomNav");
+                NavTile(bottom, "map", "Harita", () => app.Nav.Show(new LevelMapScreen()), bMap, true);
+                NavTile(bottom, "home", next != null && next.House == Village.HouseId ? "Köy" : next != null && next.House == Cappadocia.HouseId ? "Kapadokya" : "Ev", () => app.Nav.Show(new DecorScreen()), bTask, true);
+                if (Loom.Unlocked(p)) { NavTile(bottom, "kocboynuzu", "Tezgâh", () => app.Nav.Show(new LoomScreen()), bLoom, true); nLoom = (RectTransform)bottom.GetChild(bottom.childCount - 1); }
+                NavTile(bottom, "shop", "Mağaza", () => app.Nav.Show(new ShopScreen()), false, true);   // mağazada satış noktası yok (çocuk dostu)
+            }
+            // Yeni açılan her bölüm bir kez tanıtılır (Nine'nin ağzından, tek adım)
+            app.Delay(1.1f, () =>
+            {
+                if (app.Nav.Current != this || app.Nav.HasModal) return;
+                void Intro(string key, RectTransform target, string title, string text)
+                {
+                    if (target == null || Coach.Seen(app, key)) return;
+                    Coach.Run(app, key, new System.Collections.Generic.List<Coach.Step> { new Coach.Step(target, title, text) }, () => { });
+                }
+                Intro("unlock_free", tFree, Loc.T("Yeni: Serbest dokuma"), Loc.T("Süre yok, can gitmez. Canın sıkılınca rahatça desen doku."));
+                Intro("unlock_daily", tDaily, Loc.T("Yeni: Günün Deseni"), Loc.T("Her gün yeni bir desen. Seriyi sürdür, damga topla."));
+                Intro("unlock_loom", nLoom, Loc.T("Yeni: Kilim Tezgâhı"), Loc.T("Biriktirdiğin ilmeklerle Nine'yle birlikte gerçek kilimler dokursun."));
+                Intro("unlock_events", tEvents, Loc.T("Yeni: Etkinlikler"), Loc.T("Yarışlar, Kumbara ve mevsim etkinlikleri burada."));
+            });
             Tick();
 
             // İlk açılış rehberi (bir kez): ekrandaki her bölüm ne işe yarar
@@ -180,6 +202,9 @@ namespace Kilim.Game
                 }, () => { });
             });
         }
+
+        public const int UnlockNav = 3, UnlockDaily = 8, UnlockEvents = 15;
+        private static RectTransform Last(Transform t) => t.childCount > 0 ? (RectTransform)t.GetChild(t.childCount - 1) : null;
 
         /// <summary>Etkinliklerin kademeli açılışı (yeni oyuncuya ilk saatte tek seferde her sistem gösterilmez).</summary>
         public const int RaceFromLevel = 30, PassFromLevel = 30, PiggyFromLevel = 30;   // ilk 30 bölüm: yalnız bulmaca, ev, tezgâh
