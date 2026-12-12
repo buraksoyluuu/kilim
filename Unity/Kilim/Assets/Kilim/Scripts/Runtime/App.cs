@@ -403,6 +403,7 @@ namespace Kilim.Game
             Audio.Haptics = Profile.Haptics;
             Audio.SetMusic(Profile.Music);
             Loc.Set(Profile.Language);
+            Theme.ColorBlind = Profile.ColorBlind;
         }
 
         // Sistem satın alma penceresi açılınca uygulama odağı kaybeder: bekleme katmanını kaldır.
@@ -1063,12 +1064,37 @@ namespace Kilim.Game
         public void Buy(string sku, string source, Action onGranted = null)
         {
             Analytics.Track("iap_view", ("sku", sku), ("source", source));
-            if (Profile.Age == AgeBand.Teen)
+            // Ebeveyn kapısı (12.12): gerçek para öncesi yetişkin sorusu; geçilince 5 dk geçerli, sonra fiyat onayı
+            ParentGate(() => Nav.Confirm("Bu satın alma gerçek para", $"{Iap.LocalizedPrice(sku)} ödenecek. Emin misin?",
+                "Evet, satın al", () => DoBuy(sku, source, onGranted), "Vazgeç", null), "iap");
+        }
+
+        private float _gateUntil = -1f;
+
+        /// <summary>Yetişkin doğrulaması: çarpma sorusu, üç seçenek (yazıyla). Yanlışta kapanır; satın alma olmaz.</summary>
+        public void ParentGate(Action ok, string why)
+        {
+            if (Time.unscaledTime < _gateUntil) { ok(); return; }
+            var rng = new System.Random();
+            int a = rng.Next(6, 10), b = rng.Next(6, 10), right = a * b;
+            var opts = new List<int> { right, right + (rng.Next(2) == 0 ? a : -a), right + (rng.Next(2) == 0 ? b + 1 : -(b + 1)) };
+            opts = opts.Distinct().OrderBy(_ => rng.Next()).ToList();
+            var card = Nav.Modal(true);
+            Ui.Label(card, Loc.T("Ebeveyn onayı"), 50, Theme.Ink, TextAnchor.MiddleCenter, true, 70);
+            Ui.Label(card, Loc.T("Devam etmek için bir yetişkin cevaplasın:") + "\n" + a + " × " + b + " = ?", 38, Theme.Muted, TextAnchor.MiddleCenter, false, 130);
+            var row = Ui.HStack(card, 16, 0, TextAnchor.MiddleCenter, 120);
+            foreach (var o in opts)
             {
-                Nav.Confirm("Bu satın alma gerçek para", $"{Iap.LocalizedPrice(sku)} ödenecek. Emin misin?",
-                    "Evet, satın al", () => DoBuy(sku, source, onGranted), "Vazgeç", null);
+                int v = o;
+                Ui.Button(row, v.ToString(), () =>
+                {
+                    Nav.Close(card);
+                    Analytics.Track("parent_gate", ("why", why), ("ok", v == right ? "1" : "0"));
+                    if (v == right) { _gateUntil = Time.unscaledTime + 300f; ok(); }
+                    else Nav.Toast(Loc.T("Bir yetişkinden yardım iste."));
+                }, Theme.Panel, Theme.Ink, 110, 44);
             }
-            else DoBuy(sku, source, onGranted);
+            Ui.Button(card, Loc.T("Vazgeç"), () => Nav.Close(card), Theme.Neutral, Theme.Ink);
         }
 
         private bool _purchaseInFlight;

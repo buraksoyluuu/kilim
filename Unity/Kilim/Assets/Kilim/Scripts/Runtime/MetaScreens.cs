@@ -184,9 +184,12 @@ namespace Kilim.Game
             ((RectTransform)tt.transform).Stretch(0, 0, 0, 2);
             var setBar = Ui.Bar(banner, 32, Theme.Gold, Theme.Panel);
             setBar((float)pass.SpoolsInLevel(p) / SeasonPass.SpoolsPerLevel);
-            Ui.Label(banner, master
+            // Sadeleştirme (12.12): uzun açıklama yerine tek kısa satır; ayrıntı "?" ile açılır
+            var info = Ui.Button(banner, "", () => app.Nav.Confirm(Loc.T("Sezon Kartı"), Loc.T(master
                 ? "Sezon yolunu bitirdin, şimdi Usta Yolu'ndasın: 30 yeni seviye, ödüller yaklaşık iki kat. Altın Yol'un burada da geçerli."
-                : "Kazandığın her bölüm seni ilerletir: 10 bölüm 1 seviye. 30. seviyeden sonra Usta Yolu açılır. Sezon bitince alınmamış ödüller kaybolur.", 30, Color.white, TextAnchor.MiddleCenter, false, 84);
+                : "Kazandığın her bölüm seni ilerletir: 10 bölüm 1 seviye. 30. seviyeden sonra Usta Yolu açılır. Sezon bitince alınmamış ödüller kaybolur."),
+                Loc.T("Tamam"), null, null, null), Theme.WithAlpha(Theme.NavyDeep, 0.35f), Color.white, 56, 28);
+            Ui.ButtonLabel(info).text = Loc.T(master ? "Usta Yolu · 30 yeni seviye" : "Her 10 bölüm = 1 seviye") + "  ⓘ";
             // Sezonun büyük ödülü hep görünür (oyuncuyu sezon sonuna çeken hedef)
             var grand = SeasonPass.GoldReward(SeasonPass.Levels, theme, round);
             var grandRow = Ui.Box(banner, "Grand", Theme.WithAlpha(Theme.NavyDeep, 0.5f), 0, 64);
@@ -204,7 +207,7 @@ namespace Kilim.Game
                     var gr = SeasonPass.GoldReward(i, theme, round);
                     tCoins += gr.Coins; tBoost += gr.BoosterCount; tMin += gr.UnlimitedMinutes; if (!string.IsNullOrEmpty(gr.Cosmetic)) tCos++;
                 }
-                Ui.Label(pad, Loc.T($"Altın Yol'da: {tCoins.ToString("N0")} coin · {tBoost} güçlendirici · {tMin / 60} saat sınırsız can · {tCos} özel süs"), 28, Theme.Ink, TextAnchor.MiddleCenter, true, 40);
+                Ui.Fit(Ui.Label(pad, Loc.T($"Altın Yol: +{tCoins.ToString("N0")} coin · {tBoost} güçlendirici"), 28, Theme.Ink, TextAnchor.MiddleCenter, true, 40), 0.6f);
                 var gold = Ui.Button(pad, Loc.T("Altın Yol'u aç") + " · " + app.Iap.LocalizedPrice(Skus.GoldPass), () => app.Buy(Skus.GoldPass, "pass", () => app.Nav.Show(new PassScreen())), Theme.Gold, Theme.OnAccent, 112, 40);
                 Fx.Shimmer(gold.targetGraphic, 2.2f, 0.6f);
             }
@@ -633,6 +636,12 @@ namespace Kilim.Game
                 p.Notifications = on;
                 app.Save();
                 if (on) app.StartCoroutine(Push.RequestPermission(_ => app.Nav.Show(new SettingsScreen())));
+            });
+            ConsentScreen.Toggle(list, "Renk körlüğü modu", p.ColorBlind, on =>
+            {
+                p.ColorBlind = on; Theme.ColorBlind = on;
+                app.Analytics.Track("setting_changed", ("name", "color_blind"), ("value", on ? "1" : "0"), ("level", p.CurrentLevel));
+                app.Save();
             });
             Ui.Button(list, Loc.Lang == "tr" ? "Dil: Türkçe" : "Dil: English", () =>
             {

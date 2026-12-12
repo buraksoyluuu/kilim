@@ -68,8 +68,23 @@ namespace Kilim.Game
         /// <summary>Rengin koyu tonu (buton gölgesi, basılı hâl).</summary>
         public static Color Darker(Color c, float k = 0.72f) => new Color(c.r * k, c.g * k, c.b * k, c.a);
 
+        /// <summary>Renk körlüğü modu (12.12): renk ayrımı güçlü palet + her karoda belirgin motif işareti.</summary>
+        public static bool ColorBlind;
+
+        /// <summary>Motif işaretinin opaklığı: renk körlüğü modunda hep belirgin.</summary>
+        public static float MarkAlpha(float a) => ColorBlind ? Mathf.Max(a, 0.9f) : a;
+
         public static Color Motif(string code)
         {
+            if (ColorBlind)
+                switch (code)
+                {
+                    case "K": return Hex("D55E00");   // turuncu-kırmızı
+                    case "L": return Hex("0072B2");   // mavi
+                    case "S": return Hex("E8C547");   // sarı
+                    case "Z": return Hex("009E73");   // mavimsi yeşil
+                    case "M": return Hex("CC79A7");   // pembe-mor
+                }
             switch (code)
             {
                 case "K": return Hex("B23A2E");   // kırmızı

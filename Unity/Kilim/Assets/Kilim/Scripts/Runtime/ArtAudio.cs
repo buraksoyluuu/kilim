@@ -31,6 +31,26 @@ namespace Kilim.Game
         public static Sprite Ilmek => Get("ilmek");
         public static Sprite Lock => Get("lock");
         public static Sprite Nine => Get("nine");
+
+        /// <summary>Nine'nin ifadesi söze göre: övgü gururlu, soru düşünceli, uyarı endişeli, yenilik şaşkın, şaka göz kırpan.</summary>
+        public static Sprite NineFor(string text)
+        {
+            string m = NineMood(text);
+            return m == null ? Nine : (Get("nine_" + m) ?? Nine);
+        }
+
+        public static string NineMood(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return null;
+            string t = text.ToLowerInvariant();
+            bool Has(params string[] ws) { foreach (var w in ws) if (t.Contains(w)) return true; return false; }
+            if (Has("aferin", "harika", "bravo", "maşallah", "helal", "çok güzel", "well done", "great", "amazing", "proud", "gurur")) return "proud";
+            if (Has("güve", "dikkat", "kaybet", "son hamle", "tükendi", "moth", "careful", "watch out", "hata")) return "worried";
+            if (Has("yeni", "sürpriz", "açıldı", "new", "surprise", "unlocked")) return "wow";
+            if (t.Contains("?") || Has("acaba", "bakalım", "düşün", "hangi", "which", "think")) return "think";
+            if (Has("şşş", "aramızda", "sır", "secret", "ipucu", "tip")) return "wink";
+            return null;
+        }
         public static Sprite Pattern => Get("pattern_bg");
         public static Sprite Band => Get("band");
         public static Sprite Bubble => Get("bubble", 48);

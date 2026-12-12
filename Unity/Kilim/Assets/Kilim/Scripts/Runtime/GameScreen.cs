@@ -384,6 +384,7 @@ namespace Kilim.Game
             var zoneRt = zone;
             App.Nav.ToastWorldY = () => zoneRt != null && !Closed ? zoneRt.position.y : (float?)null;
             var face = Ui.Icon(bub.transform, Art.Nine, 88);
+            _hintFace = face;
             var frt = (RectTransform)face.transform;
             frt.anchorMin = frt.anchorMax = frt.pivot = new Vector2(0, 0.5f);
             frt.anchoredPosition = new Vector2(14, 0);
@@ -405,6 +406,7 @@ namespace Kilim.Game
             if (clean != raw) { _hintText.text = clean; }
             _hintShown = _hintText.text;
             bool on = !string.IsNullOrEmpty(_hintShown);
+            if (_hintFace != null && on) _hintFace.sprite = Art.NineFor(_hintShown) ?? _hintFace.sprite;
             Fx.Fade(_hintGroup, _hintGroup.alpha, on ? 1 : 0, 0.25f);
             if (on)
             {
@@ -741,7 +743,7 @@ namespace Kilim.Game
                         if (Art.Weave != null) img.sprite = Art.Weave;
                         if (img.material != Mats.Shine && Mats.Shine != null) img.material = Mats.Shine;
                         img.color = Theme.Motif(col);
-                        Mark(g, string.IsNullOrEmpty(col) ? "" : col, new Color(1, 1, 1, 0.5f));
+                        Mark(g, string.IsNullOrEmpty(col) ? "" : col, new Color(1, 1, 1, Theme.MarkAlpha(0.5f)));
                         _outlines[r, c].enabled = S.Board.IsMatchAt(r, c);
                         if (S.Board.IsEaten(r, c))
                         {
@@ -783,11 +785,11 @@ namespace Kilim.Game
                                 var mc = Theme.Motif(motif);
                                 // Aynı renkli komşu parçalar tek leke gibi görünmesin: her çözüm parçası kendi tonunda.
                                 img.color = Color.Lerp(Theme.CellEmpty, mc, PieceShade(r, c));
-                                Mark(g, motif, Theme.WithAlpha(mc, 0.55f));
+                                Mark(g, motif, Theme.ColorBlind ? new Color(1, 1, 1, 0.95f) : Theme.WithAlpha(mc, 0.55f));
                                 break;
                             case HintLevel.Glyph:
                                 img.color = Theme.CellEmpty;
-                                Mark(g, motif, Theme.WithAlpha(Theme.Muted, 0.32f));
+                                Mark(g, motif, Theme.WithAlpha(Theme.ColorBlind ? Theme.InkDark : Theme.Muted, Theme.ColorBlind ? 0.75f : 0.32f));
                                 break;
                             default:
                                 img.color = Theme.CellEmpty;
@@ -1182,7 +1184,7 @@ namespace Kilim.Game
         }
 
         // "Bana göster" öğreticisi (1. bölüm, ilk hamle): dokunma göstergesi parçadan doğru yere kayar, oyuncu koyana kadar tekrar eder.
-        private Image _tap;
+        private Image _tap, _hintFace;
         private float _tapT = -1f;
 
         private void TickShowMe()
@@ -3045,7 +3047,7 @@ namespace Kilim.Game
                 var s = Art.Motif(color);
                 if (s != null)
                 {
-                    var g = Ui.Icon(img.transform, s, 0, new Color(1, 1, 1, 0.55f));
+                    var g = Ui.Icon(img.transform, s, 0, new Color(1, 1, 1, Theme.MarkAlpha(0.55f)));
                     ((RectTransform)g.transform).Stretch(cell * 0.28f, cell * 0.28f, cell * 0.28f, cell * 0.28f);
                 }
             }

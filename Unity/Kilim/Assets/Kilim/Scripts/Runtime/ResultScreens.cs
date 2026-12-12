@@ -134,9 +134,15 @@ namespace Kilim.Game
                     var il = Reward(row, Art.Ilmek, $"+{_r.Ilmek}");
                     Fx.PopIn(il.transform.parent, 0.4f, 1.6f);
                 }
-                if (_r.IsReplay) Ui.Label(card, "Tekrar oynamada coin yarı, ilmek yalnızca yeni yıldız için.", 28, Theme.Muted);
-                if (_r.Piggy > 0) Ui.Label(card, $"Kumbaraya +{_r.Piggy}", 32, Theme.Muted);
-                if (_r.RaceFlag) Ui.Label(card, "Tezgâh Yarışı: +1 bayrak", 32, Theme.Ok);
+                // Sadeleştirme (12.12): küçük ödüller alt alta 5–6 satır yerine tek satırda, kısa etiketlerle
+                var extras = new System.Collections.Generic.List<string>();
+                if (_r.Piggy > 0) extras.Add(Loc.T("Kumbara") + " +" + _r.Piggy);
+                if (_r.RaceFlag) extras.Add(Loc.T("Yarış") + " +1 🏁");
+                if (_r.EventTokens > 0) extras.Add(Loc.T("Nar") + " +" + _r.EventTokens);
+                if (_r.KapBooster != null) extras.Add(Loc.T("Güvercin") + ": " + GameScreen.BoosterName(_r.KapBooster.Value));
+                if (_r.PerkIlmek > 0) extras.Add(Loc.T("Değirmen") + " +" + _r.PerkIlmek);
+                if (extras.Count > 0) Ui.Fit(Ui.Label(card, string.Join("  ·  ", extras), 30, Theme.Ok, TextAnchor.MiddleCenter, true, 44), 0.6f);
+                if (_r.IsReplay) Ui.Label(card, Loc.T("Tekrar: coin yarı"), 26, Theme.Muted);
                 if (_r.PassLevelAfter > _r.PassLevelBefore)
                 {
                     var nb = Ui.Button(card, $"YENİ ÖDÜL · Sezon kartı seviye {_r.PassLevelAfter} ›", () => app.Nav.Show(new PassScreen()), Theme.Ok, Theme.OnAccent, 70, 30);
@@ -146,9 +152,6 @@ namespace Kilim.Game
 
                 if (_r.UnlocksNext.HasValue) Unlock(v, Art.Icon(_r.UnlocksNext.Value == Booster.Undo ? "undo" : _r.UnlocksNext.Value == Booster.Swap ? "swap" : "stitch"),
                     $"Yeni güçlendirici: {GameScreen.BoosterName(_r.UnlocksNext.Value)}", "Sıradaki bölümde 3 tane hediye!", null);
-                if (_r.EventTokens > 0) Ui.Label(card, Loc.T($"Nar Bereketi +{_r.EventTokens} nar tanesi"), 28, NarEventScreen.Nar, TextAnchor.MiddleCenter, true);
-                if (_r.KapBooster != null) Ui.Label(card, Loc.T($"Güvercin getirdi: {GameScreen.BoosterName(_r.KapBooster.Value)}"), 30, Theme.Ok);
-                if (_r.PerkIlmek > 0) Ui.Label(card, Loc.T($"Değirmen +{_r.PerkIlmek} ilmek"), 30, Theme.Ok);
                 if (_r.Goal != null) GoalStrip(v, _r.Goal);
                 else if (_r.TaskAffordable)
                 {

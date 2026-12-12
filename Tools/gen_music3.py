@@ -135,6 +135,21 @@ def theme_layers(t, out):
         files.append(p)
     return files
 
+USSAK = [(0, 0), (2, -45), (3, 0), (5, 0), (7, 0), (8, 0), (10, 0), (12, 0)]
+
+# İkinci düzenlemeler (12.12): her makamın "B" hâli — aynı makam, başka çalgılar, başka ezgi ve usul.
+# Sunucuda her tema 5 bölüm çalar (every=5): makam yine her 10 bölümde değişir, 5. bölümde aynı makamın B düzenlemesine geçilir.
+# Uygulama değişmeden çalışır (sıra ve liste index.json'dan okunur).
+VARIANTS = [
+    dict(id='ussak_b', name='Uşşak II', scale=USSAK, root=57, bpm=92, pad=STRINGS2, ost=KANUN, arp=HARP, mel=VIOLIN, usul=SOFYAN, seed=105),
+    dict(id='hicaz_b', name='Hicaz II', scale=HICAZ, root=57, bpm=104, pad=STRINGS2, ost=SITAR, arp=HARP, mel=CLARINET, usul=DARBUKA, seed=111),
+    dict(id='nihavend_b', name='Nihavend II', scale=NIHAVEND, root=55, bpm=80, pad=PAD, ost=UD, arp=KANUN, mel=FLUTE, usul=SOFYAN, seed=123),
+    dict(id='rast_b', name='Rast II', scale=g.RAST, root=55, bpm=100, pad=STRINGS2, ost=CELLO, arp=HARP, mel=NEY, usul=DUYEK, seed=137),
+    dict(id='huseyni_b', name='Hüseyni II', scale=HUSEYNI, root=57, bpm=92, pad=STRINGS2, ost=KANUN, arp=KANUN, mel=VIOLIN, usul=DARBUKA, seed=141),
+    dict(id='kurdi_b', name='Kürdi II', scale=KURDI, root=57, bpm=90, pad=PAD, ost=UD, arp=HARP, mel=NEY, usul=SOFT, seed=153),
+    dict(id='saba_b', name='Saba II', scale=SABA, root=57, bpm=84, pad=STRINGS2, ost=UD, arp=KANUN, mel=OBOE, usul=DUYEK, seed=167),
+]
+
 
 def sha(p):
     return hashlib.sha256(open(p, 'rb').read()).hexdigest()
@@ -142,13 +157,20 @@ def sha(p):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    index = {'version': 1, 'every': 10, 'bundled': 'ussak',
-             'order': ['ussak'] + [t['id'] for t in THEMES],
-             'themes': [{'id': 'ussak', 'name': 'Uşşak', 'bundled': True}]}
+    only = set(sys.argv[1:])   # yalnız verilen temaları yeniden üret (diğerleri diskteki dosyadan okunur)
+    var = {v['id'][:-2]: v for v in VARIANTS}
+    order, todo = ['ussak', 'ussak_b'], [var['ussak']]
     for t in THEMES:
+        order += [t['id'], t['id'] + '_b']; todo += [t, var[t['id']]]
+    index = {'version': 2, 'every': 5, 'bundled': 'ussak', 'order': order,
+             'themes': [{'id': 'ussak', 'name': 'Uşşak', 'bundled': True}]}
+    for t in todo:
         d = os.path.join(OUT, t['id'])
         os.makedirs(d, exist_ok=True)
-        files = theme_layers(t, d)
+        if only and t['id'] not in only and all(os.path.exists(f'{d}/L{i}.wav') for i in range(4)):
+            files = [f'{d}/L{i}.wav' for i in range(4)]
+        else:
+            files = theme_layers(t, d)
         index['themes'].append({'id': t['id'], 'name': t['name'], 'bpm': t['bpm'],
                                 'layers': [{'file': os.path.basename(f), 'sha': sha(f), 'bytes': os.path.getsize(f)} for f in files]})
         print(t['id'], [os.path.getsize(f) // 1024 for f in files], 'KB', flush=True)

@@ -1,21 +1,55 @@
 {
- "version": 1,
- "every": 10,
+ "version": 2,
+ "every": 5,
  "bundled": "ussak",
  "order": [
   "ussak",
+  "ussak_b",
   "hicaz",
+  "hicaz_b",
   "nihavend",
+  "nihavend_b",
   "rast",
+  "rast_b",
   "huseyni",
+  "huseyni_b",
   "kurdi",
-  "saba"
+  "kurdi_b",
+  "saba",
+  "saba_b"
  ],
  "themes": [
   {
    "id": "ussak",
    "name": "Uşşak",
    "bundled": true
+  },
+  {
+   "id": "ussak_b",
+   "name": "Uşşak II",
+   "bpm": 92,
+   "layers": [
+    {
+     "file": "L0.wav",
+     "sha": "90d1b91635ff4430d2991123810544328a4672b6b2b4570d928b495a9cfa5815",
+     "bytes": 2003522
+    },
+    {
+     "file": "L1.wav",
+     "sha": "891ae2e53470faaab29f4d3ee8bc5b785a969a1287e931ad3806bb5f3362233a",
+     "bytes": 2003522
+    },
+    {
+     "file": "L2.wav",
+     "sha": "ccf382845df5c6e63e1bd9d93e71edb4aae6692d4f54bd1c3ca4d6819ac3f373",
+     "bytes": 2003522
+    },
+    {
+     "file": "L3.wav",
+     "sha": "b68eb96dc61dd55fd69484ed203e48f8966e99ed594cb3ff4a9b3d7c73bb033d",
+     "bytes": 2003522
+    }
+   ]
   },
   {
    "id": "hicaz",
@@ -41,6 +75,33 @@
      "file": "L3.wav",
      "sha": "d743a4fe4e7972798960f3375b5d020baf81f032c6152ddd812694cc6af1fe52",
      "bytes": 1920044
+    }
+   ]
+  },
+  {
+   "id": "hicaz_b",
+   "name": "Hicaz II",
+   "bpm": 104,
+   "layers": [
+    {
+     "file": "L0.wav",
+     "sha": "9cf49e5cfab43b4188706dc0f5dda69a6ebdfeb9b293d5ccda415fd15f3c077b",
+     "bytes": 1772352
+    },
+    {
+     "file": "L1.wav",
+     "sha": "bbe92a788b069032d7e02486832a89c23830d09a81572def5ac93d00e74a930c",
+     "bytes": 1772352
+    },
+    {
+     "file": "L2.wav",
+     "sha": "b567f0ef1af7b8bb0350e747450dbd0d45c89386cd6768299a1e46773dec0b55",
+     "bytes": 1772352
+    },
+    {
+     "file": "L3.wav",
+     "sha": "ee72af4d799f7ef196543bb1e7e23561613385625a6ce5abd754e90e49eb2ecb",
+     "bytes": 1772352
     }
    ]
   },
@@ -72,6 +133,33 @@
    ]
   },
   {
+   "id": "nihavend_b",
+   "name": "Nihavend II",
+   "bpm": 80,
+   "layers": [
+    {
+     "file": "L0.wav",
+     "sha": "643bb14637ff63f6ea246664069d49af2cbdd265d161c6748b12bd7d4ce8f27b",
+     "bytes": 2304044
+    },
+    {
+     "file": "L1.wav",
+     "sha": "a4863f4b236ef237f3cb48743ebf13cc4a5bd34cd07a07b417862c46919b327a",
+     "bytes": 2304044
+    },
+    {
+     "file": "L2.wav",
+     "sha": "2969947ddf824fd3320a321e5db8ddecd6f3b9ce0bcedeec3495b3dd1dbb7dfa",
+     "bytes": 2304044
+    },
+    {
+     "file": "L3.wav",
+     "sha": "115088c64ab65093242444ed867be61d2483b3710b6a2001d3e3ce73a3d8d29b",
+     "bytes": 2304044
+    }
+   ]
+  },
+  {
    "id": "rast",
    "name": "Rast",
    "bpm": 108,
@@ -95,6 +183,33 @@
      "file": "L3.wav",
      "sha": "b704762deaca4aaf375f4cce64c83a894d44d04e32ca66ec57148df1523f204c",
      "bytes": 1706710
+    }
+   ]
+  },
+  {
+   "id": "rast_b",
+   "name": "Rast II",
+   "bpm": 100,
+   "layers": [
+    {
+     "file": "L0.wav",
+     "sha": "28e646a2e1e53690c2c9e3a2810bd00a5d26c6c13305867f98ea87973c56749f",
+     "bytes": 1843244
+    },
+    {
+     "file": "L1.wav",
+     "sha": "95b30f2f28cf044355cd4c622e15bb7df63d56aa54112d09aa956fea4009b704",
+     "bytes": 1843244
+    },
+    {
+     "file": "L2.wav",
+     "sha": "3aaca613967c33b2d14b5dcf30b353f6c629b5ba4ceaa10a7a5c59339635f476",
+     "bytes": 1843244
+    },
+    {
+     "file": "L3.wav",
+     "sha": "6aa302be3408794de487ccadc4afc330d3d794dcadb52b27edc1b92e481b70c4",
+     "bytes": 1843244
     }
    ]
   },
@@ -126,6 +241,33 @@
    ]
   },
   {
+   "id": "huseyni_b",
+   "name": "Hüseyni II",
+   "bpm": 92,
+   "layers": [
+    {
+     "file": "L0.wav",
+     "sha": "c5f0981f02ea4ed85e532c4ff67445d12d9394cd67d31fb6bd380a61dede0671",
+     "bytes": 2003522
+    },
+    {
+     "file": "L1.wav",
+     "sha": "c0ba3a0afbd629fa6480788cddaf4840f3d86b9fd1c715ff58044339fc75e69a",
+     "bytes": 2003522
+    },
+    {
+     "file": "L2.wav",
+     "sha": "c34d904c78ac73fb93e7fca2fe78fedd1637b1bb1b59963136e2fd70c318c25e",
+     "bytes": 2003522
+    },
+    {
+     "file": "L3.wav",
+     "sha": "0a829686ecb482557b0f91e29291ff2a59130b62bb7a2371f41d25b30cf09776",
+     "bytes": 2003522
+    }
+   ]
+  },
+  {
    "id": "kurdi",
    "name": "Kürdi",
    "bpm": 100,
@@ -153,6 +295,33 @@
    ]
   },
   {
+   "id": "kurdi_b",
+   "name": "Kürdi II",
+   "bpm": 90,
+   "layers": [
+    {
+     "file": "L0.wav",
+     "sha": "3f7fbca5748fdee860af234ccaa3e307b2d6b33e50f29e6233bdf88ce42ac548",
+     "bytes": 2048044
+    },
+    {
+     "file": "L1.wav",
+     "sha": "a17129ddd5effad5993d25bfd458ef68e83c4a8960d58c8c7d7a41acad5a7727",
+     "bytes": 2048044
+    },
+    {
+     "file": "L2.wav",
+     "sha": "4542d6fb42ff239844beb86d1b06d87044b151bb74aefda8292c760fcd517710",
+     "bytes": 2048044
+    },
+    {
+     "file": "L3.wav",
+     "sha": "0e1c3314b7c347319343509ebe457fa794e70c936666890262227b47a4e44684",
+     "bytes": 2048044
+    }
+   ]
+  },
+  {
    "id": "saba",
    "name": "Saba",
    "bpm": 76,
@@ -176,6 +345,33 @@
      "file": "L3.wav",
      "sha": "9e0f13335754cf183869dbf28f0e4facf972ca2565682466324f9f12bafe2219",
      "bytes": 2425308
+    }
+   ]
+  },
+  {
+   "id": "saba_b",
+   "name": "Saba II",
+   "bpm": 84,
+   "layers": [
+    {
+     "file": "L0.wav",
+     "sha": "341d4978f3bc4db9a9f1e88aa631411c230280372dbc112934c10911634b8241",
+     "bytes": 2194330
+    },
+    {
+     "file": "L1.wav",
+     "sha": "44c3d6dc48c8b2514a21c60a996b17ae3a32e0d5261cdc245d130fb6aad78755",
+     "bytes": 2194330
+    },
+    {
+     "file": "L2.wav",
+     "sha": "f21c1e76253792a8c1a2639ca44ec9b0d2a9df369a5e26727f42d164117e77e4",
+     "bytes": 2194330
+    },
+    {
+     "file": "L3.wav",
+     "sha": "eaa7f1be5ad7071ce9a58dfde5a276d9ef214f72423d5a92a7e7974b012920ad",
+     "bytes": 2194330
     }
    ]
   }

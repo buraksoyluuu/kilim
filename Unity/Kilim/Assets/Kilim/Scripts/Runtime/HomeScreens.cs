@@ -319,7 +319,7 @@ namespace Kilim.Game
         {
             var nine = Ui.HStack(parent, 12, 0, TextAnchor.MiddleLeft, h);
             nine.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
-            var face = Ui.Icon(nine, Art.Nine, h);
+            var face = Ui.Icon(nine, Art.NineFor(Loc.T(note)), h);
             Fx.PopIn(face.transform, 0.4f, 0.15f);
             var bubble = Ui.Box(nine, "Bubble", Theme.Panel);
             if (Art.Bubble != null) Ui.Round(bubble, 1f, Art.Bubble);
@@ -374,7 +374,7 @@ namespace Kilim.Game
                 var stock = new[] { "Hadi bir desen daha dokuyalım evladım!", "Her ilmek bir dua, her desen bir hikâye.", "Acele etme, kilim sabırla dokunur." };
                 note = stock[(System.DateTime.Now.Minute + App.Profile.CurrentLevel) % stock.Length];
             }
-            var face = Ui.Icon(stage, Art.Nine, 150);
+            var face = Ui.Icon(stage, Art.NineFor(Loc.T(note)), 150);
             var frt = (RectTransform)face.transform;
             frt.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             frt.anchorMin = frt.anchorMax = frt.pivot = new Vector2(0, 0);
@@ -434,7 +434,7 @@ namespace Kilim.Game
             rt.sizeDelta = new Vector2(0, 118);
             rt.anchoredPosition = new Vector2(0, -26);
             bub.raycastTarget = false;
-            var face = Ui.Icon(bub.transform, Art.Nine, 92);
+            var face = Ui.Icon(bub.transform, Art.NineFor(Loc.T(note)), 92);
             var frt = (RectTransform)face.transform;
             frt.anchorMin = frt.anchorMax = new Vector2(0, 0.5f); frt.pivot = new Vector2(0, 0.5f);
             frt.sizeDelta = new Vector2(92, 92); frt.anchoredPosition = new Vector2(12, 0);
