@@ -118,7 +118,7 @@ namespace Kilim.Game
             if (next != null && next.House == Village.HouseId && Home.DoneInArea(p, Home.HouseOf(next), System.Array.IndexOf(Home.HouseOf(next).Areas, next.Area)) == 0)
                 note = Village.PerkText[Home.HouseOf(next).AreaArt[System.Array.IndexOf(Home.HouseOf(next).Areas, next.Area)]];
             var hc = FindByName(v, "HouseCard");
-            if (hc != null) { NineCorner(hc, note, !_nineShown); _nineShown = true; }
+            if (hc != null) { NineCorner(hc, note, true); _nineShown = true; }
 
             // Koşullu, nadir şeritler (aynı sakin panel dili)
             EventBanner(v);
@@ -380,7 +380,14 @@ namespace Kilim.Game
             var fb = face.gameObject.AddComponent<Button>();
             fb.targetGraphic = face;
             fb.onClick.AddListener(() => { Audio.Click(); Speak(); });
-            if (speakNow) App.Delay(0.6f, Speak);
+            int tries = 0;
+            void SpeakWhenFree()
+            {
+                if (cg == null) return;
+                if ((App.Nav.HasModal || Coach.Running) && tries++ < 60) { App.Delay(0.5f, SpeakWhenFree); return; }
+                Speak();
+            }
+            if (speakNow) App.Delay(0.8f, SpeakWhenFree);
         }
 
         /// <summary>Nine'nin sözü sahnenin sağ üstünde kısa baloncuk: belirir, 6 sn sonra söner.</summary>

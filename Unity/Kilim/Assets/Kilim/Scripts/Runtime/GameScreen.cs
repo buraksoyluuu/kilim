@@ -637,7 +637,13 @@ namespace Kilim.Game
             var bg = Ui.Box(holder, "Board", Color.white);
             if (Art.FrameWood != null) { bg.sprite = Art.FrameWood; bg.type = Image.Type.Sliced; }
             else { bg.color = Theme.BoardBg; Ui.Round(bg, 1.4f); }
-            if (L.IsSurprise && !_run.IsDaily && Art.FrameWood != null) bg.color = SurpriseTint(L.SurprisePalette);
+            if (L.IsSurprise && !_run.IsDaily && Art.FrameWood != null)
+            {
+                bg.color = SurpriseTint(L.SurprisePalette);
+                var glow = bg.gameObject.AddComponent<Outline>();
+                glow.effectColor = Theme.WithAlpha(SurpriseTint(L.SurprisePalette), 0.9f);
+                glow.effectDistance = new Vector2(7, -7);
+            }
             Ui.Soft(bg, 14);
             _board = (RectTransform)bg.transform;
             _board.anchorMin = _board.anchorMax = new Vector2(0.5f, 1);
@@ -1755,9 +1761,11 @@ namespace Kilim.Game
         private float _nineUntil;
 
         /// <summary>Nine oyunda konuşur: tahtanın altındaki balonda kısa süre (oyunu durdurmaz, dokunuşu engellemez).</summary>
-        private void NineSay(string text, float seconds = 5f)
+        private void NineSay(string text, float seconds = 5f, int waited = 0)
         {
             if (Closed || _hintText == null || string.IsNullOrEmpty(text)) return;
+            // Açık pencere (hedef ekranı, yeni rütbe, güve tanıtımı) varken söz kaybolmasın: kapanınca söylenir
+            if ((App.Nav.HasModal || Coach.Running) && waited < 120) { App.Delay(0.5f, () => NineSay(text, seconds, waited + 1)); return; }
             _nineLine = text;
             _nineUntil = Time.unscaledTime + seconds;
             _hintText.text = text;
