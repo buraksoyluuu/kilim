@@ -115,8 +115,10 @@ for _ in range(10):
     break
 
 # 3) Sürüm: telif hakkı, destek bağlantısı, inceleme bilgisi, ekran görüntüleri
-ver = [v for v in pages(f'/v1/apps/{aid}/appStoreVersions?filter[platform]=IOS')
-       if v['attributes'].get('appStoreState') in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY')]
+_vs = pages(f'/v1/apps/{aid}/appStoreVersions?filter[platform]=IOS')
+print('  sürümler', [(v['attributes'].get('versionString'), v['attributes'].get('appStoreState'), v['attributes'].get('appVersionState')) for v in _vs])
+ver = [v for v in _vs
+       if (v['attributes'].get('appStoreState') or v['attributes'].get('appVersionState')) in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY')]
 if not ver:   # önceki sürüm yayında: yeni sürüm oluştur (Apple ekran görüntülerini ve metinleri öncekinden taşır)
     nv = os.environ.get('VERSION', '').strip()
     r = call('POST', '/v1/appStoreVersions', {'data': {'type': 'appStoreVersions', 'attributes': {'platform': 'IOS', 'versionString': nv},
