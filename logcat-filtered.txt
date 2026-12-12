@@ -1,0 +1,61 @@
+12-12 22:10:11.206  3890  3890 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 22:10:11.263  3890  3890 I AndroidRuntime: Using default boot image
+12-12 22:10:11.263  3890  3890 I AndroidRuntime: Leaving lock profiling enabled
+12-12 22:10:11.767  3890  3890 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-12 22:10:12.129  3890  3890 I AndroidRuntime: VM exiting with result code 0.
+12-12 22:10:36.463  4227  4227 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 22:11:07.823  4576  4576 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 22:11:08.922  6148  6148 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 22:11:10.141  6192  6192 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 22:11:10.521  6214  6214 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 22:11:11.078  6236  6236 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 22:11:11.848  6284  6284 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 22:11:12.535  6350  6350 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 22:11:13.259  6422  6422 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 22:11:13.653  6442  6442 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 22:11:14.278  6484  6484 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 22:11:14.537  6527  6527 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 22:11:14.754  6578  6578 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 22:11:14.966  6598  6598 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 22:11:15.378  6619  6619 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 22:11:15.565  6637  6637 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 22:11:15.821  6662  6662 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 22:11:15.989  6685  6685 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 22:11:16.227  6703  6703 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 22:11:20.933  6801  6801 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 22:11:21.235  6832  6832 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 22:11:21.812  6862  6862 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 22:11:22.324  6887  6887 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 22:11:42.761  7702  7702 I ilimgames.kilim: Using CollectorTypeCC GC.
+12-12 22:11:42.761  7702  7702 W ilimgames.kilim: Unexpected CPU variant for x86: x86_64.
+12-12 22:11:42.761  7702  7702 W ilimgames.kilim: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-12 22:11:42.787  7702  7702 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10174; state: ENABLED
+12-12 22:11:42.794  7702  7702 D nativeloader: Configuring classloader-namespace for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=36, uses_libraries=ALL, library_path=/data/app/~~VMxS_teyOAMy_T6G3ZJoTA==/com.kilimgames.kilim-f_ft8K7IM1F_FS56tvxXnw==/lib/x86_64:/data/app/~~VMxS_teyOAMy_T6G3ZJoTA==/com.kilimgames.kilim-f_ft8K7IM1F_FS56tvxXnw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.kilimgames.kilim
+12-12 22:11:42.797  7702  7702 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~VMxS_teyOAMy_T6G3ZJoTA==/com.kilimgames.kilim-f_ft8K7IM1F_FS56tvxXnw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~VMxS_teyOAMy_T6G3ZJoTA==/com.kilimgames.kilim-f_ft8K7IM1F_FS56tvxXnw==/lib/x86_64:/data/app/~~VMxS_teyOAMy_T6G3ZJoTA==/com.kilimgames.kilim-f_ft8K7IM1F_FS56tvxXnw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.kilimgames.kilim
+12-12 22:11:42.802  7702  7702 V GraphicsEnvironment: ANGLE Developer option for 'com.kilimgames.kilim' set to: 'default'
+12-12 22:11:42.802  7702  7702 V GraphicsEnvironment: ANGLE GameManagerService for com.kilimgames.kilim: false
+12-12 22:11:42.802  7702  7702 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-12 22:11:42.803  7702  7702 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-12 22:11:42.803  7702  7702 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-12 22:11:42.811  7702  7702 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10174; state: ENABLED
+12-12 22:11:42.816  7702  7702 I FirebaseApp: Device unlocked: initializing all Firebase APIs for app [DEFAULT]
+12-12 22:11:42.832  7702  7702 I FirebaseInitProvider: FirebaseApp initialization successful
+12-12 22:11:42.835  7702  7702 D WM-WrkMgrInitializer: Initializing WorkManager with default configuration.
+12-12 22:11:42.853  7702  7721 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10174; state: ENABLED
+12-12 22:11:42.860  7702  7719 W ziparchive: Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000002/DynamiteLoader.dm': No such file or directory
+12-12 22:11:42.860  7702  7719 W ziparchive: Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000002/DynamiteLoader.dm': No such file or directory
+12-12 22:11:42.863  7702  7719 I DynamiteModule: Considering local module com.google.android.gms.measurement.dynamite:155 and remote module com.google.android.gms.measurement.dynamite:90
+12-12 22:11:42.863  7702  7719 I DynamiteModule: Selected local version of com.google.android.gms.measurement.dynamite
+12-12 22:11:42.873  7702  7702 W com.facebook.UserSettingsManager: The value for AdvertiserIDCollectionEnabled is currently set to FALSE so you're sending app events without collecting Advertiser ID. This can affect the quality of your advertising and analytics results.
+12-12 22:11:42.881  7702  7731 W com.facebook.internal.NativeProtocol: Apps that target Android API 30+ (Android 11+) cannot call Facebook native apps unless the package visibility needs are declared. Please follow https://developers.facebook.com/docs/android/troubleshooting/#faq_267321845055988 to make the declaration.
+12-12 22:11:42.886  7702  7726 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-12 22:11:42.886  7702  7726 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-12 22:11:42.888  7702  7734 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-12 22:11:42.891  7702  7734 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-12 22:11:42.893  7702  7731 W UnityNotifications: No custom_notification_android_activity found, attempting to find app activity class
+12-12 22:11:42.924  7702  7728 I FA      : App measurement disabled by setAnalyticsCollectionEnabled(false)
+12-12 22:11:42.924  7702  7728 I FA      : App measurement initialized, version: 133005
+12-12 22:11:42.924  7702  7728 I FA      : To enable debug logging run: adb shell setprop log.tag.FA VERBOSE
+12-12 22:11:42.924  7702  7728 I FA      : To enable faster debug mode event logging run:
+12-12 22:11:42.924  7702  7728 I FA      :   adb shell setprop debug.firebase.analytics.app com.kilimgames.kilim
+12-12 22:11:42.949  7702  7728 W FA      : Analytics storage consent denied; will not get app instance id
