@@ -119,6 +119,9 @@ namespace Kilim.Game
                 note = Village.PerkText[Home.HouseOf(next).AreaArt[System.Array.IndexOf(Home.HouseOf(next).Areas, next.Area)]];
             var hc = FindByName(v, "HouseCard");
             if (hc != null) { NineCorner(hc, note, true); _nineShown = true; }
+            // Yılbaşı / Nar Bereketi süresince sahneye hafif kar yağar (kış paleti); etkinlik yoksa hiçbir şey değişmez
+            if (hc != null && NarEvent.Phase(app.Config.Event, p, app.Clock.UtcNow) != EventPhase.Off && Mats.Quality >= 1)
+                Snowfall.Attach(hc);
 
             // Koşullu, nadir şeritler (aynı sakin panel dili)
             EventBanner(v);

@@ -493,4 +493,57 @@ namespace Kilim.Game
             if (flash.HasValue) PostFx.Flash(flash.Value, 0.18f * strength);
         }
     }
+
+    /// <summary>Kış etkinliğinde ana sahneye hafif kar: 22 küçük, yarı saydam tane; dokunmayı engellemez, ekran kapanınca yok olur.</summary>
+    public sealed class Snowfall : MonoBehaviour
+    {
+        private RectTransform[] _f;
+        private float[] _speed, _sway, _phase;
+        private RectTransform _rt;
+
+        public static void Attach(RectTransform host)
+        {
+            var layer = Ui.Rect(host, "Snow");
+            layer.Stretch();
+            layer.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            layer.gameObject.AddComponent<Snowfall>();
+        }
+
+        private void Start()
+        {
+            _rt = (RectTransform)transform;
+            int n = 22;
+            _f = new RectTransform[n]; _speed = new float[n]; _sway = new float[n]; _phase = new float[n];
+            var rnd = new System.Random(12);
+            for (int i = 0; i < n; i++)
+            {
+                float size = 8 + (float)rnd.NextDouble() * 10;
+                var img = Ui.Box(_rt, "F", new Color(1, 1, 1, 0.45f + (float)rnd.NextDouble() * 0.35f), size, size);
+                Ui.Round(img, 4f);
+                img.raycastTarget = false;
+                var r = (RectTransform)img.transform;
+                r.anchorMin = r.anchorMax = r.pivot = new Vector2(0.5f, 0.5f);
+                r.sizeDelta = new Vector2(size, size);
+                _f[i] = r;
+                _speed[i] = 40 + (float)rnd.NextDouble() * 60;
+                _sway[i] = 10 + (float)rnd.NextDouble() * 24;
+                _phase[i] = (float)rnd.NextDouble() * 10f;
+                r.anchoredPosition = new Vector2(((float)rnd.NextDouble() - 0.5f) * 1000f, ((float)rnd.NextDouble() - 0.5f) * 1200f);
+            }
+        }
+
+        private void Update()
+        {
+            if (_f == null || _rt == null) return;
+            float w = Mathf.Max(200, _rt.rect.width), h = Mathf.Max(200, _rt.rect.height), dt = Time.unscaledDeltaTime, tm = Time.unscaledTime;
+            for (int i = 0; i < _f.Length; i++)
+            {
+                var p = _f[i].anchoredPosition;
+                p.y -= _speed[i] * dt;
+                p.x += Mathf.Sin(tm * 0.8f + _phase[i]) * _sway[i] * dt;
+                if (p.y < -h / 2 - 20) { p.y = h / 2 + 20; float u = _phase[i] * 137f + tm * 31f; p.x = (u - (float)System.Math.Floor(u) - 0.5f) * w; }
+                _f[i].anchoredPosition = p;
+            }
+        }
+    }
 }
