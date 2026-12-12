@@ -116,7 +116,9 @@ namespace Kilim.Game
             t.resizeTextForBestFit = false;
             float lineH = t.fontSize * 1.25f;
             float maxText = Mathf.Max(120f, maxW - leftPad - rightPad);
-            float one = t.preferredWidth > 1 ? t.preferredWidth : (t.text ?? "").Length * t.fontSize * 0.5f;
+            // preferredWidth yerleşim kurulmadan küçük dönebiliyor: karakter sayısından tahminle birlikte büyüğü alınır
+            float est = (t.text ?? "").Length * t.fontSize * 0.56f;
+            float one = Mathf.Max(t.preferredWidth, est);
             int lines = Mathf.Clamp(Mathf.CeilToInt(one / maxText), 1, 3);
             float textW = lines == 1 ? one + 6 : maxText;
             if (lines == 3 && one > maxText * 3) { t.resizeTextForBestFit = true; t.resizeTextMinSize = Mathf.Max(18, t.fontSize - 10); t.resizeTextMaxSize = t.fontSize; }
