@@ -55,6 +55,7 @@ namespace Kilim.Game
                 if (Loaded.Count >= 2)
                     foreach (var k in new List<string>(Loaded.Keys)) { foreach (var a in Loaded[k]) if (a != null) UnityEngine.Object.Destroy(a); Loaded.Remove(k); break; }
                 Loaded[id] = clips;
+                Debug.Log("[Kilim] müzik teması açıldı: " + id);
                 return clips;
             }
             catch (Exception e) { Debug.LogWarning("[Kilim] müzik teması açılamadı " + id + ": " + e.Message); return null; }
@@ -144,7 +145,7 @@ namespace Kilim.Game
                     File.WriteAllBytes(target, data);
                 }
             }
-            if (ok) { File.WriteAllText(Path.Combine(dir, ".ok"), id); app.Analytics.Track("music_theme_downloaded", ("theme", id)); }
+            if (ok) { File.WriteAllText(Path.Combine(dir, ".ok"), id); app.Analytics.Track("music_theme_downloaded", ("theme", id)); Debug.Log("[Kilim] müzik teması indi: " + id); }
             else app.Analytics.Track("music_theme_failed", ("theme", id));
             Busy.Remove(id);
         }
