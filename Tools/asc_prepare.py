@@ -15,8 +15,9 @@ REVIEW_NOTES = (
     "shown at the top right. No account or login is needed; a random anonymous ID is created on first launch.\n"
     "In-app purchases (coins, lives, piggy bank, Gold Path season pass, No Ads, Starter Pack) are in the Shop (bottom right on "
     "the home screen) and in the lives/coins popups. Rewarded ads are optional and are always behind a button.\n"
-    "Ages: an age gate on first launch; players under 18 get no personalized ads and no analytics. Leaderboard nicknames are "
-    "assigned by the system (no user-generated text).")
+    "Ages: a neutral birth-year screen on first launch. Players under 18 get non-personalized, child-safe ads and no analytics; "
+    "the App Tracking Transparency prompt is shown only to players 18+ who reach the home screen. Purchases are behind a parent "
+    "check (a multiplication question). Leaderboard nicknames are assigned by the system (no user-generated text).")
 
 
 def token():

@@ -5,20 +5,8 @@ exec(open('Tools/asc_prepare.py').read().split("app = call('GET'")[0])
 VERSION = os.environ['VERSION']
 BUILD = os.environ.get('BUILD', '').strip()
 NOTES = {
-    'tr': "• Yılbaşı: Nar Bereketi kış etkinliği, karlı köy\n"
-          "• Her 10 bölümde Nine'nin hikâyesi: ev, tezgâh ve mektuplar tek hikâyede\n"
-          "• Her makamın iki düzenlemesi, gerçek çalgı sesleri; yeni dokuma sesleri\n"
-          "• Nine'nin yeni yüz ifadeleri, ilk hamlede \"bana göster\" rehberi\n"
-          "• Renk körlüğü modu, satın almadan önce ebeveyn onayı\n"
-          "• Bildirim ayarı artık gerçek durumu gösteriyor\n"
-          "• Sadeleşen ekranlar, hata düzeltmeleri",
-    'en': "• New Year: Pomegranate Feast winter event, a snowy village\n"
-          "• Grandma's story every 10 levels: house, loom and letters in one tale\n"
-          "• Two arrangements of every makam with real instruments; new weaving sounds\n"
-          "• New expressions for Grandma, a \"show me\" guide for your first move\n"
-          "• Colour-blind mode, parent check before purchases\n"
-          "• Notification setting now shows the real status\n"
-          "• Simpler screens, bug fixes",
+    'tr': "Yeni yıl güncellemesi!\n• Kış etkinliği Nar Bereketi: karlı köyde yeni desenler ve özel ödüller\n• Her 10 bölümde Nine'nin hikâyesinden yeni bir sayfa\n• Yenilenen müzikler: her makamın ikinci düzenlemesi, gerçek çalgı sesleri\n• Dokuma temalı yeni ses efektleri ve Nine'nin yeni ifadeleri\n• Yeni başlayanlar için adım adım rehber\n• Renk körlüğü modu ve satın almalarda ebeveyn onayı\n• Daha küçük indirme boyutu, performans ve kararlılık iyileştirmeleri",
+    'en': "New Year update!\n• Pomegranate Feast winter event: new patterns and special rewards in a snowy village\n• A new page of Grandma's story every 10 levels\n• Refreshed music: a second arrangement of every makam, played on real instruments\n• New weaving sound effects and new expressions for Grandma\n• A step-by-step guide for new players\n• Colour-blind mode and a parent check before purchases\n• Smaller download size, performance and stability improvements",
 }
 app = call('GET', f'/v1/apps?filter[bundleId]={BUNDLE}')['data'][0]
 aid = app['id']
