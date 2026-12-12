@@ -7,7 +7,7 @@ from asc_prepare_lib import call, pages, BUNDLE, STORE
 L = json.load(open(os.path.join(STORE, 'listing_ios.json'), encoding='utf-8'))
 VERSION = os.environ.get('VERSION', '0.5.1')
 app = call('GET', f'/v1/apps?filter[bundleId]={BUNDLE}')['data'][0]; aid = app['id']
-EDIT = ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')
+EDIT = ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY')
 vers = [v for v in pages(f'/v1/apps/{aid}/appStoreVersions?filter[platform]=IOS') if v['attributes'].get('appStoreState') in EDIT]
 if vers:
     ver = vers[0]
