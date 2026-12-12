@@ -5,17 +5,19 @@ exec(open('Tools/asc_prepare.py').read().split("app = call('GET'")[0])
 VERSION = os.environ['VERSION']
 BUILD = os.environ.get('BUILD', '').strip()
 NOTES = {
-    'tr': "• Desen taşları gece zemininde daha net: lacivert yerine turkuaz, mürdüm daha açık\n"
-          "• Oyun tarzını (Sakin, Dengeli, Uzman) en başta seçebilir, istediğin zaman Ayarlar'dan değiştirebilirsin\n"
-          "• Yeni müzikler: desen ilerledikçe çalgılar birer birer katılıyor\n"
-          "• Devam edince yanlış giden hamleler ücretsiz geri alınıyor, doğru yer gösteriliyor\n"
-          "• Dengeli ve Uzman tarzda desenin en az yarısını tutturmak gerekiyor\n"
+    'tr': "• Yeni ana ekran: Nine'nin evi tüm ekranda, Nine yanında\n"
+          "• Her 10 bölümde değişen yeni müzikler: Hicaz, Nihavend, Rast, Hüseyni, Kürdi, Saba\n"
+          "• Sürpriz Desenler: yeni parça biçimleri, altın ilmekler, dev parça ve boşluklu tablalar\n"
+          "• Güve artık daha anlaşılır: kalan hamle noktaları, Nine anlatıyor, yakalamak için parça zamanında geliyor\n"
+          "• Serbest dokuma ana ekranda; mağaza daha kolay\n"
+          "• Desen taşları daha net, oyun tarzı en başta seçiliyor\n"
           "• Hata düzeltmeleri ve iyileştirmeler",
-    'en': "• Pattern tiles are clearer on the night background: turquoise instead of navy, brighter plum\n"
-          "• Choose your play style (Calm, Balanced, Expert) right away and change it anytime in Settings\n"
-          "• New music: instruments join one by one as your pattern grows\n"
-          "• When you continue, wrong moves are undone for free and the right spot is shown\n"
-          "• Balanced and Expert now ask you to match at least half of the pattern\n"
+    'en': "• New home screen: Nine's house fills the screen, with Nine by your side\n"
+          "• New music that changes every 10 levels: Hijaz, Nihavend, Rast, Huseyni, Kurdi, Saba\n"
+          "• Surprise Patterns: new piece shapes, golden stitches, giant pieces and open-motif looms\n"
+          "• The moth is clearer: move dots, Nine explains, and a piece to catch it arrives in time\n"
+          "• Free weave on the home screen; easier shop\n"
+          "• Clearer pattern tiles; pick your play style right away\n"
           "• Bug fixes and improvements",
 }
 app = call('GET', f'/v1/apps?filter[bundleId]={BUNDLE}')['data'][0]
@@ -34,7 +36,7 @@ if os.environ.get('REPLACE') in ('1', '2'):   # 2 = yalnız geri çek (görsel d
     for _ in range(40):
         st = call('GET', f'/v1/appStoreVersions/{vid}')['data']['attributes']['appStoreState']
         print('  durum', st)
-        if st in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED'):
+        if st in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY'):
             break
         time.sleep(15)
     if os.environ.get('REPLACE') == '2':

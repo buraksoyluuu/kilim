@@ -116,7 +116,7 @@ for _ in range(10):
 
 # 3) Sürüm: telif hakkı, destek bağlantısı, inceleme bilgisi, ekran görüntüleri
 ver = [v for v in pages(f'/v1/apps/{aid}/appStoreVersions?filter[platform]=IOS')
-       if v['attributes'].get('appStoreState') in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')]
+       if v['attributes'].get('appStoreState') in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY')]
 if not ver:   # önceki sürüm yayında: yeni sürüm oluştur (Apple ekran görüntülerini ve metinleri öncekinden taşır)
     nv = os.environ.get('VERSION', '').strip()
     r = call('POST', '/v1/appStoreVersions', {'data': {'type': 'appStoreVersions', 'attributes': {'platform': 'IOS', 'versionString': nv},
@@ -124,6 +124,11 @@ if not ver:   # önceki sürüm yayında: yeni sürüm oluştur (Apple ekran gö
     print('✓ yeni sürüm oluşturuldu', nv)
     ver = [r['data']]
 ver = ver[0]
+_nv = os.environ.get('VERSION', '').strip()
+if _nv and ver['attributes'].get('versionString') != _nv:   # açık sürümün numarası derlemeyle eşleşmeli (ör. 0.5.2 → 0.5.3)
+    call('PATCH', f"/v1/appStoreVersions/{ver['id']}", {'data': {'type': 'appStoreVersions', 'id': ver['id'], 'attributes': {'versionString': _nv}}})
+    print('✓ sürüm numarası', ver['attributes'].get('versionString'), '→', _nv)
+    ver['attributes']['versionString'] = _nv
 vid = ver['id']
 call('PATCH', f'/v1/appStoreVersions/{vid}', {'data': {'type': 'appStoreVersions', 'id': vid, 'attributes': {'copyright': '2026 Kilim Games', 'releaseType': 'MANUAL'}}})
 print('✓ telif hakkı satırı', ver['attributes']['versionString'])
