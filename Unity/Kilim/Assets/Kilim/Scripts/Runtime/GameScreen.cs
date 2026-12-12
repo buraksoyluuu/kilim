@@ -1172,6 +1172,13 @@ namespace Kilim.Game
 
         public override void Tick()
         {
+            if (_mothNinePending && !Closed)
+            {
+                bool free = !App.Nav.HasModal && !Coach.Running && S.State == SessionState.Playing;
+                if (!free) _freeSince = -1f;
+                else if (_freeSince < 0) _freeSince = Time.unscaledTime;
+                else if (Time.unscaledTime - _freeSince > 1.2f) { _mothNinePending = false; NineSay(MothExplain(), 8f); }
+            }
             if (!string.IsNullOrEmpty(_nineLine) && Time.unscaledTime >= _nineUntil && _hintText != null)
             {
                 if (_hintText.text == _nineLine) _hintText.text = "";
@@ -1765,7 +1772,8 @@ namespace Kilim.Game
             }
         }
 
-        private bool _mothMoveExplained, _mothAteExplained;
+        private bool _mothMoveExplained, _mothAteExplained, _mothNinePending;
+        private float _freeSince = -1f;
         private string _nineLine;
         private float _nineUntil;
 
@@ -2668,7 +2676,7 @@ namespace Kilim.Game
                     if (Coach.Seen(App, key)) continue;
                     App.Profile.CoachSeen.Add(key);
                     App.Save();
-                    App.Delay(1.2f, () => NineSay(MothExplain(), 7f));
+                    _mothNinePending = true;   // Tick'te, açık pencere kalmayınca söylenir
                     break;
                 }
             if (S.PowersEnabled && L.Id == App.Config.MotifFromLevel && !Coach.Seen(App, "motif_intro"))
