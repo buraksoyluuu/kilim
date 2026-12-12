@@ -1,0 +1,80 @@
+      operation=PendingIntent{2139e64: PendingIntentRecord{1f518cd com.google.android.gms/com.google.android.gms.location_base broadcastIntent}}
+    RTC_WAKEUP #22: Alarm{e783582 type 0 origWhen 1797105599822 whenElapsed 10170673 com.kilimgames.kilim}
+      tag=*walarm*:com.kilimgames.kilim/com.unity.androidnotifications.UnityNotificationManager
+      type=RTC_WAKEUP origWhen=2026-12-12 19:59:59.822 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+2h47m42s819ms app_standby=-10s105ms device_idle=-- battery_saver=-10s105ms tare=-10s105ms
+      whenElapsed=+2h47m42s819ms maxWhenElapsed=+3h47m42s819ms
+      operation=PendingIntent{e089493: PendingIntentRecord{39e3cd0 com.kilimgames.kilim broadcastIntent}}
+    ELAPSED #23: Alarm{9c774c9 type 3 origWhen 14440404 whenElapsed 14440404 com.google.android.gms}
+      tag=*alarm*:$android.alarm.generated:u0a120:14440404
+      type=ELAPSED origWhen=+3h58m52s550ms window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x0
+--
+      operation=PendingIntent{93988cf: PendingIntentRecord{448825c com.google.android.gms/com.google.android.gms.location_base broadcastIntent}}
+    RTC_WAKEUP #37: Alarm{9bfb965 type 0 origWhen 1797152399822 whenElapsed 56970673 com.kilimgames.kilim}
+      tag=*walarm*:com.kilimgames.kilim/com.unity.androidnotifications.UnityNotificationManager
+      type=RTC_WAKEUP origWhen=2026-12-13 08:59:59.822 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+15h47m42s819ms app_standby=-10s103ms device_idle=-- battery_saver=-10s103ms tare=-10s103ms
+      whenElapsed=+15h47m42s819ms maxWhenElapsed=+16h47m42s819ms
+      operation=PendingIntent{a3ce63a: PendingIntentRecord{4efe2eb com.kilimgames.kilim broadcastIntent}}
+    RTC #38: Alarm{e096848 type 1 origWhen 1797159600000 whenElapsed 64170851 com.google.android.apps.wellbeing}
+      tag=*alarm*:com.google.android.apps.wellbeing.focusmode.growth.SCHEDULED_GROWTH_NOTIFICATION
+      type=RTC origWhen=2026-12-13 11:00:00.000 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x0
+--
+      operation=PendingIntent{93c463: PendingIntentRecord{c52f860 com.google.android.apps.messaging broadcastIntent}}
+    RTC_WAKEUP #41: Alarm{1413119 type 0 origWhen 1797166799822 whenElapsed 71370673 com.kilimgames.kilim}
+      tag=*walarm*:com.kilimgames.kilim/com.unity.androidnotifications.UnityNotificationManager
+      type=RTC_WAKEUP origWhen=2026-12-13 12:59:59.822 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+19h47m42s819ms app_standby=-10s96ms device_idle=-- battery_saver=-10s96ms tare=-10s96ms
+      whenElapsed=+19h47m42s819ms maxWhenElapsed=+20h47m42s819ms
+      operation=PendingIntent{80db5de: PendingIntentRecord{2f443bf com.kilimgames.kilim broadcastIntent}}
+    ELAPSED #42: Alarm{35f3a8c type 3 origWhen 71824733 whenElapsed 71824733 com.google.android.gms}
+      tag=*alarm*:com.google.android.location.ALARM_WAKEUP_DAILY_UPLOADER
+      type=ELAPSED origWhen=+19h55m16s879ms window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x0
+--
+      operation=PendingIntent{4e7c954: PendingIntentRecord{10080fd com.google.android.gms/com.google.android.gms.stats startService}}
+    RTC_WAKEUP #52: Alarm{53231f2 type 0 origWhen 1797191999822 whenElapsed 96570673 com.kilimgames.kilim}
+      tag=*walarm*:com.kilimgames.kilim/com.unity.androidnotifications.UnityNotificationManager
+      type=RTC_WAKEUP origWhen=2026-12-13 19:59:59.822 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+1d2h47m42s819ms app_standby=-10s82ms device_idle=-- battery_saver=-10s82ms tare=-10s82ms
+      whenElapsed=+1d2h47m42s819ms maxWhenElapsed=+1d3h47m42s819ms
+      operation=PendingIntent{4c33043: PendingIntentRecord{6a226c0 com.kilimgames.kilim broadcastIntent}}
+    ELAPSED #53: Alarm{3592ff9 type 3 origWhen 97423048 whenElapsed 97423048 com.google.android.gms}
+      tag=*alarm*:com.google.android.gms.auth.authzen.CHECK_REGISTRATION
+      type=ELAPSED origWhen=+1d3h1m55s194ms window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x0
+--
+      operation=PendingIntent{d2d7b3e: PendingIntentRecord{7de8d9f com.google.android.gms/com.google.android.gms.auth_authzen__phone startService}}
+    RTC_WAKEUP #54: Alarm{e2eeec type 0 origWhen 1797238799822 whenElapsed 143370673 com.kilimgames.kilim}
+      tag=*walarm*:com.kilimgames.kilim/com.unity.androidnotifications.UnityNotificationManager
+      type=RTC_WAKEUP origWhen=2026-12-14 08:59:59.822 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+1d15h47m42s819ms app_standby=-10s74ms device_idle=-- battery_saver=-10s74ms tare=-10s74ms
+      whenElapsed=+1d15h47m42s819ms maxWhenElapsed=+1d16h47m42s819ms
+      operation=PendingIntent{bf3d2b5: PendingIntentRecord{e020d4a com.kilimgames.kilim broadcastIntent}}
+    RTC_WAKEUP #55: Alarm{82864bb type 0 origWhen 1797253199822 whenElapsed 157770673 com.kilimgames.kilim}
+      tag=*walarm*:com.kilimgames.kilim/com.unity.androidnotifications.UnityNotificationManager
+      type=RTC_WAKEUP origWhen=2026-12-14 12:59:59.822 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+1d19h47m42s819ms app_standby=-10s71ms device_idle=-- battery_saver=-10s71ms tare=-10s71ms
+      whenElapsed=+1d19h47m42s819ms maxWhenElapsed=+1d20h47m42s819ms
+      operation=PendingIntent{b860dd8: PendingIntentRecord{d5be531 com.kilimgames.kilim broadcastIntent}}
+    RTC_WAKEUP #56: Alarm{4dbb416 type 0 origWhen 1797278399822 whenElapsed 182970673 com.kilimgames.kilim}
+      tag=*walarm*:com.kilimgames.kilim/com.unity.androidnotifications.UnityNotificationManager
+      type=RTC_WAKEUP origWhen=2026-12-14 19:59:59.822 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+2d2h47m42s819ms app_standby=-10s68ms device_idle=-- battery_saver=-10s68ms tare=-10s68ms
+      whenElapsed=+2d2h47m42s819ms maxWhenElapsed=+2d3h47m42s819ms
+      operation=PendingIntent{16e9197: PendingIntentRecord{e3a2f84 com.kilimgames.kilim broadcastIntent}}
+    RTC_WAKEUP #57: Alarm{d58a36d type 0 origWhen 1797339599822 whenElapsed 244170673 com.kilimgames.kilim}
+      tag=*walarm*:com.kilimgames.kilim/com.unity.androidnotifications.UnityNotificationManager
+      type=RTC_WAKEUP origWhen=2026-12-15 12:59:59.822 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+2d19h47m42s819ms app_standby=-10s66ms device_idle=-- battery_saver=-10s66ms tare=-10s66ms
+      whenElapsed=+2d19h47m42s819ms maxWhenElapsed=+2d20h47m42s819ms
+      operation=PendingIntent{3d6fba2: PendingIntentRecord{480b033 com.kilimgames.kilim broadcastIntent}}
+    RTC_WAKEUP #58: Alarm{aecbff0 type 0 origWhen 1797685199822 whenElapsed 589770673 com.kilimgames.kilim}
+      tag=*walarm*:com.kilimgames.kilim/com.unity.androidnotifications.UnityNotificationManager
+      type=RTC_WAKEUP origWhen=2026-12-19 12:59:59.822 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+6d19h47m42s819ms app_standby=-10s61ms device_idle=-- battery_saver=-10s61ms tare=-10s61ms
+      whenElapsed=+6d19h47m42s819ms maxWhenElapsed=+6d20h47m42s819ms
+      operation=PendingIntent{ce90969: PendingIntentRecord{4d2fee com.kilimgames.kilim broadcastIntent}}
+    ELAPSED #59: Alarm{58c1c8f type 3 origWhen 315360035883 whenElapsed 315360035883 com.google.android.gms}
+      tag=*alarm*:com.google.android.chimera.container.IntentOperationService.SAVED_INTENT
+      type=ELAPSED origWhen=+3649d23h58m48s29ms window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x0
+--
+    u0a174:
