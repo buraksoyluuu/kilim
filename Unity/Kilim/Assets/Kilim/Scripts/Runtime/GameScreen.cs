@@ -383,13 +383,13 @@ namespace Kilim.Game
             // Bildirimler bu boş alanda çıksın (altta güçlendirici düğmelerini kapatıyordu)
             var zoneRt = zone;
             App.Nav.ToastWorldY = () => zoneRt != null && !Closed ? zoneRt.position.y : (float?)null;
-            var face = Ui.Icon(bub.transform, Art.Nine, 76);
+            var face = Ui.Icon(bub.transform, Art.Nine, 88);
             var frt = (RectTransform)face.transform;
             frt.anchorMin = frt.anchorMax = frt.pivot = new Vector2(0, 0.5f);
-            frt.anchoredPosition = new Vector2(12, 0);
-            frt.sizeDelta = new Vector2(76, 76);
-            _hintText = Ui.Label(bub.transform, "", 30, Theme.Ink, TextAnchor.MiddleLeft, false);
-            ((RectTransform)_hintText.transform).Stretch(Art.Nine != null ? 100 : 24, 10, 22, 10);
+            frt.anchoredPosition = new Vector2(14, 0);
+            frt.sizeDelta = new Vector2(88, 88);
+            _hintText = Ui.Label(bub.transform, "", 34, Theme.Ink, TextAnchor.MiddleLeft, false);
+            ((RectTransform)_hintText.transform).Stretch(Art.Nine != null ? 116 : 24, 10, 26, 10);
             _hintText.resizeTextForBestFit = false;
             _hintShown = "";
         }
@@ -408,8 +408,10 @@ namespace Kilim.Game
             Fx.Fade(_hintGroup, _hintGroup.alpha, on ? 1 : 0, 0.25f);
             if (on)
             {
-                float zw = _hintZone != null && _hintZone.rect.width > 10 ? _hintZone.rect.width : 1000f;
-                Ui.FitBubble(_hintBubble, _hintText, zw * 0.94f, Art.Nine != null ? 100 : 24, 22, 92);
+                // Genişlik ölçümü yerleşim kurulmadan (ör. Günün Deseni açılışı) 100 px dönüyordu ve balon daralıp kelimeleri
+                // bölüyordu: tuval genişliği (1080) esas alınır, yazı boyutu eskisi gibi kalır, yalnız mavi alan söze göre daralır.
+                float zw = Mathf.Max(_hintZone != null ? _hintZone.rect.width : 0f, 1000f);
+                Ui.FitBubble(_hintBubble, _hintText, zw * 0.94f, Art.Nine != null ? 116 : 24, 26, 104);
                 Fx.PopIn(_hintBubble, 0.35f);
                 Audio.Play("click", 0.35f);
             }

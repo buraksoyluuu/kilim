@@ -80,8 +80,13 @@ namespace Kilim.Game
         /// <summary>Liste satırı: simge + ad + "›" (düz yazı gibi görünmesin).</summary>
         private static void Row(Transform parent, string icon, string title, System.Action tap)
         {
-            var b = Ui.Button(parent, "", tap, Theme.Neutral, Theme.Ink, 120, 34);
+            // Basılabilir hissi (12.12): kart renginden açık zemin, altın çerçeve, gölge ve sağda altın daire içinde ok
+            var b = Ui.Button(parent, "", tap, Theme.Panel, Theme.Ink, 124, 34);
             foreach (Transform c in b.transform) if (c.name == "Gloss") c.gameObject.SetActive(false);
+            var bol = b.gameObject.AddComponent<Outline>();
+            bol.effectColor = Theme.WithAlpha(Theme.Gold, 0.75f);
+            bol.effectDistance = new Vector2(3, -3);
+            Ui.Soft(b.GetComponent<Image>(), 6);
             var row = Ui.HStack(b.transform, 18, 0, TextAnchor.MiddleLeft);
             row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
             ((RectTransform)row).Stretch(30, 0, 30, 0);
@@ -90,8 +95,12 @@ namespace Kilim.Game
             var t = Ui.Label(row, title, 36, Theme.Ink, TextAnchor.MiddleLeft, true);
             Ui.Size(t.gameObject, -1, 100, 1);
             Ui.Fit(t, 0.6f);
-            var ch = Ui.Label(row, "›", 56, Theme.Muted, TextAnchor.MiddleRight, true);
-            Ui.Size(ch.gameObject, 40, 100, 0);
+            var circ = Ui.Box(row, "Go", Theme.Gold, 64, 64);
+            Ui.Round(circ, 1f, Art.Pill);
+            Ui.Size(circ.gameObject, 64, 64, 0);
+            circ.raycastTarget = false;
+            var ch = Ui.Label(circ.transform, "›", 52, Theme.OnAccent, TextAnchor.MiddleCenter, true);
+            ((RectTransform)ch.transform).Stretch(0, 0, 0, 6);
         }
 
         public override bool OnBack() { App.GoHome(); return true; }
