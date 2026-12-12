@@ -231,11 +231,11 @@ namespace Kilim.Game
                 Fx.PopIn(rib.transform, 0.4f);
                 if (ultra || extreme) Juice.Shake(8f, 0.25f);
             }
-            if (L.IsSurprise && !_run.IsDaily && !hard)
+            if (L.IsSurprise && !_run.IsDaily)
             {
-                var rib = Ui.Box(card, "SurpriseRibbon", SurpriseTint(L.SurprisePalette), -1, 84);
+                var rib = Ui.Box(card, "SurpriseRibbon", SurpriseTint(L.SurprisePalette), -1, hard ? 64 : 84);
                 Ui.Round(rib, 1f, Art.Pill);
-                var rt = Ui.Label(rib.transform, Loc.T($"SÜRPRİZ DESEN · {SurpriseName(L.SurprisePalette)}").ToUpper(), 44, Theme.InkDark, TextAnchor.MiddleCenter, true);
+                var rt = Ui.Label(rib.transform, Loc.T($"SÜRPRİZ DESEN · {SurpriseName(L.SurprisePalette)}").ToUpper(), hard ? 36 : 44, Theme.InkDark, TextAnchor.MiddleCenter, true);
                 ((RectTransform)rt.transform).Stretch();
                 Ui.Fit(rt, 0.6f);
                 Fx.PopIn(rib.transform, 0.4f);

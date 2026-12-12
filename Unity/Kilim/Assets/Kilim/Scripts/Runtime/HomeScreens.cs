@@ -374,7 +374,7 @@ namespace Kilim.Game
                 if (cg == null) return;
                 Fx.Fade(cg, cg.alpha, 1, 0.3f);
                 Fx.PopIn(rt, 0.3f);
-                App.Delay(7f, () => { if (cg != null) Fx.Fade(cg, 1, 0, 0.5f); });
+                App.Delay(12f, () => { if (cg != null) Fx.Fade(cg, 1, 0, 0.5f); });
             }
             face.raycastTarget = true;
             var fb = face.gameObject.AddComponent<Button>();
