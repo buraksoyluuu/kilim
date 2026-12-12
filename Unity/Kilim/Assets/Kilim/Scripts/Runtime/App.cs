@@ -302,7 +302,7 @@ namespace Kilim.Game
                 }
                 if (qa == "map") Delay(6f, () => Nav.Show(new LevelMapScreen()));
                 if (qa == "notif")   // bildirim uçtan uca: izin → deneme bildirimi (6 sn) → plan kurulur
-                    Delay(4f, () => StartCoroutine(Push.RequestPermission(ok => { Push.Test(6); Push.Reschedule(Meta); Debug.Log("[notif] permitted=" + Push.Permitted + " plan=" + NotificationPlanner.Plan(Meta).Count); })));
+                    Delay(4f, () => StartCoroutine(Push.RequestPermission(ok => { Push.Reschedule(Meta); Push.Test(6); Debug.Log("[notif] permitted=" + Push.Permitted + " plan=" + NotificationPlanner.Plan(Meta).Count); })));
                 if (qa == "autodemo") QaAutoDemo = true;   // açılan her bölüm kendiliğinden oynanır (günlük akış videosu)
                 if (qa == "dailyflow")   // ana ekran → Günün Deseni → kendiliğinden çözüm → kazanç → seri sayacı
                 {
