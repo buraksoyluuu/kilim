@@ -5,20 +5,20 @@ exec(open('Tools/asc_prepare.py').read().split("app = call('GET'")[0])
 VERSION = os.environ['VERSION']
 BUILD = os.environ.get('BUILD', '').strip()
 NOTES = {
-    'tr': "• Yeni ana ekran: Nine'nin evi tüm ekranda, Nine yanında\n"
-          "• Her 10 bölümde değişen yeni müzikler: Hicaz, Nihavend, Rast, Hüseyni, Kürdi, Saba\n"
-          "• Sürpriz Desenler: yeni parça biçimleri, altın ilmekler, dev parça ve boşluklu tablalar\n"
-          "• Güve artık daha anlaşılır: kalan hamle noktaları, Nine anlatıyor, yakalamak için parça zamanında geliyor\n"
-          "• Serbest dokuma ana ekranda; mağaza daha kolay\n"
-          "• Desen taşları daha net, oyun tarzı en başta seçiliyor\n"
-          "• Hata düzeltmeleri ve iyileştirmeler",
-    'en': "• New home screen: Nine's house fills the screen, with Nine by your side\n"
-          "• New music that changes every 10 levels: Hijaz, Nihavend, Rast, Huseyni, Kurdi, Saba\n"
-          "• Surprise Patterns: new piece shapes, golden stitches, giant pieces and open-motif looms\n"
-          "• The moth is clearer: move dots, Nine explains, and a piece to catch it arrives in time\n"
-          "• Free weave on the home screen; easier shop\n"
-          "• Clearer pattern tiles; pick your play style right away\n"
-          "• Bug fixes and improvements",
+    'tr': "• Yılbaşı: Nar Bereketi kış etkinliği, karlı köy\n"
+          "• Her 10 bölümde Nine'nin hikâyesi: ev, tezgâh ve mektuplar tek hikâyede\n"
+          "• Her makamın iki düzenlemesi, gerçek çalgı sesleri; yeni dokuma sesleri\n"
+          "• Nine'nin yeni yüz ifadeleri, ilk hamlede \"bana göster\" rehberi\n"
+          "• Renk körlüğü modu, satın almadan önce ebeveyn onayı\n"
+          "• Bildirim ayarı artık gerçek durumu gösteriyor\n"
+          "• Sadeleşen ekranlar, hata düzeltmeleri",
+    'en': "• New Year: Pomegranate Feast winter event, a snowy village\n"
+          "• Grandma's story every 10 levels: house, loom and letters in one tale\n"
+          "• Two arrangements of every makam with real instruments; new weaving sounds\n"
+          "• New expressions for Grandma, a \"show me\" guide for your first move\n"
+          "• Colour-blind mode, parent check before purchases\n"
+          "• Notification setting now shows the real status\n"
+          "• Simpler screens, bug fixes",
 }
 app = call('GET', f'/v1/apps?filter[bundleId]={BUNDLE}')['data'][0]
 aid = app['id']
