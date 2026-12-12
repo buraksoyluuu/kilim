@@ -1,0 +1,113 @@
+12-12 01:30:49.763  6051  6051 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 01:30:49.778  6051  6051 I AndroidRuntime: Using default boot image
+12-12 01:30:49.778  6051  6051 I AndroidRuntime: Leaving lock profiling enabled
+12-12 01:30:49.917  6051  6051 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-12 01:30:50.077  6051  6051 I AndroidRuntime: VM exiting with result code 0.
+12-12 01:31:15.696  6237  6237 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 01:31:24.798  6398  6398 D AndroidRuntime: Shutting down VM
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: FATAL EXCEPTION: main
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: Process: com.kilimgames.kilim, PID: 6398
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: java.lang.OutOfMemoryError: Failed to allocate a 2359304 byte allocation with 1619640 free bytes and 1581KB until OOM, target footprint 16777216, growth limit 16777216
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at java.util.Arrays.copyOf(Arrays.java:3257)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at java.lang.AbstractStringBuilder.ensureCapacityInternal(AbstractStringBuilder.java:124)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at java.lang.AbstractStringBuilder.append(AbstractStringBuilder.java:649)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at java.lang.StringBuilder.append(StringBuilder.java:203)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at org.json.JSONStringer.string(JSONStringer.java:354)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at org.json.JSONStringer.value(JSONStringer.java:261)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at org.json.JSONObject.writeTo(JSONObject.java:733)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at org.json.JSONStringer.value(JSONStringer.java:246)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at org.json.JSONObject.writeTo(JSONObject.java:733)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at org.json.JSONStringer.value(JSONStringer.java:246)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at org.json.JSONArray.writeTo(JSONArray.java:616)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at org.json.JSONStringer.value(JSONStringer.java:242)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at org.json.JSONObject.writeTo(JSONObject.java:733)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at org.json.JSONStringer.value(JSONStringer.java:246)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at org.json.JSONArray.writeTo(JSONArray.java:616)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at org.json.JSONStringer.value(JSONStringer.java:242)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at org.json.JSONObject.writeTo(JSONObject.java:733)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at org.json.JSONObject.toString(JSONObject.java:701)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzbvi.zza(com.google.android.gms:play-services-ads@@25.5.0:1)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzbvp.zza(com.google.android.gms:play-services-ads@@25.5.0:1)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzbrl.zza(com.google.android.gms:play-services-ads@@25.5.0:21)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzbtu.zza(com.google.android.gms:play-services-ads@@25.5.0:2)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzcmj.zzag(com.google.android.gms:play-services-ads@@25.5.0:6)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzcmj.zzQ(com.google.android.gms:play-services-ads@@25.5.0:20)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzcni.zza(com.google.android.gms:play-services-ads@@25.5.0:3)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzcnk.zza(com.google.android.gms:play-services-ads@@25.5.0:1)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzcnh.run(Unknown Source:4)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:883)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzgdf.zza(com.google.android.gms:play-services-ads-api@@25.5.0:1)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at com.google.android.gms.ads.internal.util.zzf.zza(com.google.android.gms:play-services-ads@@25.5.0:1)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzgdf.dispatchMessage(com.google.android.gms:play-services-ads-api@@25.5.0:1)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:214)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-12 01:31:24.802  6398  6398 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-12 01:31:37.980  6745  6745 D AndroidRuntime: Shutting down VM
+12-12 01:31:37.981  6745  6745 E AndroidRuntime: FATAL EXCEPTION: main
+12-12 01:31:37.981  6745  6745 E AndroidRuntime: Process: com.kilimgames.kilim, PID: 6745
+12-12 01:31:37.981  6745  6745 E AndroidRuntime: java.lang.OutOfMemoryError: Failed to allocate a 2088888 byte allocation with 1509704 free bytes and 1474KB until OOM, target footprint 16777216, growth limit 16777216
+12-12 01:31:37.981  6745  6745 E AndroidRuntime: 	at libcore.util.CharsetUtils.toUtf8Bytes(Native Method)
+12-12 01:31:37.981  6745  6745 E AndroidRuntime: 	at java.lang.String.getBytes(String.java:946)
+12-12 01:31:37.981  6745  6745 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzbvi.zza(com.google.android.gms:play-services-ads@@25.5.0:1)
+12-12 01:31:37.981  6745  6745 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzbvp.zza(com.google.android.gms:play-services-ads@@25.5.0:1)
+12-12 01:31:37.981  6745  6745 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzbrl.zza(com.google.android.gms:play-services-ads@@25.5.0:21)
+12-12 01:31:37.981  6745  6745 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzbtu.zza(com.google.android.gms:play-services-ads@@25.5.0:2)
+12-12 01:31:37.981  6745  6745 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzcmj.zzag(com.google.android.gms:play-services-ads@@25.5.0:6)
+12-12 01:31:37.981  6745  6745 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzcmj.zzQ(com.google.android.gms:play-services-ads@@25.5.0:20)
+12-12 01:31:37.981  6745  6745 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzcni.zza(com.google.android.gms:play-services-ads@@25.5.0:3)
+12-12 01:31:37.981  6745  6745 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzcnk.zza(com.google.android.gms:play-services-ads@@25.5.0:1)
+12-12 01:31:37.981  6745  6745 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzcnh.run(Unknown Source:4)
+12-12 01:31:37.981  6745  6745 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:883)
+12-12 01:31:37.981  6745  6745 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-12 01:31:37.981  6745  6745 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzgdf.zza(com.google.android.gms:play-services-ads-api@@25.5.0:1)
+12-12 01:31:37.981  6745  6745 E AndroidRuntime: 	at com.google.android.gms.ads.internal.util.zzf.zza(com.google.android.gms:play-services-ads@@25.5.0:1)
+12-12 01:31:37.981  6745  6745 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzgdf.dispatchMessage(com.google.android.gms:play-services-ads-api@@25.5.0:1)
+12-12 01:31:37.981  6745  6745 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:214)
+12-12 01:31:37.981  6745  6745 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-12 01:31:37.981  6745  6745 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-12 01:31:37.981  6745  6745 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-12 01:31:37.981  6745  6745 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-12 01:31:54.183  7177  7177 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 01:31:54.188  7177  7177 I AndroidRuntime: Using default boot image
+12-12 01:31:54.188  7177  7177 I AndroidRuntime: Leaving lock profiling enabled
+12-12 01:31:54.377  7177  7177 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-12 01:31:54.391  7177  7177 D AndroidRuntime: Shutting down VM
+12-12 01:32:10.570  7217  7217 D AndroidRuntime: Shutting down VM
+12-12 01:32:10.571  7217  7217 E AndroidRuntime: FATAL EXCEPTION: main
+12-12 01:32:10.571  7217  7217 E AndroidRuntime: Process: com.kilimgames.kilim, PID: 7217
+12-12 01:32:10.571  7217  7217 E AndroidRuntime: java.lang.OutOfMemoryError: Failed to allocate a 2088168 byte allocation with 1512656 free bytes and 1477KB until OOM, target footprint 16777216, growth limit 16777216
+12-12 01:32:10.571  7217  7217 E AndroidRuntime: 	at libcore.util.CharsetUtils.toUtf8Bytes(Native Method)
+12-12 01:32:10.571  7217  7217 E AndroidRuntime: 	at java.lang.String.getBytes(String.java:946)
+12-12 01:32:10.571  7217  7217 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzbvi.zza(com.google.android.gms:play-services-ads@@25.5.0:1)
+12-12 01:32:10.571  7217  7217 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzbvp.zza(com.google.android.gms:play-services-ads@@25.5.0:1)
+12-12 01:32:10.571  7217  7217 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzbrl.zza(com.google.android.gms:play-services-ads@@25.5.0:21)
+12-12 01:32:10.571  7217  7217 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzbtu.zza(com.google.android.gms:play-services-ads@@25.5.0:2)
+12-12 01:32:10.571  7217  7217 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzcmj.zzag(com.google.android.gms:play-services-ads@@25.5.0:6)
+12-12 01:32:10.571  7217  7217 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzcmj.zzQ(com.google.android.gms:play-services-ads@@25.5.0:20)
+12-12 01:32:10.571  7217  7217 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzcni.zza(com.google.android.gms:play-services-ads@@25.5.0:3)
+12-12 01:32:10.571  7217  7217 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzcnk.zza(com.google.android.gms:play-services-ads@@25.5.0:1)
+12-12 01:32:10.571  7217  7217 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzcnh.run(Unknown Source:4)
+12-12 01:32:10.571  7217  7217 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:883)
+12-12 01:32:10.571  7217  7217 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-12 01:32:10.571  7217  7217 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzgdf.zza(com.google.android.gms:play-services-ads-api@@25.5.0:1)
+12-12 01:32:10.571  7217  7217 E AndroidRuntime: 	at com.google.android.gms.ads.internal.util.zzf.zza(com.google.android.gms:play-services-ads@@25.5.0:1)
+12-12 01:32:10.571  7217  7217 E AndroidRuntime: 	at com.google.android.gms.internal.ads.zzgdf.dispatchMessage(com.google.android.gms:play-services-ads-api@@25.5.0:1)
+12-12 01:32:10.571  7217  7217 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:214)
+12-12 01:32:10.571  7217  7217 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-12 01:32:10.571  7217  7217 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-12 01:32:10.571  7217  7217 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-12 01:32:10.571  7217  7217 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-12 01:32:17.856  7561  7561 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 01:32:17.857  7561  7561 I AndroidRuntime: Using default boot image
+12-12 01:32:17.857  7561  7561 I AndroidRuntime: Leaving lock profiling enabled
+12-12 01:32:17.982  7561  7561 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-12 01:32:17.994  7315  7315 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-12 01:32:18.011  7561  7561 D AndroidRuntime: Shutting down VM
+12-12 01:32:24.090  7577  7577 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-12 01:32:24.091  7577  7577 I AndroidRuntime: Using default boot image
+12-12 01:32:24.091  7577  7577 I AndroidRuntime: Leaving lock profiling enabled
+12-12 01:32:24.129  7577  7577 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-12 01:32:24.132  7577  7577 D AndroidRuntime: Shutting down VM
