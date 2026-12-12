@@ -991,6 +991,34 @@ namespace Kilim.Game
         {
             var next = then;
             then = () => { next?.Invoke(); MaybeAskNotifications(); };
+            // Her 10 bölümde Nine'nin hikâye anı (ev, tezgâh, mektup ve müzik aynı hikâyede); bir kez, reklamdan önce
+            var beat = Coach.Suppress ? null : StoryBeats.At(Profile, levelWon);
+            if (beat.HasValue)
+            {
+                StoryBeats.MarkSeen(Profile, levelWon);
+                Save();
+                Analytics.Track("story_beat", ("level", levelWon));
+                var after = then;
+                var lw = levelWon;
+                then = null;
+                Nav.Confirm(Loc.T("Nine'nin hikâyesi") + " · " + lw,
+                    StoryText(beat.Value.body), Loc.T("Devam"), () => LeaveWinAds(lw, after), null, null);
+                return;
+            }
+            LeaveWinAds(levelWon, then);
+        }
+
+        private string StoryText(string body)
+        {
+            // Yazılı satır ve kuyruk ayrı çevrilir (kuyruk dinamik: EN'de genel kalıplar)
+            var parts = body.Split(new[] { "\n\n" }, StringSplitOptions.None);
+            string main = Loc.T(parts[0]);
+            if (parts.Length < 2) return main;
+            return main + "\n\n" + (Loc.Lang == "tr" ? parts[1] : StoryBeats.TailEn(Profile));
+        }
+
+        private void LeaveWinAds(int levelWon, Action then)
+        {
             var block = Meta.Ads.CanShowInterstitial(Profile, levelWon, cameFromFail: false);
             if (block == InterstitialBlock.AfterRewarded)
             {

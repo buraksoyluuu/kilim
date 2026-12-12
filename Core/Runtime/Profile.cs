@@ -142,7 +142,7 @@ namespace Kilim.Core
         public string PerkCesmeDay = "", PerkFirinDay = "";
         /// <summary>Kapadokya avantajları (Cappadocia) ve Hatice teyzenin mektupları (Journey).</summary>
         public string PerkMagaraDay = "", PerkBalonDay = "";
-        public int DoveWins, LettersRead;
+        public int DoveWins, LettersRead, StorySeen;
         /// <summary>Günlük ücretsiz Geri Al'ın verildiği gün.</summary>
         public string FreeUndoDay = "";
         /// <summary>Sakin mod teklifi (ilk kayıpta bir kez) gösterildi mi.</summary>
@@ -214,7 +214,7 @@ namespace Kilim.Core
                 { "decorOwned", DecorOwned.Cast<object>().ToList() }, { "roomRewarded", RoomRewarded.Cast<object>().ToList() },
                 { "albumRewarded", AlbumRewarded.Cast<object>().ToList() }, { "decorV", DecorVersion },
                 { "cosmetics", Cosmetics.Cast<object>().ToList() },
-                { "perkCesme", PerkCesmeDay }, { "perkFirin", PerkFirinDay }, { "freeUndo", FreeUndoDay }, { "calmOffered", CalmOffered }, { "livesSeen", LivesSeen }, { "master", MasterMode }, { "styleAsked", StyleAsked }, { "masterOffered", MasterOffered }, { "star3Streak", ThreeStarStreak }, { "fwDay", FreeWeaveDay }, { "fwToday", FreeWeaveToday }, { "fwTotal", FreeWeaveTotal }, { "metaGate", MetaGate }, { "millWins", MillWins }, { "perkMagara", PerkMagaraDay }, { "perkBalon", PerkBalonDay }, { "doveWins", DoveWins }, { "lettersRead", LettersRead }, { "notifIgnored", NotifIgnored }, { "notifAskN", NotifAskCount }, { "notifAskDay", NotifAskDay }, { "notifFires", NotifFires }, { "evId", EventId }, { "evTok", EventTokens }, { "evClaim", EventClaimed }, { "evDone", EventDone },
+                { "perkCesme", PerkCesmeDay }, { "perkFirin", PerkFirinDay }, { "freeUndo", FreeUndoDay }, { "calmOffered", CalmOffered }, { "livesSeen", LivesSeen }, { "master", MasterMode }, { "styleAsked", StyleAsked }, { "masterOffered", MasterOffered }, { "star3Streak", ThreeStarStreak }, { "fwDay", FreeWeaveDay }, { "fwToday", FreeWeaveToday }, { "fwTotal", FreeWeaveTotal }, { "metaGate", MetaGate }, { "millWins", MillWins }, { "perkMagara", PerkMagaraDay }, { "perkBalon", PerkBalonDay }, { "doveWins", DoveWins }, { "lettersRead", LettersRead }, { "storySeen", StorySeen }, { "notifIgnored", NotifIgnored }, { "notifAskN", NotifAskCount }, { "notifAskDay", NotifAskDay }, { "notifFires", NotifFires }, { "evId", EventId }, { "evTok", EventTokens }, { "evClaim", EventClaimed }, { "evDone", EventDone },
                 { "loomIdx", LoomIndex }, { "loomStage", LoomStage },
             };
             return MiniJson.Serialize(d);
@@ -283,7 +283,7 @@ namespace Kilim.Core
             p.FreeWeaveDay = Data.Str(d, "fwDay", ""); p.FreeWeaveToday = Data.Int(d, "fwToday"); p.FreeWeaveTotal = Data.Int(d, "fwTotal"); p.MetaGate = Data.Int(d, "metaGate", p.CurrentLevel >= 8 ? 1 : 2);   // alan yoksa: eski kayıt
             p.MillWins = Data.Int(d, "millWins");
             p.PerkMagaraDay = Data.Str(d, "perkMagara", ""); p.PerkBalonDay = Data.Str(d, "perkBalon", "");
-            p.DoveWins = Data.Int(d, "doveWins"); p.LettersRead = Data.Int(d, "lettersRead");
+            p.DoveWins = Data.Int(d, "doveWins"); p.LettersRead = Data.Int(d, "lettersRead"); p.StorySeen = Data.Int(d, "storySeen");
             p.LoomIndex = Data.Int(d, "loomIdx"); p.LoomStage = Data.Int(d, "loomStage");
             var fbl = Data.Dict(d, "failsByLevel");
             if (fbl != null) foreach (var kv in fbl) if (int.TryParse(kv.Key, out var lid)) p.FailsByLevel[lid] = Data.Int(fbl, kv.Key);

@@ -1181,8 +1181,53 @@ namespace Kilim.Game
             _livesShown = n;
         }
 
+        // "Bana göster" öğreticisi (1. bölüm, ilk hamle): dokunma göstergesi parçadan doğru yere kayar, oyuncu koyana kadar tekrar eder.
+        private Image _tap;
+        private float _tapT = -1f;
+
+        private void TickShowMe()
+        {
+            bool want = FirstMoveForced && !Closed && S.State == SessionState.Playing && !App.Nav.HasModal && !Coach.Running && !_swapMode;
+            if (!want)
+            {
+                if (_tap != null) { Object.Destroy(_tap.gameObject); _tap = null; }
+                _tapT = -1f;
+                return;
+            }
+            var step = L.Solution[0];
+            int slot = -1;
+            for (int k = 0; k < GameSession.TraySlots; k++) if (S.Tray[k] != null && S.Tray[k].QueueIndex == step.QueueIndex) { slot = k; break; }
+            if (slot < 0 || slot >= _slots.Count || _cells == null) return;
+            if (_tap == null)
+            {
+                var sp = Art.Icon("tap");
+                if (sp == null) return;
+                _tap = Ui.Icon(Root, sp, 120);
+                _tap.raycastTarget = false;
+                _tap.transform.SetAsLastSibling();
+                _tapT = Time.unscaledTime + 0.6f;   // ekran oturunca başlasın
+            }
+            float t = Time.unscaledTime - _tapT;
+            if (t < 0) { _tap.color = new Color(1, 1, 1, 0); return; }
+            const float cycle = 2.4f;
+            t %= cycle;
+            Vector3 from = _slots[slot].transform.position, to = Vector3.zero;
+            foreach (var c in step.Cells) to += _cells[c.Row, c.Col].transform.position;
+            to = to * (1f / step.Cells.Count);
+            // 0–0.35 bas (küçül), 0.35–1.35 sürükle, 1.35–1.7 bırak (büyü, sön), sonra bekle
+            float a, sc; Vector3 pos;
+            if (t < 0.35f) { pos = from; sc = Mathf.Lerp(1.15f, 0.9f, t / 0.35f); a = t / 0.35f; }
+            else if (t < 1.35f) { float u = (t - 0.35f) / 1f; u = u * u * (3f - 2f * u); pos = Vector3.Lerp(from, to, u); sc = 0.9f; a = 1f; }
+            else if (t < 1.7f) { pos = to; float u = (t - 1.35f) / 0.35f; sc = Mathf.Lerp(0.9f, 1.25f, u); a = 1f - u; }
+            else { pos = to; sc = 1f; a = 0f; }
+            _tap.transform.position = pos;
+            _tap.transform.localScale = Vector3.one * sc;
+            _tap.color = new Color(1, 1, 1, a);
+        }
+
         public override void Tick()
         {
+            TickShowMe();
             if (_mothNinePending && !Closed)
             {
                 bool free = !App.Nav.HasModal && !Coach.Running && S.State == SessionState.Playing;
