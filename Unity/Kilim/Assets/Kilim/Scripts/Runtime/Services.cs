@@ -236,9 +236,13 @@ namespace Kilim.Game
         /// <summary>Her olayda çağrılır (para akışı kaydı, harcamanın nedenini aynı karedeki olaydan okur).</summary>
         public event Action<string> Tracked;
 
+        /// <summary>Anonim sayaçlar için (Metrics): olay adı + özellikler; kimlik ve rıza durumundan bağımsız, kişisel veri yok.</summary>
+        public event Action<string, (string k, object v)[]> TrackedProps;
+
         public void Track(string name, params (string k, object v)[] props)
         {
             try { Tracked?.Invoke(name); } catch (Exception) { }
+            try { TrackedProps?.Invoke(name, props); } catch (Exception) { }
             var p = _profile();
             var ctx = Context();
             bool ageKnown = p != null && (p.Age == AgeBand.Adult || p.Age == AgeBand.Teen);

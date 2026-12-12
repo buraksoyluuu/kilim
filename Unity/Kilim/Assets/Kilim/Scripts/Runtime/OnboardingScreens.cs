@@ -180,9 +180,10 @@ namespace Kilim.Game
         {
             var app = App.I;
             var p = app.Profile;
-            if (p.Age == AgeBand.Unknown) { app.Nav.Show(new AgeGateScreen()); return; }
-            if (p.Age == AgeBand.Blocked) { app.Nav.Show(new BlockedScreen()); return; }
-            if (!p.ConsentDone) { app.Nav.Show(new ConsentScreen()); return; }
+            // 12.12: Yaş ve rıza ekranı yok. Herkes aynı korumayla (genel kitle: kişiselleştirilmemiş reklam, takip yok,
+            // kişisel veri yok) doğrudan oyuna girer. Analitik izni Ayarlar'da isteğe bağlı kalır (varsayılan kapalı).
+            if (p.Age == AgeBand.Unknown || p.Age == AgeBand.Blocked) { p.Age = AgeBand.Teen; app.Save(); }
+            if (!p.ConsentDone) { p.ConsentDone = true; p.AnalyticsConsent = false; p.UmpDone = false; app.Save(); app.Analytics.RefreshConsent(); }
             app.InitSdksAfterConsent(p.UmpDone);
             // Yeni oyuncu doğrudan 1. bölüme girer (ilk hamle öne alındı); tanıtım hikâyesi ilk kez ana ekrana
             // gelirken gösterilir (App.GoHome). Oynanışı 1. bölümdeki rehber anlatır.
@@ -527,7 +528,7 @@ namespace Kilim.Game
                 app.Save();
                 // iOS izleme izni (ATT) yetişkinde burada, ilk açılışta ve hiçbir veri toplanmadan önce sorulur
                 // (App Review 2.1: ilk bölümden sonraya alınınca incelemede bulunamamıştı). Sistem penceresi doğrudan açılır.
-                if (p.Age == AgeBand.Adult && app.Consent.AttSupported && !p.AttAsked)
+                if (false && p.Age == AgeBand.Adult && app.Consent.AttSupported && !p.AttAsked)   // takip yok: ATT sorulmaz
                 {
                     p.AttAsked = true;
                     app.Save();

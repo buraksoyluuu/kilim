@@ -29,6 +29,7 @@ namespace Kilim.Game
             {
                 try { a(); } catch (Exception e) { Debug.LogException(e); }
             }
+            Metrics?.Tick();
             // Donma izi: 1,5 sn'den uzun kare (arka plandan dönüş hariç) hangi ekranda olduğuyla kaydedilir
             float now = Time.realtimeSinceStartup;
             float gap = now - _lastFrame;
@@ -48,6 +49,7 @@ namespace Kilim.Game
         public Levels Levels { get; private set; }
         public Navigator Nav { get; private set; }
         public Analytics Analytics { get; private set; }
+        public Metrics Metrics { get; private set; }
         public IAdService Ads { get; private set; }
         public IIapService Iap { get; private set; }
         public IConsentService Consent { get; private set; }
@@ -84,6 +86,8 @@ namespace Kilim.Game
             QaHook();
 #endif
             Analytics = new Analytics(() => Meta?.Profile, new DebugAnalyticsSink());
+            Metrics = new Metrics(this);
+            Analytics.TrackedProps += (n, pr) => Metrics.FromEvent(n, pr);
             Analytics.SetAdPersonalization(() => _adsPersonalized);
 #if KILIM_FIREBASE
             try { Analytics.AddSink(new FirebaseAnalyticsSink(() => Meta == null || Meta.Config.AnalyticsAnonymousOn)); }
@@ -121,7 +125,8 @@ namespace Kilim.Game
             Analytics.Track("app_start", ("version", Application.version));
             Nav.Show(new SplashScreen());
             StartCoroutine(Backend.Startup());
-            MusicThemes.Init(this);   // 10 bölümde bir değişen müzik temaları: liste ve sıradaki tema arkada iner
+            MusicThemes.Init(this);
+            Metrics.Open();   // 10 bölümde bir değişen müzik temaları: liste ve sıradaki tema arkada iner
             Application.logMessageReceived += OnLog;
             Push.Init();
             Push.ClearDelivered();
@@ -400,7 +405,8 @@ namespace Kilim.Game
         private void OnApplicationPause(bool paused)
         {
             _lastFrame = 0;   // arka plandan dönüş takılma sayılmasın
-            if (paused && Meta != null) { Push.Reschedule(Meta); Save(); Backend?.CloudSave(force: true); }
+            if (paused && Meta != null) { Push.Reschedule(Meta); Save(); Backend?.CloudSave(force: true); Metrics?.Flush(); }
+            if (!paused && Meta != null) Metrics?.Open();
             else if (!paused) { Push.ClearDelivered(); StartCoroutine(Push.ConsumeOpened(OnNotifSession)); }
             if (!paused && Backend != null && Backend.Online) StartCoroutine(Backend.SyncRefunds());
         }
@@ -683,6 +689,8 @@ namespace Kilim.Game
         private bool AskAttOnce()
         {
             var p = Profile;
+            return false;   // 12.12: takip yok, ATT hiç sorulmaz
+#pragma warning disable 162
             if (p.Age != AgeBand.Adult || !p.ConsentDone || p.AttAsked || !Consent.AttSupported) return false;
             // Ana ekran yerleşsin; başka pencere (ev tanıtımı, ödül) açıksa bu gelişte sorma, sonrakinde sor.
             DelayGlobal(1.2f, () =>
@@ -694,6 +702,7 @@ namespace Kilim.Game
                     "Devam", () => Consent.RequestAtt(_ => { Analytics.RefreshConsent(); }), null, null);
             });
             return true;
+#pragma warning restore 162
         }
 
         public void StartLevel(int levelId) => StartLevel(levelId, false);

@@ -31,3 +31,13 @@ CREATE TABLE IF NOT EXISTS score_weeks (
   PRIMARY KEY (uid, week)
 );
 CREATE INDEX IF NOT EXISTS score_weeks_rank ON score_weeks(week, pts);
+
+-- Anonim ölçüm (12.12): kimlik yok, yalnız günlük sayaçlar. k: ls/lw/lf/lq/tut/iap/adr/adi ya da "open:<kurulum günü>"
+-- (l = kurulumdan bu yana gün → tutunma). l: bölüm numarası ya da gün farkı.
+CREATE TABLE IF NOT EXISTS metrics (
+  day TEXT NOT NULL,
+  k TEXT NOT NULL,
+  l INTEGER NOT NULL DEFAULT 0,
+  n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, k, l)
+);

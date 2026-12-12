@@ -68,7 +68,7 @@ namespace Kilim.Game
             // emülatör koşuları gerçek oyuncu gibi sayılıp raporları kirletmesin. AAB ve iOS'ta bu tanım yok.
             Firebase.Analytics.FirebaseAnalytics.SetAnalyticsCollectionEnabled(false);
 #else
-            Firebase.Analytics.FirebaseAnalytics.SetAnalyticsCollectionEnabled(c.AgeKnown && (c.Consent || _anonymousOn()));
+            Firebase.Analytics.FirebaseAnalytics.SetAnalyticsCollectionEnabled(c.AgeKnown && c.Consent);   // 12.12: yalnız Ayarlar'dan açık rızayla; huni ölçümü kendi anonim sayaçlarımızda
 #endif
             Firebase.Analytics.FirebaseAnalytics.SetConsent(new Dictionary<Firebase.Analytics.ConsentType, Firebase.Analytics.ConsentStatus>
             {

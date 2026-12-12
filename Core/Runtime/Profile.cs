@@ -62,6 +62,8 @@ namespace Kilim.Core
         public int RankSeen;
         public bool NoAdsOfferShown;
         public string RewardedDay = "";
+        /// <summary>Anonim ölçüm (12.12): kurulum günü ve en son "açıldı" sayılan gün. Kimlik değil, yalnız gün.</summary>
+        public string InstallDay = "", MetricOpenDay = "";
         public int RewardedToday;
         public long LastRewardedMs;
         /// <summary>Bugün yer başına izlenen ödüllü reklam (RewardedDay ile sıfırlanır).</summary>
@@ -189,7 +191,7 @@ namespace Kilim.Core
                 { "noAds", NoAds }, { "noAdsUntil", NoAdsUntilMs }, { "lastPurchase", LastPurchaseMs },
                 { "lastInter", LastInterstitialMs }, { "levelsSinceInter", LevelsSinceInterstitial },
                 { "interCount", InterstitialCount }, { "adGate", LastAdGate }, { "livesInf", UnlimitedLivesUntilMs }, { "livesGift", LivesGiftGiven }, { "rankSeen", RankSeen }, { "noAdsOfferShown", NoAdsOfferShown },
-                { "rewardedDay", RewardedDay }, { "rewardedToday", RewardedToday }, { "lastRewarded", LastRewardedMs }, { "rvByPlace", RewardedByPlacement.ToDictionary(k => k.Key, k => (object)k.Value) }, { "skipNextInter", SkipNextInterstitial }, { "failsByLevel", FailsByLevel.ToDictionary(k => k.Key.ToString(), k => (object)k.Value) }, { "churnOffered", ChurnOffered.Cast<object>().ToList() }, { "struggle", StruggleByLevel.ToDictionary(k => k.Key.ToString(), k => (object)k.Value) }, { "skipped", SkippedLevels.Cast<object>().ToList() }, { "breather", BreatherLevel }, { "fastWins", FastWins }, { "masterNext", MasterNextOfferLevel }, { "skipDay", SkipDay }, { "freeHints", FreeHints }, { "seenPack", SeenPackVersion }, { "weeklyChest", WeeklyChestWeek },
+                { "rewardedDay", RewardedDay }, { "installDay", InstallDay }, { "metricOpenDay", MetricOpenDay }, { "rewardedToday", RewardedToday }, { "lastRewarded", LastRewardedMs }, { "rvByPlace", RewardedByPlacement.ToDictionary(k => k.Key, k => (object)k.Value) }, { "skipNextInter", SkipNextInterstitial }, { "failsByLevel", FailsByLevel.ToDictionary(k => k.Key.ToString(), k => (object)k.Value) }, { "churnOffered", ChurnOffered.Cast<object>().ToList() }, { "struggle", StruggleByLevel.ToDictionary(k => k.Key.ToString(), k => (object)k.Value) }, { "skipped", SkippedLevels.Cast<object>().ToList() }, { "breather", BreatherLevel }, { "fastWins", FastWins }, { "masterNext", MasterNextOfferLevel }, { "skipDay", SkipDay }, { "freeHints", FreeHints }, { "seenPack", SeenPackVersion }, { "weeklyChest", WeeklyChestWeek },
                 { "firstSessionDone", FirstSessionDone },
                 { "owned", OwnedNonConsumables.Cast<object>().ToList() },
                 { "tx", ProcessedTransactions.Cast<object>().ToList() },
@@ -247,7 +249,7 @@ namespace Kilim.Core
                 LastPurchaseMs = Data.Long(d, "lastPurchase"), LastInterstitialMs = Data.Long(d, "lastInter"),
                 LevelsSinceInterstitial = Data.Int(d, "levelsSinceInter"), InterstitialCount = Data.Int(d, "interCount"), LastAdGate = Data.Int(d, "adGate"), UnlimitedLivesUntilMs = Data.Long(d, "livesInf"), LivesGiftGiven = Data.Bool(d, "livesGift", false), RankSeen = Data.Int(d, "rankSeen"),
                 NoAdsOfferShown = Data.Bool(d, "noAdsOfferShown"),
-                RewardedDay = Data.Str(d, "rewardedDay", ""), RewardedToday = Data.Int(d, "rewardedToday"),
+                RewardedDay = Data.Str(d, "rewardedDay", ""), InstallDay = Data.Str(d, "installDay", ""), MetricOpenDay = Data.Str(d, "metricOpenDay", ""), RewardedToday = Data.Int(d, "rewardedToday"),
                 LastRewardedMs = Data.Long(d, "lastRewarded"), SkipNextInterstitial = Data.Bool(d, "skipNextInter"), WeeklyChestWeek = Data.Str(d, "weeklyChest", ""), FirstSessionDone = Data.Bool(d, "firstSessionDone"),
                 SpendMonth = Data.Str(d, "spendMonth", ""), SpendMonthUsdCents = Data.Int(d, "spendCents"),
                 StarterOfferStartMs = Data.Long(d, "starterStart"), StarterBought = Data.Bool(d, "starterBought"),

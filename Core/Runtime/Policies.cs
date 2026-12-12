@@ -112,9 +112,11 @@ namespace Kilim.Core
             if (p.RewardedDay != day) { p.RewardedDay = day; p.RewardedToday = 0; p.RewardedByPlacement.Clear(); }
         }
 
-        /// <summary>Genç profilinde kişiselleştirilmiş reklam yok (tag_for_under_age_of_consent).</summary>
-        public static bool PersonalizedAdsAllowed(PlayerProfile p, bool umpConsentPersonalized) =>
-            p.Age == AgeBand.Adult && umpConsentPersonalized;
+        /// <summary>
+        /// 12.12: Yaş sorulmuyor; herkes aynı korumayla oynar: kişiselleştirilmiş reklam ve takip YOK (çocuklara
+        /// yönelik/karma kitle politikaları: Apple 1.3/5.1.4, Google Play Aileler, COPPA, KVKK). Reklam herkese, bağlama göre.
+        /// </summary>
+        public static bool PersonalizedAdsAllowed(PlayerProfile p, bool umpConsentPersonalized) => false;
     }
 
     /// <summary>Başlangıç paketi (Spec 2 §3): bölüm 8 sonrası, 48 saat, bir kez. Sayaç gerçek süre (UAT OFFER-02).</summary>

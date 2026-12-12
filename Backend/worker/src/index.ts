@@ -125,6 +125,9 @@ h1{font-size:44px;margin:0 0 8px;color:#b8432f}p{margin:12px 0}a{color:#b8432f}<
       const pm = req.method === 'GET' ? /^\/levels\/pack\/(\d+)$/.exec(path) : null;
       if (pm) return levelAsset(env, url, `/levels/pack/${pm[1]}.json`, 'public, max-age=31536000, immutable');
       // Mağaza bildirimleri (kimliksiz; içerik Apple/Google API'sinden yeniden doğrulanır)
+      // Anonim ölçüm: kimlik doğrulama yok, kişisel veri yok; yalnız sayaç artırır (en çok 200 kalem, n ≤ 500)
+      if (req.method === 'POST' && path === '/m') return json(await metricsIngest(env, await req.json().catch(() => ({}))));
+      if (req.method === 'GET' && path === `/stats/${STATS_PATH}`) return statsPage(env, url);
       if (req.method === 'POST' && path === '/notify/apple') return json(await appleNotification(env, store, await req.json()));
       if (req.method === 'POST' && path === '/notify/google') {
         if (!env.RTDN_TOKEN || url.searchParams.get('token') !== env.RTDN_TOKEN) return json({ error: 'forbidden' }, 403);
@@ -184,3 +187,57 @@ function supportPage(lang: string): Response {
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
 }
 
+
+
+// ---------------------------------------------------------------- anonim ölçüm + gösterge sayfası (12.12)
+const STATS_PATH = 'k7w2-dokuma-9fq4x';   // yetenek bağlantısı: yalnız toplu, kişisel olmayan sayılar
+const KEY_RE = /^(ls|lw|lf|lq|tut|iap|adr|adi|open:\d{4}-\d{2}-\d{2})$/;
+
+async function metricsIngest(env: Env, body: any) {
+  const day = typeof body?.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.d) ? body.d : new Date().toISOString().slice(0, 10);
+  const items = Array.isArray(body?.i) ? body.i.slice(0, 200) : [];
+  const stmts = [];
+  for (const it of items) {
+    const k = String(it?.k ?? ''), l = Math.max(0, Math.min(100000, Number(it?.l) | 0)), n = Math.max(1, Math.min(500, Number(it?.n) | 0));
+    if (!KEY_RE.test(k)) continue;
+    stmts.push(env.DB.prepare('INSERT INTO metrics(day,k,l,n) VALUES(?,?,?,?) ON CONFLICT(day,k,l) DO UPDATE SET n = n + excluded.n').bind(day, k, l, n));
+  }
+  if (stmts.length) await env.DB.batch(stmts);
+  return { ok: true, n: stmts.length };
+}
+
+async function statsPage(env: Env, url: URL): Promise<Response> {
+  const days = Math.max(1, Math.min(90, Number(url.searchParams.get('days') ?? 30)));
+  const since = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+  const lv = (await env.DB.prepare(`SELECT l, SUM(CASE WHEN k='ls' THEN n ELSE 0 END) s, SUM(CASE WHEN k='lw' THEN n ELSE 0 END) w,
+      SUM(CASE WHEN k='lf' THEN n ELSE 0 END) f, SUM(CASE WHEN k='lq' THEN n ELSE 0 END) q
+      FROM metrics WHERE day >= ? AND k IN ('ls','lw','lf','lq') GROUP BY l ORDER BY l`).bind(since).all()).results as any[];
+  const op = (await env.DB.prepare(`SELECT k, l, SUM(n) n FROM metrics WHERE k LIKE 'open:%' AND substr(k,6) >= ? GROUP BY k, l`).bind(since).all()).results as any[];
+  const tot = (await env.DB.prepare(`SELECT k, SUM(n) n FROM metrics WHERE day >= ? AND k IN ('iap','adr','adi','tut') GROUP BY k`).bind(since).all()).results as any[];
+  const coh: Record<string, Record<number, number>> = {};
+  for (const r of op) { const c = String(r.k).slice(5); (coh[c] ??= {})[Number(r.l)] = Number(r.n); }
+  const pct = (a: number, b: number) => (b > 0 ? `${Math.round((100 * a) / b)}%` : '–');
+  const cohRows = Object.keys(coh).sort().reverse().map((c) => {
+    const d = coh[c], b = d[0] ?? 0;
+    return `<tr><td>${c}</td><td>${b}</td><td>${pct(d[1] ?? 0, b)}</td><td>${pct(d[7] ?? 0, b)}</td><td>${pct(d[30] ?? 0, b)}</td></tr>`;
+  }).join('');
+  const sum = (x: number) => x;
+  let B = 0, R1 = 0, R7 = 0, R30 = 0;
+  for (const c of Object.keys(coh)) { const d = coh[c]; B += d[0] ?? 0; R1 += d[1] ?? 0; R7 += d[7] ?? 0; R30 += d[30] ?? 0; }
+  const lvRows = lv.map((r) => {
+    const s = Number(r.s), w = Number(r.w), q = Number(r.q), f = Number(r.f);
+    const warn = s >= 10 && q / s > 0.08 ? ' style="background:#fde8e8"' : '';
+    return `<tr${warn}><td>${r.l}</td><td>${s}</td><td>${w}</td><td>${f}</td><td>${q}</td><td>${pct(w, s)}</td><td>${pct(q, s)}</td></tr>`;
+  }).join('');
+  const t = Object.fromEntries(tot.map((r) => [r.k, Number(r.n)]));
+  const html = `<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kilim · Ölçüm</title><style>body{font-family:system-ui,sans-serif;margin:16px;color:#1e2f5c}table{border-collapse:collapse;margin:8px 0 20px;font-size:14px}
+td,th{border:1px solid #d6dbe8;padding:4px 8px;text-align:right}th{background:#eef1f8}.k{display:inline-block;margin:0 16px 8px 0;padding:10px 14px;background:#f4f6fb;border-radius:8px}</style>
+<h2>Kilim · son ${sum(days)} gün (anonim)</h2>
+<div><span class="k">Yeni oyuncu <b>${B}</b></span><span class="k">1. gün <b>${pct(R1, B)}</b></span><span class="k">7. gün <b>${pct(R7, B)}</b></span><span class="k">30. gün <b>${pct(R30, B)}</b></span>
+<span class="k">Satın alma <b>${t.iap ?? 0}</b></span><span class="k">Ödüllü reklam <b>${t.adr ?? 0}</b></span><span class="k">Ara reklam <b>${t.adi ?? 0}</b></span></div>
+<h3>Tutunma (kurulum gününe göre)</h3><table><tr><th>Kurulum</th><th>Oyuncu</th><th>1. gün</th><th>7. gün</th><th>30. gün</th></tr>${cohRows}</table>
+<h3>Bölüm hunisi</h3><p>Kırmızı satır: en az 10 başlangıçta bırakma %8'in üstünde.</p>
+<table><tr><th>Bölüm</th><th>Başladı</th><th>Kazandı</th><th>Kaybetti</th><th>Bıraktı</th><th>Kazanma</th><th>Bırakma</th></tr>${lvRows}</table></html>`;
+  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+}
