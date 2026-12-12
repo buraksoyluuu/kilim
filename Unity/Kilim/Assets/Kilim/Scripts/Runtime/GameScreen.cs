@@ -93,6 +93,10 @@ namespace Kilim.Game
             if (App.QaAutoDemo) App.Delay(3f, () => QaDemo());
             if (!_lifeInit) { _lifeInit = true; _lifeHeld = !_run.IsDaily && !App.Meta.Lives.Unlimited; }
             _boosters = new BoosterService(App.Meta.Wallet, App.Config.Economy);
+            // Müzik: 10 bölümde bir değişen makam teması; boss bölümünde katmanlar daha dolu başlar (eski sentez boss parçası kalktı)
+            Audio.LayerFloor = L.Boss && !_run.IsDaily ? 1 : 0;
+            Audio.UseTheme(MusicThemes.ClipsFor(L.Id));
+            MusicThemes.Prefetch(App, L.Id);
             Audio.Track(MusicFor(L, _run.IsDaily));
             _hint = HintPolicy.For(L.Id, App.Profile.EasyMode, _run.IsDaily);
             bool master = App.Profile.MasterMode && !_run.IsDaily;
@@ -1137,7 +1141,6 @@ namespace Kilim.Game
         /// <summary>Müzik: her 10 bölümde makam/tempo değişir; usta bölümünde gergin parça, günlükte sakin ney.</summary>
         public static string MusicFor(LevelData l, bool daily)
         {
-            if (l.Boss && !daily) return "music_game_boss";
             return Audio.LayeredGame;   // desen ilerledikçe açılan katmanlı müzik
         }
 

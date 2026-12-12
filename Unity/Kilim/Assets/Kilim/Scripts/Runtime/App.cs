@@ -121,6 +121,7 @@ namespace Kilim.Game
             Analytics.Track("app_start", ("version", Application.version));
             Nav.Show(new SplashScreen());
             StartCoroutine(Backend.Startup());
+            MusicThemes.Init(this);   // 10 bölümde bir değişen müzik temaları: liste ve sıradaki tema arkada iner
             Application.logMessageReceived += OnLog;
             Push.Init();
             Push.ClearDelivered();

@@ -136,11 +136,28 @@ namespace Kilim.Game
         }
 
         /// <summary>Desen yüzdesine göre katmanlar: %25 ud, %50 kanun, %75 ney ve def. Geçişler yumuşak (≈1,5 sn).</summary>
+        /// <summary>Katman tabanı: boss bölümde 1 (dem + ostinato baştan açık, daha gergin).</summary>
+        public static int LayerFloor;
+        private static AudioClip[] _theme;
+
+        /// <summary>Bölümün müzik teması (null: gömülü Uşşak). Tema değişirse katmanlar yeni seslerle baştan başlar.</summary>
+        public static void UseTheme(AudioClip[] clips)
+        {
+            if (clips != null && clips.Length < 4) clips = null;
+            if (ReferenceEquals(clips, _theme)) return;
+            _theme = clips;
+            if (_layers == null) return;
+            bool was = _layersOn;
+            StopLayers(true);
+            for (int i = 0; i < 4; i++) _layers[i].clip = clips != null ? clips[i] : Clip("music_game_L" + i);
+            if (was) StartLayers();
+        }
+
         public static void Layer(float pct)
         {
             if (!_layersOn) return;
             _layerTarget[0] = 1f;
-            _layerTarget[1] = pct >= 0.25f ? 1f : 0f;
+            _layerTarget[1] = pct >= 0.25f || LayerFloor >= 1 ? 1f : 0f;
             _layerTarget[2] = pct >= 0.5f ? 1f : 0f;
             _layerTarget[3] = pct >= 0.75f ? 1f : 0f;
         }
@@ -155,14 +172,14 @@ namespace Kilim.Game
                 {
                     var a = _host.AddComponent<AudioSource>();
                     a.playOnAwake = false; a.loop = true; a.volume = 0;
-                    a.clip = Clip("music_game_L" + i);
+                    a.clip = _theme != null ? _theme[i] : Clip("music_game_L" + i);
                     _layers[i] = a;
                 }
                 _host.AddComponent<LayerMixer>();
             }
             if (_music.isPlaying)
                 Fx.To(_music, 0.35f, Ease.Linear, k => _music.volume = MusicVolume * (1 - k), () => _music.Stop(), 0, "vol");
-            for (int i = 0; i < 4; i++) _layerTarget[i] = i == 0 ? 1f : 0f;
+            for (int i = 0; i < 4; i++) _layerTarget[i] = i == 0 || i <= LayerFloor ? 1f : 0f;
             if (!_layersOn)
             {
                 double at = AudioSettings.dspTime + 0.15;

@@ -147,7 +147,7 @@ namespace UnityEngine
         public static Sprite Create(Texture2D t, Rect r, Vector2 pivot, float ppu, uint extrude, SpriteMeshType m, Vector4 border) => null;
         public static Sprite Create(Texture2D t, Rect r, Vector2 pivot) => null;
     }
-    public sealed class AudioClip : Object { }
+    public sealed class AudioClip : Object { public static AudioClip Create(string name, int lengthSamples, int channels, int frequency, bool stream) => null; public bool SetData(float[] data, int offset) => true; }
     public sealed class AudioSource : Behaviour
     { public void PlayScheduled(double t) { }
         public bool playOnAwake, loop; public float volume; public AudioClip clip; public bool isPlaying => false;
