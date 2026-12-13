@@ -66,6 +66,34 @@ namespace Kilim.Game
             go.AddComponent<App>();
         }
 
+        /// <summary>Bu oturum QA komutuyla (emülatör/CI) açıldı.</summary>
+        public static bool QaSession;
+
+        private static bool? _emu;
+        /// <summary>Android emülatörü mü (gerçek reklam gösterilmez).</summary>
+        public static bool IsEmulator
+        {
+            get
+            {
+                if (_emu.HasValue) return _emu.Value;
+                bool e = false;
+#if UNITY_ANDROID && !UNITY_EDITOR
+                try
+                {
+                    using var b = new AndroidJavaClass("android.os.Build");
+                    string fp = (b.GetStatic<string>("FINGERPRINT") ?? "").ToLowerInvariant();
+                    string hw = (b.GetStatic<string>("HARDWARE") ?? "").ToLowerInvariant();
+                    string model = (b.GetStatic<string>("MODEL") ?? "").ToLowerInvariant();
+                    e = fp.Contains("generic") || fp.Contains("emulator") || fp.Contains("sdk_gphone") || hw.Contains("goldfish")
+                        || hw.Contains("ranchu") || model.Contains("emulator") || model.Contains("android sdk built for");
+                }
+                catch { }
+#endif
+                _emu = e;
+                return e;
+            }
+        }
+
         private void Awake()
         {
             I = this;
@@ -98,7 +126,8 @@ namespace Kilim.Game
             catch (Exception e) { Debug.LogWarning("[Meta] kapalı: " + e); }
 #endif
 #if KILIM_ADMOB
-            AdMobAdService.TestMode = () => Meta != null && Meta.Config.AdsTestMode;
+            // Test reklamı: uzaktan ayar, emülatör ya da QA ile açılmış oturum (CI testleri gerçek reklam göstermesin: AdMob geçersiz trafik riski)
+            AdMobAdService.TestMode = () => (Meta != null && Meta.Config.AdsTestMode) || IsEmulator || QaSession;
             Ads = new AdMobAdService();
             Consent = new UmpConsentService();
 #else
@@ -219,6 +248,7 @@ namespace Kilim.Game
                 using var intent = act.Call<AndroidJavaObject>("getIntent");
                 var qa = intent.Call<string>("getStringExtra", "qa");
                 if (string.IsNullOrEmpty(qa)) return;
+                QaSession = true;
                 var p = Meta.Profile;
                 // "<durum>|cap:<ad>:<atla_sn>:<süre_sn>": kare kare 60 fps kayıt (tanıtım videosu), bitince uygulama kapanır
                 int cp = qa.IndexOf("|cap:");
