@@ -152,7 +152,8 @@ namespace Kilim.Game
 
                 if (_r.UnlocksNext.HasValue) Unlock(v, Art.Icon(_r.UnlocksNext.Value == Booster.Undo ? "undo" : _r.UnlocksNext.Value == Booster.Swap ? "swap" : "stitch"),
                     $"Yeni güçlendirici: {GameScreen.BoosterName(_r.UnlocksNext.Value)}", "Sıradaki bölümde 3 tane hediye!", null);
-                if (_r.Goal != null) GoalStrip(v, _r.Goal);
+                if (HouseCta(app) != 0) { }   // eve yönlendirme ana düğmede; ilerleme çubuğu tekrar gösterilmez
+                else if (_r.Goal != null) GoalStrip(v, _r.Goal);
                 else if (_r.TaskAffordable)
                 {
                     var task = Home.NextTask(App.Profile);
@@ -192,11 +193,36 @@ namespace Kilim.Game
             }
             bool hasNext = app.Levels.Get(app.Profile.CurrentLevel) != null;
             int next = _r.IsReplay ? app.Profile.CurrentLevel : L.Id + 1;
+            // Eve yumuşak yönlendirme (15.12): ilk ev ziyareti ya da sıradaki ev işine yetecek ilmek birikince ana düğme ev olur,
+            // "Bölüm N" ikincil düğmeye iner. Aynı iş en fazla 2 kez önerilir; oyuncu isterse oyuna devam eder.
+            int cta = HouseCta(app);
+            if (cta != 0)
+            {
+                var g = _r.Goal;
+                if (cta == 2) app.Profile.CoachSeen.Add(CtaKey(app, 1));
+                else if (cta == 3) app.Profile.CoachSeen.Add(CtaKey(app, 2));
+                app.Save();
+                var say = Ui.Box(v, "NineSay", Theme.Cream, 0, 110);
+                Ui.Round(say, 1f, Art.Pill);
+                var face = Ui.Icon(say.transform, Art.NineFor("yeni"), 92);
+                var frt = (RectTransform)face.transform;
+                frt.anchorMin = frt.anchorMax = frt.pivot = new Vector2(0, 0.5f); frt.anchoredPosition = new Vector2(14, 0);
+                var st = Ui.Label(say.transform, cta == 1 ? Loc.T("Evim seni bekliyor! İlk ilmeklerinle bir köşesini onaralım mı?")
+                    : Loc.T("İlmeklerin yetti! Hadi şunu yapalım: ") + Loc.T(g.Title), 32, Theme.Ink, TextAnchor.MiddleLeft, false);
+                ((RectTransform)st.transform).Stretch(122, 6, 24, 6);
+                Ui.Fit(st, 0.6f);
+                Fx.PopIn(say.transform, 0.4f, 0.8f);
+                var go = Ui.Button(v, cta == 1 ? Loc.T("Nine'nin evine git ▶") : Loc.T(g.Title) + " ›", () => app.LeaveWinToHouse(L.Id), Theme.Primary, Theme.OnAccent, 150, 52);
+                Fx.PopIn(go.transform, 0.4f, 0.9f);
+                App.Delay(1.8f, () => { if (go != null) Fx.Breathe(go.transform, 0.03f, 1.5f); });
+                app.Analytics.Track("house_cta", ("level", L.Id), ("kind", cta == 1 ? "first" : "soft"));
+            }
             if (app.Levels.Get(next) != null)
             {
-                var play = Ui.Button(v, _r.IsReplay ? $"Bölüm {next}'e dön" : $"Bölüm {next} ▶", () => app.LeaveWin(L.Id, () => app.StartLevel(next)), Theme.Primary, Theme.OnAccent, 150, 52);
+                var play = Ui.Button(v, _r.IsReplay ? $"Bölüm {next}'e dön" : $"Bölüm {next} ▶", () => app.LeaveWin(L.Id, () => app.StartLevel(next)),
+                    cta != 0 ? Theme.Panel : Theme.Primary, cta != 0 ? Theme.Ink : Theme.OnAccent, cta != 0 ? 120 : 150, cta != 0 ? 42 : 52);
                 Fx.PopIn(play.transform, 0.4f, 0.9f);
-                App.Delay(1.8f, () => { if (play != null) Fx.Breathe(play.transform, 0.03f, 1.5f); });
+                if (cta == 0) App.Delay(1.8f, () => { if (play != null) Fx.Breathe(play.transform, 0.03f, 1.5f); });
             }
             var row2 = Ui.HStack(v, 16, 0, TextAnchor.MiddleCenter, 120);
             Ui.Button(row2, "Tekrar oyna", () => app.LeaveWin(L.Id, () => app.StartLevel(L.Id)), Theme.Panel, Theme.Ink, 120, 38);
@@ -278,6 +304,28 @@ namespace Kilim.Game
         private static string TierName(LevelTier t) =>
             t == LevelTier.Ultra ? Loc.T("Ultra Zor") : t == LevelTier.Extreme ? Loc.T("Ekstra Zor") : t == LevelTier.Boss ? Loc.T("Zorlu") : t == LevelTier.Hard ? Loc.T("Zor") : "";
 
+        private string CtaKey(App app, int n) => "house_cta_" + (Home.NextTask(app.Profile)?.Id ?? "x") + "_" + n;
+
+        /// <summary>0: yönlendirme yok · 1: ilk ev ziyareti · 2/3: sıradaki ev işi için 1./2. yumuşak öneri.</summary>
+        private int _cta = -1;
+        private int HouseCta(App app)
+        {
+            if (_cta >= 0) return _cta;
+            _cta = 0;
+            var p = app.Profile;
+            var g = _r.Goal;
+            if (_r.IsDaily || _r.IsReplay || g == null || g.Kind != "task" || !g.Affordable || Coach.Suppress) return 0;
+            if (StoryBeats.Due(p, L.Id)) return 0;   // hikâye anıyla aynı ekranda değil
+            if (!p.CoachSeen.Contains("first_home"))
+            {
+                if (L.Id <= 15) return _cta = L.Id >= 2 ? 1 : 0;
+                p.CoachSeen.Add("first_home");   // eski oyuncu: evi zaten biliyor, "ilk ziyaret" yerine yumuşak öneri
+            }
+            if (!p.CoachSeen.Contains(CtaKey(app, 1))) return _cta = 2;
+            if (!p.CoachSeen.Contains(CtaKey(app, 2))) return _cta = 3;
+            return 0;
+        }
+
         /// <summary>
         /// Sıradaki ilmek hedefi: "Fırını yak · 7/9 ilmek" çubuğu. Hedefe ulaşıldıysa dokununca ev/köy ya da tezgâh açılır.
         /// Her bölüm sonunda hedefe ne kadar yaklaştığı görünür (ilmek kazanma motivasyonu).
@@ -300,7 +348,7 @@ namespace Kilim.Game
             var t1 = Ui.Label(col, place + " · " + what, 30, Theme.Ink, TextAnchor.MiddleLeft, true, 40);
             Ui.Fit(t1, 0.6f);
             var set = Ui.Bar(col, 22, Theme.Primary, Theme.Locked);
-            var t2 = Ui.Label(col, g.Affordable ? Loc.T("Hazır! Hemen yap ›") : Loc.T($"{g.Have}/{g.Cost} ilmek"), 26, g.Affordable ? Theme.Primary : Theme.Muted, TextAnchor.MiddleLeft, true, 32);
+            var t2 = Ui.Label(col, g.Affordable ? Loc.T("Hazır! Hemen yap ›") : (g.Cost - g.Have == 1 ? Loc.T("1 ilmek kaldı!") : Loc.T($"{g.Cost - g.Have} ilmek kaldı ({g.Have}/{g.Cost})")), 26, g.Affordable ? Theme.Primary : Theme.Muted, TextAnchor.MiddleLeft, true, 32);
             app.Delay(1.5f, () => set(g.Progress));
             if (g.Affordable)
             {
@@ -442,9 +490,12 @@ namespace Kilim.Game
             app.Analytics.Track("continue_offer", ("level", run.Level.Id), ("step", step), ("price", price));
 
             var card = app.Nav.Modal();
-            var icon = Ui.Icon(card, Art.Icon("stuck"), 130, Theme.Primary);
+            // Nine teselli eder (15.12): kayıp anı suçlayıcı değil, sıcak; ardından kurtarma seçenekleri
+            var icon = Ui.Icon(card, Art.NineFor("dikkat") ?? Art.Icon("stuck"), 150);
             Fx.PopIn(icon.transform, 0.4f, 0.05f);
             Ui.Label(card, s.PatternShort ? "Desen tutmadı" : "Az kaldı!", 60, Theme.Ink, TextAnchor.MiddleCenter, true);
+            string[] comfort = { "Üzülme, en güzel kilimler de sökülüp yeniden dokunur.", "Az kaldı evladım, bir ilmek daha!", "Acele yok. Bir nefes al, birlikte bakalım." };
+            Ui.Label(card, Loc.T(comfort[(run.Level.Id + ladder.ContinuesTaken) % comfort.Length]), 34, Theme.Primary, TextAnchor.MiddleCenter, true);
             if (ladder.IsLastChance) Ui.Label(card, "Son şans", 36, Theme.Primary, TextAnchor.MiddleCenter, true);
             int holes = s.Board.PlayableCells - s.Board.FilledCount;
             if (s.PatternShort)

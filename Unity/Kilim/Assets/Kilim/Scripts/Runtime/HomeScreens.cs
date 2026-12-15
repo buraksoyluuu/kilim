@@ -1168,6 +1168,16 @@ namespace Kilim.Game
                 {
                     var b = Ui.Button(_card, "Yap", () => DoTask(focus), Theme.Primary, Theme.OnAccent, 104, 44);
                     Fx.Breathe(b.transform, 0.03f, 1.4f);
+                    // İlk ev ziyareti (15.12): Nine ilk tamiri gösterir, bir kez
+                    var brt = (RectTransform)b.transform;
+                    app.Delay(0.9f, () =>
+                    {
+                        if (app.Nav.Current != this || app.Nav.HasModal || brt == null) return;
+                        Coach.Run(app, "decor_first", new System.Collections.Generic.List<Coach.Step>
+                        {
+                            new Coach.Step(brt, Loc.T("Nine'nin evi"), Loc.T("Kazandığın ilmeklerle evi onarırsın. İlk işi birlikte yapalım: \"Yap\"a dokun.")),
+                        }, () => { });
+                    });
                 }
                 else
                 {

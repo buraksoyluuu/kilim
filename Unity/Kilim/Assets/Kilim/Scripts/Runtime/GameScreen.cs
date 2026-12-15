@@ -245,6 +245,17 @@ namespace Kilim.Game
                 Fx.PopIn(rib.transform, 0.4f);
                 Particles.Emit(Burst.Stars, (RectTransform)card, Vector2.zero, 14, Theme.Gold, 1f);
             }
+            // Her 5 bölümde yeni tezgâh havası (15.12): yeni bloğun ilk bölümünde küçük şerit (oyuncu ilerlediğini görsün)
+            string chap = ChapterPalette(L.Id);
+            if (chap != null && !L.IsSurprise && !_run.IsDaily && L.Id % 5 == 1 && !hard)
+            {
+                var rib = Ui.Box(card, "ChapterRibbon", ChapterTint(L.Id), -1, 72);
+                Ui.Round(rib, 1f, Art.Pill);
+                var rt = Ui.Label(rib.transform, (Loc.T("Yeni tezgâh") + " · " + SurpriseName(chap)).ToUpper(), 38, Theme.InkDark, TextAnchor.MiddleCenter, true);
+                ((RectTransform)rt.transform).Stretch();
+                Ui.Fit(rt, 0.6f);
+                Fx.PopIn(rib.transform, 0.4f);
+            }
             Ui.Label(card, _run.EventDay >= 0 ? "Kış Deseni" : _run.IsFree ? "Serbest dokuma" : _run.IsDaily ? "Günün deseni" : "Bu deseni doku", 52, Theme.Ink, TextAnchor.MiddleCenter, true);
 
             // Büyük hedef (sağ üstteki kartın aynısı: ahşap çerçeve + açık paspas)
@@ -664,6 +675,10 @@ namespace Kilim.Game
             if (L.IsSurprise && !_run.IsDaily && Art.FrameWood != null)
             {
                 bg.color = Color.Lerp(Color.white, SurpriseTint(L.SurprisePalette), 0.5f);
+            }
+            else if (!_run.IsDaily && Art.FrameWood != null && ChapterPalette(L.Id) != null)
+            {
+                bg.color = ChapterTint(L.Id);   // tezgâh çerçevesi her 5 bölümde hafif renk değiştirir; parça renkleri aynı kalır
             }
             Ui.Soft(bg, 14);
             _board = (RectTransform)bg.transform;
@@ -1678,6 +1693,16 @@ namespace Kilim.Game
         }
 
         /// <summary>Sürpriz Desen paleti: yalnızca çerçeve ve şerit rengi (parça renkleri ve kurallar aynı).</summary>
+        /// <summary>5'erli bloklara tezgâh havası: 1–5 doğal ahşap, sonra bahar, kış, bayram, gece sırayla (yalnız çerçeve rengi).</summary>
+        public static string ChapterPalette(int level)
+        {
+            if (level <= 5) return null;
+            string[] cyc = { "bahar", "kis", "bayram", "gece" };
+            return cyc[((level - 1) / 5 - 1) % cyc.Length];
+        }
+
+        public static Color ChapterTint(int level) => Color.Lerp(Color.white, SurpriseTint(ChapterPalette(level)), 0.35f);
+
         public static Color SurpriseTint(string palette)
         {
             switch (palette)
@@ -2012,9 +2037,11 @@ namespace Kilim.Game
             bool won = S.State == SessionState.Won;
             if (res.MatchedCells > 0) Fx.Sparkles(_board, center, 4 + res.MatchedCells, null, _pitch * 1.2f);
             if (_streak >= 3 && !won) Fx.Confetti(_board, center, 18, 0.5f);
-            if (_streak >= 2 && !won)
+            // Seyrek övgü (15.12): her ikinci hamlede değil, yalnız seri kilometre taşlarında (3, 5, 8, sonra her 4'te bir); değeri düşmesin
+            int pi = _streak == 3 ? 0 : _streak == 5 ? 1 : _streak == 8 ? 2 : _streak > 8 && _streak % 4 == 0 ? 3 : -1;
+            if (pi >= 0 && !won)
             {
-                Fx.Headline(_board, new Vector2(0, 60), Praise[Mathf.Min(_streak - 2, Praise.Length - 1)], Theme.Primary, 96);
+                Fx.Headline(_board, new Vector2(0, 60), Praise[pi], Theme.Primary, 96);
                 Audio.Play("star1", 0.7f);
             }
 

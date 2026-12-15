@@ -10,7 +10,7 @@ namespace Kilim.Core
         /// <summary>Canları coin ile hemen doldurma bedeli.</summary>
         public int RefillCoins = 900;
         /// <summary>Bu bölüme kadar (dahil) kaybetmek can götürmez (öğrenme dönemi; config: lives_free_until).</summary>
-        public int FreeUntilLevel = 20;   // ilk 20 bölüm: tıkanınca son hamle geri alınır, kayıp can götürmez
+        public int FreeUntilLevel = 12;   // ilk 12 bölüm koruma altında (15.12: 20'den indi; 13–20 arası ilk gerçek "az kaldı" anları, ilk tıkanma yine bağışlanır)
     }
 
     /// <summary>

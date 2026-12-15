@@ -176,16 +176,25 @@ namespace Kilim.Game
             App.Delay(2.6f, () => Fx.Fade(stageGroup, 1, 0, 0.28f, 0, Route));   // mavi zemin kalır: yaş ekranı aynı zeminde açılır
         }
 
+        /// <summary>Yaş/rıza ekranları bitince yapılacak iş (ilk galibiyetten sonra sorulduğunda: oyuncu kaldığı yere döner).</summary>
+        public static Action AfterGate;
+
+        /// <summary>Önce oyun (15.12): yeni oyuncu hiçbir form görmeden 1. bölüme girer; yaş sorusu ilk galibiyetten sonra gelir.
+        /// O ana kadar reklam ve analitik SDK'ları başlatılmaz (yalnız anonim sayaçlar).</summary>
+        public static bool PlayFirst(PlayerProfile p) => !p.AgeChosen && p.Age != AgeBand.Adult && p.CurrentLevel <= 1;
+
         public static void Route()
         {
             var app = App.I;
             var p = app.Profile;
+            if (PlayFirst(p)) { app.StartLevel(1); return; }
             // Nötr yaş sorusu (karma kitle): ilk açılışta bir kez doğum yılı. 0.5.4 test sürümünde sessizce "genç" sayılanlara da bir kez sorulur.
             // 13 altı engellenmez: 18 altı herkes aynı çocuk korumasıyla oynar (kişiselleştirilmemiş reklam, takip yok, analitik yok).
             if (p.Age == AgeBand.Unknown || (!p.AgeChosen && p.Age != AgeBand.Adult)) { app.Nav.Show(new AgeGateScreen()); return; }
             if (p.Age == AgeBand.Blocked) { p.Age = AgeBand.Teen; app.Save(); }
             if (!p.ConsentDone) { app.Nav.Show(new ConsentScreen()); return; }
             app.InitSdksAfterConsent(p.UmpDone);
+            if (AfterGate != null) { var a = AfterGate; AfterGate = null; a(); return; }
             // Yeni oyuncu doğrudan 1. bölüme girer (ilk hamle öne alındı); tanıtım hikâyesi ilk kez ana ekrana
             // gelirken gösterilir (App.GoHome). Oynanışı 1. bölümdeki rehber anlatır.
             bool fresh = p.CurrentLevel == 1 && p.AttemptsOf(1) == 0;
@@ -305,7 +314,7 @@ namespace Kilim.Game
             Ui.Spacer(v, 10);
             var mark = BrandUi.Mark(v, 250);
             Fx.PopIn(mark.transform, 0.45f);
-            var hi = Ui.Label(v, "Hoş geldin!", 76, BrandUi.Text, TextAnchor.MiddleCenter, true, 96);
+            var hi = Ui.Label(v, App.Profile.CurrentLevel > 1 ? "İlk kilimin hazır!" : "Hoş geldin!", 76, BrandUi.Text, TextAnchor.MiddleCenter, true, 96);
             Fx.PopIn(hi.transform, 0.45f, 0.05f);
             Ui.Label(v, "Oyunu sana göre ayarlamak için doğum yılını seç. Yalnızca cihazında saklanır.", 34, BrandUi.Soft, TextAnchor.MiddleCenter, false, 96);
 

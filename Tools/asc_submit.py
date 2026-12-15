@@ -5,8 +5,8 @@ exec(open('Tools/asc_prepare.py').read().split("app = call('GET'")[0])
 VERSION = os.environ['VERSION']
 BUILD = os.environ.get('BUILD', '').strip()
 NOTES = {
-    'tr': "Yeni yıl güncellemesi!\n• Kış etkinliği Nar Bereketi: karlı köyde yeni desenler ve özel ödüller\n• Her 10 bölümde Nine'nin hikâyesinden yeni bir sayfa\n• Yenilenen müzikler: her makamın ikinci düzenlemesi, gerçek çalgı sesleri\n• Dokuma temalı yeni ses efektleri ve Nine'nin yeni ifadeleri\n• Yeni başlayanlar için adım adım rehber\n• Renk körlüğü modu ve satın almalarda ebeveyn onayı\n• Daha küçük indirme boyutu, performans ve kararlılık iyileştirmeleri",
-    'en': "New Year update!\n• Pomegranate Feast winter event: new patterns and special rewards in a snowy village\n• A new page of Grandma's story every 10 levels\n• Refreshed music: a second arrangement of every makam, played on real instruments\n• New weaving sound effects and new expressions for Grandma\n• A step-by-step guide for new players\n• Colour-blind mode and a parent check before purchases\n• Smaller download size, performance and stability improvements",
+    'tr': "Daha sıcak bir başlangıç!\n• Hemen oyna: ilk kilimini hiçbir form doldurmadan dokursun\n• Nine seni ilk bölümlerden evine davet ediyor; ilmeklerin yetince hangi köşeyi onaracağını hatırlatıyor\n• Her 5 bölümde yeni tezgâh havası\n• Zorlanınca Nine yanında; hızlı oynayanlara Uzman tarzı teklifi\n• Daha kısa hikâye anları, daha seçici kutlamalar\n• Performans ve kararlılık iyileştirmeleri",
+    'en': "A warmer start!\n• Play right away: weave your first kilim without filling in any forms\n• Grandma invites you to her house from the first levels and reminds you which corner your knots can fix\n• A fresh loom look every 5 levels\n• Grandma has your back when it gets tough; quick players are offered Expert style\n• Shorter story moments, more meaningful celebrations\n• Performance and stability improvements",
 }
 app = call('GET', f'/v1/apps?filter[bundleId]={BUNDLE}')['data'][0]
 aid = app['id']

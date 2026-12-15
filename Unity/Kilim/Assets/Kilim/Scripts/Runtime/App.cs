@@ -937,6 +937,37 @@ namespace Kilim.Game
             return false;
         }
 
+        private bool WinStylePrompt(int levelWon, Action then)
+        {
+            var p = Profile;
+            if (Nav.HasModal || Coach.Running) return false;
+            if (!p.StyleAsked && levelWon >= 3)
+            {
+                _styleAskedNow = true;
+                ChoosePlayStyle("first_ask_win", then);
+                return true;
+            }
+            if (p.StyleAsked && !p.MasterMode && Assist.MasterOfferDue(p, Config, PlayStyles.MasterOfferStreak))
+            {
+                bool fast = p.FastWins >= Config.FastStreak;
+                int streak = fast ? p.FastWins : p.ThreeStarStreak;
+                Assist.MasterOffered(p, Config); Save();
+                Analytics.Track("master_offer", ("level", p.CurrentLevel), ("streak", p.ThreeStarStreak), ("fast", p.FastWins), ("where", "win"));
+                int pct = Config.MasterCoinBonusPct;
+                string lead = fast ? Loc.T($"Son {streak} deseni çok hızlı ve ipucusuz dokudun!") : Loc.T($"Üst üste {streak} bölümü 3 yıldızla geçtin!");
+                Nav.Choice("Uzman tarzını denemek ister misin?",
+                    lead + " " + (pct > 0 ? Loc.T($"Uzman tarzda ipucu ve bağışlama yok, süre daha sıkı; kazandığın coin +%{pct}.")
+                            : Loc.T("Uzman tarzda ipucu ve bağışlama yok, süre daha sıkı.")),
+                    new (string, Action)[]
+                    {
+                        ("Uzman oyna", () => { SetPlayStyle(PlayStyle.Master, "master_offer"); then?.Invoke(); }),
+                        ("Böyle devam edeyim", () => then?.Invoke()),
+                    });
+                return true;
+            }
+            return false;
+        }
+
         private readonly System.Random _freeRng = new System.Random();
         private int _freeLast = -1;
 
@@ -1015,8 +1046,19 @@ namespace Kilim.Game
         }
 
         /// <summary>Kazandın ekranından çıkış (sonraki bölüm, tekrar, ana menü); kural uygunsa önce tam ekran reklam (UAT ADS-01..09).</summary>
-        public void LeaveWin(int levelWon, Action then)
+        public void LeaveWin(int levelWon, Action then, bool calm = false)
         {
+            // Önce oyun (15.12): yaş sorusu ilk galibiyetten sonra; bitince oyuncu seçtiği yere (sıradaki bölüm/ev) döner, reklam yok
+            if (!Profile.AgeChosen && Profile.Age != AgeBand.Adult && !Coach.Suppress)
+            {
+                SplashScreen.AfterGate = then;
+                Analytics.Track("age_gate_after_win", ("level", levelWon));
+                Nav.Show(new AgeGateScreen());
+                return;
+            }
+            // Seri oynayan (ana ekrana hiç uğramayan) oyuncu da tarz sorusunu ve Uzman teklifini görsün (15.12):
+            // önceden yalnız ana ekranda çıkıyordu. Tarz bir kez (3. bölümden sonra); Uzman teklifi hızlı seride, reddedilirse 10 bölümde bir.
+            if (!calm && !Coach.Suppress && WinStylePrompt(levelWon, then)) return;
             var next = then;
             then = () => { next?.Invoke(); MaybeAskNotifications(); };
             // Her 10 bölümde Nine'nin hikâye anı (ev, tezgâh, mektup ve müzik aynı hikâyede); bir kez, reklamdan önce
@@ -1029,11 +1071,28 @@ namespace Kilim.Game
                 var after = then;
                 var lw = levelWon;
                 then = null;
-                Nav.Confirm(Loc.T("Nine'nin hikâyesi") + " · " + lw,
-                    StoryText(beat.Value.body), Loc.T("Devam"), () => LeaveWinAds(lw, after), null, null);
+                // Hikâye anından hemen sonra reklam yok (15.12): reklam silinmez, sıradaki bölüm çıkışına kayar
+                // Kısa kart (15.12): büyük Nine yüzü, tek cümle hikâye + tek satır bağlantı (5–9 yaş okusun)
+                var card = Nav.Modal(true);
+                var face = Ui.Icon(card, Art.NineFor("aferin") ?? Art.Nine, 190);
+                Fx.PopIn(face.transform, 0.45f, 0.05f);
+                Ui.Label(card, Loc.T("Nine'nin hikâyesi") + " · " + lw, 44, Theme.Ink, TextAnchor.MiddleCenter, true, 64);
+                Ui.Label(card, ShortStory(beat.Value.body), 38, Theme.Ink, TextAnchor.MiddleCenter, false);
+                Ui.Button(card, Loc.T("Devam"), () => { Nav.Close(card); after?.Invoke(); }, Theme.Primary, Theme.OnAccent);
                 return;
             }
+            if (calm || (Levels.Get(levelWon)?.IsSurprise ?? false)) { then?.Invoke(); return; }   // ev ziyareti / sürpriz desen: reklam yok
             LeaveWinAds(levelWon, then);
+        }
+
+        /// <summary>Hikâyenin ilk cümlesi + bağlantılardan yalnız ilki (ev işi ya da mektup).</summary>
+        private string ShortStory(string body)
+        {
+            var full = StoryText(body);
+            var parts = full.Split(new[] { "\n\n" }, StringSplitOptions.None);
+            string First(string t) { int i = t.IndexOf(". "); return i > 0 ? t.Substring(0, i + 1) : t; }
+            string main = parts[0];   // hikâye satırı zaten 1–2 kısa cümle (makam bağlantısı kalsın)
+            return parts.Length < 2 || string.IsNullOrEmpty(parts[1]) ? main : main + "\n\n" + First(parts[1]);
         }
 
         private string StoryText(string body)
@@ -1082,6 +1141,18 @@ namespace Kilim.Game
         private bool _adPending;
 
         public void LeaveWinToHome(int levelWon) => LeaveWin(levelWon, GoHome);
+
+        /// <summary>Kazanç ekranından eve: tanıtım hikâyesi görülmediyse önce o, sonra ev ekranı. Duygusal an: reklam araya girmez.</summary>
+        public void LeaveWinToHouse(int levelWon)
+        {
+            Profile.CoachSeen.Add("first_home");
+            Save();
+            LeaveWin(levelWon, () =>
+            {
+                if (!Profile.IntroSeen && Profile.ConsentDone) Nav.Show(new IntroScreen(() => Nav.Show(new DecorScreen())));
+                else Nav.Show(new DecorScreen());
+            }, calm: true);
+        }
 
         // ---------------------------------------------------------------
         // Satın alma

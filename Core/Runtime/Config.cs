@@ -72,7 +72,7 @@ namespace Kilim.Core
         // fast_ratio_pct, fast_streak, master_reoffer_gap, challenge_on, challenge_coins, challenge_from_fast, challenge_ratio_pct, skip_on
         public bool AssistOn = true;
         public int AssistT1 = 2, AssistT2 = 3, AssistT3 = 4, AssistIdleSeconds = 45, AssistTimePct = 20, BreatherAttempts = 3;
-        public int FastRatioPct = 50, FastStreak = 5, MasterReofferGap = 20;
+        public int FastRatioPct = 50, FastStreak = 3, MasterReofferGap = 10;   // 15.12: "çok kolay" geri bildirimi; hızlı oyuncuya Usta teklifi daha erken
         public bool ChallengeOn = true, SkipOn = true;
         public int ChallengeCoins = 50, ChallengeFromFast = 3, ChallengeRatioPct = 60;
         /// <summary>Bölüm başına bağışlanan tıkanma (kayıp yerine son hamle geri alınır). 0 = kapalı.</summary>
