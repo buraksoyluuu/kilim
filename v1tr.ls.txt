@@ -1,0 +1,5 @@
+/sdcard/Android/data/com.kilimgames.kilim/files/cap:
+total 48
+drwxrws--- 3 u0_a174 ext_data_rw  4096 2026-12-15 22:55 .
+drwxrws--- 7 u0_a174 ext_data_rw  4096 2026-12-15 22:56 ..
+drwxrws--- 2 u0_a174 ext_data_rw 24576 2026-12-15 22:56 v1tr

@@ -1,0 +1,1492 @@
+--------- beginning of system
+12-15 22:57:57.921   481   840 I ActivityManager: Force stopping com.kilimgames.kilim appid=10174 user=0: from pid 8663
+--------- beginning of main
+12-15 22:57:57.927   980   980 D CarrierSvcBindHelper: onHandleForceStop: [com.kilimgames.kilim]
+12-15 22:57:57.928   980   980 D CarrierSvcBindHelper: No carrier app for: 0
+12-15 22:57:58.824   755   755 D DemoStatusIcons: updateWifiState: 
+12-15 22:57:58.824   755   755 D DemoStatusIcons: updateWifiState: 
+12-15 22:57:58.824   755   755 D DemoStatusIcons: updateWifiState: 
+12-15 22:57:59.949   481   840 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10174; state: DISABLED
+12-15 22:57:59.949   481   840 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.kilimgames.kilim/com.unity3d.player.UnityPlayerGameActivity (has extras)} from uid 2000
+12-15 22:57:59.949   481   840 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10174; state: DISABLED
+12-15 22:57:59.949   481   840 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10174; state: DISABLED
+12-15 22:57:59.949   481   840 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10174; state: DISABLED
+12-15 22:57:59.949   481   840 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10174; state: DISABLED
+12-15 22:57:59.949   481   840 D CompatibilityChangeReporter: Compat change id reported: 265456536; UID 10174; state: DISABLED
+12-15 22:57:59.949   481   840 D CompatibilityChangeReporter: Compat change id reported: 255940284; UID 10174; state: DISABLED
+12-15 22:57:59.949   481   840 D CompatibilityChangeReporter: Compat change id reported: 236283604; UID 10174; state: DISABLED
+12-15 22:57:59.949   481   840 D CompatibilityChangeReporter: Compat change id reported: 263959004; UID 10174; state: DISABLED
+12-15 22:57:59.949   481   840 D CompatibilityChangeReporter: Compat change id reported: 264304459; UID 10174; state: DISABLED
+12-15 22:57:59.949   481   840 D CompatibilityChangeReporter: Compat change id reported: 264301586; UID 10174; state: DISABLED
+12-15 22:57:59.949   481   840 D CompatibilityChangeReporter: Compat change id reported: 254631730; UID 10174; state: DISABLED
+12-15 22:57:59.949   481   840 D CompatibilityChangeReporter: Compat change id reported: 273509367; UID 10174; state: DISABLED
+12-15 22:57:59.949   481   840 D CompatibilityChangeReporter: Compat change id reported: 263259275; UID 10174; state: DISABLED
+12-15 22:57:59.950   481   840 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10174; state: ENABLED
+12-15 22:57:59.950   481   840 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10174; state: DISABLED
+12-15 22:57:59.951   481   840 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10174; state: DISABLED
+12-15 22:57:59.951   481   840 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10174; state: DISABLED
+12-15 22:57:59.951   481   840 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10174; state: DISABLED
+12-15 22:57:59.951   481   840 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10174; state: DISABLED
+12-15 22:57:59.951   481   840 D CompatibilityChangeReporter: Compat change id reported: 197654537; UID 10174; state: ENABLED
+12-15 22:57:59.951   481   840 D CompatibilityChangeReporter: Compat change id reported: 205907456; UID 10174; state: ENABLED
+12-15 22:57:59.953   481   509 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10174; state: DISABLED
+12-15 22:57:59.954   755   797 D SplashScreenView: Build android.window.SplashScreenView{ef37907 V.E...... ......ID 0,0-0,0}
+12-15 22:57:59.954   755   797 D SplashScreenView: Icon: view: android.widget.ImageView{ef4da34 V.ED..... ......I. 0,0-0,0 #10204dd android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@f4f05d size: 192
+12-15 22:57:59.954   755   797 D SplashScreenView: Branding: view: android.view.View{e74ddd2 G.ED..... ......I. 0,0-0,0 #10204dc android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-15 22:57:59.954   481   518 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10174; state: ENABLED
+12-15 22:57:59.956  1017  1017 D MainContentCaptureSession: Flushing 1 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=FULL
+12-15 22:57:59.959   287   287 D Zygote  : Forked child process 8672
+12-15 22:57:59.961   755   809 W Parcel  : Expecting binder but got null!
+12-15 22:57:59.961   481   840 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10174; state: DISABLED
+12-15 22:57:59.961   481   840 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10174; state: DISABLED
+12-15 22:57:59.965  8672  8672 I ilimgames.kilim: Using CollectorTypeCC GC.
+12-15 22:57:59.966  8672  8672 W ilimgames.kilim: Unexpected CPU variant for x86: x86_64.
+12-15 22:57:59.966  8672  8672 W ilimgames.kilim: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-15 22:57:59.966   481   518 I ActivityManager: Start proc 8672:com.kilimgames.kilim/u0a174 for next-top-activity {com.kilimgames.kilim/com.unity3d.player.UnityPlayerGameActivity}
+12-15 22:57:59.980   375   406 I adbd    : jdwp connection from 8672
+12-15 22:57:59.994   481   507 V GameManagerService: Game power mode ON (process state was changed to foreground)
+--------- beginning of kernel
+12-15 22:58:00.200     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8684 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-15 22:58:00.006  8672  8672 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10174; state: ENABLED
+12-15 22:58:00.011  1017  1770 D EGL_emulation: app_time_stats: avg=1437.83ms min=21.17ms max=5604.95ms count=4
+12-15 22:58:00.017   356   372 W TransactionTracing: Could not find layer handle 0x763bd009f230
+12-15 22:58:00.017   356   372 W TransactionTracing: Could not find layer handle 0x763bd009e630
+12-15 22:58:00.017   356   372 W TransactionTracing: Could not find layer handle 0x763bd009e630
+12-15 22:58:00.017   356   372 W TransactionTracing: Could not find layer handle 0x763bd009f230
+12-15 22:58:00.017  1572  1899 I AiAiEcho: Predicting[0]: 
+12-15 22:58:00.017  1572  1899 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-15 22:58:00.018  1572  1899 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-15 22:58:00.018  1572  1899 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-15 22:58:00.021  8672  8672 D nativeloader: Configuring classloader-namespace for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=36, uses_libraries=ALL, library_path=/data/app/~~j7ISX8uADLX5Ign2cLlIig==/com.kilimgames.kilim-4EpSqe3uU5WelqnDNlPI1g==/lib/x86_64:/data/app/~~j7ISX8uADLX5Ign2cLlIig==/com.kilimgames.kilim-4EpSqe3uU5WelqnDNlPI1g==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.kilimgames.kilim
+12-15 22:58:00.023  8672  8672 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~j7ISX8uADLX5Ign2cLlIig==/com.kilimgames.kilim-4EpSqe3uU5WelqnDNlPI1g==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~j7ISX8uADLX5Ign2cLlIig==/com.kilimgames.kilim-4EpSqe3uU5WelqnDNlPI1g==/lib/x86_64:/data/app/~~j7ISX8uADLX5Ign2cLlIig==/com.kilimgames.kilim-4EpSqe3uU5WelqnDNlPI1g==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.kilimgames.kilim
+12-15 22:58:00.026  8672  8672 V GraphicsEnvironment: ANGLE Developer option for 'com.kilimgames.kilim' set to: 'default'
+12-15 22:58:00.026  8672  8672 V GraphicsEnvironment: ANGLE GameManagerService for com.kilimgames.kilim: false
+12-15 22:58:00.027  8672  8672 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-15 22:58:00.027  8672  8672 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-15 22:58:00.027  8672  8672 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-15 22:58:00.033  1017  1017 D MainContentCaptureSession: Flushing 2 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=VIEW_TREE_APPEARING
+12-15 22:58:00.034  1017  1017 D MainContentCaptureSession: Flushing 2 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=VIEW_TREE_APPEARED
+12-15 22:58:00.035  8672  8672 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10174; state: ENABLED
+12-15 22:58:00.038  8672  8672 I FirebaseApp: Device unlocked: initializing all Firebase APIs for app [DEFAULT]
+12-15 22:58:00.039  8672  8672 I FirebaseInitProvider: FirebaseApp initialization successful
+12-15 22:58:00.042  8672  8672 D WM-WrkMgrInitializer: Initializing WorkManager with default configuration.
+12-15 22:58:00.050  8672  8693 W ziparchive: Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000002/DynamiteLoader.dm': No such file or directory
+12-15 22:58:00.050  8672  8693 W ziparchive: Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000002/DynamiteLoader.dm': No such file or directory
+12-15 22:58:00.051  8672  8695 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10174; state: ENABLED
+12-15 22:58:00.053  8672  8693 I DynamiteModule: Considering local module com.google.android.gms.measurement.dynamite:155 and remote module com.google.android.gms.measurement.dynamite:90
+12-15 22:58:00.053  8672  8693 I DynamiteModule: Selected local version of com.google.android.gms.measurement.dynamite
+12-15 22:58:00.054  8672  8672 W com.facebook.UserSettingsManager: The value for AdvertiserIDCollectionEnabled is currently set to FALSE so you're sending app events without collecting Advertiser ID. This can affect the quality of your advertising and analytics results.
+12-15 22:58:00.062  8672  8706 W com.facebook.internal.NativeProtocol: Apps that target Android API 30+ (Android 11+) cannot call Facebook native apps unless the package visibility needs are declared. Please follow https://developers.facebook.com/docs/android/troubleshooting/#faq_267321845055988 to make the declaration.
+12-15 22:58:00.062  8672  8707 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-15 22:58:00.066  8672  8699 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-15 22:58:00.067  8672  8672 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+12-15 22:58:00.067  8672  8699 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-15 22:58:00.067  8672  8707 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-15 22:58:00.072  8672  8672 D gti.InputConnection: InputConnection created
+12-15 22:58:00.091  8672  8703 I FA      : App measurement disabled by setAnalyticsCollectionEnabled(false)
+12-15 22:58:00.092  8672  8703 I FA      : App measurement initialized, version: 133005
+12-15 22:58:00.092  8672  8703 I FA      : To enable debug logging run: adb shell setprop log.tag.FA VERBOSE
+12-15 22:58:00.092  8672  8703 I FA      : To enable faster debug mode event logging run:
+12-15 22:58:00.092  8672  8703 I FA      :   adb shell setprop debug.firebase.analytics.app com.kilimgames.kilim
+12-15 22:58:00.093  8672  8672 I IL2CPP  : JNI_OnLoad
+12-15 22:58:00.093  8672  8672 V Unity   : Context Type: GameActivity
+12-15 22:58:00.096  8672  8672 I GameActivity: Looking for library libgame.so
+12-15 22:58:00.096  8672  8672 I GameActivity: Found library libgame.so. Loading...
+12-15 22:58:00.097  8672  8672 D GameActivity: GameActivity_register
+12-15 22:58:00.097  8672  8672 D GameActivity: SDK version: 33
+12-15 22:58:00.099  8672  8719 I Unity   : UnityApplication::CreateInstance
+12-15 22:58:00.099  8672  8719 I Unity   : GameActivity Package Version '3.0.5'
+12-15 22:58:00.099  8672  8719 I Unity   : Starting Game Loop
+12-15 22:58:00.100  8672  8719 I Unity   : Handle cmd APP_CMD_START(11)
+12-15 22:58:00.104  8672  8719 I Unity   : Handle cmd APP_CMD_RESUME(12)
+12-15 22:58:00.104  8672  8672 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10174; state: DISABLED
+12-15 22:58:00.104  7061  7061 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.measurement.START pkg=com.google.android.gms }
+12-15 22:58:00.105  7061  7061 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.measurement.START pkg=com.google.android.gms }
+12-15 22:58:00.106   481  1960 W WindowManager: Failed looking up window session=Session{2b2dbd1 8672:u0a10174} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:6050 com.android.server.wm.Session.updateRequestedVisibilities:701 android.view.IWindowSession$Stub.onTransact:1075 
+12-15 22:58:00.107   481  1541 D CoreBackPreview: Window{3b5f937 u0 com.kilimgames.kilim/com.unity3d.player.UnityPlayerGameActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@98cbfc2, mPriority=1}
+12-15 22:58:00.108  8672  8672 D gti.InputConnection: onApplyWindowInsetsfalse
+12-15 22:58:00.108  8672  8672 V GameActivity: onImeInsetsChanged from Text Listener
+12-15 22:58:00.108  8672  8719 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-15 22:58:00.109  8672  8672 D gti.InputConnection: onApplyWindowInsetsfalse
+12-15 22:58:00.109  8672  8672 V GameActivity: onImeInsetsChanged from Text Listener
+12-15 22:58:00.110  8672  8672 D gti.InputConnection: onApplyWindowInsetsfalse
+12-15 22:58:00.110  8672  8672 V GameActivity: onImeInsetsChanged from Text Listener
+12-15 22:58:00.110  8672  8672 D gti.InputConnection: onApplyWindowInsetsfalse
+12-15 22:58:00.110  8672  8672 V GameActivity: onImeInsetsChanged from Text Listener
+12-15 22:58:00.110  8672  8719 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-15 22:58:00.110  8672  8719 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-15 22:58:00.110  8672  8719 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-15 22:58:00.110  8672  8719 I Unity   : Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+12-15 22:58:00.110  8672  8719 I Unity   : Handle cmd APP_CMD_INIT_WINDOW(1)
+12-15 22:58:00.111  8672  8672 E SurfaceSyncer: Failed to find sync for id=0
+12-15 22:58:00.112   125   125 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-15 22:58:00.112  8672  8672 I Gralloc4: mapper 4.x is not supported
+12-15 22:58:00.116  8672  8719 I Unity   : MemoryManager: Using 'Dynamic Heap' Allocator.
+12-15 22:58:00.121   755   809 D EGL_emulation: app_time_stats: avg=5864.30ms min=5864.30ms max=5864.30ms count=1
+12-15 22:58:00.129   125   125 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.allocator@4.0::IAllocator/default in either framework or device VINTF manifest.
+12-15 22:58:00.130   124   124 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-15 22:58:00.131  8672  8672 W Gralloc4: allocator 4.x is not supported
+12-15 22:58:00.133   356   372 W TransactionTracing: Could not find layer handle 0x763bd009e030
+12-15 22:58:00.138  8672  8672 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-15 22:58:00.141  8672  8719 I Unity   : SystemInfo CPU = x86-64 SSE3 SSE4.1 SSE4.2 AVX, Cores = 2, Memory = 1966mb
+12-15 22:58:00.141  8672  8719 I Unity   : ApplicationInfo 'com.kilimgames.kilim', Version '0.5.5', Min API Level '24', Target API Level '36'
+12-15 22:58:00.141  8672  8719 I Unity   : Built from '6000.0/respin/6000.0.58f2-44b8bf3a32' branch, Version '6000.0.58f2 (92dee566b325)', Build type 'Release', Scripting Backend 'il2cpp', CPU 'x86_64', Stripping 'Enabled'
+12-15 22:58:00.141  8672  8719 I Unity   : Device Model 'Google sdk_gphone64_x86_64', OS 'Android OS 13 (API 33)'
+12-15 22:58:00.145   481   506 I ActivityTaskManager: Displayed com.kilimgames.kilim/com.unity3d.player.UnityPlayerGameActivity: +194ms
+12-15 22:58:00.156  8672  8672 D gti.InputConnection: onApplyWindowInsetsfalse
+12-15 22:58:00.156   481  1960 W InputManager-JNI: Input channel object '2fbeeb2 Splash Screen com.kilimgames.kilim (client)' was disposed without first being removed with the input manager!
+12-15 22:58:00.156  8672  8672 V GameActivity: onImeInsetsChanged from Text Listener
+12-15 22:58:00.156  8672  8672 D gti.InputConnection: onApplyWindowInsetsfalse
+12-15 22:58:00.156  8672  8672 V GameActivity: onImeInsetsChanged from Text Listener
+12-15 22:58:00.157  8672  8707 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-15 22:58:00.160  1017  2021 D OneSearchSuggestProvider: Shut down the binder channel
+12-15 22:58:00.161  1017  1114 I s.nexuslauncher: oneway function results for code 2 on binder at 0x715750369160 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-15 22:58:00.163   481  1960 D CompatibilityChangeReporter: Compat change id reported: 214016041; UID 10174; state: ENABLED
+12-15 22:58:00.163  1657  2183 I PBSessionCacheImpl: Deleted sessionId[7289360444160327] from persistence.
+12-15 22:58:00.170  1657  2268 W SearchServiceCore: Abort, client detached.
+12-15 22:58:00.172  1485  1485 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227 
+12-15 22:58:00.174  8672  8707 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-15 22:58:00.176  1485  1485 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-15 22:58:00.177  1485  1485 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.kilimgames.kilim fieldId=-1 fieldName=null extras=null}, false)
+12-15 22:58:00.177  1485  1485 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-15 22:58:00.177  1485  1485 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-15 22:58:00.180  8672  8672 D gti.InputConnection: onApplyWindowInsetsfalse
+12-15 22:58:00.180  8672  8672 V GameActivity: onImeInsetsChanged from Text Listener
+12-15 22:58:00.180  8672  8672 D gti.InputConnection: onApplyWindowInsetsfalse
+12-15 22:58:00.181  8672  8672 V GameActivity: onImeInsetsChanged from Text Listener
+12-15 22:58:00.181  8672  8672 D gti.InputConnection: onApplyWindowInsetsfalse
+12-15 22:58:00.181  8672  8672 V GameActivity: onImeInsetsChanged from Text Listener
+12-15 22:58:00.181  8672  8672 E SurfaceSyncer: Failed to find sync for id=0
+12-15 22:58:00.185   356   372 W TransactionTracing: Could not find layer handle 0x763bd009e810
+12-15 22:58:00.185   356   372 W TransactionTracing: Could not find layer handle 0x763bd009dd90
+12-15 22:58:00.185   356   372 W TransactionTracing: Could not find layer handle 0x763bd009d430
+12-15 22:58:00.189  8672  8707 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-15 22:58:00.189  8672  8703 W FA      : Analytics storage consent denied; will not get app instance id
+12-15 22:58:00.190  8672  8707 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-15 22:58:00.190  8672  8707 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-15 22:58:00.200   356   372 W TransactionTracing: Could not find layer handle 0x763bd009d9d0
+12-15 22:58:00.200   356   372 W TransactionTracing: Could not find layer handle 0x763bd009e570
+12-15 22:58:00.200   356   372 W TransactionTracing: Could not find layer handle 0x763bd009e8d0
+12-15 22:58:00.215  8672  8719 I Unity   : Company Name: Burak Soylu
+12-15 22:58:00.215  8672  8719 I Unity   : Product Name: Kilim
+12-15 22:58:00.219  8672  8719 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-15 22:58:00.220  8672  8719 D vulkan  : searching for layers in '/data/app/~~j7ISX8uADLX5Ign2cLlIig==/com.kilimgames.kilim-4EpSqe3uU5WelqnDNlPI1g==/lib/x86_64'
+12-15 22:58:00.221  8672  8719 D vulkan  : searching for layers in '/data/app/~~j7ISX8uADLX5Ign2cLlIig==/com.kilimgames.kilim-4EpSqe3uU5WelqnDNlPI1g==/base.apk!/lib/x86_64'
+12-15 22:58:00.224  8672  8719 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-15 22:58:00.225  8672  8719 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-15 22:58:00.225  8672  8719 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-15 22:58:00.225  8672  8719 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-15 22:58:00.226  8672  8719 I SwappyWrapper: SwappyWrapperInit() succeeded. Build: Tue Dec 15 22:09:00 2026
+12-15 22:58:00.227  8672  8719 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-15 22:58:00.227  8672  8719 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-15 22:58:00.227  8672  8719 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-15 22:58:00.227  8672  8719 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-15 22:58:00.227  8672  8719 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-15 22:58:00.227  8672  8719 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-15 22:58:00.230  8672  8672 D gti.InputConnection: onApplyWindowInsetsfalse
+12-15 22:58:00.230  8672  8672 V GameActivity: onImeInsetsChanged from Text Listener
+12-15 22:58:00.278  8672  8752 D Choreographer: Attaching thread to JVM for AChoreographer
+12-15 22:58:00.281   481  1541 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 10174; state: DISABLED
+12-15 22:58:00.282  8672  8719 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-15 22:58:00.282  8672  8719 I MediaRouter: Skip setBluetoothA2dpOn(): types=8388615, isPlaybackActive()=false, BT route=null
+12-15 22:58:00.285  8672  8750 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-15 22:58:00.296  8672  8719 I AAudio  : AAudioStreamBuilder_openStream() called ----------------------------------------
+12-15 22:58:00.296  8672  8719 I AudioStreamBuilder: rate   =  24000, channels  = 2, channelMask = 0x80000003, format   = 5, sharing = SH, dir = OUTPUT
+12-15 22:58:00.297  8672  8719 I AudioStreamBuilder: device =      0, sessionId = -1, perfMode = 12, callback: ON with frames = 512
+12-15 22:58:00.297  8672  8719 I AudioStreamBuilder: usage  =      0, contentType = 0, inputPreset = 0, allowedCapturePolicy = 0
+12-15 22:58:00.297  8672  8719 I AudioStreamBuilder: privacy sensitive = false, opPackageName = (null), attributionTag = (null)
+12-15 22:58:00.297  8672  8719 D ilimgames.kilim: PlayerBase::PlayerBase()
+12-15 22:58:00.297  8672  8719 D AudioStreamTrack: open(), request notificationFrames = 0, frameCount = 8192
+12-15 22:58:00.298   352  4103 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000104) and output flags (00000002)
+12-15 22:58:00.298   352  4103 D AudioFlinger: Client defaulted notificationFrames to 480 for frameCount 8192
+12-15 22:58:00.298   352  4103 D AF::TrackHandle: OpPlayAudio: track:64 usage:1 not muted
+12-15 22:58:00.299  8672  8719 D AudioStreamTrack: open() flags changed from 0x00000104 to 0x00000000
+12-15 22:58:00.299  8672  8719 D AudioStreamTrack: open() perfMode changed from 12 to 10
+12-15 22:58:00.299  8672  8719 D AAudioStream: setState(s#1) from 0 to 2
+12-15 22:58:00.299  8672  8719 I AAudio  : AAudioStreamBuilder_openStream() returns 0 = AAUDIO_OK for s#1 ----------------
+12-15 22:58:00.300  8672  8719 D AAudio  : AAudioStream_requestStart(s#1) called --------------
+12-15 22:58:00.300  8672  8719 D AAudioStream: setState(s#1) from 2 to 3
+12-15 22:58:00.300  8672  8719 D AAudio  : AAudioStream_requestStart(s#1) returned 0 ---------
+12-15 22:58:00.300  8672  8688 D AudioStreamLegacy: onAudioDeviceUpdate(deviceId = 2)
+12-15 22:58:00.301  8672  8755 D AAudioStream: setState(s#1) from 3 to 4
+12-15 22:58:00.301  8672  8672 D MediaRouter: onRestoreRoute() : route=RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-15 22:58:00.301  8672  8672 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-15 22:58:00.360  8672  8719 I Unity   :     HasWindow = 1, HasFocus = 0
+12-15 22:58:00.360  8672  8719 I Unity   : Handle cmd APP_CMD_WINDOW_RESIZED(3)
+12-15 22:58:00.360  8672  8719 I Unity   : Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+12-15 22:58:00.360  8672  8719 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-15 22:58:00.361  8672  8719 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-15 22:58:00.361  8672  8719 I Unity   : Handle cmd APP_CMD_GAINED_FOCUS(7)
+12-15 22:58:00.361  8672  8719 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-15 22:58:00.361  8672  8719 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-15 22:58:00.361  8672  8719 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-15 22:58:00.361  8672  8719 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-15 22:58:00.367   352   466 D AudioFlinger: mixer(0x783b90dce9a0) throttle end: throttle time(56)
+12-15 22:58:00.488  8672  8672 D GameActivity: ************** mainWorkCallback *********
+12-15 22:58:00.498  8672  8719 I IL2CPP  : Locale en-US
+12-15 22:58:00.498  8672  8672 D gti.InputConnection: onApplyWindowInsetsfalse
+12-15 22:58:00.498  8672  8672 V GameActivity: onImeInsetsChanged from Text Listener
+12-15 22:58:00.498  8672  8672 D gti.InputConnection: onApplyWindowInsetsfalse
+12-15 22:58:00.499  8672  8672 V GameActivity: onImeInsetsChanged from Text Listener
+12-15 22:58:00.556  8672  8719 I Unity   : [Kilim] 160 bölüm yüklendi
+12-15 22:58:00.556  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:00.556  8672  8719 I Unity   : Kilim.Game.Levels:LoadAll()
+12-15 22:58:00.556  8672  8719 I Unity   : Kilim.Game.App:Awake()
+12-15 22:58:00.556  8672  8719 I Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+12-15 22:58:00.556  8672  8719 I Unity   : UnityEngine.GameObject:AddComponent()
+12-15 22:58:00.556  8672  8719 I Unity   : 
+12-15 22:58:00.605  7011  7286 I FontLog : Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-15 22:58:00.605  7011  7286 I FontLog : Query [emojicompat-emoji-font] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-15 22:58:00.606  7011  7286 I FontLog : Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-15 22:58:00.607  7011  7286 I FontLog : Pulling font file for id = 16, cache size = 14 [CONTEXT service_id=132 ]
+12-15 22:58:00.608  7011  7286 I FontLog : Pulling font file for id = 16, cache size = 14 [CONTEXT service_id=132 ]
+12-15 22:58:00.640  8672  8719 I Unity   : [Kilim][QA] durum: decor:0:1:1
+12-15 22:58:00.640  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:00.640  8672  8719 I Unity   : Kilim.Game.App:QaHook()
+12-15 22:58:00.640  8672  8719 I Unity   : Kilim.Game.App:Awake()
+12-15 22:58:00.640  8672  8719 I Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+12-15 22:58:00.640  8672  8719 I Unity   : UnityEngine.GameObject:AddComponent()
+12-15 22:58:00.640  8672  8719 I Unity   : 
+12-15 22:58:00.651  8672  8767 D UserMessagingPlatform: Stored info not exists: IDFA_freqCapNumViews
+12-15 22:58:00.651  8672  8767 D UserMessagingPlatform: Stored info not exists: UMP_CoMoAdStoragePurposeConsentStatus
+12-15 22:58:00.651  8672  8767 D UserMessagingPlatform: Stored info not exists: IABTCF_TCString
+12-15 22:58:00.651  8672  8767 D UserMessagingPlatform: Stored info not exists: UMP_CoMoAnalyticsStoragePurposeConsentStatus
+12-15 22:58:00.651  8672  8767 D UserMessagingPlatform: Stored info not exists: UMP_aaos
+12-15 22:58:00.651  8672  8767 D UserMessagingPlatform: Stored info not exists: UMP_CoMoAdPersonalizationPurposeConsentStatus
+12-15 22:58:00.651  8672  8767 D UserMessagingPlatform: Stored info not exists: UMP_CoMoAdUserDataPurposeConsentStatus
+12-15 22:58:00.651  8672  8767 D UserMessagingPlatform: Stored info not exists: IABTCF_AddtlConsent
+12-15 22:58:00.651  8672  8767 D UserMessagingPlatform: Stored info not exists: IABTCF_idfaFlowControl
+12-15 22:58:00.653  8672  8767 I WebViewFactory: Loading com.google.android.webview version 109.0.5414.123 (code 541412337)
+12-15 22:58:00.654  8672  8767 W ziparchive: Unable to open '/data/app/~~1d7bBQ1WKD_8Kxf64edabQ==/com.google.android.trichromelibrary_541412337-KvqOdQp5t3eSdk8OZzz8aA==/TrichromeLibrary.dm': No such file or directory
+12-15 22:58:00.654  8672  8767 W ziparchive: Unable to open '/data/app/~~1d7bBQ1WKD_8Kxf64edabQ==/com.google.android.trichromelibrary_541412337-KvqOdQp5t3eSdk8OZzz8aA==/TrichromeLibrary.dm': No such file or directory
+12-15 22:58:00.654  8672  8767 W ilimgames.kilim: Entry not found
+12-15 22:58:00.654  8672  8767 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~1d7bBQ1WKD_8Kxf64edabQ==/com.google.android.trichromelibrary_541412337-KvqOdQp5t3eSdk8OZzz8aA==/TrichromeLibrary.apk. target_sdk_version=33, uses_libraries=ALL, library_path=/data/app/~~9Ly7AiLj2blyOUbu1gvEsA==/com.google.android.webview-8lMOy04fpcxnqxFKnZu-Yw==/lib/x86_64:/data/app/~~9Ly7AiLj2blyOUbu1gvEsA==/com.google.android.webview-8lMOy04fpcxnqxFKnZu-Yw==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~1d7bBQ1WKD_8Kxf64edabQ==/com.google.android.trichromelibrary_541412337-KvqOdQp5t3eSdk8OZzz8aA==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-15 22:58:00.657  8672  8767 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~9Ly7AiLj2blyOUbu1gvEsA==/com.google.android.webview-8lMOy04fpcxnqxFKnZu-Yw==/WebViewGoogle.apk. target_sdk_version=33, uses_libraries=, library_path=/data/app/~~9Ly7AiLj2blyOUbu1gvEsA==/com.google.android.webview-8lMOy04fpcxnqxFKnZu-Yw==/lib/x86_64:/data/app/~~9Ly7AiLj2blyOUbu1gvEsA==/com.google.android.webview-8lMOy04fpcxnqxFKnZu-Yw==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~1d7bBQ1WKD_8Kxf64edabQ==/com.google.android.trichromelibrary_541412337-KvqOdQp5t3eSdk8OZzz8aA==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-15 22:58:00.671  8672  8767 I cr_WVCFactoryProvider: Loaded version=109.0.5414.123 minSdkVersion=29 isBundle=false multiprocess=true packageId=2
+12-15 22:58:00.676  8672  8771 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.kilimgames.kilim/app_webview/variations_seed_new"
+12-15 22:58:00.677  8672  8672 I cr_LibraryLoader: Successfully loaded native library
+12-15 22:58:00.677  8672  8672 I cr_CachingUmaRecorder: Flushed 9 samples from 9 histograms.
+12-15 22:58:00.681  8672  8672 I cr_VariationsUtils: Loaded seed with age 210s
+12-15 22:58:00.707   481  1541 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 99005; state: DISABLED
+12-15 22:58:00.707   481   518 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10174; state: ENABLED
+12-15 22:58:00.711   911   911 D Zygote  : Forked child process 8782
+12-15 22:58:00.714  8782  8782 I ocessService0:0: Using CollectorTypeCC GC.
+12-15 22:58:00.715  8782  8782 W ocessService0:0: Unexpected CPU variant for x86: x86_64.
+12-15 22:58:00.715  8782  8782 W ocessService0:0: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-15 22:58:00.716   481   518 I ActivityManager: Start proc 8782:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i5 for  {com.kilimgames.kilim/org.chromium.content.app.SandboxedProcessService0:0}
+12-15 22:58:00.729   375   406 I adbd    : jdwp connection from 8782
+12-15 22:58:00.731  8672  8796 E chromium: [ERROR:simple_file_enumerator.cc(58)] Could not get file info for /data/user/0/com.kilimgames.kilim/cache/WebView/Default/HTTP Cache/Code Cache/js/index-dir
+12-15 22:58:00.733  8782  8782 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 99005; state: ENABLED
+12-15 22:58:00.738  8782  8782 I LoadedApk: No resource references to update in package com.google.android.trichromelibrary
+12-15 22:58:00.739  8672  8672 D CompatibilityChangeReporter: Compat change id reported: 214741472; UID 10174; state: ENABLED
+12-15 22:58:00.739  8782  8782 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-15 22:58:00.742  8782  8782 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-15 22:58:00.743  8782  8782 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-15 22:58:00.744   283  8810 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10174 0}
+12-15 22:58:00.746  8782  8782 I cr_ChildProcessService: Creating new ChildProcessService pid=8782
+12-15 22:58:00.746   283  8813 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-15 22:58:00.747   283  8812 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-15 22:58:00.750  8672  8805 D CompatibilityChangeReporter: Compat change id reported: 194532703; UID 10174; state: ENABLED
+12-15 22:58:00.750   481   870 D CompatibilityChangeReporter: Compat change id reported: 194532703; UID 10174; state: ENABLED
+12-15 22:58:00.751  8672  8719 W Unity   : Unity IAP: <b>Unity In-App Purchasing</b> requires <b>Unity Gaming Services</b> to have been initialized before use.
+12-15 22:58:00.751  8672  8719 W Unity   : - Find out how to initialize <b>Unity Gaming Services</b> by following the documentation <i>https://docs.unity.com/ugs-overview/services-core-api.html#InitializationExample</i>
+12-15 22:58:00.751  8672  8719 W Unity   : or download the <i>06 Initialize Gaming Services</i> sample from <i>Package Manager > In-App Purchasing > Samples</i>.
+12-15 22:58:00.751  8672  8719 W Unity   : - If you are using the codeless API, you may want to enable the enable <b>Unity Gaming Services</b> automatic initialization by checking the <b>Automatically initialize Unity Gaming Services</b> checkbox at the bottom of the <b>IAP Catalog</b> window
+12-15 22:58:00.751  8672  8719 W Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:00.751  8672  8719 W Unity   : UnityEngine.Purchasing.UnityPurchasing:Initialize(IStoreListener, ConfigurationBuilder, ILogger, String, IAnalyticsAdapter, IAnalyticsAdapter, ICatalogProvider, IUnityServicesInitializationChecker)
+12-15 22:58:00.751  8672  8719 W Unity   : UnityEngine.Purchasing.UnityPurchasing:Initialize(IDetailedStoreListener, Configurat
+12-15 22:58:00.754   283  8812 I resolv  : res_nsend: used send_dg 295 terrno: 0
+12-15 22:58:00.754   283  8812 I resolv  : doQuery: rcode=0, ancount=5, return value=295
+12-15 22:58:00.790   283  8813 I resolv  : res_nsend: used send_dg 313 terrno: 0
+12-15 22:58:00.790   283  8813 I resolv  : doQuery: rcode=0, ancount=7, return value=313
+12-15 22:58:00.791  8672  8767 D TrafficStats: tagSocket(182) with statsTag=0xffffffff, statsUid=-1
+12-15 22:58:00.808  8672  8719 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-15 22:58:00.808  8672  8719 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-15 22:58:00.808   481  2345 W SensorService: sensor 00000000 already enabled in connection 0x7157f0344610 (ignoring)
+12-15 22:58:00.814  8672  8672 D gti.InputConnection: onApplyWindowInsetsfalse
+12-15 22:58:00.814  8672  8672 V GameActivity: onImeInsetsChanged from Text Listener
+12-15 22:58:00.814  8672  8672 D gti.InputConnection: onApplyWindowInsetsfalse
+12-15 22:58:00.815  8672  8672 V GameActivity: onImeInsetsChanged from Text Listener
+12-15 22:58:00.815  8672  8719 I Unity   : [Kilim][Analytics] app_start (anonim) {"version":"0.5.5"}
+12-15 22:58:00.815  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:00.815  8672  8719 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-15 22:58:00.815  8672  8719 I Unity   : Kilim.Game.Analytics:Track(String, ValueTuple`2[])
+12-15 22:58:00.815  8672  8719 I Unity   : Kilim.Game.App:Start()
+12-15 22:58:00.815  8672  8719 I Unity   : 
+12-15 22:58:00.834  8672  8719 I Unity   : [Kilim][LocMissing] pattern by pattern, knot by knot
+12-15 22:58:00.834  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:00.834  8672  8719 I Unity   : Kilim.Game.Loc:T(String)
+12-15 22:58:00.834  8672  8719 I Unity   : Kilim.Game.Ui:Label(Transform, String, Int32, Nullable`1, TextAnchor, Boolean, Single)
+12-15 22:58:00.834  8672  8719 I Unity   : Kilim.Game.SplashScreen:Build(RectTransform)
+12-15 22:58:00.834  8672  8719 I Unity   : Kilim.Game.Navigator:Show(UiScreen)
+12-15 22:58:00.834  8672  8719 I Unity   : Kilim.Game.App:Start()
+12-15 22:58:00.834  8672  8719 I Unity   : 
+12-15 22:58:00.835   283  8819 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10174 0}
+12-15 22:58:00.835   283  8821 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-15 22:58:00.836   283  8821 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72691d4a9e80
+12-15 22:58:00.836   283  8821 I resolv  : doQuery: rcode=0, ancount=8, return value=380
+12-15 22:58:00.836   283  8820 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-15 22:58:00.836   283  8820 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72692d4a6010
+12-15 22:58:00.836   283  8820 I resolv  : doQuery: rcode=0, ancount=8, return value=476
+12-15 22:58:00.841   283  8823 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10174 0}
+12-15 22:58:00.843   283  8824 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-15 22:58:00.843   283  8824 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7268fd4b0870
+12-15 22:58:00.843   283  8824 I resolv  : doQuery: rcode=0, ancount=2, return value=167
+12-15 22:58:00.844   283  8825 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-15 22:58:00.844   283  8825 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7268ed4a7bb0
+12-15 22:58:00.844   283  8825 I resolv  : doQuery: rcode=0, ancount=2, return value=143
+12-15 22:58:00.852  8672  8719 W UnityNotifications: No custom_notification_android_activity found, attempting to find app activity class
+12-15 22:58:00.898  8672  8767 D UserMessagingPlatform: Action[clear]: {"keys":["UMP_eids"]}
+12-15 22:58:00.898  8672  8767 D UserMessagingPlatform: Action[write]: {"UMP_consentModeValues":"4444","IABTCF_CmpSdkID":300,"IABTCF_gdprApplies":0}
+12-15 22:58:00.898  8672  8767 D UserMessagingPlatform: Writing to storage: [UMP_consentModeValues] 4444
+12-15 22:58:00.898  8672  8767 D UserMessagingPlatform: Writing to storage: [IABTCF_CmpSdkID] 300
+12-15 22:58:00.898  8672  8767 D UserMessagingPlatform: Writing to storage: [IABTCF_gdprApplies] 0
+12-15 22:58:00.900  8672  8719 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-15 22:58:00.900  8672  8719 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-15 22:58:00.905  8672  8764 I firebase: Firebase Analytics API Initializing
+12-15 22:58:00.905  8672  8764 I firebase: analytics API Initialized
+12-15 22:58:00.918  8672  8838 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-15 22:58:00.919  8672  8719 I Unity   : Firebase Analytics API Initializing
+12-15 22:58:00.919  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:00.919  8672  8719 I Unity   : Firebase.AppUtilPINVOKE:PollCallbacks()
+12-15 22:58:00.919  8672  8719 I Unity   : Firebase.AppUtil:PollCallbacks()
+12-15 22:58:00.919  8672  8719 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-15 22:58:00.919  8672  8719 I Unity   : 
+12-15 22:58:01.013  8672  8719 I firebase: Firebase Analytics API Initializing
+12-15 22:58:01.014  8672  8719 I Unity   : Firebase Analytics API Initializing
+12-15 22:58:01.014  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:01.014  8672  8719 I Unity   : Firebase.AppUtilPINVOKE:FirebaseApp_CreateInternal__SWIG_0()
+12-15 22:58:01.014  8672  8719 I Unity   : Firebase.FirebaseApp:CreateInternal()
+12-15 22:58:01.014  8672  8719 I Unity   : Firebase.FirebaseApp:CreateAndTrack(CreateDelegate, FirebaseApp)
+12-15 22:58:01.014  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternal:.cctor()
+12-15 22:58:01.014  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalytics:SetAnalyticsCollectionEnabled(Boolean)
+12-15 22:58:01.014  8672  8719 I Unity   : Kilim.Game.FirebaseAnalyticsSink:Apply(AnalyticsContext)
+12-15 22:58:01.014  8672  8719 I Unity   : Kilim.Game.FirebaseAnalyticsSink:<.ctor>b__5_0(Task`1)
+12-15 22:58:01.014  8672  8719 I Unity   : Firebase.Extensions.<>c__DisplayClass4_1`1:<ContinueWithOnMainThread>b__1()
+12-15 22:58:01.014  8672  8719 I Unity   : Firebase.<>c__DisplayClass5_0`1:<RunAsync>b__0()
+12-15 22:58:01.014  8672  8719 I Unity   : Firebase.ExceptionAggregator:Wrap(Action)
+12-15 22:58:01.014  8672  8719 I Unity   : Firebase.Dispatcher:PollJobs()
+12-15 22:58:01.014  8672  8719 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-15 22:58:01.014  8672  8719 I Unity   : 
+12-15 22:58:01.014  8672  8719 I firebase: analytics API Initialized
+12-15 22:58:01.014  8672  8719 I Unity   : analytics API Initialized
+12-15 22:58:01.014  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:01.014  8672  8719 I Unity   : Firebase.AppUtilPINVOKE:FirebaseApp_CreateInternal__SWIG_0()
+12-15 22:58:01.014  8672  8719 I Unity   : Firebase.FirebaseApp:CreateInternal()
+12-15 22:58:01.014  8672  8719 I Unity   : Firebase.FirebaseApp:CreateAndTrack(CreateDelegate, FirebaseApp)
+12-15 22:58:01.014  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternal:.cctor()
+12-15 22:58:01.014  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalytics:SetAnalyticsCollectionEnabled(Boolean)
+12-15 22:58:01.014  8672  8719 I Unity   : Kilim.Game.FirebaseAnalyticsSink:Apply(AnalyticsContext)
+12-15 22:58:01.014  8672  8719 I Unity   : Kilim.Game.FirebaseAnalyticsSink:<.ctor>b__5_0(Task`1)
+12-15 22:58:01.014  8672  8719 I Unity   : Firebase.Extensions.<>c__DisplayClass4_1`1:<ContinueWithOnMainThread>b__1()
+12-15 22:58:01.014  8672  8719 I Unity   : Firebase.<>c__DisplayClass5_0`1:<RunAsync>b__0()
+12-15 22:58:01.014  8672  8719 I Unity   : Firebase.ExceptionAggregator:Wrap(Action)
+12-15 22:58:01.014  8672  8719 I Unity   : Firebase.Dispatcher:PollJobs()
+12-15 22:58:01.014  8672  8719 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-15 22:58:01.014  8672  8719 I Unity   : 
+12-15 22:58:01.019  8672  8719 I firebase: SetConsent: 389 -> 417
+12-15 22:58:01.019  8672  8719 I Unity   : SetConsent: 389 -> 417
+12-15 22:58:01.019  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:01.019  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternalPINVOKE:SetConsentWithInts(HandleRef)
+12-15 22:58:01.019  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternal:SetConsentWithInts(IntIntMap)
+12-15 22:58:01.019  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalytics:SetConsent(IDictionary`2)
+12-15 22:58:01.019  8672  8719 I Unity   : Kilim.Game.FirebaseAnalyticsSink:Apply(AnalyticsContext)
+12-15 22:58:01.019  8672  8719 I Unity   : Kilim.Game.FirebaseAnalyticsSink:<.ctor>b__5_0(Task`1)
+12-15 22:58:01.019  8672  8719 I Unity   : Firebase.Extensions.<>c__DisplayClass4_1`1:<ContinueWithOnMainThread>b__1()
+12-15 22:58:01.019  8672  8719 I Unity   : Firebase.<>c__DisplayClass5_0`1:<RunAsync>b__0()
+12-15 22:58:01.019  8672  8719 I Unity   : Firebase.ExceptionAggregator:Wrap(Action)
+12-15 22:58:01.019  8672  8719 I Unity   : Firebase.Dispatcher:PollJobs()
+12-15 22:58:01.019  8672  8719 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-15 22:58:01.019  8672  8719 I Unity   : 
+12-15 22:58:01.019  8672  8719 I firebase: SetConsent: 393 -> 421
+12-15 22:58:01.019  8672  8719 I Unity   : SetConsent: 393 -> 421
+12-15 22:58:01.019  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:01.019  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternalPINVOKE:SetConsentWithInts(HandleRef)
+12-15 22:58:01.019  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternal:SetConsentWithInts(IntIntMap)
+12-15 22:58:01.019  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalytics:SetConsent(IDictionary`2)
+12-15 22:58:01.019  8672  8719 I Unity   : Kilim.Game.FirebaseAnalyticsSink:Apply(AnalyticsContext)
+12-15 22:58:01.019  8672  8719 I Unity   : Kilim.Game.FirebaseAnalyticsSink:<.ctor>b__5_0(Task`1)
+12-15 22:58:01.019  8672  8719 I Unity   : Firebase.Extensions.<>c__DisplayClass4_1`1:<ContinueWithOnMainThread>b__1()
+12-15 22:58:01.019  8672  8719 I Unity   : Firebase.<>c__DisplayClass5_0`1:<RunAsync>b__0()
+12-15 22:58:01.019  8672  8719 I Unity   : Firebase.ExceptionAggregator:Wrap(Action)
+12-15 22:58:01.019  8672  8719 I Unity   : Firebase.Dispatcher:PollJobs()
+12-15 22:58:01.019  8672  8719 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-15 22:58:01.019  8672  8719 I Unity   : 
+12-15 22:58:01.020  8672  8719 I firebase: SetConsent: 397 -> 425
+12-15 22:58:01.021  8672  8719 I Unity   : SetConsent: 397 -> 425
+12-15 22:58:01.021  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:01.021  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternalPINVOKE:SetConsentWithInts(HandleRef)
+12-15 22:58:01.021  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternal:SetConsentWithInts(IntIntMap)
+12-15 22:58:01.021  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalytics:SetConsent(IDictionary`2)
+12-15 22:58:01.021  8672  8719 I Unity   : Kilim.Game.FirebaseAnalyticsSink:Apply(AnalyticsContext)
+12-15 22:58:01.021  8672  8719 I Unity   : Kilim.Game.FirebaseAnalyticsSink:<.ctor>b__5_0(Task`1)
+12-15 22:58:01.021  8672  8719 I Unity   : Firebase.Extensions.<>c__DisplayClass4_1`1:<ContinueWithOnMainThread>b__1()
+12-15 22:58:01.021  8672  8719 I Unity   : Firebase.<>c__DisplayClass5_0`1:<RunAsync>b__0()
+12-15 22:58:01.021  8672  8719 I Unity   : Firebase.ExceptionAggregator:Wrap(Action)
+12-15 22:58:01.021  8672  8719 I Unity   : Firebase.Dispatcher:PollJobs()
+12-15 22:58:01.021  8672  8719 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-15 22:58:01.021  8672  8719 I Unity   : 
+12-15 22:58:01.021  8672  8719 I firebase: SetConsent: 401 -> 429
+12-15 22:58:01.021  8672  8719 I Unity   : SetConsent: 401 -> 429
+12-15 22:58:01.021  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:01.021  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternalPINVOKE:SetConsentWithInts(HandleRef)
+12-15 22:58:01.021  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternal:SetConsentWithInts(IntIntMap)
+12-15 22:58:01.021  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalytics:SetConsent(IDictionary`2)
+12-15 22:58:01.021  8672  8719 I Unity   : Kilim.Game.FirebaseAnalyticsSink:Apply(AnalyticsContext)
+12-15 22:58:01.021  8672  8719 I Unity   : Kilim.Game.FirebaseAnalyticsSink:<.ctor>b__5_0(Task`1)
+12-15 22:58:01.021  8672  8719 I Unity   : Firebase.Extensions.<>c__DisplayClass4_1`1:<ContinueWithOnMainThread>b__1()
+12-15 22:58:01.021  8672  8719 I Unity   : Firebase.<>c__DisplayClass5_0`1:<RunAsync>b__0()
+12-15 22:58:01.021  8672  8719 I Unity   : Firebase.ExceptionAggregator:Wrap(Action)
+12-15 22:58:01.021  8672  8719 I Unity   : Firebase.Dispatcher:PollJobs()
+12-15 22:58:01.021  8672  8719 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-15 22:58:01.021  8672  8719 I Unity   : 
+12-15 22:58:01.025   481   506 I ActivityTaskManager: Fully drawn com.kilimgames.kilim/com.unity3d.player.UnityPlayerGameActivity: +1s76ms
+12-15 22:58:01.037  8672  8672 D gti.InputConnection: onApplyWindowInsetsfalse
+12-15 22:58:01.037  8672  8672 V GameActivity: onImeInsetsChanged from Text Listener
+12-15 22:58:01.037  8672  8672 D gti.InputConnection: onApplyWindowInsetsfalse
+12-15 22:58:01.037  8672  8672 V GameActivity: onImeInsetsChanged from Text Listener
+12-15 22:58:01.059  8672  8719 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-15 22:58:01.059  8672  8719 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-15 22:58:01.830   755   755 D DemoStatusIcons: updateWifiState: 
+12-15 22:58:01.830   755   755 D DemoStatusIcons: updateWifiState: 
+12-15 22:58:01.830   755   755 D DemoStatusIcons: updateWifiState: 
+12-15 22:58:02.483  8672  8719 I Unity   : [QaSfx] sfx place 0.80 1.400 1797375482.483
+12-15 22:58:02.483  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:02.483  8672  8719 I Unity   : Kilim.Game.Audio:Play(String, Single)
+12-15 22:58:02.483  8672  8719 I Unity   : Kilim.Game.<>c__DisplayClass3_0:<Build>b__1()
+12-15 22:58:02.483  8672  8719 I Unity   : Kilim.Game.Fx:Update()
+12-15 22:58:02.483  8672  8719 I Unity   : 
+12-15 22:58:02.791  8672  8719 W BillingClient: There was an exception while unbinding service!
+12-15 22:58:02.791  8672  8719 W BillingClient: java.lang.IllegalArgumentException: Service not registered: com.android.billingclient.api.zzbw@5d1a981
+12-15 22:58:02.791  8672  8719 W BillingClient: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1991)
+12-15 22:58:02.791  8672  8719 W BillingClient: 	at android.app.ContextImpl.unbindService(ContextImpl.java:2076)
+12-15 22:58:02.791  8672  8719 W BillingClient: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:889)
+12-15 22:58:02.791  8672  8719 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.zzbj(com.android.billingclient:billing@@8.3.0:1)
+12-15 22:58:02.791  8672  8719 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.zzbi(com.android.billingclient:billing@@8.3.0:10)
+12-15 22:58:02.791  8672  8719 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.startConnection(com.android.billingclient:billing@@8.3.0:2)
+12-15 22:58:02.828  8672  8719 W BillingClient: There was an exception while unbinding service!
+12-15 22:58:02.828  8672  8719 W BillingClient: java.lang.IllegalArgumentException: Service not registered: com.android.billingclient.api.zzbw@c743667
+12-15 22:58:02.828  8672  8719 W BillingClient: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1991)
+12-15 22:58:02.828  8672  8719 W BillingClient: 	at android.app.ContextImpl.unbindService(ContextImpl.java:2076)
+12-15 22:58:02.828  8672  8719 W BillingClient: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:889)
+12-15 22:58:02.828  8672  8719 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.zzbj(com.android.billingclient:billing@@8.3.0:1)
+12-15 22:58:02.828  8672  8719 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.zzbi(com.android.billingclient:billing@@8.3.0:10)
+12-15 22:58:02.828  8672  8719 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.startConnection(com.android.billingclient:billing@@8.3.0:2)
+12-15 22:58:02.859  8672  8719 E Unity   : [Kilim][IAP] init: PurchasingUnavailable GoogleBillingResponseCode: BillingUnavailable
+12-15 22:58:02.859  8672  8719 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:02.859  8672  8719 E Unity   : Kilim.Game.UnityIapService:OnInitializeFailed(InitializationFailureReason, String)
+12-15 22:58:02.859  8672  8719 E Unity   : UnityEngine.Purchasing.Extension.UnityUtil:Update()
+12-15 22:58:02.859  8672  8719 E Unity   : 
+12-15 22:58:03.252     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8843 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-15 22:58:04.224  8672  8719 I Unity   : [Kilim][Analytics] consent analytics=False adult=True ads=False
+12-15 22:58:04.224  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:04.224  8672  8719 I Unity   : Kilim.Game.DebugAnalyticsSink:ConsentChanged(AnalyticsContext)
+12-15 22:58:04.224  8672  8719 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-15 22:58:04.224  8672  8719 I Unity   : Kilim.Game.Analytics:RefreshConsent()
+12-15 22:58:04.224  8672  8719 I Unity   : Kilim.Game.SplashScreen:Route()
+12-15 22:58:04.224  8672  8719 I Unity   : Kilim.Game.Fx:Update()
+12-15 22:58:04.224  8672  8719 I Unity   : 
+12-15 22:58:04.225  8672  8719 I firebase: SetConsent: 469 -> 485
+12-15 22:58:04.226  8672  8719 I Unity   : SetConsent: 469 -> 485
+12-15 22:58:04.226  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:04.226  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternalPINVOKE:SetConsentWithInts(HandleRef)
+12-15 22:58:04.226  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternal:SetConsentWithInts(IntIntMap)
+12-15 22:58:04.226  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalytics:SetConsent(IDictionary`2)
+12-15 22:58:04.226  8672  8719 I Unity   : Kilim.Game.FirebaseAnalyticsSink:Apply(AnalyticsContext)
+12-15 22:58:04.226  8672  8719 I Unity   : Kilim.Game.FirebaseAnalyticsSink:ConsentChanged(AnalyticsContext)
+12-15 22:58:04.226  8672  8719 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-15 22:58:04.226  8672  8719 I Unity   : Kilim.Game.Analytics:RefreshConsent()
+12-15 22:58:04.226  8672  8719 I Unity   : Kilim.Game.SplashScreen:Route()
+12-15 22:58:04.226  8672  8719 I Unity   : Kilim.Game.Fx:Update()
+12-15 22:58:04.226  8672  8719 I Unity   : 
+12-15 22:58:04.226  8672  8719 I firebase: SetConsent: 473 -> 489
+12-15 22:58:04.227  8672  8719 I Unity   : SetConsent: 473 -> 489
+12-15 22:58:04.227  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:04.227  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternalPINVOKE:SetConsentWithInts(HandleRef)
+12-15 22:58:04.227  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternal:SetConsentWithInts(IntIntMap)
+12-15 22:58:04.227  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalytics:SetConsent(IDictionary`2)
+12-15 22:58:04.227  8672  8719 I Unity   : Kilim.Game.FirebaseAnalyticsSink:Apply(AnalyticsContext)
+12-15 22:58:04.227  8672  8719 I Unity   : Kilim.Game.FirebaseAnalyticsSink:ConsentChanged(AnalyticsContext)
+12-15 22:58:04.227  8672  8719 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-15 22:58:04.227  8672  8719 I Unity   : Kilim.Game.Analytics:RefreshConsent()
+12-15 22:58:04.227  8672  8719 I Unity   : Kilim.Game.SplashScreen:Route()
+12-15 22:58:04.227  8672  8719 I Unity   : Kilim.Game.Fx:Update()
+12-15 22:58:04.227  8672  8719 I Unity   : 
+12-15 22:58:04.227  8672  8719 I firebase: SetConsent: 449 -> 493
+12-15 22:58:04.227  8672  8719 I Unity   : SetConsent: 449 -> 493
+12-15 22:58:04.227  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:04.227  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternalPINVOKE:SetConsentWithInts(HandleRef)
+12-15 22:58:04.227  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternal:SetConsentWithInts(IntIntMap)
+12-15 22:58:04.227  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalytics:SetConsent(IDictionary`2)
+12-15 22:58:04.227  8672  8719 I Unity   : Kilim.Game.FirebaseAnalyticsSink:Apply(AnalyticsContext)
+12-15 22:58:04.227  8672  8719 I Unity   : Kilim.Game.FirebaseAnalyticsSink:ConsentChanged(AnalyticsContext)
+12-15 22:58:04.227  8672  8719 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-15 22:58:04.227  8672  8719 I Unity   : Kilim.Game.Analytics:RefreshConsent()
+12-15 22:58:04.227  8672  8719 I Unity   : Kilim.Game.SplashScreen:Route()
+12-15 22:58:04.227  8672  8719 I Unity   : Kilim.Game.Fx:Update()
+12-15 22:58:04.227  8672  8719 I Unity   : 
+12-15 22:58:04.227  8672  8719 I firebase: SetConsent: 453 -> 497
+12-15 22:58:04.228  8672  8719 I Unity   : SetConsent: 453 -> 497
+12-15 22:58:04.228  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:04.228  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternalPINVOKE:SetConsentWithInts(HandleRef)
+12-15 22:58:04.228  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternal:SetConsentWithInts(IntIntMap)
+12-15 22:58:04.228  8672  8719 I Unity   : Firebase.Analytics.FirebaseAnalytics:SetConsent(IDictionary`2)
+12-15 22:58:04.228  8672  8719 I Unity   : Kilim.Game.FirebaseAnalyticsSink:Apply(AnalyticsContext)
+12-15 22:58:04.228  8672  8719 I Unity   : Kilim.Game.FirebaseAnalyticsSink:ConsentChanged(AnalyticsContext)
+12-15 22:58:04.228  8672  8719 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-15 22:58:04.228  8672  8719 I Unity   : Kilim.Game.Analytics:RefreshConsent()
+12-15 22:58:04.228  8672  8719 I Unity   : Kilim.Game.SplashScreen:Route()
+12-15 22:58:04.228  8672  8719 I Unity   : Kilim.Game.Fx:Update()
+12-15 22:58:04.228  8672  8719 I Unity   : 
+12-15 22:58:04.262   481  2345 D ConnectivityService: requestNetwork for uid/pid:10174/8672 activeRequest: null callbackRequest: 192 [NetworkRequest [ REQUEST id=193, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.kilimgames.kilim UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-15 22:58:04.263   481   696 D ConnectivityService: NetReassign [193 : null → 100] [c 0] [a 0] [i 0]
+12-15 22:58:04.263   481   689 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=193, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.kilimgames.kilim UnderlyingNetworks: Null] ]
+12-15 22:58:04.263   481   689 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=193, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.kilimgames.kilim UnderlyingNetworks: Null] ]
+12-15 22:58:04.263   481   689 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=193, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.kilimgames.kilim UnderlyingNetworks: Null] ]
+12-15 22:58:04.263   481   689 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=193, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.kilimgames.kilim UnderlyingNetworks: Null] ]
+12-15 22:58:04.285  8672  8672 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10174; state: ENABLED
+12-15 22:58:04.287   481   840 D ConnectivityService: requestNetwork for uid/pid:10174/8672 activeRequest: null callbackRequest: 194 [NetworkRequest [ REQUEST id=195, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.kilimgames.kilim UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-15 22:58:04.288   481   696 D ConnectivityService: NetReassign [195 : null → 100] [c 0] [a 0] [i 0]
+12-15 22:58:04.289   481   689 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=195, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.kilimgames.kilim UnderlyingNetworks: Null] ]
+12-15 22:58:04.289   481   689 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=195, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.kilimgames.kilim UnderlyingNetworks: Null] ]
+12-15 22:58:04.289   481   689 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=195, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.kilimgames.kilim UnderlyingNetworks: Null] ]
+12-15 22:58:04.289   481   689 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=195, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.kilimgames.kilim UnderlyingNetworks: Null] ]
+12-15 22:58:04.291   481   696 D ConnectivityService: NetReassign [no changes] [c 0] [a 0] [i 1]
+12-15 22:58:04.300  8672  8794 W cr_media: BLUETOOTH_CONNECT permission is missing.
+12-15 22:58:04.300  8672  8794 W cr_media: registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-15 22:58:04.305   481   840 D OomAdjuster: Not killing cached processes
+12-15 22:58:04.306  7061  7061 D BoundBrokerSvc: onRebind: Intent { act=com.google.android.gms.appset.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-15 22:58:04.321  8672  8869 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-15 22:58:04.322  8672  8869 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-15 22:58:04.323  8672  8869 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-15 22:58:04.328  8782  8815 I cr_LibraryLoader: Successfully loaded native library
+12-15 22:58:04.329  8782  8815 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms.
+12-15 22:58:04.330  8782  8815 W SystemServiceRegistry: No service published for: uimode
+12-15 22:58:04.357  8672  8869 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-15 22:58:04.360  8672  8869 D EGL_emulation: eglCreateContext: 0x7157c0322dd0: maj 3 min 0 rcv 3
+12-15 22:58:04.362  8672  8869 D EGL_emulation: eglMakeCurrent: 0x7157c0322dd0: ver 3 0 (tinfo 0x7159ece1b200) (first time)
+12-15 22:58:04.363  7011  7313 I FontLog : Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-15 22:58:04.363  7011  7313 I FontLog : Query [name=Google Sans&weight=700&besteffort=false] resolved to {Google Sans, wdth 100.0, wght 700, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-15 22:58:04.364  7011  7313 I FontLog : Fetch {Google Sans, wdth 100.0, wght 700, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-15 22:58:04.365  7011  7313 I FontLog : Pulling font file for id = 17, cache size = 15 [CONTEXT service_id=132 ]
+12-15 22:58:04.368  7011  7313 I FontLog : Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-15 22:58:04.369  7011  7313 I FontLog : Query [name=Noto Color Emoji Compat&weight=400&besteffort=false] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-15 22:58:04.369  7011  7313 I FontLog : Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-15 22:58:04.370  7011  7313 I FontLog : Pulling font file for id = 18, cache size = 16 [CONTEXT service_id=132 ]
+12-15 22:58:04.370  7011  7313 I FontLog : Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-15 22:58:04.370  7011  7313 I FontLog : Query [name=Google Sans&weight=400&besteffort=false] resolved to {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-15 22:58:04.371  7011  7313 I FontLog : Font PFD returned from cache for {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-15 22:58:04.374  7011  7313 I FontLog : Fetch {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-15 22:58:04.375  7011  7313 I FontLog : Pulling font file for id = 19, cache size = 15 [CONTEXT service_id=132 ]
+12-15 22:58:04.376  7011  7313 I FontLog : Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-15 22:58:04.376  7011  7313 I FontLog : Query [name=Google Sans&weight=500&besteffort=false] resolved to {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-15 22:58:04.377  7011  7313 I FontLog : Font PFD returned from cache for {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-15 22:58:04.377  7011  7313 I FontLog : Fetch {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-15 22:58:04.378  7011  7313 I FontLog : Pulling font file for id = 20, cache size = 16 [CONTEXT service_id=132 ]
+12-15 22:58:04.380  7011  8269 I SQLiteConnectionPool: The connection pool for /data/user/0/com.google.android.gms/databases/metadata.db has been closed but there are still 1 connections in use.  They will be closed as they are released back to the pool.
+12-15 22:58:04.382  7011  8884 W FontLog : Error updating last accessed time for {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false}. [CONTEXT service_id=132 ]
+12-15 22:58:04.382  7011  8884 W FontLog : java.lang.IllegalStateException: Cannot perform this operation because the connection pool has been closed.
+12-15 22:58:04.382  7011  8884 W FontLog : 	at android.database.sqlite.SQLiteConnectionPool.throwIfClosedLocked(SQLiteConnectionPool.java:1078)
+12-15 22:58:04.382  7011  8884 W FontLog : 	at android.database.sqlite.SQLiteConnectionPool.waitForConnection(SQLiteConnectionPool.java:771)
+12-15 22:58:04.382  7011  8884 W FontLog : 	at android.database.sqlite.SQLiteConnectionPool.acquireConnection(SQLiteConnectionPool.java:387)
+12-15 22:58:04.382  7011  8884 W FontLog : 	at android.database.sqlite.SQLiteSession.acquireConnection(SQLiteSession.java:896)
+12-15 22:58:04.382  7011  8884 W FontLog : 	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:754)
+12-15 22:58:04.382  7011  8884 W FontLog : 	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
+12-15 22:58:04.382  7011  8884 W FontLog : 	at android.database.sqlite.SQLiteDatabase.executeSql(SQLiteDatabase.java:2087)
+12-15 22:58:04.382  7011  8884 W FontLog : 	at android.database.sqlite.SQLiteDatabase.execSQL(SQLiteDatabase.java:2064)
+12-15 22:58:04.382  7011  8884 W FontLog : 	at anyn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-15 22:58:04.382  7011  8884 W FontLog : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-15 22:58:04.382  7011  8884 W FontLog : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-15 22:58:04.382  7011  8884 W FontLog : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1137)
+12-15 22:58:04.382  7011  8884 W FontLog : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:637)
+12-15 22:58:04.382  7011  8884 W FontLog : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-15 22:58:04.382  7011  8884 W FontLog : 	at java.lang.Thread.run(Thread.java:1012)
+12-15 22:58:04.393  8672  8869 D EGL_emulation: eglCreateContext: 0x7157c0322dd0: maj 3 min 0 rcv 3
+12-15 22:58:04.417  8672  8719 I Unity   : [Kilim][LocMissing] Fountain: your lives refill free every day
+12-15 22:58:04.417  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:04.417  8672  8719 I Unity   : Kilim.Game.Loc:T(String)
+12-15 22:58:04.417  8672  8719 I Unity   : Kilim.Game.Ui:Label(Transform, String, Int32, Nullable`1, TextAnchor, Boolean, Single)
+12-15 22:58:04.417  8672  8719 I Unity   : Kilim.Game.HomeScreen:NineCorner(RectTransform, String, Boolean)
+12-15 22:58:04.417  8672  8719 I Unity   : Kilim.Game.HomeScreen:Build(RectTransform)
+12-15 22:58:04.417  8672  8719 I Unity   : Kilim.Game.Navigator:Show(UiScreen)
+12-15 22:58:04.417  8672  8719 I Unity   : Kilim.Game.Fx:Update()
+12-15 22:58:04.417  8672  8719 I Unity   : 
+12-15 22:58:04.419  8672  8719 I Unity   : [Kilim][LocMissing] Fountain
+12-15 22:58:04.419  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:04.419  8672  8719 I Unity   : Kilim.Game.Loc:T(String)
+12-15 22:58:04.419  8672  8719 I Unity   : Kilim.Game.Loc:T(String)
+12-15 22:58:04.419  8672  8719 I Unity   : Kilim.Game.Ui:Label(Transform, String, Int32, Nullable`1, TextAnchor, Boolean, Single)
+12-15 22:58:04.419  8672  8719 I Unity   : Kilim.Game.HomeScreen:Build(RectTransform)
+12-15 22:58:04.419  8672  8719 I Unity   : Kilim.Game.Navigator:Show(UiScreen)
+12-15 22:58:04.419  8672  8719 I Unity   : Kilim.Game.Fx:Update()
+12-15 22:58:04.419  8672  8719 I Unity   : 
+12-15 22:58:04.421  8672  8719 I Unity   : [Kilim][LocMissing] ▶  Play
+12-15 22:58:04.421  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:04.421  8672  8719 I Unity   : Kilim.Game.Loc:T(String)
+12-15 22:58:04.421  8672  8719 I Unity   : Kilim.Game.Loc:T(String)
+12-15 22:58:04.421  8672  8719 I Unity   : Kilim.Game.Ui:Label(Transform, String, Int32, Nullable`1, TextAnchor, Boolean, Single)
+12-15 22:58:04.421  8672  8719 I Unity   : Kilim.Game.Ui:Button(Transform, String, Action, Nullable`1, Nullable`1, Single, Int32, Single)
+12-15 22:58:04.421  8672  8719 I Unity   : Kilim.Game.HomeScreen:Build(RectTransform)
+12-15 22:58:04.421  8672  8719 I Unity   : Kilim.Game.Navigator:Show(UiScreen)
+12-15 22:58:04.421  8672  8719 I Unity   : Kilim.Game.Fx:Update()
+12-15 22:58:04.421  8672  8719 I Unity   : 
+12-15 22:58:04.422  8672  8719 I Unity   : [Kilim][LocMissing] Level 150
+12-15 22:58:04.422  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:04.422  8672  8719 I Unity   : Kilim.Game.Loc:T(String)
+12-15 22:58:04.422  8672  8719 I Unity   : Kilim.Game.Loc:T(String)
+12-15 22:58:04.422  8672  8719 I Unity   : Kilim.Game.Ui:Label(Transform, String, Int32, Nullable`1, TextAnchor, Boolean, Single)
+12-15 22:58:04.422  8672  8719 I Unity   : Kilim.Game.Ui:Button(Transform, String, Action, Nullable`1, Nullable`1, Single, Int32, Single)
+12-15 22:58:04.422  8672  8719 I Unity   : Kilim.Game.HomeScreen:Build(RectTransform)
+12-15 22:58:04.422  8672  8719 I Unity   : Kilim.Game.Navigator:Show(UiScreen)
+12-15 22:58:04.422  8672  8719 I Unity   : Kilim.Game.Fx:Update()
+12-15 22:58:04.422  8672  8719 I Unity   : 
+12-15 22:58:04.426  8672  8719 I Unity   : [Kilim][LocMissing] 9 letters
+12-15 22:58:04.426  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:04.426  8672  8719 I Unity   : Kilim.Game.Loc:T(String)
+12-15 22:58:04.426  8672  8719 I Unity   : Kilim.Game.Ui:Label(Transform, String, Int32, Nullable`1, TextAnchor, Boolean, Single)
+12-15 22:58:04.426  8672  8719 I Unity   : Kilim.Game.HomeScreen:Tile(Transform, String, String, String, Action, Boolean, Boolean)
+12-15 22:58:04.426  8672  8719 I Unity   : Kilim.Game.HomeScreen:Build(RectTransform)
+12-15 22:58:04.426  8672  8719 I Unity   : Kilim.Game.Navigator:Show(UiScreen)
+12-15 22:58:04.426  8672  8719 I Unity   : Kilim.Game.Fx:Update()
+12-15 22:58:04.426  8672  8719 I Unity   : 
+12-15 22:58:04.427  8672  8719 I Unity   : [Kilim][LocMissing] No timer, no losing
+12-15 22:58:04.427  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:04.427  8672  8719 I Unity   : Kilim.Game.Loc:T(String)
+12-15 22:58:04.427  8672  8719 I Unity   : Kilim.Game.Ui:Label(Transform, String, Int32, Nullable`1, TextAnchor, Boolean, Single)
+12-15 22:58:04.427  8672  8719 I Unity   : Kilim.Game.HomeScreen:Tile(Transform, String, String, String, Action, Boolean, Boolean)
+12-15 22:58:04.427  8672  8719 I Unity   : Kilim.Game.HomeScreen:Build(RectTransform)
+12-15 22:58:04.427  8672  8719 I Unity   : Kilim.Game.Navigator:Show(UiScreen)
+12-15 22:58:04.427  8672  8719 I Unity   : Kilim.Game.Fx:Update()
+12-15 22:58:04.427  8672  8719 I Unity   : 
+12-15 22:58:04.428  8672  8719 I Unity   : [Kilim][LocMissing] Daily, race…
+12-15 22:58:04.428  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:04.428  8672  8719 I Unity   : Kilim.Game.Loc:T(String)
+12-15 22:58:04.428  8672  8719 I Unity   : Kilim.Game.Ui:Label(Transform, String, Int32, Nullable`1, TextAnchor, Boolean, Single)
+12-15 22:58:04.428  8672  8719 I Unity   : Kilim.Game.HomeScreen:Tile(Transform, String, String, String, Action, Boolean, Boolean)
+12-15 22:58:04.428  8672  8719 I Unity   : Kilim.Game.HomeScreen:Build(RectTransform)
+12-15 22:58:04.428  8672  8719 I Unity   : Kilim.Game.Navigator:Show(UiScreen)
+12-15 22:58:04.428  8672  8719 I Unity   : Kilim.Game.Fx:Update()
+12-15 22:58:04.428  8672  8719 I Unity   : 
+12-15 22:58:04.469  8672  8888 I Ads     : This request is sent from a test device.
+12-15 22:58:04.476  8672  8889 D GASS    : Clearcut logging disabled
+12-15 22:58:04.481   481   840 D ConnectivityService: requestNetwork for uid/pid:10174/8672 activeRequest: null callbackRequest: 197 [NetworkRequest [ REQUEST id=198, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.kilimgames.kilim UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-15 22:58:04.484   481   696 D ConnectivityService: NetReassign [198 : null → 100] [c 0] [a 0] [i 1]
+12-15 22:58:04.484   481   689 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=198, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.kilimgames.kilim UnderlyingNetworks: Null] ]
+12-15 22:58:04.484   481   689 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=198, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.kilimgames.kilim UnderlyingNetworks: Null] ]
+12-15 22:58:04.484   481   689 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=198, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.kilimgames.kilim UnderlyingNetworks: Null] ]
+12-15 22:58:04.484   481   689 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=198, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.kilimgames.kilim UnderlyingNetworks: Null] ]
+12-15 22:58:04.492  8672  8894 D GASS    : Clearcut logging disabled
+12-15 22:58:04.519  7061  7257 W SQLiteLog: (28) double-quoted string literal: "1797202684518"
+12-15 22:58:04.520  7061  7257 W SQLiteLog: (28) double-quoted string literal: "1"
+12-15 22:58:04.535  8672  8890 D nativeloader: Configuring classloader-namespace for other apk . target_sdk_version=36, uses_libraries=ALL, library_path=, permitted_path=/data:/mnt/expand
+12-15 22:58:04.566  8672  8888 I Ads     : This request is sent from a test device.
+12-15 22:58:04.547  8672  8672 W AdWorker(Defaul: type=1400 audit(0.0:63): avc: granted { execute } for path="/data/data/com.kilimgames.kilim/app_pccache/6/DF669A035904711BBC0EA06EC919FF30289C5A3B/pcam.jar" dev="dm-34" ino=139566 scontext=u:r:untrusted_app:s0:c174,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c174,c256,c512,c768 tclass=file app=com.kilimgames.kilim
+12-15 22:58:04.586  8672  8848 W Ads     : Not retrying to fetch app settings
+12-15 22:58:04.588  8672  8906 W GooglePlayServicesUtil: Google Play services out of date for com.kilimgames.kilim.  Requires 254730000 but found 231818047
+12-15 22:58:04.600  8672  8869 D EGL_emulation: eglCreateContext: 0x7157c03230d0: maj 3 min 0 rcv 3
+12-15 22:58:04.616  8672  8858 W Ads     : Not retrying to fetch app settings
+12-15 22:58:04.637  8672  8907 W GooglePlayServicesUtil: Google Play services out of date for com.kilimgames.kilim.  Requires 254730000 but found 231818047
+12-15 22:58:04.670  8672  8719 I Unity   : [QaSfx] capstart 3.000
+12-15 22:58:04.670  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:04.670  8672  8719 I Unity   : Kilim.Game.<Run>d__4:MoveNext()
+12-15 22:58:04.670  8672  8719 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-15 22:58:04.670  8672  8719 I Unity   : 
+12-15 22:58:04.677  8672  8869 D EGL_emulation: eglCreateContext: 0x7157c031ea50: maj 3 min 0 rcv 3
+12-15 22:58:04.702  8672  8672 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1122)
+12-15 22:58:04.702  8672  8672 I chromium: [INFO:CONSOLE(1122)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html (1122)
+12-15 22:58:04.713   283  8908 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10174 0}
+12-15 22:58:04.715   283  8910 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-15 22:58:04.715   283  8910 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72691d4a6700
+12-15 22:58:04.715   283  8910 I resolv  : doQuery: rcode=0, ancount=8, return value=389
+12-15 22:58:04.723   283  8909 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-15 22:58:04.726   283  8909 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72692d4a8ef0
+12-15 22:58:04.726   283  8909 I resolv  : doQuery: rcode=0, ancount=8, return value=485
+12-15 22:58:04.893  8672  8672 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.js?n=true&lv=sdk_20190107_RC02:1115)
+12-15 22:58:04.893  8672  8672 I chromium: [INFO:CONSOLE(1115)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.js?n=true&lv=sdk_20190107_RC02 (1115)
+12-15 22:58:04.928  8672  8848 I Ads     : SDK version: afma-sdk-a-v263305000.263305000.0
+12-15 22:58:04.928  8672  8848 I Ads     : HTTP timeout: 60000 milliseconds.
+12-15 22:58:04.930   283  8912 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10174 0}
+12-15 22:58:04.930   283  8913 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-15 22:58:04.931   283  8913 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72692d4a8ef0
+12-15 22:58:04.931   283  8913 I resolv  : doQuery: rcode=0, ancount=8, return value=485
+12-15 22:58:04.934   283  8914 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-15 22:58:04.934   283  8914 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72691d4a6700
+12-15 22:58:04.934   283  8914 I resolv  : doQuery: rcode=0, ancount=8, return value=389
+12-15 22:58:04.935  8672  8848 D TrafficStats: tagSocket(230) with statsTag=0xffffffff, statsUid=-1
+12-15 22:58:04.943  8672  8868 I Ads     : SDK version: afma-sdk-a-v263305000.263305000.0
+12-15 22:58:04.944  8672  8868 I Ads     : HTTP timeout: 60000 milliseconds.
+12-15 22:58:04.945  8672  8868 D TrafficStats: tagSocket(279) with statsTag=0xffffffff, statsUid=-1
+12-15 22:58:05.348  8672  8672 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-15 22:58:05.360  8672  8869 D EGL_emulation: eglCreateContext: 0x7157c0324810: maj 3 min 0 rcv 3
+12-15 22:58:05.384  8672  8869 D EGL_emulation: eglCreateContext: 0x7157c0323f10: maj 3 min 0 rcv 3
+12-15 22:58:05.493  8672  8917 D ProfileInstaller: Skipping profile installation for com.kilimgames.kilim
+12-15 22:58:05.907  8672  8679 I ilimgames.kilim: Background concurrent copying GC freed 268087(14MB) AllocSpace objects, 141(25MB) LOS objects, 40% free, 35MB/59MB, paused 94us,281us total 333.244ms
+12-15 22:58:06.046   283  8918 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10174 0}
+12-15 22:58:06.048   283  8920 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-15 22:58:06.051   283  8919 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-15 22:58:06.052   283  8919 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72692d4ac410
+12-15 22:58:06.054   283  8919 I resolv  : doQuery: rcode=0, ancount=8, return value=503
+12-15 22:58:06.072   283  8920 I resolv  : res_nsend: used send_dg 407 terrno: 0
+12-15 22:58:06.072   283  8920 I resolv  : doQuery: rcode=0, ancount=8, return value=407
+12-15 22:58:06.296     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8921 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-15 22:58:06.118  8672  8672 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1122)
+12-15 22:58:06.118  8672  8672 I chromium: [INFO:CONSOLE(1122)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html (1122)
+12-15 22:58:06.121  8672  8672 I Choreographer: Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-15 22:58:06.195  8672  8672 D CompatibilityChangeReporter: Compat change id reported: 210923482; UID 10174; state: ENABLED
+12-15 22:58:06.304  8672  8869 D EGL_emulation: eglCreateContext: 0x7157c0320d90: maj 3 min 0 rcv 3
+12-15 22:58:06.477   283  8929 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10174 0}
+12-15 22:58:06.481   283  8931 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-15 22:58:06.483   283  8931 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7268dd4a95f0
+12-15 22:58:06.483   283  8931 I resolv  : doQuery: rcode=0, ancount=1, return value=82
+12-15 22:58:06.487   283  8930 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-15 22:58:06.488   283  8930 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7268ed4aa790
+12-15 22:58:06.488   283  8930 I resolv  : doQuery: rcode=0, ancount=1, return value=94
+12-15 22:58:06.530   283  8933 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10174 0}
+12-15 22:58:06.531   283  8935 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-15 22:58:06.537   283  8934 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-15 22:58:06.537   283  8934 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7268ed4a7a90
+12-15 22:58:06.537   283  8934 I resolv  : doQuery: rcode=0, ancount=1, return value=96
+12-15 22:58:06.538   283  8935 I resolv  : res_nsend: used send_dg 84 terrno: 0
+12-15 22:58:06.538   283  8935 I resolv  : doQuery: rcode=0, ancount=1, return value=84
+12-15 22:58:06.658  8672  8869 D EGL_emulation: eglCreateContext: 0x7157c0323d90: maj 3 min 0 rcv 3
+12-15 22:58:06.701  8672  8869 D EGL_emulation: eglCreateContext: 0x7157c0323310: maj 3 min 0 rcv 3
+12-15 22:58:06.731  8672  8802 E cr_MediaCodecUtil: Decoder for type video/av01 is not supported on this device [requireSoftware=false, requireHardware=true].
+12-15 22:58:06.779   283  8937 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10174 0}
+12-15 22:58:06.782   283  8939 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-15 22:58:06.788   283  8938 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-15 22:58:06.801   283  8939 I resolv  : res_nsend: used send_dg 176 terrno: 0
+12-15 22:58:06.801   283  8939 I resolv  : doQuery: rcode=0, ancount=2, return value=176
+12-15 22:58:06.834   283  8938 I resolv  : res_nsend: used send_dg 188 terrno: 0
+12-15 22:58:06.834   283  8938 I resolv  : doQuery: rcode=0, ancount=2, return value=188
+12-15 22:58:06.899  8672  8672 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js:570)
+12-15 22:58:06.899  8672  8672 I chromium: [INFO:CONSOLE(570)] "Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit"", source: https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js (570)
+12-15 22:58:06.899  8672  8672 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsDownloaded" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js:570)
+12-15 22:58:06.899  8672  8672 I chromium: [INFO:CONSOLE(570)] "Refused to get unsafe header "X-Afma-Gcache-IsDownloaded"", source: https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js (570)
+12-15 22:58:06.900  8672  8672 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-CachedBytes" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js:570)
+12-15 22:58:06.900  8672  8672 I chromium: [INFO:CONSOLE(570)] "Refused to get unsafe header "X-Afma-Gcache-CachedBytes"", source: https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js (570)
+12-15 22:58:06.932  8672  8672 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js:570)
+12-15 22:58:06.932  8672  8672 I chromium: [INFO:CONSOLE(570)] "Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit"", source: https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js (570)
+12-15 22:58:06.936  8672  8672 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsDownloaded" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js:570)
+12-15 22:58:06.936  8672  8672 I chromium: [INFO:CONSOLE(570)] "Refused to get unsafe header "X-Afma-Gcache-IsDownloaded"", source: https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js (570)
+12-15 22:58:06.936  8672  8672 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-CachedBytes" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js:570)
+12-15 22:58:06.936  8672  8672 I chromium: [INFO:CONSOLE(570)] "Refused to get unsafe header "X-Afma-Gcache-CachedBytes"", source: https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js (570)
+12-15 22:58:06.974  8672  8794 I AAudio  : AAudioStreamBuilder_openStream() called ----------------------------------------
+12-15 22:58:06.974  8672  8794 I AudioStreamBuilder: rate   =  44100, channels  = 2, channelMask = 0x80000003, format   = 5, sharing = SH, dir = OUTPUT
+12-15 22:58:06.974  8672  8794 I AudioStreamBuilder: device =      0, sessionId = -1, perfMode = 11, callback: ON with frames = 2116
+12-15 22:58:06.974  8672  8794 I AudioStreamBuilder: usage  =      1, contentType = 0, inputPreset = 0, allowedCapturePolicy = 0
+12-15 22:58:06.974  8672  8794 I AudioStreamBuilder: privacy sensitive = false, opPackageName = (null), attributionTag = (null)
+12-15 22:58:06.975  8672  8794 D AudioStreamBuilder: build() MMAP not used because AAUDIO_PERFORMANCE_MODE_LOW_LATENCY not requested.
+12-15 22:58:06.975  8672  8794 D ilimgames.kilim: PlayerBase::PlayerBase()
+12-15 22:58:06.975  8672  8794 D AudioStreamTrack: open(), request notificationFrames = 0, frameCount = 0
+12-15 22:58:06.975   352   463 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000008) and output flags (00000002)
+12-15 22:58:06.976   352   463 D AudioFlinger: Client defaulted notificationFrames to 974 for frameCount 1948
+12-15 22:58:06.976   352   463 D AF::TrackHandle: OpPlayAudio: track:65 usage:1 not muted
+12-15 22:58:06.977  8672  8794 D AudioStreamTrack: open() flags changed from 0x00000008 to 0x00000000
+12-15 22:58:06.978  8672  8794 D AudioStreamTrack: open() perfMode changed from 11 to 10
+12-15 22:58:06.978  8672  8794 D AAudioStream: setState(s#2) from 0 to 2
+12-15 22:58:06.978  8672  8794 I AAudio  : AAudioStreamBuilder_openStream() returns 0 = AAUDIO_OK for s#2 ----------------
+12-15 22:58:06.980  8672  8794 D AAudio  : AAudioStream_requestStart(s#2) called --------------
+12-15 22:58:06.980  8672  8794 D AAudioStream: setState(s#2) from 2 to 3
+12-15 22:58:06.980  8672  8796 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/x-vnd.on2.vp9
+12-15 22:58:06.981  8672  8794 D AAudio  : AAudioStream_requestStart(s#2) returned 0 ---------
+12-15 22:58:06.981  8672  8796 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-15 22:58:06.981  8672  8672 D MediaRouter: onRestoreRoute() : route=RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-15 22:58:06.982  8672  8672 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-15 22:58:06.982  8672  8796 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-15 22:58:06.988  8672  8944 D CCodec  : allocate(c2.goldfish.vp9.decoder)
+12-15 22:58:06.989  8672  8690 D AudioStreamLegacy: onAudioDeviceUpdate(deviceId = 2)
+12-15 22:58:06.989  8672  8944 I Codec2Client: Available Codec2 services: "default" "software"
+12-15 22:58:06.990  8672  8944 I CCodec  : setting up 'default' as default (vendor) store
+12-15 22:58:06.991   328   362 I GoldfishComponentStore: in init
+12-15 22:58:06.991   328   362 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp9dec.so
+12-15 22:58:06.991   328   362 I GoldfishComponentStore: Create()
+12-15 22:58:06.991   328   362 I C2GoldfishVpxDec: platform store is 0x7fde546d9c88, reflector is 0x7fddf46d7aa8
+12-15 22:58:06.991   328   362 I GoldfishComponentStore: created interface
+12-15 22:58:06.992   328   362 I GoldfishComponentStore: created component
+12-15 22:58:06.993  8672  8944 I CCodec  : Created component [c2.goldfish.vp9.decoder]
+12-15 22:58:06.993  8672  8944 D CCodecConfig: read media type: video/x-vnd.on2.vp9
+12-15 22:58:06.993  8672  8944 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+12-15 22:58:06.993  8672  8944 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+12-15 22:58:06.993  8672  8944 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-15 22:58:06.993  8672  8944 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-15 22:58:06.993  8672  8944 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-15 22:58:06.993  8672  8944 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+12-15 22:58:06.993  8672  8944 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-15 22:58:06.994  8672  8944 D ReflectedParamUpdater: ignored struct field coded.color-format.locations
+12-15 22:58:06.994  8672  8944 D CCodecConfig: ignoring local param raw.size (0xd2001800) as it is already supported
+12-15 22:58:06.994  8672  8944 D CCodecConfig: ignoring local param default.color (0x5200180b) as it is already supported
+12-15 22:58:06.994  8672  8944 D ReflectedParamUpdater: ignored struct field raw.hdr-static-info.mastering
+12-15 22:58:06.994  8672  8944 I CCodecConfig: query failed after returning 11 values (BAD_INDEX)
+12-15 22:58:06.994  8672  8944 D CCodecConfig: c2 config diff is Dict {
+12-15 22:58:06.994  8672  8944 D CCodecConfig:   c2::u32 coded.pl.level = 28680
+12-15 22:58:06.994  8672  8944 D CCodecConfig:   c2::u32 coded.pl.profile = 28672
+12-15 22:58:06.994  8672  8944 D CCodecConfig:   c2::u32 default.color.matrix = 0
+12-15 22:58:06.994  8672  8944 D CCodecConfig:   c2::u32 default.color.primaries = 0
+12-15 22:58:06.994  8672  8944 D CCodecConfig:   c2::u32 default.color.range = 0
+12-15 22:58:06.994  8672  8944 D CCodecConfig:   c2::u32 default.color.transfer = 0
+12-15 22:58:06.994  8672  8944 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 6291456
+12-15 22:58:06.994  8672  8944 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-15 22:58:06.994  8672  8944 D CCodecConfig:   Buffer input.hdr10-plus-info.value = {
+12-15 22:58:06.994  8672  8944 D CCodecConfig:   }
+12-15 22:58:06.994  8672  8944 D CCodecConfig:   string input.media-type.value = "video/x-vnd.on2.vp9"
+12-15 22:58:06.994  8672  8944 D CCodecConfig:   Buffer output.hdr10-plus-info.value = {
+12-15 22:58:06.994  8672  8944 D CCodecConfig:   }
+12-15 22:58:06.994  8672  8944 D CCodecConfig:   string output.media-type.value = "video/raw"
+12-15 22:58:06.994  8672  8944 D CCodecConfig:   c2::u32 raw.max-size.height = 240
+12-15 22:58:06.994  8672  8944 D CCodecConfig:   c2::u32 raw.max-size.width = 320
+12-15 22:58:06.994  8672  8944 D CCodecConfig:   c2::u32 raw.pixel-format.value = 35
+12-15 22:58:06.994  8672  8944 D CCodecConfig:   c2::i32 raw.rotation.flip = 0
+12-15 22:58:06.994  8672  8944 D CCodecConfig:   c2::i32 raw.rotation.value = 0
+12-15 22:58:06.994  8672  8944 D CCodecConfig:   c2::u32 raw.sar.height = 1
+12-15 22:58:06.994  8672  8944 D CCodecConfig:   c2::u32 raw.sar.width = 1
+12-15 22:58:06.994  8672  8944 D CCodecConfig:   c2::u32 raw.size.height = 240
+12-15 22:58:06.994  8672  8944 D CCodecConfig:   c2::u32 raw.size.width = 320
+12-15 22:58:06.994  8672  8944 D CCodecConfig:   c2::u32 raw.surface-scaling.value = 1
+12-15 22:58:06.994  8672  8944 D CCodecConfig: }
+12-15 22:58:06.994  8672  8944 W ColorUtils: expected specified color aspects (0:0:0:0)
+12-15 22:58:06.999  8672  8943 I MediaCodec: MediaCodec will operate in async mode
+12-15 22:58:07.003  8672  8943 D MediaCodec: flushMediametrics
+12-15 22:58:07.003  8672  8943 D SurfaceUtils: connecting to surface 0x7158b0342750, reason connectToSurface
+12-15 22:58:07.003  8672  8943 I MediaCodec: [c2.goldfish.vp9.decoder] setting surface generation to 8880129
+12-15 22:58:07.003  8672  8943 D SurfaceUtils: disconnecting from surface 0x7158b0342750, reason connectToSurface(reconnect)
+12-15 22:58:07.003  8672  8943 D SurfaceUtils: connecting to surface 0x7158b0342750, reason connectToSurface(reconnect)
+12-15 22:58:07.004  8672  8944 D CCodec  : [c2.goldfish.vp9.decoder] buffers are bound to CCodec for this session
+12-15 22:58:07.004  8672  8944 D CCodecConfig: no c2 equivalents for native-window
+12-15 22:58:07.004  8672  8944 D CCodecConfig: no c2 equivalents for flags
+12-15 22:58:07.005  8672  8944 D CCodecConfig: config failed => CORRUPTED
+12-15 22:58:07.005  8672  8944 D CCodecConfig: c2 config diff is   c2::u32 raw.max-size.height = 360
+12-15 22:58:07.005  8672  8944 D CCodecConfig:   c2::u32 raw.max-size.width = 640
+12-15 22:58:07.005  8672  8944 D CCodecConfig:   c2::u32 raw.size.height = 360
+12-15 22:58:07.005  8672  8944 D CCodecConfig:   c2::u32 raw.size.width = 640
+12-15 22:58:07.005  8672  8944 W Codec2Client: query -- param skipped: index = 1107298332.
+12-15 22:58:07.005  8672  8944 D CCodec  : client requested max input size 86400, which is smaller than what component recommended (6291456); overriding with component recommendation.
+12-15 22:58:07.005  8672  8944 W CCodec  : This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+12-15 22:58:07.005  8672  8944 D CCodec  : encoding statistics level = 0
+12-15 22:58:07.005  8672  8944 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-15 22:58:07.005  8672  8944 D CCodec  :   int32_t height = 360
+12-15 22:58:07.005  8672  8944 D CCodec  :   int32_t level = 256
+12-15 22:58:07.005  8672  8944 D CCodec  :   int32_t max-input-size = 6291456
+12-15 22:58:07.005  8672  8944 D CCodec  :   string mime = "video/x-vnd.on2.vp9"
+12-15 22:58:07.005  8672  8944 D CCodec  :   int32_t profile = 1
+12-15 22:58:07.005  8672  8944 D CCodec  :   int32_t width = 640
+12-15 22:58:07.005  8672  8944 D CCodec  :   Rect crop(0, 0, 639, 359)
+12-15 22:58:07.005  8672  8944 D CCodec  : }
+12-15 22:58:07.005  8672  8944 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+12-15 22:58:07.005  8672  8944 D CCodec  :   int32_t android._color-format = 2135033992
+12-15 22:58:07.005  8672  8944 D CCodec  :   int32_t android._video-scaling = 1
+12-15 22:58:07.005  8672  8944 D CCodec  :   Rect crop(0, 0, 639, 359)
+12-15 22:58:07.005  8672  8944 D CCodec  :   int32_t color-standard = 4
+12-15 22:58:07.005  8672  8944 D CCodec  :   int32_t color-range = 2
+12-15 22:58:07.005  8672  8944 D CCodec  :   int32_t color-transfer = 3
+12-15 22:58:07.005  8672  8944 D CCodec  :   Buffer hdr10-plus-info = {
+12-15 22:58:07.005  8672  8944 D CCodec  :   }
+12-15 22:58:07.005  8672  8944 D CCodec  :   int32_t height = 360
+12-15 22:58:07.005  8672  8944 D CCodec  :   int32_t max-height = 360
+12-15 22:58:07.005  8672  8944 D CCodec  :   int32_t max-width = 640
+12-15 22:58:07.005  8672  8944 D CCodec  :   string mime = "video/raw"
+12-15 22:58:07.005  8672  8944 D CCodec  :   int32_t rotation-degrees = 0
+12-15 22:58:07.005  8672  8944 D CCodec  :   int32_t sar-height = 1
+12-15 22:58:07.005  8672  8944 D CCodec  :   int32_t sar-width = 1
+12-15 22:58:07.005  8672  8944 D CCodec  :   int32_t width = 640
+12-15 22:58:07.005  8672  8944 D CCodec  :   int32_t android._dataspace = 259
+12-15 22:58:07.005  8672  8944 D CCodec  :   int32_t color-format = 2130708361
+12-15 22:58:07.005  8672  8944 D CCodec  : }
+12-15 22:58:07.005  8672  8944 I CCodecConfig: query failed after returning 11 values (BAD_INDEX)
+12-15 22:58:07.011  8672  8940 D AAudioStream: setState(s#2) from 3 to 4
+12-15 22:58:07.012  8672  8796 D MediaCodec: keep callback message for reclaim
+12-15 22:58:07.012   328  8949 I C2GoldfishVpxDec: calling init GoldfishVPX
+12-15 22:58:07.016  8672  8944 W Codec2Client: query -- param skipped: index = 1342179345.
+12-15 22:58:07.016  8672  8944 W Codec2Client: query -- param skipped: index = 2415921170.
+12-15 22:58:07.016  8672  8944 W Codec2Client: query -- param skipped: index = 2684356609.
+12-15 22:58:07.016  8672  8944 D C2Store : Using DMABUF Heaps
+12-15 22:58:07.017  8672  8944 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#944] Created input block pool with allocatorID 16 => poolID 17 - OK (0)
+12-15 22:58:07.017  8672  8944 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#944] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-15 22:58:07.017  8672  8944 I CCodecBufferChannel: [c2.goldfish.vp9.decoder#944] Created output block pool with allocatorID 18 => poolID 23 - OK
+12-15 22:58:07.017  8672  8944 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#944] Configured output block pool ids 23 => OK
+12-15 22:58:07.017  8672  8944 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-15 22:58:07.017  8672  8944 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-15 22:58:07.017  8672  8944 D Codec2Client: setOutputSurface -- generation=8880129 consumer usage=0x900
+12-15 22:58:07.021   328  1207 D C2BqBuffer: local generation change 8880129 , bqId: 37245956390914 migrated buffers # 0
+12-15 22:58:07.021  8672  8944 D Codec2Client: Surface configure completed
+12-15 22:58:07.021  8672  8944 I DMABUFHEAPS: Using DMA-BUF heap named: system
+12-15 22:58:07.024   427  3556 W ResourceManagerService: Ignoring request to add new resource entry with value <= 0
+12-15 22:58:07.027   328  8949 D SimpleC2Component: Using output block pool with poolID 23 => got 23 - 0
+12-15 22:58:07.027   328  8949 I C2GoldfishVpxDec: created decoder context w 640 h 360
+12-15 22:58:07.100  8672  8944 D CCodecConfig: c2 config diff is   c2::u32 raw.crop.height = 360
+12-15 22:58:07.100  8672  8944 D CCodecConfig:   c2::u32 raw.crop.left = 0
+12-15 22:58:07.100  8672  8944 D CCodecConfig:   c2::u32 raw.crop.top = 0
+12-15 22:58:07.100  8672  8944 D CCodecConfig:   c2::u32 raw.crop.width = 640
+12-15 22:58:07.151   125   125 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-15 22:58:07.283   352   466 D AudioFlinger: mixer(0x783b90dce9a0) throttle end: throttle time(55)
+12-15 22:58:07.327  8672  8794 D AAudio  : AAudioStream_requestStop(s#2) called
+12-15 22:58:07.327  8672  8794 D AAudioStream: setState(s#2) from 4 to 9
+12-15 22:58:07.327  8672  8794 D AudioTrack: stop(25): called with 11650 frames delivered
+12-15 22:58:07.328  8672  8794 D AAudioStream: setState(s#2) from 9 to 10
+12-15 22:58:07.330  8672  8672 D MediaRouter: onRestoreRoute() : route=RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-15 22:58:07.330  8672  8672 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-15 22:58:07.332  8672  8775 W cr_MediaCodecBridge: Releasing: c2.goldfish.vp9.decoder
+12-15 22:58:07.333  8672  8943 D SurfaceUtils: connecting to surface 0x7158b033c120, reason connectToSurface
+12-15 22:58:07.333  8672  8943 I MediaCodec: [c2.goldfish.vp9.decoder] setting surface generation to 8880130
+12-15 22:58:07.333  8672  8943 D SurfaceUtils: disconnecting from surface 0x7158b033c120, reason connectToSurface(reconnect)
+12-15 22:58:07.333  8672  8943 D SurfaceUtils: connecting to surface 0x7158b033c120, reason connectToSurface(reconnect)
+12-15 22:58:07.333  8672  8943 D Codec2-OutputBufferQueue: remote graphic buffer migration 3/3
+12-15 22:58:07.333  8672  8943 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-15 22:58:07.333  8672  8943 D Codec2Client: setOutputSurface -- generation=8880130 consumer usage=0x900
+12-15 22:58:07.335   328  1207 D C2BqBuffer: local generation change 8880130 , bqId: 37245956390915 migrated buffers # 0
+12-15 22:58:07.335  8672  8943 D Codec2Client: Surface configure completed
+12-15 22:58:07.335  8672  8943 D SurfaceUtils: disconnecting from surface 0x7158b0342750, reason disconnectFromSurface
+12-15 22:58:07.336  8672  8943 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#944] MediaCodec discarded an unknown buffer
+12-15 22:58:07.337   328  8949 I C2GoldfishVpxDec: calling destroying GoldfishVPX ctx 0x7fde046d3d80
+12-15 22:58:07.337  8672  8943 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#944] MediaCodec discarded an unknown buffer
+12-15 22:58:07.337  8672  8943 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#944] MediaCodec discarded an unknown buffer
+12-15 22:58:07.337  8672  8943 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#944] MediaCodec discarded an unknown buffer
+12-15 22:58:07.337  8672  8943 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#944] MediaCodec discarded an unknown buffer
+12-15 22:58:07.337  8672  8943 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#944] MediaCodec discarded an unknown buffer
+12-15 22:58:07.337  8672  8943 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#944] MediaCodec discarded an unknown buffer
+12-15 22:58:07.338  8672  8775 W cr_MediaCodecBridge: Codec released
+12-15 22:58:07.340   328  1207 D C2BqBuffer: configuring null producer: igbp_information(0)
+12-15 22:58:07.344  8672  8943 D SurfaceUtils: disconnecting from surface 0x7158b033c120, reason disconnectFromSurface
+12-15 22:58:07.345   328   362 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-15 22:58:07.345   328   362 I GoldfishComponentStore: in ~ComponentModule
+12-15 22:58:07.345   328   362 I GoldfishComponentStore: unloading dll
+12-15 22:58:07.345  8672  8943 D MediaCodec: flushMediametrics
+12-15 22:58:07.349  8672  8951 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-15 22:58:07.350  8672  8943 D MediaCodec: flushMediametrics
+12-15 22:58:07.395   352   466 D AudioFlinger: mixer(0x783b90dce9a0) throttle end: throttle time(60)
+12-15 22:58:07.467  8672  8794 D AAudio  : AAudioStream_requestStart(s#2) called --------------
+12-15 22:58:07.467  8672  8794 D AAudioStream: setState(s#2) from 10 to 3
+12-15 22:58:07.467  8672  8794 D AAudio  : AAudioStream_requestStart(s#2) returned 0 ---------
+12-15 22:58:07.468  8672  8672 D MediaRouter: onRestoreRoute() : route=RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-15 22:58:07.468  8672  8672 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-15 22:58:07.488  8672  8778 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/x-vnd.on2.vp9
+12-15 22:58:07.489  8672  8778 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-15 22:58:07.491  8672  8778 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-15 22:58:07.492  8672  8955 D CCodec  : allocate(c2.goldfish.vp9.decoder)
+12-15 22:58:07.492  8672  8955 I CCodec  : setting up 'default' as default (vendor) store
+12-15 22:58:07.493   328   362 I GoldfishComponentStore: in init
+12-15 22:58:07.493   328   362 I GoldfishComponentStore: loading dll of path libcodec2_goldfish_vp9dec.so
+12-15 22:58:07.493   328   362 I GoldfishComponentStore: Create()
+12-15 22:58:07.493   328   362 I C2GoldfishVpxDec: platform store is 0x7fde546de568, reflector is 0x7fddf46d7098
+12-15 22:58:07.493   328   362 I GoldfishComponentStore: created interface
+12-15 22:58:07.493   328   362 I GoldfishComponentStore: created component
+12-15 22:58:07.496  8672  8955 I CCodec  : Created component [c2.goldfish.vp9.decoder]
+12-15 22:58:07.496  8672  8955 D CCodecConfig: read media type: video/x-vnd.on2.vp9
+12-15 22:58:07.496  8672  8955 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+12-15 22:58:07.496  8672  8955 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+12-15 22:58:07.497  8672  8955 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-15 22:58:07.497  8672  8955 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-15 22:58:07.497  8672  8955 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-15 22:58:07.497  8672  8955 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+12-15 22:58:07.497  8672  8955 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-15 22:58:07.497  8672  8955 D ReflectedParamUpdater: ignored struct field coded.color-format.locations
+12-15 22:58:07.497  8672  8955 D CCodecConfig: ignoring local param raw.size (0xd2001800) as it is already supported
+12-15 22:58:07.498  8672  8955 D CCodecConfig: ignoring local param default.color (0x5200180b) as it is already supported
+12-15 22:58:07.498  8672  8955 D ReflectedParamUpdater: ignored struct field raw.hdr-static-info.mastering
+12-15 22:58:07.498  8672  8955 I CCodecConfig: query failed after returning 11 values (BAD_INDEX)
+12-15 22:58:07.498  8672  8955 D CCodecConfig: c2 config diff is Dict {
+12-15 22:58:07.498  8672  8955 D CCodecConfig:   c2::u32 coded.pl.level = 28680
+12-15 22:58:07.498  8672  8955 D CCodecConfig:   c2::u32 coded.pl.profile = 28672
+12-15 22:58:07.498  8672  8955 D CCodecConfig:   c2::u32 default.color.matrix = 0
+12-15 22:58:07.498  8672  8955 D CCodecConfig:   c2::u32 default.color.primaries = 0
+12-15 22:58:07.498  8672  8955 D CCodecConfig:   c2::u32 default.color.range = 0
+12-15 22:58:07.498  8672  8955 D CCodecConfig:   c2::u32 default.color.transfer = 0
+12-15 22:58:07.498  8672  8955 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 6291456
+12-15 22:58:07.498  8672  8955 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-15 22:58:07.498  8672  8955 D CCodecConfig:   Buffer input.hdr10-plus-info.value = {
+12-15 22:58:07.498  8672  8955 D CCodecConfig:   }
+12-15 22:58:07.498  8672  8955 D CCodecConfig:   string input.media-type.value = "video/x-vnd.on2.vp9"
+12-15 22:58:07.498  8672  8955 D CCodecConfig:   Buffer output.hdr10-plus-info.value = {
+12-15 22:58:07.498  8672  8955 D CCodecConfig:   }
+12-15 22:58:07.498  8672  8955 D CCodecConfig:   string output.media-type.value = "video/raw"
+12-15 22:58:07.498  8672  8955 D CCodecConfig:   c2::u32 raw.max-size.height = 240
+12-15 22:58:07.498  8672  8955 D CCodecConfig:   c2::u32 raw.max-size.width = 320
+12-15 22:58:07.498  8672  8955 D CCodecConfig:   c2::u32 raw.pixel-format.value = 35
+12-15 22:58:07.498  8672  8955 D CCodecConfig:   c2::i32 raw.rotation.flip = 0
+12-15 22:58:07.498  8672  8955 D CCodecConfig:   c2::i32 raw.rotation.value = 0
+12-15 22:58:07.498  8672  8955 D CCodecConfig:   c2::u32 raw.sar.height = 1
+12-15 22:58:07.498  8672  8955 D CCodecConfig:   c2::u32 raw.sar.width = 1
+12-15 22:58:07.498  8672  8955 D CCodecConfig:   c2::u32 raw.size.height = 240
+12-15 22:58:07.498  8672  8955 D CCodecConfig:   c2::u32 raw.size.width = 320
+12-15 22:58:07.498  8672  8955 D CCodecConfig:   c2::u32 raw.surface-scaling.value = 1
+12-15 22:58:07.498  8672  8955 D CCodecConfig: }
+12-15 22:58:07.498  8672  8955 W ColorUtils: expected specified color aspects (0:0:0:0)
+12-15 22:58:07.503  8672  8954 I MediaCodec: MediaCodec will operate in async mode
+12-15 22:58:07.504  8672  8954 D MediaCodec: flushMediametrics
+12-15 22:58:07.504  8672  8954 D SurfaceUtils: connecting to surface 0x7158b0346b70, reason connectToSurface
+12-15 22:58:07.504  8672  8954 I MediaCodec: [c2.goldfish.vp9.decoder] setting surface generation to 8880131
+12-15 22:58:07.504  8672  8954 D SurfaceUtils: disconnecting from surface 0x7158b0346b70, reason connectToSurface(reconnect)
+12-15 22:58:07.504  8672  8954 D SurfaceUtils: connecting to surface 0x7158b0346b70, reason connectToSurface(reconnect)
+12-15 22:58:07.504  8672  8955 D CCodec  : [c2.goldfish.vp9.decoder] buffers are bound to CCodec for this session
+12-15 22:58:07.505  8672  8955 D CCodecConfig: no c2 equivalents for native-window
+12-15 22:58:07.505  8672  8955 D CCodecConfig: no c2 equivalents for flags
+12-15 22:58:07.505  8672  8955 D CCodecConfig: config failed => CORRUPTED
+12-15 22:58:07.505  8672  8955 D CCodecConfig: c2 config diff is   c2::u32 raw.max-size.height = 640
+12-15 22:58:07.505  8672  8955 D CCodecConfig:   c2::u32 raw.max-size.width = 360
+12-15 22:58:07.505  8672  8955 D CCodecConfig:   c2::u32 raw.size.height = 640
+12-15 22:58:07.505  8672  8955 D CCodecConfig:   c2::u32 raw.size.width = 360
+12-15 22:58:07.505  8672  8955 W Codec2Client: query -- param skipped: index = 1107298332.
+12-15 22:58:07.505  8672  8955 D CCodec  : client requested max input size 153600, which is smaller than what component recommended (6291456); overriding with component recommendation.
+12-15 22:58:07.505  8672  8955 W CCodec  : This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+12-15 22:58:07.505  8672  8955 D CCodec  : encoding statistics level = 0
+12-15 22:58:07.505  8672  8955 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-15 22:58:07.505  8672  8955 D CCodec  :   int32_t height = 640
+12-15 22:58:07.505  8672  8955 D CCodec  :   int32_t level = 256
+12-15 22:58:07.505  8672  8955 D CCodec  :   int32_t max-input-size = 6291456
+12-15 22:58:07.505  8672  8955 D CCodec  :   string mime = "video/x-vnd.on2.vp9"
+12-15 22:58:07.505  8672  8955 D CCodec  :   int32_t profile = 1
+12-15 22:58:07.505  8672  8955 D CCodec  :   int32_t width = 360
+12-15 22:58:07.505  8672  8955 D CCodec  :   Rect crop(0, 0, 359, 639)
+12-15 22:58:07.505  8672  8955 D CCodec  : }
+12-15 22:58:07.505  8672  8955 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+12-15 22:58:07.505  8672  8955 D CCodec  :   int32_t android._color-format = 2135033992
+12-15 22:58:07.505  8672  8955 D CCodec  :   int32_t android._video-scaling = 1
+12-15 22:58:07.505  8672  8955 D CCodec  :   Rect crop(0, 0, 359, 639)
+12-15 22:58:07.505  8672  8955 D CCodec  :   int32_t color-standard = 4
+12-15 22:58:07.505  8672  8955 D CCodec  :   int32_t color-range = 2
+12-15 22:58:07.505  8672  8955 D CCodec  :   int32_t color-transfer = 3
+12-15 22:58:07.505  8672  8955 D CCodec  :   Buffer hdr10-plus-info = {
+12-15 22:58:07.505  8672  8955 D CCodec  :   }
+12-15 22:58:07.505  8672  8955 D CCodec  :   int32_t height = 640
+12-15 22:58:07.505  8672  8955 D CCodec  :   int32_t max-height = 640
+12-15 22:58:07.505  8672  8955 D CCodec  :   int32_t max-width = 360
+12-15 22:58:07.505  8672  8955 D CCodec  :   string mime = "video/raw"
+12-15 22:58:07.505  8672  8955 D CCodec  :   int32_t rotation-degrees = 0
+12-15 22:58:07.505  8672  8955 D CCodec  :   int32_t sar-height = 1
+12-15 22:58:07.505  8672  8955 D CCodec  :   int32_t sar-width = 1
+12-15 22:58:07.505  8672  8955 D CCodec  :   int32_t width = 360
+12-15 22:58:07.505  8672  8955 D CCodec  :   int32_t android._dataspace = 259
+12-15 22:58:07.505  8672  8955 D CCodec  :   int32_t color-format = 2130708361
+12-15 22:58:07.505  8672  8955 D CCodec  : }
+12-15 22:58:07.506  8672  8955 I CCodecConfig: query failed after returning 11 values (BAD_INDEX)
+12-15 22:58:07.506  8672  8778 D MediaCodec: keep callback message for reclaim
+12-15 22:58:07.506   328  8956 I C2GoldfishVpxDec: calling init GoldfishVPX
+12-15 22:58:07.506  8672  8955 W Codec2Client: query -- param skipped: index = 1342179345.
+12-15 22:58:07.506  8672  8955 W Codec2Client: query -- param skipped: index = 2415921170.
+12-15 22:58:07.506  8672  8955 W Codec2Client: query -- param skipped: index = 2684356609.
+12-15 22:58:07.506  8672  8955 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#5] Created input block pool with allocatorID 16 => poolID 18 - OK (0)
+12-15 22:58:07.507  8672  8955 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#5] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-15 22:58:07.507  8672  8955 I CCodecBufferChannel: [c2.goldfish.vp9.decoder#5] Created output block pool with allocatorID 18 => poolID 24 - OK
+12-15 22:58:07.507  8672  8955 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#5] Configured output block pool ids 24 => OK
+12-15 22:58:07.507  8672  8955 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-15 22:58:07.507  8672  8955 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-15 22:58:07.507  8672  8955 D Codec2Client: setOutputSurface -- generation=8880131 consumer usage=0x900
+12-15 22:58:07.510   328  1207 D C2BqBuffer: local generation change 8880131 , bqId: 37245956390916 migrated buffers # 0
+12-15 22:58:07.510  8672  8955 D Codec2Client: Surface configure completed
+12-15 22:58:07.511   427  3556 W ResourceManagerService: Ignoring request to add new resource entry with value <= 0
+12-15 22:58:07.513   328  8956 D SimpleC2Component: Using output block pool with poolID 24 => got 24 - 0
+12-15 22:58:07.513   328  8956 I C2GoldfishVpxDec: created decoder context w 360 h 640
+12-15 22:58:07.562  8672  8955 D CCodecConfig: c2 config diff is   c2::u32 raw.crop.height = 640
+12-15 22:58:07.562  8672  8955 D CCodecConfig:   c2::u32 raw.crop.left = 0
+12-15 22:58:07.562  8672  8955 D CCodecConfig:   c2::u32 raw.crop.top = 0
+12-15 22:58:07.562  8672  8955 D CCodecConfig:   c2::u32 raw.crop.width = 360
+12-15 22:58:07.652  8672  8778 W cr_MediaCodecBridge: Releasing: c2.goldfish.vp9.decoder
+12-15 22:58:07.652  8672  8954 D SurfaceUtils: connecting to surface 0x7158b03515c0, reason connectToSurface
+12-15 22:58:07.652  8672  8954 I MediaCodec: [c2.goldfish.vp9.decoder] setting surface generation to 8880132
+12-15 22:58:07.652  8672  8954 D SurfaceUtils: disconnecting from surface 0x7158b03515c0, reason connectToSurface(reconnect)
+12-15 22:58:07.652  8672  8954 D SurfaceUtils: connecting to surface 0x7158b03515c0, reason connectToSurface(reconnect)
+12-15 22:58:07.691  8672  8794 D AAudio  : AAudioStream_requestStop(s#2) called
+12-15 22:58:07.691  8672  8794 D AAudioStream: setState(s#2) from 3 to 9
+12-15 22:58:07.691  8672  8794 D AudioTrack: stop(25): called with 5830 frames delivered
+12-15 22:58:07.692  8672  8794 D AAudioStream: setState(s#2) from 9 to 10
+12-15 22:58:07.693  8672  8672 D MediaRouter: onRestoreRoute() : route=RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-15 22:58:07.693  8672  8672 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-15 22:58:07.696  8672  8954 D Codec2-OutputBufferQueue: remote graphic buffer migration 1/1
+12-15 22:58:07.697  8672  8948 W Codec2-OutputBufferQueue: receiving stale buffer: generation 8880132 , diff 1 : slot 1
+12-15 22:58:07.697  8672  8954 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-15 22:58:07.697  8672  8954 D Codec2Client: setOutputSurface -- generation=8880132 consumer usage=0x900
+12-15 22:58:07.700   328  1207 D C2BqBuffer: local generation change 8880132 , bqId: 37245956390917 migrated buffers # 1
+12-15 22:58:07.700  8672  8954 D Codec2Client: Surface configure completed
+12-15 22:58:07.701  8672  8954 D SurfaceUtils: disconnecting from surface 0x7158b0346b70, reason disconnectFromSurface
+12-15 22:58:07.701  8672  8954 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#5] MediaCodec discarded an unknown buffer
+12-15 22:58:07.701  8672  8954 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#5] MediaCodec discarded an unknown buffer
+12-15 22:58:07.701  8672  8954 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#5] MediaCodec discarded an unknown buffer
+12-15 22:58:07.702  8672  8954 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#5] MediaCodec discarded an unknown buffer
+12-15 22:58:07.702  8672  8778 W cr_MediaCodecBridge: Codec released
+12-15 22:58:07.743   328  8956 I C2GoldfishVpxDec: calling destroying GoldfishVPX ctx 0x7fde046d3d80
+12-15 22:58:07.744   328  1207 D C2BqBuffer: configuring null producer: igbp_information(0)
+12-15 22:58:07.744  8672  8957 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-15 22:58:07.745   328  1207 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-15 22:58:07.745   328  1207 I GoldfishComponentStore: in ~ComponentModule
+12-15 22:58:07.745   328  1207 I GoldfishComponentStore: unloading dll
+12-15 22:58:07.746  8672  8954 D SurfaceUtils: disconnecting from surface 0x7158b03515c0, reason disconnectFromSurface
+12-15 22:58:07.746  8672  8954 D MediaCodec: flushMediametrics
+12-15 22:58:07.747  8672  8954 D MediaCodec: flushMediametrics
+12-15 22:58:07.831   352   466 D AudioFlinger: mixer(0x783b90dce9a0) throttle end: throttle time(99)
+12-15 22:58:09.335     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8958 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-15 22:58:09.239   352   466 D AudioFlinger: mixer(0x783b90dce9a0) throttle end: throttle time(2)
+12-15 22:58:09.521   481  2345 D OomAdjuster: Not killing cached processes
+12-15 22:58:09.818  1444  6563 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-15 22:58:09.826  1444  1444 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCompleted:118 discarding deferred status [CONTEXT enable_persistent_logger=true ]
+12-15 22:58:09.827  1444  1444 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.prepareStop:371 no more tasks, stopping service if no task are added in 5000 millis [CONTEXT enable_persistent_logger=true ]
+12-15 22:58:09.837  1444  1444 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:41 Impression: VVM_AUTO_RETRY_ACTIVATION
+12-15 22:58:09.843  1444  1444 I DialerTaskReceiver: com.android.voicemail.impl.scheduling.TaskReceiver.onReceive:68 task received [CONTEXT enable_persistent_logger=true ]
+12-15 22:58:09.844  1444  1444 I DialerTaskReceiver: com.android.voicemail.impl.scheduling.TaskReceiver.onReceive:73 TaskExecutor already running [CONTEXT enable_persistent_logger=true ]
+12-15 22:58:09.844  1444  1444 I DialerTasks: com.android.voicemail.impl.scheduling.Tasks.createTask:59 Task.createTask create task:com.android.voicemail.impl.ActivationTask [CONTEXT enable_persistent_logger=true ]
+12-15 22:58:09.844  1444  1444 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCreate:81 retry #2 for com.android.voicemail.impl.ActivationTask@a80490 queued, executing in 5000 [CONTEXT enable_persistent_logger=true ]
+12-15 22:58:09.858  1444  1444 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.addTask:299 com.android.voicemail.impl.ActivationTask@a80490 added [CONTEXT enable_persistent_logger=true ]
+12-15 22:58:09.858  1444  1444 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.runNextTask:345 minimal wait time:4987 [CONTEXT enable_persistent_logger=true ]
+12-15 22:58:09.858  1444  1444 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.sleep:355 sleep for 4987 millis [CONTEXT enable_persistent_logger=true ]
+12-15 22:58:11.767  8672  8719 I Unity   : [Kilim][LocMissing] ‹
+12-15 22:58:11.767  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:11.767  8672  8719 I Unity   : Kilim.Game.Loc:T(String)
+12-15 22:58:11.767  8672  8719 I Unity   : Kilim.Game.Ui:Label(Transform, String, Int32, Nullable`1, TextAnchor, Boolean, Single)
+12-15 22:58:11.767  8672  8719 I Unity   : Kilim.Game.Ui:Button(Transform, String, Action, Nullable`1, Nullable`1, Single, Int32, Single)
+12-15 22:58:11.767  8672  8719 I Unity   : Kilim.Game.Ui:Header(Transform, String, Action, App)
+12-15 22:58:11.767  8672  8719 I Unity   : Kilim.Game.DecorScreen:Build(RectTransform)
+12-15 22:58:11.767  8672  8719 I Unity   : Kilim.Game.Navigator:Show(UiScreen)
+12-15 22:58:11.767  8672  8719 I Unity   : Kilim.Game.RoomAssets:EnsureHouse(App, House, Action`1)
+12-15 22:58:11.767  8672  8719 I Unity   : Kilim.Game.<DelayCo>d__92:MoveNext()
+12-15 22:58:11.767  8672  8719 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-15 22:58:11.767  8672  8719 I Unity   : 
+12-15 22:58:11.769  8672  8719 I Unity   : [Kilim][LocMissing] Album 4/12
+12-15 22:58:11.769  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:11.769  8672  8719 I Unity   : Kilim.Game.Loc:T(String)
+12-15 22:58:11.769  8672  8719 I Unity   : Kilim.Game.Ui:Label(Transform, String, Int32, Nullable`1, TextAnchor, Boolean, Single)
+12-15 22:58:11.769  8672  8719 I Unity   : Kilim.Game.Ui:Button(Transform, String, Action, Nullable`1, Nullable`1, Single, Int32, Single)
+12-15 22:58:11.769  8672  8719 I Unity   : Kilim.Game.DecorScreen:Build(RectTransform)
+12-15 22:58:11.769  8672  8719 I Unity   : Kilim.Game.Navigator:Show(UiScreen)
+12-15 22:58:11.769  8672  8719 I Unity   : Kilim.Game.RoomAssets:EnsureHouse(App, House, Action`1)
+12-15 22:58:11.769  8672  8719 I Unity   : Kilim.Game.<DelayCo>d__92:MoveNext()
+12-15 22:58:11.769  8672  8719 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-15 22:58:11.769  8672  8719 I Unity   : 
+12-15 22:58:11.770  8672  8719 I Unity   : [Kilim][LocMissing] Share
+12-15 22:58:11.770  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:11.770  8672  8719 I Unity   : Kilim.Game.Loc:T(String)
+12-15 22:58:11.770  8672  8719 I Unity   : Kilim.Game.Ui:Label(Transform, String, Int32, Nullable`1, TextAnchor, Boolean, Single)
+12-15 22:58:11.770  8672  8719 I Unity   : Kilim.Game.Ui:Button(Transform, String, Action, Nullable`1, Nullable`1, Single, Int32, Single)
+12-15 22:58:11.770  8672  8719 I Unity   : Kilim.Game.DecorScreen:Build(RectTransform)
+12-15 22:58:11.770  8672  8719 I Unity   : Kilim.Game.Navigator:Show(UiScreen)
+12-15 22:58:11.770  8672  8719 I Unity   : Kilim.Game.RoomAssets:EnsureHouse(App, House, Action`1)
+12-15 22:58:11.770  8672  8719 I Unity   : Kilim.Game.<DelayCo>d__92:MoveNext()
+12-15 22:58:11.770  8672  8719 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-15 22:58:11.770  8672  8719 I Unity   : 
+12-15 22:58:11.771  8672  8719 I Unity   : [Kilim][Analytics] decor_viewed (anonim) {"room":"Mutfak","house":"nine"}
+12-15 22:58:11.771  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:11.771  8672  8719 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-15 22:58:11.771  8672  8719 I Unity   : Kilim.Game.Analytics:Track(String, ValueTuple`2[])
+12-15 22:58:11.771  8672  8719 I Unity   : Kilim.Game.DecorScreen:Build(RectTransform)
+12-15 22:58:11.771  8672  8719 I Unity   : Kilim.Game.Navigator:Show(UiScreen)
+12-15 22:58:11.771  8672  8719 I Unity   : Kilim.Game.RoomAssets:EnsureHouse(App, House, Action`1)
+12-15 22:58:11.771  8672  8719 I Unity   : Kilim.Game.<DelayCo>d__92:MoveNext()
+12-15 22:58:11.771  8672  8719 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-15 22:58:11.771  8672  8719 I Unity   : 
+12-15 22:58:11.775  8672  8719 I Unity   : [Kilim][LocMissing] 🔒 Cappadocia
+12-15 22:58:11.775  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:11.775  8672  8719 I Unity   : Kilim.Game.Loc:T(String)
+12-15 22:58:11.775  8672  8719 I Unity   : Kilim.Game.Ui:Label(Transform, String, Int32, Nullable`1, TextAnchor, Boolean, Single)
+12-15 22:58:11.775  8672  8719 I Unity   : Kilim.Game.Ui:Button(Transform, String, Action, Nullable`1, Nullable`1, Single, Int32, Single)
+12-15 22:58:11.775  8672  8719 I Unity   : Kilim.Game.DecorScreen:Build(RectTransform)
+12-15 22:58:11.775  8672  8719 I Unity   : Kilim.Game.Navigator:Show(UiScreen)
+12-15 22:58:11.775  8672  8719 I Unity   : Kilim.Game.RoomAssets:EnsureHouse(App, House, Action`1)
+12-15 22:58:11.775  8672  8719 I Unity   : Kilim.Game.<DelayCo>d__92:MoveNext()
+12-15 22:58:11.775  8672  8719 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-15 22:58:11.775  8672  8719 I Unity   : 
+12-15 22:58:11.779  8672  8719 I Unity   : [Kilim][LocMissing] ✓
+12-15 22:58:11.779  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:11.779  8672  8719 I Unity   : Kilim.Game.Loc:T(String)
+12-15 22:58:11.779  8672  8719 I Unity   : Kilim.Game.Ui:Label(Transform, String, Int32, Nullable`1, TextAnchor, Boolean, Single)
+12-15 22:58:11.779  8672  8719 I Unity   : Kilim.Game.DecorScreen:BuildStrip()
+12-15 22:58:11.779  8672  8719 I Unity   : Kilim.Game.DecorScreen:Build(RectTransform)
+12-15 22:58:11.779  8672  8719 I Unity   : Kilim.Game.Navigator:Show(UiScreen)
+12-15 22:58:11.779  8672  8719 I Unity   : Kilim.Game.RoomAssets:EnsureHouse(App, House, Action`1)
+12-15 22:58:11.779  8672  8719 I Unity   : Kilim.Game.<DelayCo>d__92:MoveNext()
+12-15 22:58:11.779  8672  8719 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-15 22:58:11.779  8672  8719 I Unity   : 
+12-15 22:58:11.811  8672  8719 I Unity   : [Kilim][LocMissing] Vineyard House
+12-15 22:58:11.811  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:11.811  8672  8719 I Unity   : Kilim.Game.Loc:T(String)
+12-15 22:58:11.811  8672  8719 I Unity   : Kilim.Game.Loc:T(String)
+12-15 22:58:11.811  8672  8719 I Unity   : Kilim.Game.Ui:Label(Transform, String, Int32, Nullable`1, TextAnchor, Boolean, Single)
+12-15 22:58:11.811  8672  8719 I Unity   : Kilim.Game.Ui:Button(Transform, String, Action, Nullable`1, Nullable`1, Single, Int32, Single)
+12-15 22:58:11.811  8672  8719 I Unity   : Kilim.Game.DecorScreen:BuildCard()
+12-15 22:58:11.811  8672  8719 I Unity   : Kilim.Game.DecorScreen:Build(RectTransform)
+12-15 22:58:11.811  8672  8719 I Unity   : Kilim.Game.Navigator:Show(UiScreen)
+12-15 22:58:11.811  8672  8719 I Unity   : Kilim.Game.RoomAssets:EnsureHouse(App, House, Action`1)
+12-15 22:58:11.811  8672  8719 I Unity   : Kilim.Game.<DelayCo>d__92:MoveNext()
+12-15 22:58:11.811  8672  8719 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-15 22:58:11.811  8672  8719 I Unity   : 
+12-15 22:58:11.813  8672  8719 I Unity   : [Kilim][LocMissing] 4/4 done
+12-15 22:58:11.813  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:11.813  8672  8719 I Unity   : Kilim.Game.Loc:T(String)
+12-15 22:58:11.813  8672  8719 I Unity   : Kilim.Game.Ui:Label(Transform, String, Int32, Nullable`1, TextAnchor, Boolean, Single)
+12-15 22:58:11.813  8672  8719 I Unity   : Kilim.Game.DecorScreen:BuildCard()
+12-15 22:58:11.813  8672  8719 I Unity   : Kilim.Game.DecorScreen:Build(RectTransform)
+12-15 22:58:11.813  8672  8719 I Unity   : Kilim.Game.Navigator:Show(UiScreen)
+12-15 22:58:11.813  8672  8719 I Unity   : Kilim.Game.RoomAssets:EnsureHouse(App, House, Action`1)
+12-15 22:58:11.813  8672  8719 I Unity   : Kilim.Game.<DelayCo>d__92:MoveNext()
+12-15 22:58:11.813  8672  8719 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-15 22:58:11.813  8672  8719 I Unity   : 
+12-15 22:58:11.815  8672  8719 I Unity   : [Kilim][LocMissing] Floral
+12-15 22:58:11.815  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:11.815  8672  8719 I Unity   : Kilim.Game.Loc:T(String)
+12-15 22:58:11.815  8672  8719 I Unity   : Kilim.Game.Ui:Label(Transform, String, Int32, Nullable`1, TextAnchor, Boolean, Single)
+12-15 22:58:11.815  8672  8719 I Unity   : Kilim.Game.Ui:Badge(Transform, String, Nullable`1)
+12-15 22:58:11.815  8672  8719 I Unity   : Kilim.Game.DecorScreen:BuildCard()
+12-15 22:58:11.815  8672  8719 I Unity   : Kilim.Game.DecorScreen:Build(RectTransform)
+12-15 22:58:11.815  8672  8719 I Unity   : Kilim.Game.Navigator:Show(UiScreen)
+12-15 22:58:11.815  8672  8719 I Unity   : Kilim.Game.RoomAssets:EnsureHouse(App, House, Action`1)
+12-15 22:58:11.815  8672  8719 I Unity   : Kilim.Game.<DelayCo>d__92:MoveNext()
+12-15 22:58:11.815  8672  8719 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-15 22:58:11.815  8672  8719 I Unity   : 
+12-15 22:58:11.816  8672  8719 I Unity   : [Kilim][LocMissing] ✓ Yanış motif
+12-15 22:58:11.816  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:11.816  8672  8719 I Unity   : Kilim.Game.Loc:T(String)
+12-15 22:58:11.816  8672  8719 I Unity   : Kilim.Game.Ui:Label(Transform, String, Int32, Nullable`1, TextAnchor, Boolean, Single)
+12-15 22:58:11.816  8672  8719 I Unity   : Kilim.Game.DecorScreen:BuildCard()
+12-15 22:58:11.816  8672  8719 I Unity   : Kilim.Game.DecorScreen:Build(RectTransform)
+12-15 22:58:11.816  8672  8719 I Unity   : Kilim.Game.Navigator:Show(UiScreen)
+12-15 22:58:11.816  8672  8719 I Unity   : Kilim.Game.RoomAssets:EnsureHouse(App, House, Action`1)
+12-15 22:58:11.816  8672  8719 I Unity   : Kilim.Game.<DelayCo>d__92:MoveNext()
+12-15 22:58:11.816  8672  8719 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-15 22:58:11.816  8672  8719 I Unity   : 
+12-15 22:58:11.818  8672  8719 I Unity   : [Kilim][LocMissing] Plain linen
+12-15 22:58:11.818  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:11.818  8672  8719 I Unity   : Kilim.Game.Loc:T(String)
+12-15 22:58:11.818  8672  8719 I Unity   : Kilim.Game.Ui:Label(Transform, String, Int32, Nullable`1, TextAnchor, Boolean, Single)
+12-15 22:58:11.818  8672  8719 I Unity   : Kilim.Game.Ui:Badge(Transform, String, Nullable`1)
+12-15 22:58:11.818  8672  8719 I Unity   : Kilim.Game.DecorScreen:BuildCard()
+12-15 22:58:11.818  8672  8719 I Unity   : Kilim.Game.DecorScreen:Build(RectTransform)
+12-15 22:58:11.818  8672  8719 I Unity   : Kilim.Game.Navigator:Show(UiScreen)
+12-15 22:58:11.818  8672  8719 I Unity   : Kilim.Game.RoomAssets:EnsureHouse(App, House, Action`1)
+12-15 22:58:11.818  8672  8719 I Unity   : Kilim.Game.<DelayCo>d__92:MoveNext()
+12-15 22:58:11.818  8672  8719 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-15 22:58:11.818  8672  8719 I Unity   : 
+12-15 22:58:12.025  8672  8947 D BufferPoolAccessor2.0: bufferpool2 0x715810420628 : 0(0 size) total buffers - 0(0 size) used buffers - 8/12 (recycle/alloc) - 4/16 (fetch/transfer)
+12-15 22:58:12.025  8672  8947 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1
+12-15 22:58:12.386     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8961 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-15 22:58:12.318  7061  8967 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-15 22:58:12.340  7061  8967 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-15 22:58:12.345  7061  8967 I GmsDebugLogger: [73] 1801
+12-15 22:58:12.355  7061  8967 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+12-15 22:58:12.360  7061  8967 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-15 22:58:12.361  7061  8967 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-15 22:58:12.361  7061  8967 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-15 22:58:12.368  7061  8965 W Vision  : Request for optional module download of ocr failed. Request again.
+12-15 22:58:12.372  7061  8965 W Vision  : Would have logged:
+12-15 22:58:12.372  7061  8965 W Vision  : # dsae@37884fe7
+12-15 22:58:12.372  7061  8965 I Vision  : Schedule retrying download ocr at 265072 with backoff 80 seconds
+12-15 22:58:12.383  7011  8884 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:4 exec_start_elapsed_seconds: 265 [CONTEXT service_id=218 ]
+12-15 22:58:12.409  7011  8269 W TapAndPay: NfcAdapter is null while obtaining CardEmulation instance. [CONTEXT service_id=79 ]
+12-15 22:58:12.409  7011  8269 W TapAndPay: java.lang.NullPointerException: NfcAdapter is null
+12-15 22:58:12.409  7011  8269 W TapAndPay: 	at android.nfc.cardemulation.CardEmulation.getInstance(CardEmulation.java:154)
+12-15 22:58:12.409  7011  8269 W TapAndPay: 	at cdoy.<init>(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-15 22:58:12.409  7011  8269 W TapAndPay: 	at com.google.android.gms.tapandpay.hce.task.TapAndPayAidRegistrationTaskOperation.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-15 22:58:12.409  7011  8269 W TapAndPay: 	at com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskChimeraService.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-15 22:58:12.409  7011  8269 W TapAndPay: 	at avzs.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-15 22:58:12.409  7011  8269 W TapAndPay: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-15 22:58:12.409  7011  8269 W TapAndPay: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-15 22:58:12.409  7011  8269 W TapAndPay: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-15 22:58:12.409  7011  8269 W TapAndPay: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1137)
+12-15 22:58:12.409  7011  8269 W TapAndPay: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:637)
+12-15 22:58:12.409  7011  8269 W TapAndPay: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-15 22:58:12.409  7011  8269 W TapAndPay: 	at java.lang.Thread.run(Thread.java:1012)
+12-15 22:58:12.426  7011  8269 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:4 result: 3 elapsed_millis: 95 uptime_millis: 95 exec_start_elapsed_seconds: 265 [CONTEXT service_id=218 ]
+12-15 22:58:13.025  8672  8947 D BufferPoolAccessor2.0: bufferpool2 0x715810427778 : 0(0 size) total buffers - 0(0 size) used buffers - 5/9 (recycle/alloc) - 4/14 (fetch/transfer)
+12-15 22:58:13.025  8672  8947 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1
+12-15 22:58:13.693  8672  8794 D AAudio  : AAudioStream_close(s#2) called ---------------
+12-15 22:58:13.693  8672  8794 D AAudioStream: setState(s#2) from 10 to 11
+12-15 22:58:13.694  8672  8794 D AAudioStream: setState(s#2) from 11 to 12
+12-15 22:58:13.694  8672  8794 D AAudioStream: ~AudioStream(s#2) mPlayerBase strongCount = 2
+12-15 22:58:13.696  8672  8794 D AAudio  : AAudioStream_close(s#2) returned 0 ---------
+12-15 22:58:13.849   755   755 D DemoStatusIcons: updateWifiState: 
+12-15 22:58:13.849   755   755 D DemoStatusIcons: updateWifiState: 
+12-15 22:58:13.849   755   755 D DemoStatusIcons: updateWifiState: 
+12-15 22:58:14.248  7061  7061 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.measurement.START pkg=com.google.android.gms }
+12-15 22:58:14.848  1444  6563 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor$WorkerThreadHandler.handleMessage:221 executing task com.android.voicemail.impl.ActivationTask@a80490 [CONTEXT enable_persistent_logger=true ]
+12-15 22:58:14.849  1444  1444 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:41 Impression: VVM_ACTIVATION_STARTED
+12-15 22:58:14.852  1444  6563 I DialerPreOMigrationHandler: com.android.voicemail.impl.PreOMigrationHandler.migrate:76 ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} already migrated [CONTEXT enable_persistent_logger=true ]
+12-15 22:58:14.854  1444  6563 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.isCarrierAppInstalled:637 carrier app not installed in this device [CONTEXT ratelimit_period="1 MINUTES [skipped: 4]" ]
+12-15 22:58:14.854  1444  6563 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+12-15 22:58:14.862  1444  6563 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+12-15 22:58:14.902  1444  8973 I DialerRestVoicemailEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.rest.RestVoicemailEnabledFn.isEnabled:51 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 23]" ]
+12-15 22:58:14.902  1444  8973 I DialerCvvmEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.omtp.protocol.cvvm.CvvmEnabledFn.isEnabled:37 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 11]" ]
+12-15 22:58:14.929  1444  8973 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-15 22:58:14.930  1444  8973 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+12-15 22:58:14.931  1444  6563 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:292 VVM content provider configured - vvm_type_cvvm PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-15 22:58:14.931  1444  6563 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.updateVoicemailsWithIccId:477 conversion disabled [CONTEXT enable_persistent_logger=true ]
+12-15 22:58:14.938  1444  6563 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_ACTIVATING PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-15 22:58:14.938  1444  6563 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+12-15 22:58:14.939  1444  6563 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+12-15 22:58:14.967  1444  8974 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-15 22:58:14.967  1444  8974 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+12-15 22:58:14.976  1444  6563 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:339 sending an activation request [CONTEXT enable_persistent_logger=true ]
+12-15 22:58:14.990   980  1439 D SmsNumberUtils: enter filterDestAddr. destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-15 22:58:14.990   980  1439 D SmsNumberUtils: destAddr is not formatted.
+12-15 22:58:14.990   980  1439 D SmsNumberUtils: leave filterDestAddr, new destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-15 22:58:14.996   481   840 D OomAdjuster: Not killing cached processes
+12-15 22:58:14.998  1444  6563 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:46 Impression: CVVM_SEND_VVM_SMS
+12-15 22:58:15.013  1444  1444 I DialerStatusSmsFetcher: com.android.voicemail.impl.sms.StatusSmsFetcher.onReceive:106 Request SMS successfully sent [CONTEXT enable_persistent_logger=true ]
+12-15 22:58:15.432     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8975 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-15 22:58:15.821  1657  2268 I WorkerManager: dispose()
+12-15 22:58:15.822  1657  2268 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-15 22:58:15.846  1657  1732 I earchbox:search: JIT allocated 69KB for compiled code of com.google.android.apps.gsa.s.h com.google.android.apps.gsa.s.h.a(int)
+12-15 22:58:16.857   755   755 D DemoStatusIcons: updateWifiState: 
+12-15 22:58:16.857   755   755 D DemoStatusIcons: updateWifiState: 
+12-15 22:58:16.857   755   755 D DemoStatusIcons: updateWifiState: 
+12-15 22:58:17.405   338   338 E android.hardware.power.stats@1.0-service-mock: Failed to getEnergyData
+12-15 22:58:18.484     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8978 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-15 22:58:19.759  8672  8719 I Unity   : [QaSfx] capdone v2en /storage/emulated/0/Android/data/com.kilimgames.kilim/files/cap/v2en
+12-15 22:58:19.759  8672  8719 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-15 22:58:19.759  8672  8719 I Unity   : Kilim.Game.<Run>d__4:MoveNext()
+12-15 22:58:19.759  8672  8719 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-15 22:58:19.759  8672  8719 I Unity   : 
+12-15 22:58:19.762  8672  8719 I Unity   : Quit requested
+12-15 22:58:19.762  8672  8672 D GameActivity: ************** mainWorkCallback *********
+12-15 22:58:19.794  8672  8719 I Unity   : Handle cmd APP_CMD_PAUSE(14)
+12-15 22:58:19.795   481  1541 D CoreBackPreview: Window{3b5f937 u0 com.kilimgames.kilim/com.unity3d.player.UnityPlayerGameActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@c82b505, mPriority=-1}
+12-15 22:58:19.803   481  6666 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-15 22:58:19.816   481   507 V GameManagerService: Game power mode OFF (process remomved or state changed to background)
+12-15 22:58:19.823  8672  8836 D UnityNotifications: Checking for invalid notification IDs still hanging around
+12-15 22:58:19.826  1017  1017 D MainContentCaptureSession: Flushing 1 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=FULL
+12-15 22:58:19.827   953  1265 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-15 22:58:19.827   953  1265 D BtGatt.ScanManager: uid 10120 isForeground true scanMode 1
+12-15 22:58:19.827   953  1265 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-15 22:58:19.831   481  1644 W AppSearchIcing: icing-search-engine.cc:217: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-15 22:58:19.832  1017  2021 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=Q0{delegate=L0{logId=25, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=y1.J@6781be2
+12-15 22:58:19.833   481  6666 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-15 22:58:19.834   481  6666 D EGL_emulation: eglCreateContext: 0x7157c03488d0: maj 3 min 0 rcv 3
+12-15 22:58:19.834   481  6666 D EGL_emulation: eglMakeCurrent: 0x7157c03488d0: ver 3 0 (tinfo 0x7159cb602100) (first time)
+12-15 22:58:19.847  1017  1017 D MainContentCaptureSession: Flushing 2 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=VIEW_TREE_APPEARING
+12-15 22:58:19.848  1017  1017 D MainContentCaptureSession: Flushing 31 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=VIEW_TREE_APPEARED
+12-15 22:58:19.852   755   809 D EGL_emulation: app_time_stats: avg=19731.45ms min=19731.45ms max=19731.45ms count=1
+12-15 22:58:19.855  7061  7061 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.measurement.START pkg=com.google.android.gms }
+12-15 22:58:19.855  7061  7061 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.measurement.START pkg=com.google.android.gms }
+12-15 22:58:19.862   953  1265 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-15 22:58:19.862   953  1265 D BtGatt.ScanManager: uid 10120 isForeground true scanMode 1
+12-15 22:58:19.862   953  1265 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-15 22:58:19.915  8672  8719 D AAudio  : AAudioStream_requestStop(s#1) called
+12-15 22:58:19.915  8672  8719 D AAudioStream: setState(s#1) from 4 to 9
+12-15 22:58:19.915  8672  8719 D AudioTrack: stop(24): called with 469728 frames delivered
+12-15 22:58:19.915  8672  8719 D AAudioStream: setState(s#1) from 9 to 10
+12-15 22:58:19.919  8672  8719 I Unity   : Handle cmd APP_CMD_LOST_FOCUS(8)
+12-15 22:58:19.920   755   755 D DemoStatusIcons: updateWifiState: 
+12-15 22:58:19.920   755   755 D DemoStatusIcons: updateWifiState: 
+12-15 22:58:19.920   755   755 D DemoStatusIcons: updateWifiState: 
+12-15 22:58:19.924  8672  8719 I Unity   : Handle cmd APP_CMD_TERM_WINDOW(2)
+12-15 22:58:19.928  1017  1017 D MainContentCaptureSession: Flushing 0 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=VIEW_ROOT
+12-15 22:58:19.929  1572  1572 W ContentCaptureService: handleSendEvents() received empty list of events
+12-15 22:58:19.942  1485  1485 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227 
+12-15 22:58:19.945  1485  1485 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-15 22:58:19.945  1485  1485 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=-1 fieldName=null extras=null}, false)
+12-15 22:58:19.945  1485  1485 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-15 22:58:19.945  1485  1485 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-15 22:58:19.949  1017  1017 D MainContentCaptureSession: Flushing 1 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=VIEW_TREE_APPEARING
+12-15 22:58:19.949  1017  1017 D MainContentCaptureSession: Flushing 2 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=VIEW_TREE_APPEARED
+12-15 22:58:19.959  8672  8985 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-15 22:58:19.959  8672  8985 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-15 22:58:19.960  8672  8985 D EGL_emulation: eglCreateContext: 0x7157c0324b10: maj 3 min 0 rcv 3
+12-15 22:58:19.960  8672  8985 D EGL_emulation: eglMakeCurrent: 0x7157c0324b10: ver 3 0 (tinfo 0x7159ece1b280) (first time)
+12-15 22:58:19.969  1572  1899 I AiAiEcho: Predicting[0]: 
+12-15 22:58:19.969  1572  1899 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-15 22:58:19.969  1572  1899 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-15 22:58:19.969  1572  1899 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-15 22:58:20.050  1657  1657 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-15 22:58:20.080   356   372 W TransactionTracing: Could not find layer handle 0x763bd009eed0
+12-15 22:58:20.101  8672  8719 I Unity   : Handle cmd APP_CMD_STOP(15)
+12-15 22:58:20.104  1657  2268 I A       : Using proto config with mendel
+12-15 22:58:20.108  8672  8672 I IL2CPP  : JNI_OnUnload
+12-15 22:58:20.108  8672  8719 I Unity   : Handle cmd APP_CMD_DESTROY(16)
+12-15 22:58:20.108  8672  8719 I Unity   : UnityApplication::DestroyInstance
+12-15 22:58:20.109  1657  2268 I A       : Using proto config with mendel
+12-15 22:58:20.110   481   870 D ConnectivityService: requestNetwork for uid/pid:10174/8672 activeRequest: null callbackRequest: 199 [NetworkRequest [ REQUEST id=200, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.kilimgames.kilim UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-15 22:58:20.111   481   696 D ConnectivityService: NetReassign [200 : null → 100] [c 0] [a 1] [i 0]
+12-15 22:58:20.111   481   689 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=200, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.kilimgames.kilim UnderlyingNetworks: Null] ]
+12-15 22:58:20.111   481   689 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=200, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.kilimgames.kilim UnderlyingNetworks: Null] ]
+12-15 22:58:20.111   481   689 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=200, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.kilimgames.kilim UnderlyingNetworks: Null] ]
+12-15 22:58:20.111   481   689 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=200, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.kilimgames.kilim UnderlyingNetworks: Null] ]
+12-15 22:58:20.113   283  8990 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10174 0}
+12-15 22:58:20.119  1657  2268 I A       : Using proto config with mendel
+12-15 22:58:20.119  1657  2268 I A       : Using proto config with mendel
+12-15 22:58:20.120  1657  2268 I A       : Using proto config with mendel
+12-15 22:58:20.120  1657  2268 I A       : Merging legacy hotword config map with new proto.
+12-15 22:58:20.121   283  8994 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10174 0}
+12-15 22:58:20.121   283  8991 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-15 22:58:20.121   283  8991 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72692d4ac410
+12-15 22:58:20.121   283  8991 I resolv  : doQuery: rcode=0, ancount=8, return value=503
+12-15 22:58:20.121  1657  2268 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-15 22:58:20.121  1657  2268 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-15 22:58:20.121  1657  2268 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-15 22:58:20.121  1657  2268 I A       : Skipping. Expected model: 2 Found: 1
+12-15 22:58:20.121  1657  2268 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-15 22:58:20.122   283  8992 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-15 22:58:20.122   283  8992 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72691d4a99e0
+12-15 22:58:20.122   283  8992 I resolv  : doQuery: rcode=0, ancount=8, return value=407
+12-15 22:58:20.123  1657  2268 I A       : Using proto config with mendel
+12-15 22:58:20.123  1657  2268 I A       : Using proto config with mendel
+12-15 22:58:20.123  1657  2268 I A       : Using proto config with mendel
+12-15 22:58:20.126   283  8998 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-15 22:58:20.126   283  8998 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72691d4a99e0
+12-15 22:58:20.126   283  8998 I resolv  : doQuery: rcode=0, ancount=8, return value=407
+12-15 22:58:20.126   283  8997 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-15 22:58:20.126   283  8997 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x72692d4ac410
+12-15 22:58:20.126   283  8997 I resolv  : doQuery: rcode=0, ancount=8, return value=503
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: Invalid input from icing corpus JSON flag.
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at android.util.JsonReader.checkLenient(JsonReader.java:840)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at android.util.JsonReader.nextInArray(JsonReader.java:615)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at android.util.JsonReader.peek(JsonReader.java:345)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at android.util.JsonReader.hasNext(JsonReader.java:321)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.c(PG:7)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.<init>(PG:5)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.features.n.a.c.<init>(PG:16)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.b.a(PG:14)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.x.<init>(PG:7)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.akd.b(PG:15)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at dagger.a.e.b(PG:1)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.a.a.a(PG:3)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.ok.f(Unknown Source:2541)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.ok.b(PG:1)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at com.google.android.apps.gsa.search.core.service.g.a.c.a(PG:2)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at com.google.android.libraries.gsa.k.a.f.a(PG:2)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at com.google.common.util.concurrent.dx.a(PG:1)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at com.google.common.util.concurrent.cv.run(PG:4)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at com.google.common.util.concurrent.dz.run(PG:1)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1137)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:637)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at com.google.android.libraries.i.k.run(PG:2)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at com.google.android.libraries.i.p.run(PG:4)
+12-15 22:58:20.136  1657  2135 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-15 22:58:20.144  8672  8719 D AAudio  : AAudioStream_requestStop(s#1) called
+12-15 22:58:20.144  8672  8719 D AAudio  : AAudioStream_close(s#1) called ---------------
+12-15 22:58:20.144  8672  8719 D AAudioStream: setState(s#1) from 10 to 11
+12-15 22:58:20.144  8672  8719 D AAudioStream: setState(s#1) from 11 to 12
+12-15 22:58:20.144  8672  8719 D AAudioStream: ~AudioStream(s#1) mPlayerBase strongCount = 2
+12-15 22:58:20.144  8672  8719 D AAudio  : AAudioStream_close(s#1) returned 0 ---------
+12-15 22:58:20.145  1657  2268 I MicroDetectionState: Should stop hotword detection immediately - true
+12-15 22:58:20.146  1657  2268 I MicroDetectionState: Should stop hotword detection immediately - true
+12-15 22:58:20.146  1657  2268 I A       : Using proto config with mendel
+12-15 22:58:20.147  1657  2268 I A       : Using proto config with mendel
+12-15 22:58:20.149  1657  2135 I A       : Creating in-process transport to InProcessServerAddress[com.google.android.googlequicksearchbox/OnDeviceServer[Hash:26629315]]
+12-15 22:58:20.154  1657  2135 I A       : group apa_head_suggest present without account in *
+12-15 22:58:20.155  1657  2135 I A       : incrementApaDataDownloadStoreStatus(latency = PT0.005S, appVersion = 13.17.16.23, status = OK, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT4M1.81S] (ONE_TO_FIVE_MINUTES), timeSinceDataDownloadInit = PT3M21.351S (ONE_TO_FIVE_MINUTES))
+12-15 22:58:20.257  8672  8719 I Unity   : Quitting process
+12-15 22:58:20.289   481  2365 I WindowManager: WIN DEATH: Window{3b5f937 u0 com.kilimgames.kilim/com.unity3d.player.UnityPlayerGameActivity}
+12-15 22:58:20.289   481  2365 W InputManager-JNI: Input channel object '3b5f937 com.kilimgames.kilim/com.unity3d.player.UnityPlayerGameActivity (client)' was disposed without first being removed with the input manager!
+12-15 22:58:20.291   481   696 D ConnectivityService: releasing NetworkRequest [ REQUEST id=193, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.kilimgames.kilim UnderlyingNetworks: Null] ] (release request)
+12-15 22:58:20.291   481   870 I ActivityManager: Process com.kilimgames.kilim (pid 8672) has died: cch CRE 
+12-15 22:58:20.291   481   696 D ConnectivityService: releasing NetworkRequest [ REQUEST id=200, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.kilimgames.kilim UnderlyingNetworks: Null] ] (release request)
+12-15 22:58:20.291   481   696 D ConnectivityService: releasing NetworkRequest [ REQUEST id=198, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.kilimgames.kilim UnderlyingNetworks: Null] ] (release request)
+12-15 22:58:20.291   481   696 D ConnectivityService: releasing NetworkRequest [ REQUEST id=195, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.kilimgames.kilim UnderlyingNetworks: Null] ] (release request)
+12-15 22:58:20.291   481   519 I libprocessgroup: Successfully killed process cgroup uid 10174 pid 8672 in 0ms
+12-15 22:58:20.292   287   287 I Zygote  : Process 8672 exited cleanly (0)
+12-15 22:58:20.293   481   870 D OomAdjuster: Not killing cached processes
+12-15 22:58:20.293  7061  7061 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.measurement.START pkg=com.google.android.gms }
+12-15 22:58:20.294   481   870 I ActivityManager: Killing 8782:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a174i5 (adj 0): isolated not needed
+12-15 22:58:20.296  7061  7061 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.appset.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-15 22:58:20.296   481   519 I libprocessgroup: Successfully killed process cgroup uid 99005 pid 8782 in 0ms
+12-15 22:58:20.297   356   356 E BpTransactionCompletedListener: Failed to transact (-32)
+12-15 22:58:20.297   356   372 W TransactionTracing: Could not find layer handle 0x763bd009cd10
+12-15 22:58:20.297   356   372 W TransactionTracing: Could not find layer handle 0x763bd009b7b0
+12-15 22:58:20.307  3073  3127 W Bugle   : TextClassifierLibManagerImpl: Reclaiming memory at level: 40
+12-15 22:58:20.312  1572  1572 I AiAi    : onTrimMemory() with level 15
+12-15 22:58:20.314   356   372 W TransactionTracing: Could not find layer handle 0x763bd009ebd0
+12-15 22:58:20.314   356   372 W TransactionTracing: Could not find layer handle 0x763bd009c770
+12-15 22:58:20.321  1485  1485 I AppBase : AppBase.onTrimMemory():497 onTrimMemory(): 15
+12-15 22:58:20.525     0     0 I binder  : undelivered transaction 747966, process died.
+12-15 22:58:20.527     0     0 I binder  : undelivered transaction 748066, process died.
+12-15 22:58:20.321  1485  1485 I GoogleInputMethodService: GoogleInputMethodService.onTrimMemory():4406 onTrimMemory(): 15
+12-15 22:58:20.326   911   911 I Zygote  : Process 8782 exited due to signal 9 (Killed)
+12-15 22:58:21.504     0     0 I logd    : logdr: UID=2000 GID=2000 PID=9001 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-15 22:58:21.517     0     0 I logd    : logdr: UID=2000 GID=2000 PID=9004 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
