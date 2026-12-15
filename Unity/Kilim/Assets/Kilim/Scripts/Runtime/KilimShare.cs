@@ -26,7 +26,10 @@ namespace Kilim.Game
             bool ok = false;
             try
             {
-                tex = ScreenCapture.CaptureScreenshotAsTexture();
+                // ScreenCapture modülü projede kapalı: kare sonunda ekran tamponundan okunur
+                tex = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0, false);
+                tex.Apply(false);
                 var dir = Path.Combine(Application.temporaryCachePath, "share");
                 Directory.CreateDirectory(dir);
                 var path = Path.Combine(dir, "kilim.png");
