@@ -107,6 +107,7 @@ namespace Kilim.Core
             ("Günaydın! Nine çayı demledi", "Bir fincan çay, bir günün deseni... Hadi başlayalım."),
             ("Sabah tezgâhı kuruldu", "Günün desenini ilk sen doku."),
             ("Günaydın", "Nine bugünün desenini hazırladı, seni bekliyor."),
+            ("Nine'nin sandığı hazır", "Bugünün hediyesi seni bekliyor. Seriyi bozma, 7. gün büyük hediye!"),
         };
 
         private static PlannedNotification Morning(int v, bool dailyDoneToday)

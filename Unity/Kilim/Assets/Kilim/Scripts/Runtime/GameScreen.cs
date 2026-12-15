@@ -1123,6 +1123,7 @@ namespace Kilim.Game
                 App.Nav.Toast(n > 1
                     ? Loc.T("Son {0} hamle deseni kapatıyordu, geri aldık. Parlayan yere koy.").Replace("{0}", n.ToString())
                     : Loc.T("Bu yerleşimle desen tamamlanmıyor, geri aldık. Parlayan yere koy."), 3f);
+                NineReact("dikkat");
                 _idle = 0;
                 ShowNextMoveGhost(3f);
             });
@@ -1200,6 +1201,25 @@ namespace Kilim.Game
 
         // "Bana göster" öğreticisi (1. bölüm, ilk hamle): dokunma göstergesi parçadan doğru yere kayar, oyuncu koyana kadar tekrar eder.
         private Image _tap, _hintFace;
+        private float _nineReactAt = -10f;
+
+        /// <summary>Nine'nin tepkisi (16.12): tahtanın sağ üst köşesinde kısa süre beliren yüz (gurur, şaşkınlık, endişe).
+        /// Seyrek: en fazla 6 sn'de bir; dokunmayı engellemez.</summary>
+        private void NineReact(string mood, bool force = false)
+        {
+            if (_board == null || (!force && Time.unscaledTime - _nineReactAt < 6f)) return;
+            var sp = Art.NineFor(mood);
+            if (sp == null) return;
+            _nineReactAt = Time.unscaledTime;
+            var img = Ui.Icon(Root, sp, 150);
+            img.raycastTarget = false;
+            var rt = (RectTransform)img.transform;
+            var r = _board.rect;
+            rt.position = _board.TransformPoint(new Vector3(r.xMax - 40, r.yMax + 30, 0));
+            rt.SetAsLastSibling();
+            Fx.PopIn(rt, 0.35f);
+            App.Delay(1.6f, () => { if (rt != null) Fx.Scale(rt, 1f, 0f, 0.25f, Ease.InQuad, 0, () => { if (rt != null) Object.Destroy(rt.gameObject); }); });
+        }
         private float _tapT = -1f;
 
         private void TickShowMe()
@@ -2042,6 +2062,7 @@ namespace Kilim.Game
             if (pi >= 0 && !won)
             {
                 Fx.Headline(_board, new Vector2(0, 60), Praise[pi], Theme.Primary, 96);
+                NineReact(pi >= 2 ? "harika" : pi == 1 ? "yeni" : "aferin");
                 Audio.Play("star1", 0.7f);
             }
 
@@ -2407,6 +2428,7 @@ namespace Kilim.Game
                 if (_swapMode) ExitSwapMode();
                 Audio.Stinger(S.Stars >= 3 ? "win3" : "win1", 4.2f);
                 Haptic.Success();
+                NineReact(S.Stars >= 3 ? "harika" : "aferin", true);
                 Refresh();
                 // 9.3 son parça oturunca dokuma dalgası + konfeti, sonra Kazandın
                 WeaveAnim();

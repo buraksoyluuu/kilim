@@ -39,6 +39,21 @@ namespace Kilim.EditorTools
             Perm(doc, "android.permission.POST_NOTIFICATIONS");
             Perm(doc, "android.permission.RECEIVE_BOOT_COMPLETED");
             Meta(doc, app, "reschedule_notifications_on_restart", "true");
+            // Paylaşım (16.12): önbellekteki ekran görüntüsünü diğer uygulamalara güvenle vermek için FileProvider
+            SharePaths(path);
+            if (doc.SelectSingleNode("/manifest/application/provider[@*[local-name()='authorities' and contains(., 'kilimshare')]]") == null)
+            {
+                var prov = doc.CreateElement("provider");
+                prov.SetAttribute("name", Ns, "androidx.core.content.FileProvider");
+                prov.SetAttribute("authorities", Ns, "${applicationId}.kilimshare");
+                prov.SetAttribute("exported", Ns, "false");
+                prov.SetAttribute("grantUriPermissions", Ns, "true");
+                var md = doc.CreateElement("meta-data");
+                md.SetAttribute("name", Ns, "android.support.FILE_PROVIDER_PATHS");
+                md.SetAttribute("resource", Ns, "@xml/kilim_share_paths");
+                prov.AppendChild(md);
+                app.AppendChild(prov);
+            }
             // Android 11+ paket görünürlüğü: Facebook SDK'nın uyardığı <queries> tanımı.
             var root = doc.DocumentElement;
             if (root.SelectSingleNode("queries") == null)
@@ -54,6 +69,14 @@ namespace Kilim.EditorTools
             }
             doc.Save(file);
             WriteFirebaseResources(path);
+        }
+
+        private static void SharePaths(string path)
+        {
+            var dir = Path.Combine(path, "src", "main", "res", "xml");
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, "kilim_share_paths.xml"),
+                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<paths>\n  <cache-path name=\"share\" path=\"share/\" />\n  <external-cache-path name=\"share_ext\" path=\"share/\" />\n</paths>\n");
         }
 
         private static void Perm(XmlDocument doc, string name)

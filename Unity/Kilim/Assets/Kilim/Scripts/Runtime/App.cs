@@ -319,7 +319,9 @@ namespace Kilim.Game
                 p.MaxLevelReached = System.Math.Max(p.MaxLevelReached, p.CurrentLevel);
                 Save();
                 intent.Call("removeExtra", "qa");
-                if (qa == "winshot") Delay(6f, QaWinShot);   // kazanç ekranı (coin dökümü) sınaması
+                if (qa == "winshot") Delay(6f, QaWinShot);
+                if (qa == "share") Delay(8f, () => StartCoroutine(KilimShare.ShareScreen("Kilim QA", ok => Debug.Log("[share] ok=" + ok))));
+                if (qa == "chest") { p.DailyChestDay = System.DateTime.Parse(Meta.Daily.Today).AddDays(-1).ToString("yyyy-MM-dd"); p.ChestStreak = 3; Save(); Delay(7f, () => NineChest.Show(this, null)); }   // kazanç ekranı (coin dökümü) sınaması
                 if (qa.StartsWith("decor:"))   // decor:<ev>:<alan>:<stil> → o odanın tüm eşyaları o stilde, oda ekranı açık
                 {
                     var parts = qa.Split(':');
@@ -1068,6 +1070,7 @@ namespace Kilim.Game
             // Seri oynayan (ana ekrana hiç uğramayan) oyuncu da tarz sorusunu ve Uzman teklifini görsün (15.12):
             // önceden yalnız ana ekranda çıkıyordu. Tarz bir kez (3. bölümden sonra); Uzman teklifi hızlı seride, reddedilirse 10 bölümde bir.
             if (!calm && !Coach.Suppress && WinStylePrompt(levelWon, then)) return;
+            if (!calm && !Coach.Suppress && NineChest.Due(this)) { var t0 = then; NineChest.Show(this, () => LeaveWin(levelWon, t0, calm)); return; }
             var next = then;
             then = () => { next?.Invoke(); MaybeAskNotifications(); };
             // Her 10 bölümde Nine'nin hikâye anı (ev, tezgâh, mektup ve müzik aynı hikâyede); bir kez, reklamdan önce

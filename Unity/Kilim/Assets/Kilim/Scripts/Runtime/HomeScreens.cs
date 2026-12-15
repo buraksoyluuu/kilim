@@ -119,6 +119,26 @@ namespace Kilim.Game
                 note = Village.PerkText[Home.HouseOf(next).AreaArt[System.Array.IndexOf(Home.HouseOf(next).Areas, next.Area)]];
             var hc = FindByName(v, "HouseCard");
             if (hc != null) { NineCorner(hc, note, true); _nineShown = true; }
+            // Oda ilerlemesi (16.12): sahnenin üstünde "Oturma odası · %50" rozeti; bitirmeye ne kadar kaldığı görünsün
+            if (hc != null && next != null)
+            {
+                var nh = Home.HouseOf(next);
+                int ai = System.Array.IndexOf(nh.Areas, next.Area);
+                int done = Home.DoneInArea(p, nh, ai), total = nh.Tasks.Count(t => t.Area == next.Area);
+                if (ai >= 0 && total > 0)
+                {
+                    var pill = Ui.Box(hc, "AreaProgress", Theme.WithAlpha(Theme.NavyDeep, 0.78f), 0, 0);
+                    Ui.Round(pill, 1f, Art.Pill);
+                    pill.raycastTarget = false;
+                    pill.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+                    var prt = (RectTransform)pill.transform;
+                    prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(0.5f, 1f);
+                    prt.anchoredPosition = new Vector2(0, -14); prt.sizeDelta = new Vector2(520, 64);
+                    var pl = Ui.Label(pill.transform, Loc.T(next.Area) + " · %" + (100 * done / total), 32, Color.white, TextAnchor.MiddleCenter, true);
+                    ((RectTransform)pl.transform).Stretch(16, 4, 16, 4);
+                    Ui.Fit(pl, 0.6f);
+                }
+            }
             // Yılbaşı / Nar Bereketi süresince sahneye hafif kar yağar (kış paleti); etkinlik yoksa hiçbir şey değişmez
             if (hc != null && NarEvent.Phase(app.Config.Event, p, app.Clock.UtcNow) != EventPhase.Off && Mats.Quality >= 1)
                 Snowfall.Attach(hc);
@@ -188,6 +208,11 @@ namespace Kilim.Game
                 Intro("unlock_daily", tDaily, Loc.T("Yeni: Günün Deseni"), Loc.T("Her gün yeni bir desen. Seriyi sürdür, damga topla."));
                 Intro("unlock_loom", nLoom, Loc.T("Yeni: Kilim Tezgâhı"), Loc.T("Biriktirdiğin ilmeklerle Nine'yle birlikte gerçek kilimler dokursun."));
                 Intro("unlock_events", tEvents, Loc.T("Yeni: Etkinlikler"), Loc.T("Yarışlar, Kumbara ve mevsim etkinlikleri burada."));
+                // Nine'nin sandığı: günün ilk ana ekran ziyaretinde (rehber ya da başka pencere yoksa)
+                app.Delay(0.6f, () =>
+                {
+                    if (app.Nav.Current == this && !Coach.Running && !Coach.Suppress && NineChest.Due(app)) NineChest.Show(app, () => app.Nav.Show(new HomeScreen()));
+                });
             });
             Tick();
 
@@ -850,6 +875,13 @@ namespace Kilim.Game
                 int ao = roomTasks.Sum(t => Enumerable.Range(0, 3).Count(i => Decor.Owns(p, t, i)));
                 int at = roomTasks.Count * 3;
                 Ui.Button(header, Loc.T($"Albüm {ao}/{at}"), () => app.Nav.Show(new AlbumScreen(_house)), Theme.Panel, Theme.Ink, 80, 26, 190);
+                // Paylaş (16.12): odanın ekran görüntüsü sistem paylaşım sayfasıyla; 18 altı için önce ebeveyn onayı
+                Ui.Button(header, Loc.T("Paylaş"), () =>
+                {
+                    void Go() => app.StartCoroutine(KilimShare.ShareScreen(Loc.T("Nine'nin evini kilimlerle canlandırıyorum! Kilim: Desen Bulmacası"),
+                        ok => app.Analytics.Track("share_room", ("ok", ok ? "1" : "0"), ("level", p.CurrentLevel))));
+                    if (p.Age == AgeBand.Adult) Go(); else app.ParentGate(Go, "share");
+                }, Theme.Panel, Theme.Ink, 80, 26, 150);
             }
             // Coin bakiyesi de görünsün: 2./3. süs stilleri coinle alınıyor (geri bildirim: satın alırken toplam coin görünmüyordu).
             // Harcayınca sayaç akar ve "−300" süzülür (CoinPill).
@@ -1311,6 +1343,8 @@ namespace Kilim.Game
                 }
                 else if (areaDone)
                 {
+                    Fx.Confetti(app.Nav.Overlay, Vector2.zero, 60, 1.2f);   // oda bitti: kutlama (16.12)
+                    Haptic.Success();
                     Fx.Confetti(app.Nav.Overlay, new Vector2(0, 300), 50, 1f);
                     int mins = app.Config.AreaUnlimitedLivesMinutes;
                     if (mins > 0) { app.Meta.Lives.GrantUnlimited(System.TimeSpan.FromMinutes(mins)); app.Save(); }

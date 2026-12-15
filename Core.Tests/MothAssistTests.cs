@@ -200,11 +200,13 @@ namespace Kilim.Core.Tests
         [Test("SURPRISE-DATA")]
         public static void SurpriseLevelsFollowTheRule()
         {
-            // 1–25 dokunulmaz; sürpriz yalnız 35, 45, …; altın ilmekler oynanabilir hücrede.
+            // 1–25 sade (12/17/22 hariç); sürpriz 35, 45, …; altın ilmekler oynanabilir hücrede.
             foreach (var l in All)
             {
-                if (l.Id <= 25) Assert.True(!l.IsSurprise && l.Gold.Count == 0, $"bölüm {l.Id}: ilk 25 sade");
-                if (l.IsSurprise) Assert.True(l.Id >= 35 && l.Id % 10 == 5, $"bölüm {l.Id}: sürpriz sırası");
+                // 16.12: ilk 25'te yalnız üç erken sürpriz (12, 17, 22); diğerleri sade
+                bool early = l.Id == 12 || l.Id == 17 || l.Id == 22;
+                if (l.Id <= 25 && !early) Assert.True(!l.IsSurprise && l.Gold.Count == 0, $"bölüm {l.Id}: ilk 25 sade");
+                if (l.IsSurprise) Assert.True(early || (l.Id >= 35 && l.Id % 10 == 5), $"bölüm {l.Id}: sürpriz sırası");
                 Assert.True(l.Validate().Count == 0, $"bölüm {l.Id}: {string.Join(";", l.Validate())}");
             }
         }

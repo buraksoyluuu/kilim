@@ -509,6 +509,21 @@ namespace Kilim.Game
 
             void Close() => app.Nav.Close(card);
 
+            // Nine'nin hediyesi (16.12): başlangıç paketi ihtiyaç anında, en fazla 2 kayıpta bir kez gösterilir (süreli teklif açıkken)
+            var pr = app.Profile;
+            if (!pr.StarterBought && app.Meta.Starter.IsVisible(pr) && !pr.CoachSeen.Contains("starter_fail_2") && !string.IsNullOrEmpty(app.Iap.LocalizedPrice(Skus.Starter)))
+            {
+                pr.CoachSeen.Add(pr.CoachSeen.Contains("starter_fail_1") ? "starter_fail_2" : "starter_fail_1");
+                app.Save();
+                var left = app.Meta.Starter.Remaining(pr);
+                var gift = Ui.Button(card, "", () => app.Buy(Skus.Starter, "fail_offer", () => { Close(); app.Nav.Toast(Loc.T("Nine'nin hediyesi geldi! Güçlendiricilerle devam et.")); }),
+                    Theme.Cream, Theme.Ink, 112, 30);
+                var gl = Ui.ButtonLabel(gift);
+                gl.text = Loc.T("Nine'nin hediyesi") + " · " + app.Iap.LocalizedPrice(Skus.Starter) + "\n<size=24>" +
+                          Loc.T("2.000 coin + 3'er güçlendirici · bitişe") + $" {(int)left.TotalHours}:{left.Minutes:00}</size>";
+                app.Analytics.Track("starter_offer_shown", ("where", "fail"), ("level", run.Level.Id));
+            }
+
             // 1) Kurtarma: elindeki (ya da coin'le alınabilen) güçlendiriciler — çevrimdışı çalışır.
             try
             {

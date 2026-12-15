@@ -73,6 +73,36 @@ namespace Kilim.Core
             return p.LastDailyDay == Today || p.LastDailyDay == yesterday ? p.DailyStreak : 0;
         }
 
+        /// <summary>Nine'nin sandığı (16.12): 7 günlük takvim. Art arda gelen gün bir sonraki kutuyu açar; gün kaçarsa 1. güne döner.
+        /// 7. gün büyük hediye, sonra yeniden başlar. (coin, ilmek, güçlendirici)</summary>
+        public static readonly (int coins, int ilmek, Booster? booster, int n)[] ChestDays =
+        {
+            (50, 0, null, 0), (0, 0, Booster.SingleStitch, 1), (100, 0, null, 0), (0, 2, null, 0),
+            (150, 0, null, 0), (0, 0, Booster.Undo, 2), (300, 3, Booster.Swap, 1),
+        };
+
+        /// <summary>Bugün açılacak kutunun günü (1–7).</summary>
+        public int ChestDay(PlayerProfile p)
+        {
+            var yesterday = _clock.LocalDate().AddDays(-1).ToString("yyyy-MM-dd");
+            if (p.DailyChestDay == Today) return Math.Max(1, p.ChestStreak);
+            return p.DailyChestDay == yesterday ? p.ChestStreak % 7 + 1 : 1;
+        }
+
+        /// <summary>Takvim kutusunu açar; verilen ödülü döner (açılmışsa null).</summary>
+        public (int coins, int ilmek, Booster? booster, int n)? OpenCalendar(PlayerProfile p)
+        {
+            if (!ChestAvailable(p)) return null;
+            int day = ChestDay(p);
+            p.ChestStreak = day;
+            p.DailyChestDay = Today;
+            var r = ChestDays[day - 1];
+            if (r.coins > 0) p.Wallet.AddCoins(r.coins);
+            if (r.ilmek > 0) p.Wallet.AddIlmek(r.ilmek);
+            if (r.booster.HasValue) p.Wallet.AddBooster(r.booster.Value, r.n);
+            return r;
+        }
+
         /// <summary>Günlük sandık: günde 1 kez 50 coin; ödüllü reklamla ×2.</summary>
         public bool ChestAvailable(PlayerProfile p) => p.DailyChestDay != Today;
 

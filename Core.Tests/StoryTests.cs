@@ -20,3 +20,35 @@ namespace Kilim.Core.Tests
         }
     }
 }
+
+namespace Kilim.Core.Tests
+{
+    /// <summary>Nine'nin sandığı: art arda günler 1→7 ilerler, gün kaçarsa 1'e döner, 7'den sonra 1, günde bir kez.</summary>
+    public static class ChestTests
+    {
+        private sealed class Clk : IClock
+        {
+            public System.DateTime Now = new System.DateTime(2026, 12, 16, 10, 0, 0, System.DateTimeKind.Utc);
+            public System.DateTime UtcNow => Now;
+            public System.TimeSpan LocalOffset => System.TimeSpan.Zero;
+        }
+
+        [Test("CHEST-7")]
+        public static void SevenDayCalendar()
+        {
+            var clk = new Clk();
+            var d = new DailyPattern(new GameConfig(), clk);
+            var p = new PlayerProfile();
+            for (int day = 1; day <= 8; day++)
+            {
+                Assert.Equal(day == 8 ? 1 : day, d.ChestDay(p), "gün sırası");
+                Assert.True(d.OpenCalendar(p).HasValue, "açılır");
+                Assert.True(!d.OpenCalendar(p).HasValue, "günde bir kez");
+                clk.Now = clk.Now.AddDays(1);
+            }
+            clk.Now = clk.Now.AddDays(1);   // bir gün kaçtı
+            Assert.Equal(1, d.ChestDay(p), "kaçınca başa döner");
+            Assert.True(p.Wallet.Ilmek >= 5, "4. ve 7. gün ilmek");
+        }
+    }
+}

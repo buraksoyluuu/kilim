@@ -484,7 +484,8 @@ namespace Kilim.Game
             Ui.Label(body, "Ödül: 3★'da 100 coin + damga · 7 gün seri = rozet", 32, Theme.Muted);
             Ui.Button(body, d.StampedToday(p) ? "Bugünün desenini yeniden doku" : "Bugünün desenini doku", app.StartDaily);
 
-            if (d.ChestAvailable(p))
+            if (d.ChestAvailable(p)) Ui.Button(body, Loc.T("Nine'nin sandığı: bugünün hediyesi ›"), () => NineChest.Show(app, () => app.Nav.Show(new DailyScreen())), Theme.Gold, Theme.OnAccent, 120, 36);
+            if (false)
             {
                 var chest = Ui.HStack(body, 16, 0, TextAnchor.MiddleCenter, 120);
                 int gift = app.Config.DailyGiftCoins;
@@ -711,6 +712,59 @@ namespace Kilim.Game
             Fx.Confetti(app.Nav.Overlay, Vector2.zero, 36, 0.7f);
             var b = Ui.Button(card, "Topla", () => { app.Nav.Close(card); then?.Invoke(); }, Theme.Primary, Theme.OnAccent, 120, 46);
             Fx.Shimmer(b.targetGraphic, 2f, 0.6f);
+        }
+    }
+
+    /// <summary>Nine'nin sandığı (16.12): 7 günlük takvim kartı. Art arda gelen gün bir sonraki kutuyu açar; 7. gün büyük hediye.</summary>
+    public static class NineChest
+    {
+        public static bool Due(App app) => app.Profile.CurrentLevel >= 3 && app.Meta.Daily.ChestAvailable(app.Profile) && !app.Nav.HasModal;
+
+        private static string Text((int coins, int ilmek, Booster? booster, int n) r)
+        {
+            var parts = new System.Collections.Generic.List<string>();
+            if (r.coins > 0) parts.Add(r.coins + " " + Loc.T("coin"));
+            if (r.ilmek > 0) parts.Add(r.ilmek + " " + Loc.T("ilmek"));
+            if (r.booster.HasValue) parts.Add(r.n + " " + Loc.T(GameScreen.BoosterName(r.booster.Value)));
+            return string.Join(" + ", parts);
+        }
+
+        public static void Show(App app, Action then)
+        {
+            var p = app.Profile;
+            var d = app.Meta.Daily;
+            int today = d.ChestDay(p);
+            var card = app.Nav.Modal(true);
+            var face = Ui.Icon(card, Art.NineFor("yeni") ?? Art.Nine, 150);
+            Fx.PopIn(face.transform, 0.4f, 0.05f);
+            Ui.Label(card, Loc.T("Nine'nin sandığı"), 52, Theme.Ink, TextAnchor.MiddleCenter, true);
+            Ui.Label(card, Loc.T("Her gün gel, sandık büyüsün. 7. gün büyük hediye!"), 32, Theme.Muted, TextAnchor.MiddleCenter, false);
+            var row = Ui.HStack(card, 8, 0, TextAnchor.MiddleCenter, 132, "Days");
+            for (int i = 1; i <= 7; i++)
+            {
+                bool done = i < today, now = i == today;
+                var cell = Ui.Box(row, "D" + i, now ? Theme.Gold : done ? Theme.WithAlpha(Theme.Ok, 0.35f) : Theme.Panel, 0, 132);
+                Ui.Round(cell, 0.25f);
+                var col = Ui.VStack(cell.transform, 2, 4, TextAnchor.MiddleCenter);
+                col.Stretch();
+                Ui.Label(col, done ? "✓" : i.ToString(), now ? 40 : 34, now ? Theme.OnAccent : Theme.Ink, TextAnchor.MiddleCenter, true);
+                var r = DailyPattern.ChestDays[i - 1];
+                string small = r.ilmek > 0 ? "+" + r.ilmek + " " + Loc.T("ilmek") : r.coins > 0 ? "+" + r.coins : "+" + r.n + " " + Loc.T(GameScreen.BoosterName(r.booster.Value));
+                Ui.Fit(Ui.Label(col, small, 20, now ? Theme.OnAccent : Theme.Muted, TextAnchor.MiddleCenter, false), 0.5f);
+                if (now) Fx.Breathe(cell.transform, 0.04f, 1.3f);
+            }
+            var todayR = DailyPattern.ChestDays[today - 1];
+            var open = Ui.Button(card, Loc.T("Aç") + " · " + Text(todayR), () =>
+            {
+                var got = d.OpenCalendar(p);
+                app.Save();
+                app.Nav.Close(card);
+                app.Analytics.Track("chest_open", ("day", today));
+                if (got.HasValue) app.Nav.Toast(Loc.T("Nine'den hediye:") + " " + Text(got.Value), 2.6f);
+                Audio.Play("match");
+                then?.Invoke();
+            }, Theme.Primary, Theme.OnAccent);
+            Fx.Breathe(open.transform, 0.03f, 1.4f);
         }
     }
 }

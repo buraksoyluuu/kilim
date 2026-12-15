@@ -140,7 +140,8 @@ namespace UnityEngine
     public class Texture : Object { public int width => 0; public int height => 0; public TextureWrapMode wrapMode { get; set; } }
     public enum TextureFormat { RGBA32, ARGB32, RGB24 }
     public sealed class Texture2D : Texture { public int anisoLevel; public Texture2D(int w, int h, TextureFormat f, bool mip) { } public Texture2D() { } public Texture2D(int w, int h) { } public void ReadPixels(Rect r, int x, int y, bool m) { } public static Texture2D blackTexture => null; public static Texture2D whiteTexture => null; }
-    public static class ImageConversion { public static byte[] EncodeToJPG(this Texture2D t, int q) => null; public static bool LoadImage(this Texture2D t, byte[] data) => true; public static bool LoadImage(this Texture2D t, byte[] data, bool markNonReadable) => true; }
+    public static class ScreenCapture { public static Texture2D CaptureScreenshotAsTexture() => null; }
+    public static class ImageConversion { public static byte[] EncodeToJPG(this Texture2D t, int q) => null; public static byte[] EncodeToPNG(this Texture2D t) => null; public static bool LoadImage(this Texture2D t, byte[] data) => true; public static bool LoadImage(this Texture2D t, byte[] data, bool markNonReadable) => true; }
     public enum SpriteMeshType { FullRect, Tight }
     public sealed class Sprite : Object
     {
@@ -166,7 +167,7 @@ namespace UnityEngine
     { public static void Quit() { } public delegate void LogCallback(string condition, string stackTrace, LogType type); public static event LogCallback logMessageReceived;
         public static RuntimePlatform platform => RuntimePlatform.Android;
         public static SystemLanguage systemLanguage => SystemLanguage.Turkish; public static bool isEditor => true; public static bool isFocused => true;
-        public static string persistentDataPath => ""; public static string version => "";
+        public static string persistentDataPath => ""; public static string temporaryCachePath => ""; public static string identifier => ""; public static string version => "";
         public static int targetFrameRate; public static void OpenURL(string u) { }
     }
     public static class Screen

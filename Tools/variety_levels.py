@@ -45,12 +45,21 @@ BASIC = {canon([(0, 0), (0, 1)]), canon([(0, 0), (0, 1), (0, 2)]), canon([(0, 0)
          canon([(0, 0), (0, 1), (0, 2), (0, 3), (0, 4)])}
 
 
+# 16.12 (Burak onayı): ilk 25'te merak için yalnız üç erken sürpriz; diğer erken bölümler yine dokunulmaz.
+# 10 (hikâye) ve 20 (boss) ile çakışmasın diye 12, 17, 22.
+EARLY = {12: ('shapes', 'bahar'), 17: ('gold', 'bayram'), 22: ('giant', 'kis')}
+
+
 def is_surprise(lid):
-    return lid >= 35 and lid % 10 == 5
+    return lid in EARLY or (lid >= 35 and lid % 10 == 5)
 
 
 def surprise_kind(lid):
-    return KINDS[((lid - 35) // 10) % len(KINDS)]
+    return EARLY[lid][0] if lid in EARLY else KINDS[((lid - 35) // 10) % len(KINDS)]
+
+
+def surprise_palette(lid):
+    return EARLY[lid][1] if lid in EARLY else PALETTES[((lid - 35) // 10) % len(PALETTES)]
 
 
 def connected(cells):
@@ -224,17 +233,18 @@ def work(lv):
             best = (nl, nl['playerWinRate'], 0)
     if best is None:
         n0 = len(lv['queue'])
-        ops = max(3, n0 // 2) if sur else rng.choice([1, 2, 2, 3])
+        ops = (2 if lid in EARLY else max(3, n0 // 2)) if sur else rng.choice([1, 2, 2, 3])
         pieces = [(qi, lv['queue'][qi]['color'], cells) for qi, cells in lv['solution']]
         for att in range(40):
-            cut, done = recut(pieces, rng, ops, MAXP if sur else 5, giant=(kind == 'giant'))
+            cut, done = recut(pieces, rng, ops, MAXP if (sur and (lid not in EARLY or kind == 'giant')) else 5, giant=(kind == 'giant'))
             if done == 0:
                 continue
             nl = level_from(lv, cut)
             if solve_fast(nl, perfect=True, limit=400_000) is not True:
                 continue
             wr = rate(nl)
-            if not (max(old_wr - 0.05, old_wr * 0.75) <= wr <= old_wr + 0.12) or (old_wr > 0 and wr <= 0):
+            lo = old_wr if lid in EARLY else max(old_wr - 0.05, old_wr * 0.75)   # erken sürpriz: zorlaşmasın
+            if not (lo <= wr <= old_wr + 0.12) or (old_wr > 0 and wr <= 0):
                 continue
             new_shapes = sum(1 for q in nl['queue'] if canon(q['shape']) not in BASIC)
             if kind == 'giant' and not any(len(q['shape']) == MAXP and canon(q['shape']) not in BASIC for q in nl['queue']):
@@ -251,8 +261,8 @@ def work(lv):
         return lid, lv, old_wr, None, 'değişmedi'
     nl = best[0]
     if sur:
-        nl['surprise'] = {'kind': kind, 'palette': PALETTES[((lid - 35) // 10) % len(PALETTES)]}
-        nl['gold'] = gold_cells(nl, rng, 4 if kind == 'gold' else 2)
+        nl['surprise'] = {'kind': kind, 'palette': surprise_palette(lid)}
+        nl['gold'] = gold_cells(nl, rng, (3 if lid in EARLY else 4) if kind == 'gold' else 2)
     return lid, nl, old_wr, best[1], kind or 'normal'
 
 
@@ -260,7 +270,8 @@ def main(dry):
     kilim_solver.TRAY = 4
     files = sorted(f for f in os.listdir(DATA) if f.startswith('region'))
     all_lv = {f: json.load(open(os.path.join(DATA, f))) for f in files}
-    todo = [lv for f in files for lv in all_lv[f] if lv['id'] >= FIRST]
+    early = '--early' in sys.argv
+    todo = [lv for f in files for lv in all_lv[f] if (lv['id'] in EARLY if early else lv['id'] >= FIRST)]
     res = {}
     with mp.Pool(max(1, os.cpu_count())) as pool:
         for lid, nl, ow, nw, tag in pool.imap_unordered(work, todo):
