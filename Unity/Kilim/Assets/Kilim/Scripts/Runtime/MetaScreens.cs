@@ -734,7 +734,7 @@ namespace Kilim.Game
             var p = app.Profile;
             var d = app.Meta.Daily;
             int today = d.ChestDay(p);
-            var card = app.Nav.Modal(true);
+            var card = app.Nav.Modal();   // dışarı dokununca kapanmaz: akış (sıradaki bölüm) yarıda kalmasın
             var face = Ui.Icon(card, Art.NineFor("yeni") ?? Art.Nine, 150);
             Fx.PopIn(face.transform, 0.4f, 0.05f);
             Ui.Label(card, Loc.T("Nine'nin sandığı"), 52, Theme.Ink, TextAnchor.MiddleCenter, true);

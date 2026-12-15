@@ -1085,7 +1085,7 @@ namespace Kilim.Game
                 then = null;
                 // Hikâye anından hemen sonra reklam yok (15.12): reklam silinmez, sıradaki bölüm çıkışına kayar
                 // Kısa kart (15.12): büyük Nine yüzü, tek cümle hikâye + tek satır bağlantı (5–9 yaş okusun)
-                var card = Nav.Modal(true);
+                var card = Nav.Modal();   // dışarı dokununca kapanmaz: "Devam" sıradaki bölüme götürür
                 var face = Ui.Icon(card, Art.NineFor("aferin") ?? Art.Nine, 190);
                 Fx.PopIn(face.transform, 0.45f, 0.05f);
                 Ui.Label(card, Loc.T("Nine'nin hikâyesi") + " · " + lw, 44, Theme.Ink, TextAnchor.MiddleCenter, true, 64);
