@@ -250,6 +250,15 @@ namespace Kilim.Game
                 if (string.IsNullOrEmpty(qa)) return;
                 QaSession = true;
                 var p = Meta.Profile;
+                if (qa.StartsWith("fresh:"))   // fresh:<bölüm> → yeni oyuncu akışı (yaş/rıza/rehber açık): bölüm açılır ve çözülür
+                {
+                    int flv = int.Parse(qa.Substring(6));
+                    intent.Call("removeExtra", "qa");
+                    p.CurrentLevel = System.Math.Max(p.CurrentLevel, flv); Save();
+                    Delay(5f, () => StartLevel(flv));
+                    Delay(11f, () => { if (Nav.Current is GameScreen gs) gs.QaFill(99); });
+                    return;
+                }
                 // "<durum>|cap:<ad>:<atla_sn>:<süre_sn>": kare kare 60 fps kayıt (tanıtım videosu), bitince uygulama kapanır
                 int cp = qa.IndexOf("|cap:");
                 if (cp > 0)
