@@ -1,0 +1,6 @@
+--------- beginning of kernel
+12-15 23:06:40.658     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+--------- beginning of main
+12-15 23:06:43.067   752   752 D DemoStatusIcons: updateWifiState: 
+12-15 23:06:43.067   752   752 D DemoStatusIcons: updateWifiState: 
+12-15 23:06:43.067   752   752 D DemoStatusIcons: updateWifiState: 
