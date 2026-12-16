@@ -1,0 +1,8 @@
+name: sa-info
+on: workflow_dispatch
+jobs:
+  info:
+    runs-on: ubuntu-latest
+    steps:
+      - env: { PLAY: "${{ secrets.GOOGLE_PLAY_JSON }}" }
+        run: echo "$PLAY" | python3 -c "import json,sys;d=json.load(sys.stdin);print('SA', d['client_email'], d['project_id'])"
