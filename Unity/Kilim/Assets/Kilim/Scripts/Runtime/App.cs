@@ -854,7 +854,8 @@ namespace Kilim.Game
                 TrackLevelEnd(run, "quit_free");
                 Save();
                 Go();
-                if (!Meta.Lives.Unlimited) Nav.Toast(Loc.T("Erken çıktın, can gitmedi"));
+                // Bildirim yeni ekran kurulduktan sonra (geçişte söndürülmesin)
+                if (!Meta.Lives.Unlimited) DelayGlobal(0.45f, () => Nav.Toast(Loc.T("Erken çıktın, can gitmedi")));
                 return;
             }
             int now = Meta.Lives.Count;   // bölüm başında ayrılan can düşülmüş hâli = çıkınca kalacak sayı
@@ -862,7 +863,11 @@ namespace Kilim.Game
                 new (string, Action)[]
                 {
                     (Loc.T("Oyuna devam"), null),
-                    (Loc.T("Çık · ♥ 1 can"), () => { GiveUp(run, toHome ? "quit_home" : "quit"); Save(); Go(); }),
+                    (Loc.T("Çık · ♥ 1 can"), () =>
+                    {
+                        GiveUp(run, toHome ? "quit_home" : "quit"); Save(); Go();
+                        DelayGlobal(0.45f, () => Nav.Toast(Loc.T($"−1 ♥ · Kalan can: {Meta.Lives.Count}")));
+                    }),
                 });
         }
 
