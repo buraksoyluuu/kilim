@@ -1,0 +1,19 @@
+"""GA4 (Firebase Analytics) özet raporu — servis hesabı GOOGLE_PLAY_JSON ile. Kişisel veri çekmez, sadece toplu sayılar."""
+import json, os, sys
+from google.oauth2 import service_account
+from google.auth.transport.requests import AuthorizedSession
+PROP = os.environ.get('GA4_PROPERTY', '566764230')
+DAYS = os.environ.get('DAYS', '28')
+cred = service_account.Credentials.from_service_account_info(json.loads(os.environ['SA_JSON']),
+        scopes=['https://www.googleapis.com/auth/analytics.readonly'])
+s = AuthorizedSession(cred)
+def run(dims, mets, filt=None, limit=60, order=None):
+    body = {'dateRanges': [{'startDate': f'{DAYS}daysAgo', 'endDate': 'today'}],
+            'dimensions': [{'name': d} for d in dims], 'metrics': [{'name': m} for m in mets], 'limit': limit}
+    if filt: body['dimensionFilter'] = filt
+    if order: body['orderBys'] = order
+    r = s.post(f'https://analyticsdata.googleapis.com/v1beta/properties/{PROP}:runReport', json=body)
+    if r.status_code != 200: print('HATA', r.status_code, r.text[:400]); sys.exit(1)
+    return [([d['value'] for d in x['dimensionValues']], [m['value'] for m in x['metricValues']]) for x in r.json().get('rows', [])]
+print('== genel'); [print(*a, *b) for a, b in run(['platform'], ['activeUsers', 'newUsers', 'sessions', 'averageSessionDuration'])]
+print('== olaylar'); [print(*a, *b) for a, b in run(['eventName'], ['eventCount', 'totalUsers'], order=[{'metric': {'metricName': 'eventCount'}, 'desc': True}], limit=40)]

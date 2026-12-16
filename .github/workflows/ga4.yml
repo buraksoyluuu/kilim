@@ -1,0 +1,12 @@
+name: ga4
+on:
+  workflow_dispatch:
+    inputs: { days: { default: "28" } }
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q google-auth requests
+      - env: { SA_JSON: "${{ secrets.GOOGLE_PLAY_JSON }}", DAYS: "${{ inputs.days }}" }
+        run: python3 Tools/ga4_report.py
