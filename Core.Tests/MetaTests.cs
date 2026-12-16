@@ -552,6 +552,19 @@ namespace Kilim.Core.Tests
             Assert.Equal(lives - 1, m.Lives.Count, "kaybedilen can gitti, yenisi tutuluyor");
         }
 
+        [Test("QUIT-RULE")]
+        public static void QuitFollowsResetRule()
+        {
+            var m = NewMeta(new ManualClock(new DateTime(2026, 11, 13, 8, 0, 0), TimeSpan.FromHours(3)));
+            var late = TestLevels.WithId(Region1[11], 25);
+            m.Profile.CurrentLevel = late.Id;
+            var run = m.StartLevel(late);
+            Assert.True(m.QuitIsFree(run), "hamle yapmadan çıkış bedava");
+            Assert.Equal(m.ResetIsFree(run), m.QuitIsFree(run), "çıkış = sıfırlama kuralı");
+            var early = m.StartLevel(Region1[2]);
+            Assert.True(m.QuitIsFree(early), "öğrenme bölümünde çıkış bedava");
+        }
+
         [Test("PLAY-STYLE")]
         public static void PlayStylesChangeRulesNotLevels()
         {

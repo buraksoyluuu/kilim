@@ -187,6 +187,13 @@ namespace Kilim.Core
         /// Tezgâhı sıfırlamak can götürür mü: günlük/serbest, kaybın zaten bedava olduğu bölümler ve ilk
         /// <see cref="FreeResetMoves"/> yerleştirme bedava. Sonrası normal "yeniden başla" kuralı (1 can).
         /// </summary>
+        /// <summary>
+        /// Bölümden çıkış (haritaya, ana menüye ya da geri tuşuyla) tezgâhı sıfırlamayla AYNI kuralı izler (16.12):
+        /// ilk <see cref="FreeResetMoves"/> yerleştirmeye kadar, öğrenme bölümlerinde, Sakin tarzda ve günlükte bedava.
+        /// Bedavaysa ayrılan can geri verilir ve kayıp sayılmaz; değilse çağıran önce oyuncuya sorar, sonra GiveUp işler.
+        /// </summary>
+        public bool QuitIsFree(LevelRun run) => run.IsDaily || Lives.Unlimited || ResetIsFree(run);
+
         public bool ResetIsFree(LevelRun run) =>
             run.IsDaily || Profile.EasyMode || LossIsFree(run, false) || run.Session.PlacementCount <= FreeResetMoves;   // Sakin tarzda hep bedava
 

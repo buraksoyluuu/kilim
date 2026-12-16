@@ -290,26 +290,59 @@ namespace Kilim.Game
                 if (pct > 0) Ui.Label(card, Loc.T($"Kazanırsan +%{pct} coin"), 34, Theme.Ink, TextAnchor.MiddleCenter, true);
                 if (cfg.TierBoosterOfferOn)
                 {
-                    var row = Ui.HStack(card, 12, 0, TextAnchor.MiddleCenter, 100);
+                    // Güçlendirici teklifi (16.12): yalnız elinde HİÇ kalmamış olana; bakiye görünür, alınca düşer;
+                    // her biri bu ekranda bir kez alınır (çift dokunuşla 2 kez coin gitmesin), coin yetmezse soluk durur.
                     var w = app.Meta.Wallet;
+                    var offer = new List<Booster>();
                     foreach (var b in new[] { Booster.Undo, Booster.SingleStitch })
+                        if (w.IsUnlocked(b) && w.BoosterCount(b) == 0) offer.Add(b);
+                    if (offer.Count > 0)
                     {
-                        if (!w.IsUnlocked(b)) continue;
-                        var bb = b;
-                        int price = cfg.Economy.BoosterPrice[b];
-                        Button btn = null;
-                        btn = Ui.Button(row, Loc.T($"{BoosterName(b)} +1 · ● {price}"), () =>
+                        var bal = Ui.Label(card, Loc.T($"Elinde bitti, istersen ekle · Bakiyen ● {Fmt.N(w.Coins)}"), 30, Theme.Muted, TextAnchor.MiddleCenter, true);
+                        Ui.Fit(bal, 0.6f);
+                        var row = Ui.HStack(card, 12, 0, TextAnchor.MiddleCenter, 100);
+                        var btns = new List<(Button btn, Booster b, int price)>();
+                        void Paint()
                         {
-                            if (!w.TrySpend(price)) { CoinPacks.Show(app, price - w.Coins, null); return; }
-                            w.AddBooster(bb, 1);
-                            app.Save();
-                            Audio.Play("coin");
-                            app.Analytics.Track("booster_preoffer_bought", ("level", L.Id), ("type", bb.ToString()), ("coins", price));
-                            Fx.Pop(btn.transform, 1.15f);
-                            BuildBoosters();
-                        }, Theme.Panel, Theme.Ink, 96, 30);
+                            bal.text = Loc.T($"Elinde bitti, istersen ekle · Bakiyen ● {Fmt.N(w.Coins)}");
+                            foreach (var (btn, b, price) in btns)
+                            {
+                                if (btn == null || !btn.interactable) continue;
+                                bool can = w.Coins >= price;
+                                var img = btn.GetComponent<Image>();
+                                if (img != null) img.color = can ? Theme.Panel : Theme.WithAlpha(Theme.Panel, 0.45f);
+                                var t = btn.GetComponentInChildren<Text>();
+                                if (t != null) t.color = can ? Theme.Ink : Theme.Muted;
+                            }
+                        }
+                        foreach (var b in offer)
+                        {
+                            var bb = b;
+                            int price = cfg.Economy.BoosterPrice[b];
+                            Button btn = null;
+                            btn = Ui.Button(row, Loc.T($"{BoosterName(b)} +1 · ● {price}"), () =>
+                            {
+                                if (btn == null || !btn.interactable) return;
+                                if (!w.TrySpend(price)) { CoinPacks.Show(app, price - w.Coins, Paint); return; }
+                                w.AddBooster(bb, 1);
+                                app.Save();
+                                Audio.Play("coin");
+                                app.Analytics.Track("booster_preoffer_bought", ("level", L.Id), ("type", bb.ToString()), ("coins", price));
+                                btn.interactable = false;
+                                var t = btn.GetComponentInChildren<Text>();
+                                if (t != null) { t.text = "✓ " + Loc.T($"{BoosterName(bb)} eklendi"); t.color = Theme.Ink; }
+                                var img = btn.GetComponent<Image>();
+                                if (img != null) img.color = Theme.WithAlpha(Theme.Gold, 0.55f);
+                                Fx.Pop(btn.transform, 1.12f);
+                                Paint();
+                                BuildBoosters();
+                            }, Theme.Panel, Theme.Ink, 96, 30);
+                            var lt = btn.GetComponentInChildren<Text>();
+                            if (lt != null) Ui.Fit(lt, 0.6f);
+                            btns.Add((btn, b, price));
+                        }
+                        Paint();
                     }
-                    if (row.childCount == 0) UnityEngine.Object.Destroy(row.gameObject);
                 }
             }
 
@@ -2539,17 +2572,19 @@ namespace Kilim.Game
         private void Pause()
         {
             if (_ending) return;
-            App.Nav.Choice("Duraklatıldı", _run.IsFree ? "Serbest dokumada süre ve kayıp yok; istediğin zaman bırakabilirsin." : _run.IsDaily ? "Günün deseni kaydedilmez, istediğin zaman yeniden başlayabilirsin." : null, new (string, System.Action)[]
+            bool quitFree = App.Meta.QuitIsFree(_run);
+            string note = _run.IsFree ? "Serbest dokumada süre ve kayıp yok; istediğin zaman bırakabilirsin."
+                : _run.IsDaily ? "Günün deseni kaydedilmez, istediğin zaman yeniden başlayabilirsin."
+                : quitFree ? (App.Meta.Lives.Unlimited ? null : "Şimdi çıkarsan can gitmez.")
+                : "Şimdi çıkarsan ya da sıfırlarsan 1 can gider.";
+            App.Nav.Choice("Duraklatıldı", note, new (string, System.Action)[]
             {
                 ("Devam", null),
-                (App.Meta.ResetIsFree(_run) ? "Tezgâhı sıfırla" : "Tezgâhı sıfırla · ❤ 1 can", () => ResetBoard(false)),
-                (App.Meta.LossIsFree(_run, false) ? "Bölüm haritası" : "Bölüm haritası · ❤ 1 can", () =>
-                {
-                    // Çıkış da kayıptır: can sessizce gitmesin, kural ve geri bildirim tek yerden (App.GiveUp)
-                    if (_run.IsDaily) App.TrackLevelEnd(_run, "quit"); else { App.GiveUp(_run, "quit"); App.Save(); }
-                    App.Nav.Show(new LevelMapScreen());
-                }),
-                ("Ana menü", () => { App.TrackLevelEnd(_run, "quit"); App.GoHome(); }),
+                // Ücretliyse sıfırlama da sorulur (eskiden menüden tek dokunuşla can gidiyordu)
+                (App.Meta.ResetIsFree(_run) ? "Tezgâhı sıfırla" : "Tezgâhı sıfırla · ❤ 1 can", () => ResetBoard(!App.Meta.ResetIsFree(_run))),
+                // Çıkış: harita ve ana menü aynı kural (App.QuitLevel) — can gidecekse önce sorulur, ilk 3 hamle bedava
+                ("Bölüm haritası", () => App.QuitLevel(_run, false)),
+                ("Ana menü", () => App.QuitLevel(_run, true)),
             });
         }
 

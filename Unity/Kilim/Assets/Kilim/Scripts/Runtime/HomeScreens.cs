@@ -1175,23 +1175,31 @@ namespace Kilim.Game
                         _room?.PreviewStyle(focus, si);   // önce gör: sahne karartılmaz
                         _previewTask = focus;
                         ShowBuyBar(focus, si, variants[si], price);
-                    }, sel ? Theme.Gold : own ? Theme.Panel : Theme.Neutral, Theme.Ink, 190, 26);
+                    }, sel ? Theme.Gold : own ? Theme.Panel : Theme.Neutral, Theme.Ink, 214, 26);
                     // Varyant kartı: eşyanın o varyanttaki resmi + ad + büyük fiyat (ne aldığını görsün)
                     var tex = RoomView.VariantTexture(_house, _area, focus, i, out var tint);
                     if (tex != null)
                     {
-                        var im = Ui.Rect(btn.transform, "Thumb").Stretch(10, 58, 10, 6).gameObject.AddComponent<RawImage>();
+                        var im = Ui.Rect(btn.transform, "Thumb").Stretch(10, 52, 10, 58).gameObject.AddComponent<RawImage>();
                         im.texture = tex; im.color = tint; im.raycastTarget = false;
                         var af = im.gameObject.AddComponent<AspectRatioFitter>();
                         af.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
                         af.aspectRatio = tex.width > 0 ? (float)tex.width / Mathf.Max(1, tex.height) : 1f;
                     }
-                    string under = own ? (sel ? "✓ " + Loc.T(variants[i]) : Loc.T(variants[i])) : app.Config.DecorOn ? $"● {Fmt.N(price)}" : "🔒";
+                    // Ad üstte (kart içinde, sığmazsa küçülür), altta durum: seçili / sahipsin / fiyat (16.12: köşe rozeti
+                    // dar Android ekranlarda "Yeşi'" diye kesiliyordu)
+                    var nl = Ui.Label(btn.transform, Loc.T(variants[i]), 28, Theme.Ink, TextAnchor.MiddleCenter, true, 48);
+                    var nrt = (RectTransform)nl.transform;
+                    nrt.anchorMin = new Vector2(0, 1); nrt.anchorMax = new Vector2(1, 1); nrt.pivot = new Vector2(0.5f, 1);
+                    nrt.sizeDelta = new Vector2(-16, 48); nrt.anchoredPosition = new Vector2(0, -6);
+                    nl.horizontalOverflow = HorizontalWrapMode.Wrap;
+                    Ui.Fit(nl, 0.55f);
+                    string under = sel ? "✓ " + Loc.T("Seçili") : own ? Loc.T("Seç") : app.Config.DecorOn ? $"● {Fmt.N(price)}" : "🔒";
                     var ul = Ui.Label(btn.transform, under, own ? 28 : 34, own ? Theme.Ink : Theme.Primary, TextAnchor.LowerCenter, true, 56);
                     var urt = (RectTransform)ul.transform;
                     urt.anchorMin = new Vector2(0, 0); urt.anchorMax = new Vector2(1, 0); urt.pivot = new Vector2(0.5f, 0);
-                    urt.sizeDelta = new Vector2(0, 56); urt.anchoredPosition = new Vector2(0, 6);
-                    if (!own) Ui.Badge(btn.transform, Loc.T(variants[i]), Theme.NavyDeep).fontSize = 22;
+                    urt.sizeDelta = new Vector2(-12, 56); urt.anchoredPosition = new Vector2(0, 6);
+                    Ui.Fit(ul, 0.6f);
                 }
             }
             else if (!fDone && focus == next)

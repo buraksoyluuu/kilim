@@ -340,6 +340,12 @@ namespace Kilim.Game
                     Delay(6f, () => StartLevel(lv));
                     if (fill > 0) Delay(12f, () => { if (Nav.Current is GameScreen gs) gs.QaFill(fill); });
                     if (pp.Length > 2 && pp[2] == "demo") QaAutoDemo = true;   // play:<bölüm>:<dolu>:demo → kalan hamleler kendiliğinden
+                    if (pp.Length > 2 && pp[2] == "nob")   // play:<bölüm>:<dolu>:nob → Geri Al ve Yama sıfır (zor bölüm teklifi sınaması)
+                    {
+                        while (p.Wallet.TryConsumeBooster(Booster.Undo)) { }
+                        while (p.Wallet.TryConsumeBooster(Booster.SingleStitch)) { }
+                        Save();
+                    }
                 }
                 if (qa == "map") Delay(6f, () => Nav.Show(new LevelMapScreen()));
                 if (qa == "notif")   // bildirim uçtan uca: izin → deneme bildirimi (6 sn) → plan kurulur
@@ -830,6 +836,34 @@ namespace Kilim.Game
             }
             // Zor bölüm şeridi + güçlendirici teklifi artık oyun ekranındaki hedef ekranında (GameScreen.ShowGoalIntro).
             return false;
+        }
+
+        /// <summary>
+        /// Bölümden çıkış — tek kapı (16.12). Haritaya, ana menüye ve Android geri tuşuyla çıkış aynı kuralı izler:
+        /// bedavaysa (ilk 3 hamle, öğrenme bölümü, Sakin, günlük) can geri verilir ve kısa not düşülür; can gidecekse
+        /// önce açıkça sorulur ("Çıkarsan 1 can gider: 5 → 4"), varsayılan büyük buton "Oyuna devam" olur.
+        /// Eskiden "Ana menü" yolu can'ı sessizce yakıyordu (ayrılan can geri verilmiyor, uyarı da yoktu).
+        /// </summary>
+        public void QuitLevel(LevelRun run, bool toHome)
+        {
+            void Go() { if (toHome) GoHome(); else Nav.Show(new LevelMapScreen()); }
+            if (run.IsDaily) { TrackLevelEnd(run, "quit"); Go(); return; }
+            if (Meta.QuitIsFree(run))
+            {
+                if (!Meta.Lives.Unlimited) Meta.Lives.Refund();
+                TrackLevelEnd(run, "quit_free");
+                Save();
+                Go();
+                if (!Meta.Lives.Unlimited) Nav.Toast(Loc.T("Erken çıktın, can gitmedi"));
+                return;
+            }
+            int now = Meta.Lives.Count;   // bölüm başında ayrılan can düşülmüş hâli = çıkınca kalacak sayı
+            Nav.Choice(Loc.T("Bölümden çık?"), Loc.T($"Çıkarsan 1 can gider: ❤ {now + 1} → {now}"),
+                new (string, Action)[]
+                {
+                    (Loc.T("Oyuna devam"), null),
+                    (Loc.T("Çık · ❤ 1 can"), () => { GiveUp(run, toHome ? "quit_home" : "quit"); Save(); Go(); }),
+                });
         }
 
         /// <summary>Hedef ekranında "Vazgeç": hiç oynanmadı, ayrılan can geri verilir.</summary>
