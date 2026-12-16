@@ -96,6 +96,18 @@ jobs:
           printf "%s" "$TOKEN" > Unity/Kilim/meta_sdk.txt
           printf "%s" "$TOKEN" > Unity/Kilim/Assets/Kilim/Resources/meta_sdk.txt
       - if: steps.want.outputs.go == 'true'
+        name: Docker imajı (ayna + tekrar deneme)
+        env: { DH_USER: "${{ secrets.DOCKERHUB_USERNAME }}", DH_TOKEN: "${{ secrets.DOCKERHUB_TOKEN }}" }
+        run: |
+          # Docker Hub girişsiz çekme kotası paylaşılan IP'de doluyor (429/auth). Google aynası önce denenir,
+          # varsa ücretsiz hesapla giriş yapılır, çekme 6 kez tekrar edilir.
+          sudo mkdir -p /etc/docker
+          if [ -s /etc/docker/daemon.json ]; then sudo jq '. + {"registry-mirrors":["https://mirror.gcr.io"]}' /etc/docker/daemon.json | sudo tee /tmp/d.json >/dev/null; else echo '{"registry-mirrors":["https://mirror.gcr.io"]}' | sudo tee /tmp/d.json >/dev/null; fi
+          sudo mv /tmp/d.json /etc/docker/daemon.json && sudo systemctl restart docker || true
+          if [ -n "$DH_USER" ] && [ -n "$DH_TOKEN" ]; then echo "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin || true; fi
+          IMG="unityci/editor:ubuntu-$(grep m_EditorVersion: Unity/Kilim/ProjectSettings/ProjectVersion.txt | awk '{print $2}')-android-3"
+          for i in 1 2 3 4 5 6; do docker pull "$IMG" && break; echo "çekme denemesi $i başarısız, bekleniyor"; sleep $((i*30)); done
+      - if: steps.want.outputs.go == 'true'
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -151,6 +163,17 @@ jobs:
           python3 Tools/fb_sdk.py
           printf "%s" "$TOKEN" > Unity/Kilim/meta_sdk.txt
           printf "%s" "$TOKEN" > Unity/Kilim/Assets/Kilim/Resources/meta_sdk.txt
+      - name: Docker imajı (ayna + tekrar deneme)
+        env: { DH_USER: "${{ secrets.DOCKERHUB_USERNAME }}", DH_TOKEN: "${{ secrets.DOCKERHUB_TOKEN }}" }
+        run: |
+          # Docker Hub girişsiz çekme kotası paylaşılan IP'de doluyor (429/auth). Google aynası önce denenir,
+          # varsa ücretsiz hesapla giriş yapılır, çekme 6 kez tekrar edilir.
+          sudo mkdir -p /etc/docker
+          if [ -s /etc/docker/daemon.json ]; then sudo jq '. + {"registry-mirrors":["https://mirror.gcr.io"]}' /etc/docker/daemon.json | sudo tee /tmp/d.json >/dev/null; else echo '{"registry-mirrors":["https://mirror.gcr.io"]}' | sudo tee /tmp/d.json >/dev/null; fi
+          sudo mv /tmp/d.json /etc/docker/daemon.json && sudo systemctl restart docker || true
+          if [ -n "$DH_USER" ] && [ -n "$DH_TOKEN" ]; then echo "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin || true; fi
+          IMG="unityci/editor:ubuntu-$(grep m_EditorVersion: Unity/Kilim/ProjectSettings/ProjectVersion.txt | awk '{print $2}')-ios-3"
+          for i in 1 2 3 4 5 6; do docker pull "$IMG" && break; echo "çekme denemesi $i başarısız, bekleniyor"; sleep $((i*30)); done
       - uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
