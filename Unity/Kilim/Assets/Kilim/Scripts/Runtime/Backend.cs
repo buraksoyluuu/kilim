@@ -38,7 +38,7 @@ namespace Kilim.Game
 
         // ------------------------------------------------------------ açılış eşitlemesi
 
-        /// <summary>Kimlik → sunucu saati → config → bulut kayıt → iadeler. Hata olursa sessizce çevrimdışı kalır.</summary>
+        /// <summary>Kimlik › sunucu saati › config › bulut kayıt › iadeler. Hata olursa sessizce çevrimdışı kalır.</summary>
         public IEnumerator Startup()
         {
             if (!Configured) yield break;
@@ -84,7 +84,7 @@ namespace Kilim.Game
             catch (Exception e) { Debug.LogWarning("[Kilim][Packs] önbellek: " + e.Message); }
         }
 
-        /// <summary>Manifesti kontrol eder; yeni sürüm varsa indirir, doğrular, cihazda saklar. Ağ yok/hash hatalı → gömülü bölümlerle devam.</summary>
+        /// <summary>Manifesti kontrol eder; yeni sürüm varsa indirir, doğrular, cihazda saklar. Ağ yok/hash hatalı › gömülü bölümlerle devam.</summary>
         private bool _packSync;
 
         public IEnumerator SyncPacks()

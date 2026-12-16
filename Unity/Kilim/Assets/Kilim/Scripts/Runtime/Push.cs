@@ -120,7 +120,7 @@ namespace Kilim.Game
             var plan = NotificationPlanner.Plan(m);
             foreach (var n in plan)
             {
-                var when = DateTime.Now + (n.FireLocal - gameNow);   // oyun yerel saati → cihaz saati
+                var when = DateTime.Now + (n.FireLocal - gameNow);   // oyun yerel saati › cihaz saati
                 NotificationCenter.ScheduleNotification(new Notification
                 {
                     Identifier = n.Id,

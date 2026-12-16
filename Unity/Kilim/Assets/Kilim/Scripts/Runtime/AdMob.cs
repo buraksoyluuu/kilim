@@ -86,7 +86,7 @@ namespace Kilim.Game
             return r;
         }
 
-        // Yükleme hatasında sessizce vazgeçme: artan aralıkla yeniden dene (5→60 sn); test modu değişirse birim yenilenir.
+        // Yükleme hatasında sessizce vazgeçme: artan aralıkla yeniden dene (5›60 sn); test modu değişirse birim yenilenir.
         private bool _loadingR, _loadingI, _inited, _initStarted;
         private int _failR, _failI;
         private string _unitR, _unitI;

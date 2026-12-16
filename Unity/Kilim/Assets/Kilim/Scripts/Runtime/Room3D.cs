@@ -30,10 +30,10 @@ namespace Kilim.Game
         private bool _dragging;
         private RawImage _img;
 
-        /// <summary>Oda için 3B veri var mı: gerçek model (meta.json → glb) ya da eski görsel maketi (room3d).</summary>
+        /// <summary>Oda için 3B veri var mı: gerçek model (meta.json › glb) ya da eski görsel maketi (room3d).</summary>
         public static bool Has(string key) => Glb(key) != null || Data3D(key) != null;
 
-        /// <summary>Gerçek 3B model bilgisi (meta.json → glb: {bytes, sha256}); model sunucudadır, açılınca iner.</summary>
+        /// <summary>Gerçek 3B model bilgisi (meta.json › glb: {bytes, sha256}); model sunucudadır, açılınca iner.</summary>
         public static Dictionary<string, object> Glb(string key)
         {
             var ta = Resources.Load<TextAsset>($"rooms/{key}/meta");
@@ -63,7 +63,7 @@ namespace Kilim.Game
             var holder = new GameObject("model");
             holder.layer = Layer;
             holder.transform.SetParent(_world.transform, false);
-            // Blender odası 10×10 birim, duvarlar 6: 0,4 ölçek → eski maketle aynı kamera; 180° → duvarlar x=0 / z=0 düzleminde
+            // Blender odası 10×10 birim, duvarlar 6: 0,4 ölçek › eski maketle aynı kamera; 180° › duvarlar x=0 / z=0 düzleminde
             holder.transform.position = Origin;
             holder.transform.rotation = Quaternion.Euler(0, 180f, 0);
             holder.transform.localScale = Vector3.one * 0.4f;
@@ -99,7 +99,7 @@ namespace Kilim.Game
             return MiniJson.Parse(text) is Dictionary<string, object> root && root.TryGetValue("room3d", out var r) ? r as Dictionary<string, object> : null;
         }
 
-        /// <param name="styleOf">Eşyanın seçili stil indeksi (varyant); bitmemiş eşya için -1 → gösterilmez.</param>
+        /// <param name="styleOf">Eşyanın seçili stil indeksi (varyant); bitmemiş eşya için -1 › gösterilmez.</param>
         public static Room3D Create(RectTransform parent, string key, Func<string, int> styleOf, bool withBonus)
         {
             var d = Data3D(key);
@@ -124,7 +124,7 @@ namespace Kilim.Game
             return m;
         }
 
-        // Python önizlemesi ile aynı eksenler: u (B→sağ duvar) ve v (B→sol duvar). Unity sol-el olduğundan
+        // Python önizlemesi ile aynı eksenler: u (B›sağ duvar) ve v (B›sol duvar). Unity sol-el olduğundan
         // ayna görüntü olmasın diye dünya X = v, Z = u alınır.
         private Vector3 W(float u, float y, float v) => Origin + new Vector3(v, y, u);
 
@@ -217,7 +217,7 @@ namespace Kilim.Game
 
         private void MakeCamera()
         {
-            // Kamera → RenderTexture
+            // Kamera › RenderTexture
             var camGo = new GameObject("Room3DCam");
             camGo.transform.SetParent(_world.transform, false);
             _cam = camGo.AddComponent<Camera>();

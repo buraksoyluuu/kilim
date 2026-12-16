@@ -80,7 +80,7 @@ namespace Kilim.Game
             else
             {
                 UpdateLives();
-                Fx.FloatText(pill, new Vector2(0, 70), "−1 ❤", Theme.Heart, 64);
+                Fx.FloatText(pill, new Vector2(0, 70), "−1 ♥", Theme.Heart, 64);
                 Particles.Emit(Burst.Sparkle, pill, Vector2.zero, 10, Theme.Heart, 0.8f);
                 Haptic.Medium();
             }
@@ -179,7 +179,7 @@ namespace Kilim.Game
                 _livesShown = -1;
                 UpdateLives();
             }
-            // Uzun telefonlar (iPhone 1170×2532 → ~2340 birim): fazla yükseklik tezgâha gider, parçalar irileşir.
+            // Uzun telefonlar (iPhone 1170×2532 › ~2340 birim): fazla yükseklik tezgâha gider, parçalar irileşir.
             float extra = Mathf.Clamp(1080f * Screen.height / Mathf.Max(1, Screen.width) - 2000f, 0, 420);
             // 4 yuva + 3 boşluk ekran genişliğine (1080) sığmalı; uzun telefonda yükseklik kazancı genişliği aşmasın.
             _traySize = Mathf.Min(228 + extra * 0.4f, (1080f - 120f - 3 * 14f) / GameSession.TraySlots);
@@ -549,7 +549,8 @@ namespace Kilim.Game
                 Ui.Gloss(_timerBg, 0.6f);
                 var tv = Ui.VStack(_timerBg.transform, 0, 0, TextAnchor.MiddleCenter);
                 tv.Stretch(4, 6, 4, 10);
-                Ui.Label(tv, "⏱", 30, Theme.Gold, TextAnchor.MiddleCenter, true, 34);
+                var clk = Art.Icon("clock");   // ⏱ yazı tipinde yok (boş çıkıyordu): çizilmiş simge
+                if (clk != null) { var ci = Ui.Icon(tv, clk, 30); ci.color = Theme.Gold; Ui.Size(ci.gameObject, 30, 34, 0); }
                 _timerText = Ui.Label(tv, Clock(_timeTotal), 40, Color.white, TextAnchor.MiddleCenter, true, 48);
             }
 
@@ -908,7 +909,7 @@ namespace Kilim.Game
 
         private GameObject _coach;
 
-        /// <summary>Coachmark: "Dokun → döner". Oyuncu bir kez döndürene kadar ilk parçanın üstünde, parça arada kendini döndürür.</summary>
+        /// <summary>Coachmark: "Dokun › döner". Oyuncu bir kez döndürene kadar ilk parçanın üstünde, parça arada kendini döndürür.</summary>
         private void ShowRotateCoach(bool force = false)
         {
             // İlk 4 bölümde döndürme gerekmez; balon 5. bölümde (ilk döndürmeli bölüm) ya da tıkanınca çıkar.
@@ -926,7 +927,7 @@ namespace Kilim.Game
             rt.pivot = new Vector2(ax, 0f);
             rt.sizeDelta = new Vector2(300, 64);
             rt.anchoredPosition = new Vector2(0, 10);
-            var t = Ui.Label(bubble.transform, "Dokun → döner ↻", 30, Color.white, TextAnchor.MiddleCenter, true, 64);
+            var t = Ui.Label(bubble.transform, "Dokun › döner ↻", 30, Color.white, TextAnchor.MiddleCenter, true, 64);
             ((RectTransform)t.transform).Stretch();
             var le = bubble.GetComponent<LayoutElement>() ?? bubble.gameObject.AddComponent<LayoutElement>();
             le.ignoreLayout = true;
@@ -988,7 +989,7 @@ namespace Kilim.Game
         private void GiveHint(bool paid)
         {
             if (Closed || S.State != SessionState.Playing) return;
-            // Parçalar sessizce geri alınmaz: önce mevcut dizilimden çözüm aranır (HintPolicy → HintSolver).
+            // Parçalar sessizce geri alınmaz: önce mevcut dizilimden çözüm aranır (HintPolicy › HintSolver).
             var pre = HintPolicy.NextMove(L, S);
             if (pre == null && !S.IsOnSolutionPath())
             {
@@ -1338,7 +1339,7 @@ namespace Kilim.Game
                 if (_timerBg != null)
                 {
                     float frac = _timeLeft / Mathf.Max(1, _timeTotal);
-                    // Renk akışı: koyu → bakır (%35) → kırmızı (son 5 sn); %35'ten sonra her saniye hafif nabız.
+                    // Renk akışı: koyu › bakır (%35) › kırmızı (son 5 sn); %35'ten sonra her saniye hafif nabız.
                     _timerBg.color = whole <= 5 ? Theme.Primary
                         : frac < 0.35f ? Color.Lerp(Theme.Primary, Theme.Hex("8E5A1E"), Mathf.InverseLerp(5f / Mathf.Max(1, _timeTotal), 0.35f, frac))
                           : Theme.NavyDeep;
@@ -1366,14 +1367,20 @@ namespace Kilim.Game
             var cfg = app.Config;
             var w = app.Meta.Wallet;
             var card = app.Nav.Modal();
-            var ic = Ui.Label(card, "⏱", 110, Theme.Primary, TextAnchor.MiddleCenter, true, 130);
-            Fx.PopIn(ic.transform, 0.4f);
+            var clkHolder = Ui.Rect(card, "Clock"); Ui.Size(clkHolder.gameObject, -1, 130);
+            var clk2 = Art.Icon("clock");
+            if (clk2 != null)
+            {
+                var ic = Ui.Icon(clkHolder, clk2, 110); ic.color = Theme.Primary;
+                var irt = (RectTransform)ic.transform; irt.anchorMin = irt.anchorMax = irt.pivot = new Vector2(0.5f, 0.5f); irt.sizeDelta = new Vector2(110, 110);
+                Fx.PopIn(ic.transform, 0.4f);
+            }
             Ui.Label(card, "Süre doldu!", 60, Theme.Ink, TextAnchor.MiddleCenter, true);
             int matched = Mathf.RoundToInt((float)S.PatternPercent * 100);
             bool free = app.Meta.LossIsFree(_run, true);
             Ui.Label(card, free ? $"Desen %{matched} tamam. Ek süre al ya da yeniden dene (bu bölümde can gitmez)."
                                 : $"Desen %{matched} tamam. Ek süre al ya da 1 can harcayıp yeniden dene.", 34, Theme.Muted);
-            Ui.Label(card, "💡 " + LossTip(matched), 30, Theme.Primary);
+            Ui.Label(card, LossTip(matched), 30, Theme.Primary);
             void Extend()
             {
                 app.Nav.Close(card);
@@ -1414,7 +1421,7 @@ namespace Kilim.Game
                 }, ok ? Theme.Primary : Theme.Neutral, ok ? Theme.OnAccent : Theme.Ink, 120, 40);
             }
             bool inf = app.Meta.Lives.Unlimited;
-            Ui.Button(card, inf ? "Tekrar dene · ∞ can" : free ? "Tekrar dene · can gitmez" : "Tekrar dene · ❤ 1 can", () =>
+            Ui.Button(card, inf ? "Tekrar dene · ∞ can" : free ? "Tekrar dene · can gitmez" : "Tekrar dene · ♥ 1 can", () =>
             {
                 app.Nav.Close(card);
                 _ending = true;
@@ -1456,7 +1463,7 @@ namespace Kilim.Game
                 ("Devam et", () => { ShowNextMoveGhost(3f); }),
             };
             if (!S.IsOnSolutionPath()) opts.Add((Loc.T($"Yol göster · ● {app.Config.HintCoins}"), () => { RewindAndGuide(); }));
-            opts.Add((app.Meta.ResetIsFree(_run) ? "Tezgâhı sıfırla" : "Tezgâhı sıfırla · ❤ 1 can", () => ResetBoard(false)));   // aynı düzen, "Tezgâhı sıfırla" ile aynı akış
+            opts.Add((app.Meta.ResetIsFree(_run) ? "Tezgâhı sıfırla" : "Tezgâhı sıfırla · ♥ 1 can", () => ResetBoard(false)));   // aynı düzen, "Tezgâhı sıfırla" ile aynı akış
             app.Nav.Choice("Biraz yardım ister misin?", lifeCost
                 ? Loc.T($"Son ilmeği söktük, kaldığın yerden sürdürebilirsin. İlerlemen: %{MatchedPercent()}. Yeniden başlarsan 1 can gider (kalan {app.Meta.Lives.Count} olur).")
                 : Loc.T($"Son ilmeği söktük, kaldığın yerden sürdürebilirsin. İlerlemen: %{MatchedPercent()}."), opts.ToArray());
@@ -1650,7 +1657,7 @@ namespace Kilim.Game
             }
         }
 
-        /// <summary>Zincir ödülü: 3 tam eşleşme art arda → desen bir hamleliğine tahtada aydınlanır.</summary>
+        /// <summary>Zincir ödülü: 3 tam eşleşme art arda › desen bir hamleliğine tahtada aydınlanır.</summary>
         private void ChainLight()
         {
             Fx.Flash(_board, Vector2.zero, BoardSize * 1.2f, Theme.WithAlpha(Theme.Gold, 0.55f), 0.7f);
@@ -2569,7 +2576,7 @@ namespace Kilim.Game
             app.Nav.Choice("Tezgâhı sıfırla?", free
                 ? Loc.T("Parçalar başa döner, desen aynı kalır. Can gitmez.")
                 : Loc.T($"Parçalar başa döner, desen aynı kalır. 1 can gider (kalan {System.Math.Max(0, app.Meta.Lives.Count)} olur)."),
-                new (string, System.Action)[] { (free ? "Sıfırla" : "Sıfırla · ❤ 1 can", Do), ("Vazgeç", null) });
+                new (string, System.Action)[] { (free ? "Sıfırla" : "Sıfırla · ♥ 1 can", Do), ("Vazgeç", null) });
         }
 
         private void Pause()
@@ -2584,7 +2591,7 @@ namespace Kilim.Game
             {
                 ("Devam", null),
                 // Ücretliyse sıfırlama da sorulur (eskiden menüden tek dokunuşla can gidiyordu)
-                (App.Meta.ResetIsFree(_run) ? "Tezgâhı sıfırla" : "Tezgâhı sıfırla · ❤ 1 can", () => ResetBoard(!App.Meta.ResetIsFree(_run))),
+                (App.Meta.ResetIsFree(_run) ? "Tezgâhı sıfırla" : "Tezgâhı sıfırla · ♥ 1 can", () => ResetBoard(!App.Meta.ResetIsFree(_run))),
                 // Çıkış: harita ve ana menü aynı kural (App.QuitLevel) — can gidecekse önce sorulur, ilk 3 hamle bedava
                 ("Bölüm haritası", () => App.QuitLevel(_run, false)),
                 ("Ana menü", () => App.QuitLevel(_run, true)),
@@ -2909,7 +2916,7 @@ namespace Kilim.Game
             _renderedW = w;
             if (p.IsSingleStitch)
             {
-                // Yama parçası: minik gri kare ne olduğu anlaşılmıyordu → daha büyük, yanında ne yapılacağını söyleyen etiket
+                // Yama parçası: minik gri kare ne olduğu anlaşılmıyordu › daha büyük, yanında ne yapılacağını söyleyen etiket
                 cell = Mathf.Min(size - 36, 76);
                 PieceRenderer.Draw(_content, p.Shape, p.Color, cell, cell * 0.08f);
                 var tip = Ui.Label(_content, Loc.T("Yama parçası: boş hücreye sürükle"), 24, Theme.Ink, TextAnchor.MiddleLeft, true);

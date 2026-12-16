@@ -137,7 +137,7 @@ namespace Kilim.Game
                 // Sadeleştirme (12.12): küçük ödüller alt alta 5–6 satır yerine tek satırda, kısa etiketlerle
                 var extras = new System.Collections.Generic.List<string>();
                 if (_r.Piggy > 0) extras.Add(Loc.T("Kumbara") + " +" + _r.Piggy);
-                if (_r.RaceFlag) extras.Add(Loc.T("Yarış") + " +1 🏁");
+                if (_r.RaceFlag) extras.Add(Loc.T("Yarış") + " +1 ★");
                 if (_r.EventTokens > 0) extras.Add(Loc.T("Nar") + " +" + _r.EventTokens);
                 if (_r.KapBooster != null) extras.Add(Loc.T("Güvercin") + ": " + GameScreen.BoosterName(_r.KapBooster.Value));
                 if (_r.PerkIlmek > 0) extras.Add(Loc.T("Değirmen") + " +" + _r.PerkIlmek);
@@ -366,7 +366,7 @@ namespace Kilim.Game
         private bool _scoreDone;
         private float _scoreWait;
 
-        /// <summary>Kazanma ekranında Usta Puanı: "+340" sayar, sunucu cevabı gelince sıra akar (1.034. → 987.).</summary>
+        /// <summary>Kazanma ekranında Usta Puanı: "+340" sayar, sunucu cevabı gelince sıra akar (1.034. › 987.).</summary>
         private void ScoreCard(Transform v)
         {
             var row = Ui.HStack(v, 16, 0, TextAnchor.MiddleCenter, 120, "ScoreCard");

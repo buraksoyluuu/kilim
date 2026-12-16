@@ -191,7 +191,7 @@ namespace Kilim.Game
 
     /// <summary>
     /// KVKK açık rızası yoksa olaylar yalnızca anonim kabul eden sink'lere, oyuncu kimliği olmadan gider (Firebase Consent Mode:
-    /// analytics_storage=denied → kimliksiz toplu ölçüm). Yaş kapısı geçilmeden (Unknown/Blocked) hiçbir şey gönderilmez,
+    /// analytics_storage=denied › kimliksiz toplu ölçüm). Yaş kapısı geçilmeden (Unknown/Blocked) hiçbir şey gönderilmez,
     /// yalnızca teknik olaylar hariç. Olay adları Spec 3 §2; platform standart adlarına eşleme sink'lerde.
     /// </summary>
     public sealed class Analytics

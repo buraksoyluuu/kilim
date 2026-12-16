@@ -1,7 +1,7 @@
 // Gerçek SDK adaptörleri. Varsayılan derlemede kapalıdır (test servisleri çalışır).
-// Açmak için: paketi kur → Player Settings › Scripting Define Symbols'a ekle:
-//   KILIM_UNITY_IAP  → com.unity.purchasing 4.12+
-//   KILIM_ADMOB      → Google Mobile Ads Unity Plugin 9.x (UMP dahil) + AdMob mediation adaptörleri
+// Açmak için: paketi kur › Player Settings › Scripting Define Symbols'a ekle:
+//   KILIM_UNITY_IAP  › com.unity.purchasing 4.12+
+//   KILIM_ADMOB      › Google Mobile Ads Unity Plugin 9.x (UMP dahil) + AdMob mediation adaptörleri
 // Bu dosyadaki kod SDK'lar kurulmadan derlenmez; CI tip kontrolü yalnızca define'sız yolu doğrular.
 
 #if KILIM_UNITY_IAP

@@ -8,7 +8,7 @@ using UnityEngine;
 namespace Kilim.Game
 {
     /// <summary>
-    /// Oyun müziği temaları (12.12): her 10 bölümde bir makam değişir (Uşşak → Hicaz → Nihavend → Rast → Hüseyni → Kürdi → Saba → …).
+    /// Oyun müziği temaları (12.12): her 10 bölümde bir makam değişir (Uşşak › Hicaz › Nihavend › Rast › Hüseyni › Kürdi › Saba › …).
     /// Uşşak uygulamaya gömülüdür ve her zaman yedektir; diğerleri sunucudan (/music/index.json + &lt;tema&gt;/L0..L3.wav) iner,
     /// SHA-256 ile doğrulanıp cihazda saklanır. Sıra ve liste sunucudaki index.json'dan gelir: uygulama güncellemeden
     /// tema eklenir/çıkarılır. Tema hazır değilse sessizce Uşşak çalar, arkada iner; bir sonraki temayı önceden indirir.
@@ -150,7 +150,7 @@ namespace Kilim.Game
             Busy.Remove(id);
         }
 
-        /// <summary>PCM16 WAV (tek/çift kanal) → AudioClip.</summary>
+        /// <summary>PCM16 WAV (tek/çift kanal) › AudioClip.</summary>
         public static AudioClip LoadWav(string path, string name)
         {
             var b = File.ReadAllBytes(path);

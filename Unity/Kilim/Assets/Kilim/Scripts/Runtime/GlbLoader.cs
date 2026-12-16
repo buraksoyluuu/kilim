@@ -9,7 +9,7 @@ namespace Kilim.Game
     /// <summary>
     /// Kilim'in kendi küçük GLB okuyucusu ("3B gez" oda modelleri için; Tools/blender/export_glb.py üretir).
     /// Paket bağımlılığı yok: düğüm ağacı, üçgen ağlar (konum/normal/uv/köşe rengi), sade PBR malzeme (renk, doku,
-    /// doku tekrarı KHR_texture_transform, ışıma, saydamlık). glTF sağ el Y-yukarı → Unity sol el: X eksenini aynalar.
+    /// doku tekrarı KHR_texture_transform, ışıma, saydamlık). glTF sağ el Y-yukarı › Unity sol el: X eksenini aynalar.
     /// Köşe rengi (COLOR_0) Blender'da pişirilmiş ortam gölgesidir; gölge hesabı olmadan derinlik verir.
     /// </summary>
     public sealed class GlbModel
@@ -115,7 +115,7 @@ namespace Kilim.Game
                     for (int i = 0; i < pc; i++) norms.Add(new Vector3(-nr[i * 3], nr[i * 3 + 1], nr[i * 3 + 2]));
                 }
                 else for (int i = 0; i < pc; i++) norms.Add(Vector3.up);
-                // doku tekrarı (KHR_texture_transform) CPU'da uygulanır; glTF uv üstten → Unity alttan
+                // doku tekrarı (KHR_texture_transform) CPU'da uygulanır; glTF uv üstten › Unity alttan
                 Vector2 off = Vector2.zero, sc = Vector2.one;
                 int matIx = p.TryGetValue("material", out var mo) ? Convert.ToInt32(mo) : -1;
                 if (matIx >= 0) TexTransform(c, matIx, out off, out sc);

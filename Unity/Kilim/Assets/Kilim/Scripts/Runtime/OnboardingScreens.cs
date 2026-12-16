@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace Kilim.Game
 {
     /// <summary>
-    /// Marka dili: simgenin laciverdi zemin, krem yazı, dokuma karo işareti. Açılış → yaş → rıza boyunca aynı;
+    /// Marka dili: simgenin laciverdi zemin, krem yazı, dokuma karo işareti. Açılış › yaş › rıza boyunca aynı;
     /// oyun dünyası (krem kâğıt) ilk bölümle başlar. Kartlar krem, birincil eylem kiremit kırmızısı.
     /// </summary>
     public static class BrandUi
@@ -92,8 +92,8 @@ namespace Kilim.Game
 
     /// <summary>
     /// 8.1 Açılış: uygulama simgesinin sahnesiyle başlar (aynı mavi, aynı 8 dokuma karo, havadaki son karo).
-    /// Son karo yerine oturur → altın parıltı → "Kilim" yazısı. iOS açılış görseli de simgenin kendisidir;
-    /// simge → sistem açılışı → oyun açılışı kesintisiz tek bir hikâye olur (~2,2 sn).
+    /// Son karo yerine oturur › altın parıltı › "Kilim" yazısı. iOS açılış görseli de simgenin kendisidir;
+    /// simge › sistem açılışı › oyun açılışı kesintisiz tek bir hikâye olur (~2,2 sn).
     /// </summary>
     public sealed class SplashScreen : UiScreen
     {
@@ -101,7 +101,7 @@ namespace Kilim.Game
 
         private static void Place(RectTransform rt, float cx, float cy, float w, float h)
         {
-            // simge pikseli (1024 kare, y aşağı) → sahne içi bağıl çapa; sahne hangi boyda olursa olsun ölçeklenir
+            // simge pikseli (1024 kare, y aşağı) › sahne içi bağıl çapa; sahne hangi boyda olursa olsun ölçeklenir
             rt.anchorMin = new Vector2((cx - w / 2) / 1024f, 1 - (cy + h / 2) / 1024f);
             rt.anchorMax = new Vector2((cx + w / 2) / 1024f, 1 - (cy - h / 2) / 1024f);
             rt.offsetMin = rt.offsetMax = Vector2.zero;
@@ -318,7 +318,7 @@ namespace Kilim.Game
             Fx.PopIn(hi.transform, 0.45f, 0.05f);
             Ui.Label(v, "Oyunu sana göre ayarlamak için doğum yılını seç. Yalnızca cihazında saklanır.", 34, BrandUi.Soft, TextAnchor.MiddleCenter, false, 96);
 
-            // Kartsız seçim: yıl doğrudan laciverdin üstünde büyük; on yıl → yıl cam düğmeler
+            // Kartsız seçim: yıl doğrudan laciverdin üstünde büyük; on yıl › yıl cam düğmeler
             var pick = Ui.VStack(v, 14, 0, TextAnchor.UpperCenter);
             _display = Ui.Label(pick, "— — — —", 108, BrandUi.Text, TextAnchor.MiddleCenter, true, 130);
             _displayHint = Ui.Label(pick, "Doğum yılın", 28, BrandUi.Soft, TextAnchor.MiddleCenter, false, 36);

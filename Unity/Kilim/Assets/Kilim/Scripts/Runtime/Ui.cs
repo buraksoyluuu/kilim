@@ -23,7 +23,7 @@ namespace Kilim.Game
 
     public static class Theme
     {
-        // Yüzeyler (zeminden öne): kâğıt → krem kart → sıcak beyaz panel
+        // Yüzeyler (zeminden öne): kâğıt › krem kart › sıcak beyaz panel
         public static readonly Color Bg = Hex("1E2F5C");
         public static readonly Color Sand = Hex("26396D");
         public static readonly Color Cream = Hex("2B427E");

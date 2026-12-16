@@ -1,6 +1,6 @@
 // Analitik/atıf platformları. Varsayılan derlemede kapalı; yapılandırma dosyaları gelince BuildScript açar:
-//   KILIM_FIREBASE → Firebase Analytics (google-services.json / GoogleService-Info.plist)
-//   KILIM_META     → Facebook SDK for Unity (Meta App ID + Client Token)
+//   KILIM_FIREBASE › Firebase Analytics (google-services.json / GoogleService-Info.plist)
+//   KILIM_META     › Facebook SDK for Unity (Meta App ID + Client Token)
 // Kendi olay adlarımız aynen gider; reklam algoritmalarının tanıdığı olaylar ayrıca standart adla da gönderilir.
 using System;
 using System.Collections.Generic;
@@ -28,7 +28,7 @@ namespace Kilim.Game
 
 #if KILIM_FIREBASE
     /// <summary>
-    /// Firebase Analytics. Rıza yoksa Consent Mode: analytics_storage=denied → SDK kimliksiz, toplu ölçüm yapar (KVKK açık rıza
+    /// Firebase Analytics. Rıza yoksa Consent Mode: analytics_storage=denied › SDK kimliksiz, toplu ölçüm yapar (KVKK açık rıza
     /// gerektirmeyen anonim veri). 18 altı ve kişiselleştirme izni yoksa reklam sinyalleri kapalı. Satın alma geliri Firebase'de
     /// otomatik "in_app_purchase" ile ölçülür; ayrıca "purchase" gönderilmez (gelir iki kez sayılmasın).
     /// </summary>

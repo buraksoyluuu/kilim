@@ -77,7 +77,7 @@ namespace Kilim.Game
             var cg = dim.gameObject.AddComponent<CanvasGroup>();
             Fx.Fade(cg, 0, 1, 0.2f);
 
-            // Hedefin ekrandaki dikdörtgeni → overlay yerel koordinatı
+            // Hedefin ekrandaki dikdörtgeni › overlay yerel koordinatı
             var corners = new Vector3[4];
             st.Target.GetWorldCorners(corners);
             var cam = app.UiCamera;

@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace Kilim.Game
 {
-    /// <summary>6 · Mağaza: başlangıç paketi → reklamsız → coin paketleri → kumbara; geri yükle altta.</summary>
+    /// <summary>6 · Mağaza: başlangıç paketi › reklamsız › coin paketleri › kumbara; geri yükle altta.</summary>
     public sealed class ShopScreen : UiScreen
     {
         public override void Build(RectTransform root)
@@ -155,7 +155,7 @@ namespace Kilim.Game
             int cur = pass.Level(p);
             var v = Ui.VStack(root, 0, 0).Stretch();
             var theme = pass.Theme;
-            Ui.Header(v, master ? $"{theme.Name} · {Loc.T("Usta Yolu")}" : $"{theme.Flag} {theme.Title}".Trim(), app.GoHome, app);
+            Ui.Header(v, master ? $"{theme.Name} · {Loc.T("Usta Yolu")}" : theme.Title, app.GoHome, app);
 
             // --- Banner: sezon + seviye + süre + makara çubuğu + altın yol ---
             var pad = Ui.VStack(v, 14, 0);
@@ -180,7 +180,7 @@ namespace Kilim.Game
             var timer = Ui.Box(head, "Timer", Theme.WithAlpha(Theme.NavyDeep, 0.55f), 210, 64);
             Ui.Round(timer, 1f, Art.Pill);
             Ui.Size(timer.gameObject, 210, 64, 0);
-            var tt = Ui.Label(timer.transform, "⏱ " + Fmt.Span(pass.Remaining), 30, Color.white, TextAnchor.MiddleCenter, true);
+            var tt = Ui.Label(timer.transform, Fmt.Span(pass.Remaining), 30, Color.white, TextAnchor.MiddleCenter, true);
             ((RectTransform)tt.transform).Stretch(0, 0, 0, 2);
             var setBar = Ui.Bar(banner, 32, Theme.Gold, Theme.Panel);
             setBar((float)pass.SpoolsInLevel(p) / SeasonPass.SpoolsPerLevel);
@@ -189,7 +189,7 @@ namespace Kilim.Game
                 ? "Sezon yolunu bitirdin, şimdi Usta Yolu'ndasın: 30 yeni seviye, ödüller yaklaşık iki kat. Altın Yol'un burada da geçerli."
                 : "Kazandığın her bölüm seni ilerletir: 10 bölüm 1 seviye. 30. seviyeden sonra Usta Yolu açılır. Sezon bitince alınmamış ödüller kaybolur."),
                 Loc.T("Tamam"), null, null, null), Theme.WithAlpha(Theme.NavyDeep, 0.35f), Color.white, 56, 28);
-            Ui.ButtonLabel(info).text = Loc.T(master ? "Usta Yolu · 30 yeni seviye" : "Her 10 bölüm = 1 seviye") + "  ⓘ";
+            Ui.ButtonLabel(info).text = Loc.T(master ? "Usta Yolu · 30 yeni seviye" : "Her 10 bölüm = 1 seviye") + "  ›";
             // Sezonun büyük ödülü hep görünür (oyuncuyu sezon sonuna çeken hedef)
             var grand = SeasonPass.GoldReward(SeasonPass.Levels, theme, round);
             var grandRow = Ui.Box(banner, "Grand", Theme.WithAlpha(Theme.NavyDeep, 0.5f), 0, 64);
@@ -611,7 +611,7 @@ namespace Kilim.Game
             string[] q = { "Grafik: Düşük", "Grafik: Orta", "Grafik: Yüksek" };
             Ui.Button(list, q[Mats.Quality], () =>
             {
-                Mats.Quality = (Mats.Quality + 2) % 3; // Yüksek → Orta → Düşük → Yüksek
+                Mats.Quality = (Mats.Quality + 2) % 3; // Yüksek › Orta › Düşük › Yüksek
                 app.Nav.Toast("Grafik ayarı uygulamayı yeniden açınca etkinleşir.", 2.6f);
                 app.Nav.Show(new SettingsScreen());
             }, Theme.Neutral, Theme.Ink, 110, 36);

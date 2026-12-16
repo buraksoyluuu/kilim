@@ -11,7 +11,7 @@ namespace Kilim.Game
 {
     /// <summary>
     /// Uygulama kökü. Boş bir sahnede Play'e basınca kendini kurar (sahne/prefab gerekmez).
-    /// Akış: Açılış → Yaş → Rıza → (Öğretici) Ana. Spec 3 §1.
+    /// Akış: Açılış › Yaş › Rıza › (Öğretici) Ana. Spec 3 §1.
     /// </summary>
     public sealed class App : MonoBehaviour
     {
@@ -190,7 +190,7 @@ namespace Kilim.Game
 
         /// <summary>
         /// Bildirim izni: kazanılan bölümden sonra önce oyunun kendi sorusu ("Nine seni çağırsın mı?").
-        /// Evet → sistem penceresi (daha önce sistemde reddettiyse ayarlar açılır). Şimdi değil → birkaç gün sonra tekrar, en çok 3 kez.
+        /// Evet › sistem penceresi (daha önce sistemde reddettiyse ayarlar açılır). Şimdi değil › birkaç gün sonra tekrar, en çok 3 kez.
         /// </summary>
         private void MaybeAskNotifications()
         {
@@ -250,7 +250,7 @@ namespace Kilim.Game
                 if (string.IsNullOrEmpty(qa)) return;
                 QaSession = true;
                 var p = Meta.Profile;
-                if (qa.StartsWith("fresh:"))   // fresh:<bölüm> → yeni oyuncu akışı (yaş/rıza/rehber açık): bölüm açılır ve çözülür
+                if (qa.StartsWith("fresh:"))   // fresh:<bölüm> › yeni oyuncu akışı (yaş/rıza/rehber açık): bölüm açılır ve çözülür
                 {
                     int flv = int.Parse(qa.Substring(6));
                     intent.Call("removeExtra", "qa");
@@ -322,7 +322,7 @@ namespace Kilim.Game
                 if (qa == "winshot") Delay(6f, QaWinShot);
                 if (qa == "share") Delay(8f, () => StartCoroutine(KilimShare.ShareScreen("Kilim QA", ok => Debug.Log("[share] ok=" + ok))));
                 if (qa == "chest") { p.DailyChestDay = System.DateTime.Parse(Meta.Daily.Today).AddDays(-1).ToString("yyyy-MM-dd"); p.ChestStreak = 3; Save(); Delay(7f, () => NineChest.Show(this, null)); }   // kazanç ekranı (coin dökümü) sınaması
-                if (qa.StartsWith("decor:"))   // decor:<ev>:<alan>:<stil> → o odanın tüm eşyaları o stilde, oda ekranı açık
+                if (qa.StartsWith("decor:"))   // decor:<ev>:<alan>:<stil> › o odanın tüm eşyaları o stilde, oda ekranı açık
                 {
                     var parts = qa.Split(':');
                     int hi = int.Parse(parts[1]), ai = int.Parse(parts[2]), si = int.Parse(parts[3]);
@@ -331,7 +331,7 @@ namespace Kilim.Game
                     Save();
                     Delay(6f, () => RoomAssets.EnsureHouse(this, qh, ok => Nav.Show(new DecorScreen(qh, ai))));
                 }
-                if (qa.StartsWith("play:"))   // play:<bölüm> → o bölüm doğrudan açılır (mağaza görüntüsü)
+                if (qa.StartsWith("play:"))   // play:<bölüm> › o bölüm doğrudan açılır (mağaza görüntüsü)
                 {
                     var pp = qa.Substring(5).Split(':');
                     int lv = int.Parse(pp[0]), fill = pp.Length > 1 ? int.Parse(pp[1]) : 0;
@@ -339,8 +339,8 @@ namespace Kilim.Game
                     Coach.Suppress = true;
                     Delay(6f, () => StartLevel(lv));
                     if (fill > 0) Delay(12f, () => { if (Nav.Current is GameScreen gs) gs.QaFill(fill); });
-                    if (pp.Length > 2 && pp[2] == "demo") QaAutoDemo = true;   // play:<bölüm>:<dolu>:demo → kalan hamleler kendiliğinden
-                    if (pp.Length > 2 && pp[2] == "nob")   // play:<bölüm>:<dolu>:nob → Geri Al ve Yama sıfır (zor bölüm teklifi sınaması)
+                    if (pp.Length > 2 && pp[2] == "demo") QaAutoDemo = true;   // play:<bölüm>:<dolu>:demo › kalan hamleler kendiliğinden
+                    if (pp.Length > 2 && pp[2] == "nob")   // play:<bölüm>:<dolu>:nob › Geri Al ve Yama sıfır (zor bölüm teklifi sınaması)
                     {
                         while (p.Wallet.TryConsumeBooster(Booster.Undo)) { }
                         while (p.Wallet.TryConsumeBooster(Booster.SingleStitch)) { }
@@ -348,10 +348,10 @@ namespace Kilim.Game
                     }
                 }
                 if (qa == "map") Delay(6f, () => Nav.Show(new LevelMapScreen()));
-                if (qa == "notif")   // bildirim uçtan uca: izin → deneme bildirimi (6 sn) → plan kurulur
+                if (qa == "notif")   // bildirim uçtan uca: izin › deneme bildirimi (6 sn) › plan kurulur
                     Delay(4f, () => StartCoroutine(Push.RequestPermission(ok => { Push.Reschedule(Meta); Push.Test(6); Debug.Log("[notif] permitted=" + Push.Permitted + " plan=" + NotificationPlanner.Plan(Meta).Count); })));
                 if (qa == "autodemo") QaAutoDemo = true;   // açılan her bölüm kendiliğinden oynanır (günlük akış videosu)
-                if (qa == "dailyflow")   // ana ekran → Günün Deseni → kendiliğinden çözüm → kazanç → seri sayacı
+                if (qa == "dailyflow")   // ana ekran › Günün Deseni › kendiliğinden çözüm › kazanç › seri sayacı
                 {
                     QaAutoDemo = true;
                     Delay(9f, () => Nav.Show(new DailyScreen()));
@@ -365,7 +365,7 @@ namespace Kilim.Game
                     }
                     DelayGlobal(15f, Watch);
                 }
-                if (qa.StartsWith("repair:"))   // repair:<ev>:<alan> → alan tozlu hâline döner, 4 görev sırayla yapılır
+                if (qa.StartsWith("repair:"))   // repair:<ev>:<alan> › alan tozlu hâline döner, 4 görev sırayla yapılır
                 {
                     var parts = qa.Split(':');
                     int hi = int.Parse(parts[1]), ai = int.Parse(parts[2]);
@@ -471,7 +471,7 @@ namespace Kilim.Game
         // Kanvas
         // ---------------------------------------------------------------
 
-        /// <summary>UI kamerası (kalite ≥1); Overlay modunda null. Ekran→UI dönüşümlerinde kullanılır.</summary>
+        /// <summary>UI kamerası (kalite ≥1); Overlay modunda null. Ekran›UI dönüşümlerinde kullanılır.</summary>
         public Camera UiCamera { get; private set; }
 
         private void BuildCanvas()
@@ -823,7 +823,7 @@ namespace Kilim.Game
         }
 
         /// <summary>
-        /// Bölüm öncesi: (1) aynı bölümde eşik kadar kayıp → ücretsiz ipucu / kolay mod önerisi (churn önleme),
+        /// Bölüm öncesi: (1) aynı bölümde eşik kadar kayıp › ücretsiz ipucu / kolay mod önerisi (churn önleme),
         /// (2) zor/zorlu bölümde rozet + güçlendirici teklifi. Bir pencere açtıysa true; seçimden sonra then() çağrılır.
         /// </summary>
         private bool PreLevel(LevelData level, Action then)
@@ -841,7 +841,7 @@ namespace Kilim.Game
         /// <summary>
         /// Bölümden çıkış — tek kapı (16.12). Haritaya, ana menüye ve Android geri tuşuyla çıkış aynı kuralı izler:
         /// bedavaysa (ilk 3 hamle, öğrenme bölümü, Sakin, günlük) can geri verilir ve kısa not düşülür; can gidecekse
-        /// önce açıkça sorulur ("Çıkarsan 1 can gider: 5 → 4"), varsayılan büyük buton "Oyuna devam" olur.
+        /// önce açıkça sorulur ("Çıkarsan 1 can gider: 5 › 4"), varsayılan büyük buton "Oyuna devam" olur.
         /// Eskiden "Ana menü" yolu can'ı sessizce yakıyordu (ayrılan can geri verilmiyor, uyarı da yoktu).
         /// </summary>
         public void QuitLevel(LevelRun run, bool toHome)
@@ -858,11 +858,11 @@ namespace Kilim.Game
                 return;
             }
             int now = Meta.Lives.Count;   // bölüm başında ayrılan can düşülmüş hâli = çıkınca kalacak sayı
-            Nav.Choice(Loc.T("Bölümden çık?"), Loc.T($"Çıkarsan 1 can gider: ❤ {now + 1} → {now}"),
+            Nav.Choice(Loc.T("Bölümden çık?"), Loc.T($"Çıkarsan 1 can gider: ♥ {now + 1} › {now}"),
                 new (string, Action)[]
                 {
                     (Loc.T("Oyuna devam"), null),
-                    (Loc.T("Çık · ❤ 1 can"), () => { GiveUp(run, toHome ? "quit_home" : "quit"); Save(); Go(); }),
+                    (Loc.T("Çık · ♥ 1 can"), () => { GiveUp(run, toHome ? "quit_home" : "quit"); Save(); Go(); }),
                 });
         }
 
@@ -892,7 +892,7 @@ namespace Kilim.Game
             // Can kaybı görünür olsun: oyun ekranında −1 animasyonu + her yoldan (sonuç ekranı dahil) kısa bildirim
             if (Nav.Current is GameScreen g) g.OnLifeResolved(free);
             if (!free) LifeFx.Lost(this);
-            Nav.Toast(free ? Loc.T("Bu bölümde can gitmedi") : Loc.T($"−1 ❤ · Kalan can: {Meta.Lives.Count}"));
+            Nav.Toast(free ? Loc.T("Bu bölümde can gitmedi") : Loc.T($"−1 ♥ · Kalan can: {Meta.Lives.Count}"));
         }
 
         public void TrackLevelEnd(LevelRun run, string result)
@@ -1281,7 +1281,7 @@ namespace Kilim.Game
             Nav.Toast("Bekleyen ödeme onaylandı, içerik eklendi.");
         }
 
-        /// <summary>Sunucu doğrulaması (backend varsa) → teslim. Doğrulanamayan makbuz teslim edilmez.</summary>
+        /// <summary>Sunucu doğrulaması (backend varsa) › teslim. Doğrulanamayan makbuz teslim edilmez.</summary>
         private void Grant(string sku, string tx, Action onGranted = null)
         {
             Backend.VerifyPurchase(sku, tx, (valid, granted) =>

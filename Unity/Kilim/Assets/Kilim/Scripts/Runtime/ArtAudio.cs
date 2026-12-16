@@ -5,7 +5,7 @@ namespace Kilim.Game
 {
     /// <summary>
     /// Görseller: Resources/art/*.png (Tools/gen_assets.py üretir). Dokular varsayılan içe aktarımla yüklenir,
-    /// sprite çalışma anında kesilir (9-dilim kenarlarıyla) → .meta ayarı gerekmez.
+    /// sprite çalışma anında kesilir (9-dilim kenarlarıyla) › .meta ayarı gerekmez.
     /// Final illüstrasyonlar geldiğinde aynı adlarla değiştirmek yeterli.
     /// </summary>
     public static class Art

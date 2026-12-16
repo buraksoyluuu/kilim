@@ -114,7 +114,7 @@ namespace Kilim.Game
             }, () => t.localScale = Vector3.one, delay, "scale");
         }
 
-        /// <summary>Belirip büyüyerek gelme (0 → 1, OutBack).</summary>
+        /// <summary>Belirip büyüyerek gelme (0 › 1, OutBack).</summary>
         public static void PopIn(Transform t, float dur = 0.35f, float delay = 0)
         {
             if (t == null) return;
@@ -196,7 +196,7 @@ namespace Kilim.Game
 
         /// <summary>
         /// Yükselip kaybolan yazı ("+3", "Düğüm çözüldü!"). Test geri bildirimi: sarı yazı krem tahtada okunmuyor ve çok hızlı
-        /// kayboluyordu → koyu hap zemin üstünde açık renk yazı, ~1,7 sn ekranda; aynı anda çıkanlar üst üste binmez (kaydırılır).
+        /// kayboluyordu › koyu hap zemin üstünde açık renk yazı, ~1,7 sn ekranda; aynı anda çıkanlar üst üste binmez (kaydırılır).
         /// </summary>
         private static GameObject _headline;
 

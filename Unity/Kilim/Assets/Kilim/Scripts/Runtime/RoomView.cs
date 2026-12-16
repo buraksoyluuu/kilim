@@ -430,7 +430,7 @@ namespace Kilim.Game
             lrt.anchorMin = new Vector2(0.5f, 0); lrt.anchorMax = new Vector2(0.5f, 1);
             lrt.sizeDelta = new Vector2(8, 0);
             var tags = Ui.HStack(card, 0, 0, TextAnchor.MiddleCenter, 50);
-            Ui.Label(tags, "◀ Önce", 32, Theme.Muted, TextAnchor.MiddleLeft, true);
+            Ui.Label(tags, "‹ Önce", 32, Theme.Muted, TextAnchor.MiddleLeft, true);
             Ui.Label(tags, "Sonra ▶", 32, Theme.Primary, TextAnchor.MiddleRight, true);
             var w = root.gameObject.AddComponent<CompareWipe>();
             w.Init(root, mask, old.rectTransform, lrt);
@@ -492,7 +492,7 @@ namespace Kilim.Game
     /// <summary>Hafif paralaks: eşya kendi derinliğine göre yavaşça süzülür (sahne 2.5D hissi).</summary>
     /// <summary>
     /// Odada sağa-sola kaydırarak "etrafına bakma": sahne hafifçe döner (Y ekseni), derindeki (öndeki) eşyalar
-    /// tabandan daha fazla kayar → 2.5B derinlik. Bırakınca yaylanarak ortaya döner. Dikey sürüklemeler üstteki
+    /// tabandan daha fazla kayar › 2.5B derinlik. Bırakınca yaylanarak ortaya döner. Dikey sürüklemeler üstteki
     /// kaydırma listesine iletilir (sayfa kaydırması bozulmaz).
     /// </summary>
     public sealed class RoomLook : MonoBehaviour, UnityEngine.EventSystems.IBeginDragHandler, UnityEngine.EventSystems.IDragHandler, UnityEngine.EventSystems.IEndDragHandler
@@ -661,7 +661,7 @@ namespace Kilim.Game
             return IsCached(key) && System.IO.File.Exists(f) ? System.IO.File.ReadAllText(f) : null;
         }
 
-        /// <summary>"rooms/&lt;anahtar&gt;/&lt;ad&gt;" → önbellekteki .png/.jpg dokusu (yoksa null).</summary>
+        /// <summary>"rooms/&lt;anahtar&gt;/&lt;ad&gt;" › önbellekteki .png/.jpg dokusu (yoksa null).</summary>
         public static Texture2D LoadCached(string path)
         {
             var parts = path.Split('/');
