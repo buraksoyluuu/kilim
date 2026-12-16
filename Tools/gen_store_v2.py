@@ -10,9 +10,9 @@ F = R + 'fonts/KilimSans-Bold.ttf'
 OUT = 'Tools/store'
 NAVY, NAVY_D, CREAM, SOFT, GOLD = (18, 44, 108), (11, 30, 79), (246, 234, 210), (201, 214, 242), (211, 160, 74)
 CAP = {
-    'tr': ["Anadolu desenlerini\nparça parça doku", "Nine'nin evini\noda oda canlandır", "Odaları 3B gez,\nkendi tarzınla süsle",
+    'tr': ["Nine'nin evini\noda oda canlandır", "Anadolu desenlerini\nparça parça doku", "Odaları 3B gez,\nkendi tarzınla süsle",
            "Yüzlerce el yapımı bölüm,\nher gün yeni desen", "Sakin, keyifli,\nstressiz bir mola"],
-    'en': ["Weave Anatolian\npatterns piece by piece", "Restore Grandma's\nhome room by room", "Tour rooms in 3D,\ndecorate your way",
+    'en': ["Restore Grandma's\nhome room by room", "Weave Anatolian\npatterns piece by piece", "Tour rooms in 3D,\ndecorate your way",
            "Hundreds of handcrafted\nlevels, a new pattern daily", "A calm, cozy,\nstress-free break"],
 }
 

@@ -5,8 +5,8 @@ exec(open('Tools/asc_prepare.py').read().split("app = call('GET'")[0])
 VERSION = os.environ['VERSION']
 BUILD = os.environ.get('BUILD', '').strip()
 NOTES = {
-    'tr': "Daha sıcak bir başlangıç!\n• Hemen oyna: ilk kilimini hiçbir form doldurmadan dokursun\n• Nine seni ilk bölümlerden evine davet ediyor; ilmeklerin yetince hangi köşeyi onaracağını hatırlatıyor\n• Her 5 bölümde yeni tezgâh havası\n• Zorlanınca Nine yanında; hızlı oynayanlara Uzman tarzı teklifi\n• Daha kısa hikâye anları, daha seçici kutlamalar\n• Performans ve kararlılık iyileştirmeleri",
-    'en': "A warmer start!\n• Play right away: weave your first kilim without filling in any forms\n• Grandma invites you to her house from the first levels and reminds you which corner your knots can fix\n• A fresh loom look every 5 levels\n• Grandma has your back when it gets tough; quick players are offered Expert style\n• Shorter story moments, more meaningful celebrations\n• Performance and stability improvements",
+    'tr': "Daha adil ve daha net bir oyun!\n• Bölümden çıkarken can gidecekse artık önce soruyoruz; ilk hamlelerde çıkmak ücretsiz\n• Zorlu bölümlerde güçlendirici eklerken bakiyeni görürsün, yanlışlıkla iki kez harcama olmaz\n• Dekor seçimlerinde isimler ve fiyatlar her ekranda okunaklı\n• Simgeler ve yazılarda görünüm düzeltmeleri\nKeyifli dokumalar!",
+    'en': "A fairer, clearer game!\n• Leaving a level now asks first if it costs a life; leaving in your first moves is free\n• On boss levels you see your balance when adding boosters, with no accidental double spend\n• Decor names and prices are readable on every screen\n• Visual fixes for icons and text\nHappy weaving!",
 }
 app = call('GET', f'/v1/apps?filter[bundleId]={BUNDLE}')['data'][0]
 aid = app['id']
