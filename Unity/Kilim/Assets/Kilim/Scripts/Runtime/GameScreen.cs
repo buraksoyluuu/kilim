@@ -921,14 +921,16 @@ namespace Kilim.Game
             var host = (RectTransform)_slots[slot].transform;
             var bubble = Ui.Box(host, "RotateCoach", Theme.NavyDeep);
             var rt = (RectTransform)bubble.transform;
-            // Kenardaki yuvada balon ekrandan taşmasın: soldaysa sola, sağdaysa sağa yaslanır
-            float ax = slot == 0 ? 0f : slot == GameSession.TraySlots - 1 ? 1f : 0.5f;
-            rt.anchorMin = rt.anchorMax = new Vector2(ax, 1f);
-            rt.pivot = new Vector2(ax, 0f);
-            rt.sizeDelta = new Vector2(300, 64);
-            rt.anchoredPosition = new Vector2(0, 10);
-            var t = Ui.Label(bubble.transform, "Dokun › döner ↻", 30, Color.white, TextAnchor.MiddleCenter, true, 64);
-            ((RectTransform)t.transform).Stretch();
+            // Balon yuvanın İÇİNDE, alt kenarda (17.12): yuvanın üstündeki motif gücü kartının adını ("Su Yolu") kapatıyordu
+            rt.anchorMin = new Vector2(0f, 0f); rt.anchorMax = new Vector2(1f, 0f);
+            rt.pivot = new Vector2(0.5f, 0f);
+            rt.sizeDelta = new Vector2(-12, 50);
+            rt.anchoredPosition = new Vector2(0, 6);
+            bubble.color = Theme.WithAlpha(Theme.NavyDeep, 0.92f);
+            Ui.Round(bubble, 1f, Art.Pill);
+            var t = Ui.Label(bubble.transform, "Dokun › döner ↻", 26, Color.white, TextAnchor.MiddleCenter, true, 50);
+            ((RectTransform)t.transform).Stretch(6, 0, 6, 0);
+            Ui.Fit(t, 0.6f);
             var le = bubble.GetComponent<LayoutElement>() ?? bubble.gameObject.AddComponent<LayoutElement>();
             le.ignoreLayout = true;
             _coach = bubble.gameObject;
