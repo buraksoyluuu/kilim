@@ -310,7 +310,7 @@ namespace Kilim.Game
                                 if (btn == null || !btn.interactable) continue;
                                 bool can = w.Coins >= price;
                                 var img = btn.GetComponent<Image>();
-                                if (img != null) img.color = can ? Theme.Panel : Theme.WithAlpha(Theme.Panel, 0.45f);
+                                if (img != null) img.color = can ? Theme.Neutral : Theme.WithAlpha(Theme.Neutral, 0.45f);
                                 var t = btn.GetComponentInChildren<Text>();
                                 if (t != null) t.color = can ? Theme.Ink : Theme.Muted;
                             }
@@ -336,7 +336,7 @@ namespace Kilim.Game
                                 Fx.Pop(btn.transform, 1.12f);
                                 Paint();
                                 BuildBoosters();
-                            }, Theme.Panel, Theme.Ink, 96, 30);
+                            }, Theme.Neutral, Theme.Ink, 96, 30);
                             var lt = btn.GetComponentInChildren<Text>();
                             if (lt != null) Ui.Fit(lt, 0.6f);
                             btns.Add((btn, b, price));
@@ -2146,7 +2146,10 @@ namespace Kilim.Game
             label.text = "";
             var inner = Ui.VStack(btn.transform, 2, 6, TextAnchor.MiddleCenter);
             inner.Stretch(8, 8, 8, 14);
-            Ui.Label(inner, "💡", 52, Theme.Ink, TextAnchor.MiddleCenter, false, 64);
+            // Ampul simgesi: yazı tipinde emoji yok (💡 boş kare/boşluk çıkıyordu), çizilmiş simge kullanılır
+            var bulb = Art.Icon("hint");
+            if (bulb != null) { var bi = Ui.Icon(inner, bulb, 56); bi.color = Theme.Ink; Ui.Size(bi.gameObject, 56, 60, 0); }
+            else Ui.Label(inner, "?", 52, Theme.Ink, TextAnchor.MiddleCenter, true, 64);
             Ui.Label(inner, "İpucu", 30, Theme.Ink, TextAnchor.MiddleCenter, true, 36);
             var price = Ui.HStack(inner, 4, 0, TextAnchor.MiddleCenter, 30);
             price.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;

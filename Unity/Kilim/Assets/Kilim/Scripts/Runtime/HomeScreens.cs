@@ -1159,9 +1159,9 @@ namespace Kilim.Game
                     Button btn = null;
                     btn = Ui.Button(styles, label, () =>
                     {
-                        if (Decor.Owns(p, focus, si))
+                        if (Decor.Owns(p, focus, si) || price <= 0)   // bedava varyant da tek dokunuşla seçilir
                         {
-                            if (Decor.SelectedIndex(p, focus) == si) { Fx.Pop(btn.transform, 1.06f, 0.2f); return; }
+                            if (Decor.Owns(p, focus, si) && Decor.SelectedIndex(p, focus) == si) { Fx.Pop(btn.transform, 1.06f, 0.2f); return; }
                             Decor.SelectOrBuy(p, app.Config, focus, si, out _);
                             app.Save();
                             _room?.PreviewStyle(focus, si);
@@ -1194,7 +1194,7 @@ namespace Kilim.Game
                     nrt.sizeDelta = new Vector2(-16, 48); nrt.anchoredPosition = new Vector2(0, -6);
                     nl.horizontalOverflow = HorizontalWrapMode.Wrap;
                     Ui.Fit(nl, 0.55f);
-                    string under = sel ? "✓ " + Loc.T("Seçili") : own ? Loc.T("Seç") : app.Config.DecorOn ? $"● {Fmt.N(price)}" : "🔒";
+                    string under = sel ? "✓ " + Loc.T("Seçili") : own || price <= 0 ? Loc.T("Seç") : app.Config.DecorOn ? $"● {Fmt.N(price)}" : "🔒";
                     var ul = Ui.Label(btn.transform, under, own ? 28 : 34, own ? Theme.Ink : Theme.Primary, TextAnchor.LowerCenter, true, 56);
                     var urt = (RectTransform)ul.transform;
                     urt.anchorMin = new Vector2(0, 0); urt.anchorMax = new Vector2(1, 0); urt.pivot = new Vector2(0.5f, 0);
