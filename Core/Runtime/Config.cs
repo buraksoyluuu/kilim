@@ -73,7 +73,7 @@ namespace Kilim.Core
         // fast_ratio_pct, fast_streak, master_reoffer_gap, challenge_on, challenge_coins, challenge_from_fast, challenge_ratio_pct, skip_on
         public bool AssistOn = true;
         public int AssistT1 = 2, AssistT2 = 3, AssistT3 = 4, AssistIdleSeconds = 45, AssistTimePct = 20, BreatherAttempts = 3;
-        public int FastRatioPct = 50, FastStreak = 3, MasterReofferGap = 10;   // 15.12: "çok kolay" geri bildirimi; hızlı oyuncuya Usta teklifi daha erken
+        public int FastRatioPct = 50, FastStreak = 3, MasterReofferGap = 10, MasterOfferFromLevel = 10;   // 17.12: Uzman teklifi en erken 10. bölümden sonra   // 15.12: "çok kolay" geri bildirimi; hızlı oyuncuya Usta teklifi daha erken
         public bool ChallengeOn = true, SkipOn = true;
         public int ChallengeCoins = 50, ChallengeFromFast = 3, ChallengeRatioPct = 60;
         /// <summary>Bölüm başına bağışlanan tıkanma (kayıp yerine son hamle geri alınır). 0 = kapalı.</summary>
@@ -306,6 +306,7 @@ namespace Kilim.Core
             FastRatioPct = Clamp(Data.Int(d, "fast_ratio_pct", FastRatioPct), 10, 100);
             FastStreak = Clamp(Data.Int(d, "fast_streak", FastStreak), 1, 50);
             MasterReofferGap = Clamp(Data.Int(d, "master_reoffer_gap", MasterReofferGap), 1, 500);
+            MasterOfferFromLevel = Clamp(Data.Int(d, "master_offer_from", MasterOfferFromLevel), 1, 500);
             ChallengeOn = Data.Int(d, "challenge_on", ChallengeOn ? 1 : 0) == 1;
             SkipOn = Data.Int(d, "skip_on", SkipOn ? 1 : 0) == 1;
             ChallengeCoins = Clamp(Data.Int(d, "challenge_coins", ChallengeCoins), 0, 1000);

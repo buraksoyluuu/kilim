@@ -509,7 +509,8 @@ namespace Kilim.Game
                 Coach.Run(App, "game_tray", steps);
                 return;
             }
-            if (L.Id >= 3 && !Coach.Seen(App, "game_basic") && !Coach.Seen(App, "game_hint") && _hintBtn != null)
+            // İpucu rehberi ilk yerleşimden sonra (17.12): "Bu deseni doku" kartının hemen ardından ikinci pencere oluyordu.
+            if (L.Id >= 3 && S.PlacementCount >= 1 && !Coach.Seen(App, "game_basic") && !Coach.Seen(App, "game_hint") && _hintBtn != null)
             {
                 steps.Add(new Coach.Step((RectTransform)_hintBtn.transform, "İpucu", "Takılırsan doğru parçayı ve yerini gösterir."));
                 Coach.Run(App, "game_hint", steps);
@@ -1165,7 +1166,9 @@ namespace Kilim.Game
         /// <summary>İlk yerleşimden sonra: hedef desen ve ilerleme (bir kez).</summary>
         private void CoachAfterPlace()
         {
-            if (Closed || _run.IsDaily || Coach.Seen(App, "game_basic") || Coach.Seen(App, "game_goal") || App.Nav.HasModal) return;
+            if (Closed || _run.IsDaily || Coach.Seen(App, "game_basic") || App.Nav.HasModal) return;
+            if (L.Id >= 3 && !Coach.Seen(App, "game_hint")) { CoachTours(_rootRt); return; }
+            if (Coach.Seen(App, "game_goal")) return;
             var root = _rootRt;
             Coach.Run(App, "game_goal", new System.Collections.Generic.List<Coach.Step>
             {
@@ -1179,6 +1182,8 @@ namespace Kilim.Game
         /// hemen, o hamlede geri alınır ve doğru yer gösterilir. Eskiden çıkmaz ancak parçalar bitince fark ediliyor,
         /// oyuncu %80–90'da takılıp tekrar tekrar sökülen hamlelerle döngüye giriyordu (Bölüm 5 videosu).
         /// </summary>
+        private int _guardUndos;
+
         private bool GuardUnsolvable()
         {
             if (S.State != SessionState.Playing || S.Board.IsFull) return false;
@@ -1197,12 +1202,17 @@ namespace Kilim.Game
                 Refresh();
                 Audio.Play("rotate");
                 App.Analytics.Track("deadend_undo", ("level", L.Id), ("steps", n));
-                App.Nav.Toast(n > 1
-                    ? Loc.T("Son {0} hamle deseni kapatıyordu, geri aldık. Parlayan yere koy.").Replace("{0}", n.ToString())
-                    : Loc.T("Bu yerleşimle desen tamamlanmıyor, geri aldık. Parlayan yere koy."), 3f);
+                // Aynı bölümde bildirim bir kez (17.12): videoda üst üste 3 kez çıkıp oyuncuyu azarlar gibiydi.
+                // Sonrakilerde yazı yok; doğru yer daha uzun parlar, Nine kısa bir söz söyler.
+                _guardUndos++;
+                if (_guardUndos == 1)
+                    App.Nav.Toast(n > 1
+                        ? Loc.T("Son {0} hamle deseni kapatıyordu, geri aldık. Parlayan yere koy.").Replace("{0}", n.ToString())
+                        : Loc.T("Bu yerleşimle desen tamamlanmıyor, geri aldık. Parlayan yere koy."), 3f);
+                else if (_guardUndos == 2) NineSay(Loc.T("Bak, parlayan yer tam ona göre. Oraya koy, gerisi kolay."), 6f);
                 NineReact("dikkat");
                 _idle = 0;
-                ShowNextMoveGhost(3f);
+                ShowNextMoveGhost(_guardUndos == 1 ? 3f : 6f);
             });
             return true;
         }
@@ -1225,7 +1235,7 @@ namespace Kilim.Game
                 if (!S.Undo()) return;
                 Refresh();
                 Audio.Play("rotate");
-                App.Nav.Toast("Bu yerleşim kalan parçaların yolunu kapattı, geri aldık. Parlayan yere koy.", 3f);
+                if (++_guardUndos == 1) App.Nav.Toast("Bu yerleşim kalan parçaların yolunu kapattı, geri aldık. Parlayan yere koy.", 3f);
                 _idle = 0;
                 ShowGuide(-1);
             });
@@ -3064,7 +3074,13 @@ namespace Kilim.Game
                     string what = kv.Key == Booster.Undo ? "Son yerleşimi geri alır. Tezgâh dolduğunda da kurtarır."
                         : kv.Key == Booster.Swap ? "Seçtiğin parçayı kuyruğun sonuna gönderir, yerine sıradaki gelir."
                         : "Yama: tek bir boş kareyi kapatır. Hiçbir parça sığmadığında kalan deliği yamala.";
-                    NewThing($"Yeni: {BoosterName(kv.Key)}", $"{what}\n3 tane hediye!", Art.Icon(kv.Key == Booster.Undo ? "undo" : kv.Key == Booster.Swap ? "swap" : "stitch"));
+                {
+                    // Oyuncu bu güçlendiriciyi oda ödülüyle önceden almış ve tanımışsa (17.12) "Yeni" denmez, yalnız hediye söylenir
+                    if (App.Meta.Wallet.BoosterCount(kv.Key) > App.Config.Economy.FreeBoostersOnUnlock)
+                        App.Nav.Toast(Loc.T($"{BoosterName(kv.Key)} hediyesi: +{App.Config.Economy.FreeBoostersOnUnlock}"), 2.6f);
+                    else
+                        NewThing($"Yeni: {BoosterName(kv.Key)}", $"{what}\n3 tane hediye!", Art.Icon(kv.Key == Booster.Undo ? "undo" : kv.Key == Booster.Swap ? "swap" : "stitch"));
+                }
                 }
             if (_rank.Index > 0 && App.Profile.RankSeen < _rank.Index)
             {

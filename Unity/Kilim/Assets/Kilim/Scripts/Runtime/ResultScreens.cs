@@ -151,8 +151,14 @@ namespace Kilim.Game
                 }
                 Fx.PopIn(card, 0.4f, 0.5f);   // önce 1,0 sn: ekranın ortası uzun süre boş kalıyordu
 
-                if (_r.UnlocksNext.HasValue) Unlock(v, Art.Icon(_r.UnlocksNext.Value == Booster.Undo ? "undo" : _r.UnlocksNext.Value == Booster.Swap ? "swap" : "stitch"),
-                    $"Yeni güçlendirici: {GameScreen.BoosterName(_r.UnlocksNext.Value)}", "Sıradaki bölümde 3 tane hediye!", null);
+                if (_r.UnlocksNext.HasValue)
+                {
+                    // Elinde zaten varsa (oda ödülü) "Yeni" denmez (17.12)
+                    bool known = app.Meta.Wallet.BoosterCount(_r.UnlocksNext.Value) > 0;
+                    Unlock(v, Art.Icon(_r.UnlocksNext.Value == Booster.Undo ? "undo" : _r.UnlocksNext.Value == Booster.Swap ? "swap" : "stitch"),
+                        known ? $"{GameScreen.BoosterName(_r.UnlocksNext.Value)} hediyesi" : $"Yeni güçlendirici: {GameScreen.BoosterName(_r.UnlocksNext.Value)}",
+                        known ? "Sıradaki bölümde 3 tane daha!" : "Sıradaki bölümde 3 tane hediye!", null);
+                }
                 if (HouseCta(app) != 0) { }   // eve yönlendirme ana düğmede; ilerleme çubuğu tekrar gösterilmez
                 else if (_r.Goal != null) GoalStrip(v, _r.Goal);
                 else if (_r.TaskAffordable)

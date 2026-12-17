@@ -668,5 +668,18 @@ namespace Kilim.Core.Tests
             var c = m.CompleteWin(Play(false, false));
             Assert.Equal(0, c.TimeCoins, "süresiz bölüm");
         }
+
+        [Test("STYLE-OFFER10")]
+        public static void ExpertOfferWaitsUntilAfterLevelTen()
+        {
+            var m = MetaTests.NewMeta();
+            var p = m.Profile;
+            p.StyleAsked = true;
+            p.ThreeStarStreak = 7;
+            p.CurrentLevel = 8;
+            Assert.False(Assist.MasterOfferDue(p, m.Config, PlayStyles.MasterOfferStreak), "8. bölümde Uzman sorulmaz");
+            p.CurrentLevel = 11;
+            Assert.True(Assist.MasterOfferDue(p, m.Config, PlayStyles.MasterOfferStreak), "10'dan sonra seri varsa sorulur");
+        }
     }
 }

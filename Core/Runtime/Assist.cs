@@ -60,6 +60,8 @@ namespace Kilim.Core
         public static bool MasterOfferDue(PlayerProfile p, GameConfig c, int threeStarStreakNeeded)
         {
             if (PlayStyles.Of(p) != PlayStyle.Balanced) return false;
+            // 17.12: oyuncu temelleri, süreyi ve güçlendiricileri tanımadan Uzman sorulmaz (videoda 7. bölümde geliyordu)
+            if (p.CurrentLevel <= c.MasterOfferFromLevel) return false;
             if (p.MasterOffered && p.MasterNextOfferLevel == 0) p.MasterNextOfferLevel = p.CurrentLevel + c.MasterReofferGap;   // eski kayıt
             if (p.CurrentLevel < p.MasterNextOfferLevel) return false;
             return p.ThreeStarStreak >= threeStarStreakNeeded || p.FastWins >= c.FastStreak;

@@ -261,6 +261,8 @@ namespace Kilim.Game
             { "Evet, geri al ve göster", "Yes, undo and show" },
             { "Hayır, kendim deneyeceğim", "No, I'll try myself" },
             { "{0} hamle geri alındı.", "{0} moves undone." },
+            { "Bak, parlayan yer tam ona göre. Oraya koy, gerisi kolay.", "Look, the glowing spot fits it exactly. Put it there; the rest is easy." },
+            { "{0} hediyesi: +{1}", "{0} gift: +{1}" }, { "{0} hediyesi", "{0} gift" }, { "Sıradaki bölümde 3 tane daha!", "3 more in the next level!" },
             { "Bu bölüm süreli!", "This level is timed!" },
             { "Süre ilk dokunuşunda başlar. Süre içinde bitirirsen +{0} coin bonus!\nYetişemezsen dert etme: {1}. bölüme kadar süre dolunca bölüm kaybolmaz.", "The clock starts at your first touch. Finish in time for a +{0} coin bonus!\nDon't worry if you don't make it: up to level {1}, you don't lose the level when time runs out." },
             { "Süre doldu, dert etme! Bitirmeye devam et; yalnız süre bonusu kaçtı.", "Time's up, no worries! Keep going; you only missed the time bonus." },
