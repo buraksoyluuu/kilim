@@ -406,7 +406,7 @@ namespace Kilim.Core
         /// <summary>Usta Yolu (2. tur) ücretsiz ödülleri: sezon yolundan belirgin büyük (yaklaşık 2 kat), 10/20/30 Usta sandığı.</summary>
         public static PassReward MasterFreeReward(int level)
         {
-            if (level == 30) return new PassReward { Coins = 1000, Booster = Kilim.Core.Booster.SingleStitch, BoosterCount = 2, Label = "Usta sandığı: 1.000 coin + Tek İlmek ×2" };
+            if (level == 30) return new PassReward { Coins = 1000, Booster = Kilim.Core.Booster.SingleStitch, BoosterCount = 2, Label = "Usta sandığı: 1.000 coin + Yama ×2" };
             if (level % 10 == 0) return new PassReward { Coins = 500, Label = "Usta sandığı: 500 coin" };
             switch (level % 3)
             {
@@ -422,14 +422,14 @@ namespace Kilim.Core
             if (level == 1) return new PassReward { UnlimitedMinutes = 120, Label = "Sınırsız can 2 saat" };
             if (level == 8 || level == 16) return new PassReward { UnlimitedMinutes = 180, Label = "Sınırsız can 3 saat" };
             if (level == 25) return new PassReward { UnlimitedMinutes = 240, Label = "Sınırsız can 4 saat" };
-            if (level == 10) return new PassReward { Coins = 1500, Booster = Kilim.Core.Booster.SingleStitch, BoosterCount = 2, Label = "Usta sandığı: 1.500 coin + Tek İlmek ×2" };
+            if (level == 10) return new PassReward { Coins = 1500, Booster = Kilim.Core.Booster.SingleStitch, BoosterCount = 2, Label = "Usta sandığı: 1.500 coin + Yama ×2" };
             if (level == 20) return new PassReward { Coins = 2000, Booster = Kilim.Core.Booster.Undo, BoosterCount = 3, Label = "Usta sandığı: 2.000 coin + Geri Al ×3" };
             if (level == 30) return new PassReward { Coins = 3000, Booster = Kilim.Core.Booster.Swap, BoosterCount = 3, Label = "Usta hazinesi: 3.000 coin + Değiştir ×3" };
             switch (level % 3)
             {
                 case 0: return new PassReward { Coins = 500 + level * 15, Label = $"{500 + level * 15} coin" };
                 case 1: return new PassReward { Booster = Kilim.Core.Booster.Undo, BoosterCount = 3, Label = "Geri Al ×3" };
-                default: return new PassReward { Booster = Kilim.Core.Booster.SingleStitch, BoosterCount = 2, Label = "Tek İlmek ×2" };
+                default: return new PassReward { Booster = Kilim.Core.Booster.SingleStitch, BoosterCount = 2, Label = "Yama ×2" };
             }
         }
 
@@ -462,7 +462,7 @@ namespace Kilim.Core
             {
                 case 0: return new PassReward { Coins = 300 + level * 10, Label = $"{300 + level * 10} coin" };
                 case 1: return new PassReward { Booster = Kilim.Core.Booster.Undo, BoosterCount = 2, Label = "Geri Al ×2" };
-                default: return new PassReward { Booster = Kilim.Core.Booster.SingleStitch, BoosterCount = 1, Label = "Tek İlmek ×1" };
+                default: return new PassReward { Booster = Kilim.Core.Booster.SingleStitch, BoosterCount = 1, Label = "Yama ×1" };
             }
         }
 

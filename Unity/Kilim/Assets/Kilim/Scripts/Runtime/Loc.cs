@@ -391,7 +391,7 @@ namespace Kilim.Game
             { "Parçalar bitti ama {0} boş hücre kaldı.", "Out of pieces but {0} empty cells are left." },
             { "Kalan {0} parçanın hiçbiri boş yerlere sığmıyor.", "None of the {0} remaining pieces fit." },
             { "Güçlendiriciyle kurtar, kaldığın yerden devam et.", "Rescue with a booster and carry on." },
-            { "Devam paketi: +2 Tek İlmek ve +1 Değiştir", "Continue pack: +2 Single Stitch and +1 Swap" },
+            { "Devam paketi: +2 Yama ve +1 Değiştir", "Continue pack: +2 Patch and +1 Swap" },
             { "İnternet yok: reklamla devam şu an kullanılamıyor.", "No internet: continuing with an ad isn't available right now." },
             { "Bölümü yeniden başlat?", "Restart the level?" }, { "Ana menüye dön?", "Back to the main menu?" },
             { "Bu denemedeki ilerleme kaybolur.", "Progress in this attempt will be lost." }, { "Yeniden başlat", "Restart" },
@@ -892,10 +892,10 @@ namespace Kilim.Game
             { "Sırada: Usta Yolu", "Next: Master Path" },
             { "Bu yolun ödüllerini al, sezonun ikinci yolu açılsın: 30 yeni seviye, ödüller yaklaşık iki kat, sonunda Usta hazinesi (3.000 coin).", "Claim this path's rewards to open the season's second path: 30 new tiers, about double rewards and the Master treasure (3,000 coins) at the end." },
             { "Usta Yolu'nu da bitirdin! Sezon sonuna kadar her 10 bölüm bir bonus sandık açar.", "You finished the Master Path too! Until the season ends, every 10 levels open a bonus chest." },
-            { "Usta sandığı: 1.000 coin + Tek İlmek ×2", "Master chest: 1,000 coins + Single Stitch ×2" }, { "Usta sandığı: 500 coin", "Master chest: 500 coins" },
-            { "Usta sandığı: 1.500 coin + Tek İlmek ×2", "Master chest: 1,500 coins + Single Stitch ×2" }, { "Usta sandığı: 2.000 coin + Geri Al ×3", "Master chest: 2,000 coins + Undo ×3" },
+            { "Usta sandığı: 1.000 coin + Yama ×2", "Master chest: 1,000 coins + Patch ×2" }, { "Usta sandığı: 500 coin", "Master chest: 500 coins" },
+            { "Usta sandığı: 1.500 coin + Yama ×2", "Master chest: 1,500 coins + Patch ×2" }, { "Usta sandığı: 2.000 coin + Geri Al ×3", "Master chest: 2,000 coins + Undo ×3" },
             { "Usta hazinesi: 3.000 coin + Değiştir ×3", "Master treasure: 3,000 coins + Swap ×3" },
-            { "Sınırsız can 4 saat", "Unlimited lives 4 hours" }, { "Değiştir ×2", "Swap ×2" }, { "Geri Al ×3", "Undo ×3" }, { "Tek İlmek ×2", "Single Stitch ×2" },
+            { "Sınırsız can 4 saat", "Unlimited lives 4 hours" }, { "Değiştir ×2", "Swap ×2" }, { "Geri Al ×3", "Undo ×3" }, { "Yama ×2", "Patch ×2" },
             { "Sezonu bitirdin! Sezon sonuna kadar her 10 bölüm bir bonus sandık açar.", "You finished the season! Until it ends, every 10 levels opens a bonus chest." },
             { "Bonus sandık: 150 coin", "Bonus chest: 150 coins" },
             { "Bonus sandık: 400 coin + 1 güçlendirici", "Bonus chest: 400 coins + 1 booster" },
@@ -948,7 +948,7 @@ namespace Kilim.Game
 
             // Sezon ödülleri (Core.SeasonPass)
             { "Sandık: 250 coin", "Chest: 250 coins" }, { "Değiştir ×1", "Swap ×1" }, { "Geri Al ×1", "Undo ×1" }, { "Geri Al ×2", "Undo ×2" },
-            { "Tek İlmek ×1", "Single Knot ×1" }, { "Çerçeve: Fas", "Frame: Morocco" }, { "Pamuk: Fes", "Pamuk: Fez" },
+            { "Yama ×1", "Patch ×1" }, { "Çerçeve: Fas", "Frame: Morocco" }, { "Pamuk: Fes", "Pamuk: Fez" },
             { "Pamuk: Kaftan + 1.000 coin", "Pamuk: Kaftan + 1,000 coins" },
             // Motif taşları ve güve
             { "Güve geldi!", "A moth arrived!" },

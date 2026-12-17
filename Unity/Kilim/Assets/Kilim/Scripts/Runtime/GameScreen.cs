@@ -381,9 +381,18 @@ namespace Kilim.Game
                         if (Closed || target == null) return;
                         Fx.Pop(target, 1.18f);
                         Particles.Emit(Burst.Sparkle, target, Vector2.zero, 10, Theme.Gold, 0.8f);
-                        // İlk bölümlerde: hedef kartının yeri ve dokununca büyüdüğü öğretilsin
-                        // Etiket kartın soluna ve altına: kart sağ üst köşede olduğu için ortalanmış yazı ekran kenarında kesiliyordu
-                        if (L.Id <= 5 && !_run.IsDaily) Fx.FloatText(target, new Vector2(-150, -176), Loc.T("Dokun, büyüt"), Theme.Primary, 34);
+                        // İlk bölümlerde: hedef kartının yeri ve dokununca büyüdüğü öğretilsin.
+                        // Etiket kartın sol altında ve EN ÜST katmanda (17.12): kart sağ üst köşede olduğu için ortalanmış yazı ekran
+                        // kenarında kesiliyordu; kartın çocuğu olarak çizilince de üstüne tahta çerçevesi biniyor, yarısı görünmüyordu.
+                        if (L.Id <= 5 && !_run.IsDaily)
+                        {
+                            var ov = app.Nav.Overlay;
+                            if (ov != null)
+                            {
+                                Vector2 at = (Vector2)ov.InverseTransformPoint(target.TransformPoint(target.rect.center)) - ov.rect.center;
+                                Fx.FloatText(ov, at + new Vector2(-150, -176), Loc.T("Dokun, büyüt"), Theme.Primary, 34);
+                            }
+                        }
                     });
                 }
                 else app.Nav.Close(card);

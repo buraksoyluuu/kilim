@@ -630,7 +630,8 @@ namespace Kilim.Game
             }
             catch (Exception e) { Debug.LogWarning(e); }
 
-            // 4) Devam paketi (merdiven): +2 Tek İlmek ve +1 Değiştir. İlk 10 bölümde ücretli devam gösterilmez.
+            // 4) Devam paketi (merdiven): +2 Yama (Tek İlmek) ve +1 Değiştir. İlk 10 bölümde ücretli devam gösterilmez.
+            //    Yazıda güçlendiricinin oyundaki adı kullanılır (17.12): "Tek İlmek" oyuncunun hiçbir yerde görmediği eski addı.
             bool early = run.Level.Id <= 10;
             if (!early)
             try
@@ -644,7 +645,7 @@ namespace Kilim.Game
                     game.GuideAfterContinue();
                 }
 
-                Ui.Label(card, "Devam paketi: +2 Tek İlmek ve +1 Değiştir", 32, Theme.Ink, TextAnchor.MiddleCenter, true);
+                Ui.Label(card, "Devam paketi: +2 Yama ve +1 Değiştir", 32, Theme.Ink, TextAnchor.MiddleCenter, true);
                 // Reklamla devam bedavadır: altın düğme yoksa o altın olur (coin/para isteyen düğme altın olmaz)
                 bool adPossible = app.Config.ContinueAdEnabled && ladder.CanUseAd && app.RewardedAllowed(RvPlacement.Continue);
                 bool adShown = adPossible && app.Ads.RewardedReady && app.RewardedOffer(RvPlacement.Continue);

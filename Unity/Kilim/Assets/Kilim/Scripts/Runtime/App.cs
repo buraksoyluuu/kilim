@@ -413,10 +413,12 @@ namespace Kilim.Game
                     }
                     DelayGlobal(15f, Watch);
                 }
-                if (qa.StartsWith("repair:"))   // repair:<ev>:<alan> › alan tozlu hâline döner, 4 görev sırayla yapılır
+                if (qa.StartsWith("repair:"))   // repair:<ev>:<alan>[:lv<n>] › alan tozlu hâline döner, 4 görev sırayla yapılır
                 {
                     var parts = qa.Split(':');
                     int hi = int.Parse(parts[1]), ai = int.Parse(parts[2]);
+                    // lv<n>: oyuncu n. bölümde sayılır (ilk oda bitince sorulan bildirim sorusu: 10. bölümden önce yalnız orada çıkar)
+                    if (parts.Length > 3 && parts[3].StartsWith("lv")) { p.CurrentLevel = int.Parse(parts[3].Substring(2)); p.MaxLevelReached = p.CurrentLevel; }
                     var qh = Home.Houses[System.Math.Min(hi, Home.Houses.Count - 1)];
                     for (int k = 0; k < hi; k++) foreach (var t in Home.Houses[k].Tasks) p.HomeTasksDone.Add(t.Id);
                     foreach (var t in qh.Tasks.Skip(ai * 4)) p.HomeTasksDone.Remove(t.Id);
