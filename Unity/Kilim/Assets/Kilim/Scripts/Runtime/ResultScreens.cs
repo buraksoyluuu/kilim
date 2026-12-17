@@ -553,6 +553,9 @@ namespace Kilim.Game
                 var gl = Ui.ButtonLabel(gift);
                 gl.text = Loc.T("Nine'nin hediyesi") + " · " + app.Iap.LocalizedPrice(Skus.Starter) + "\n<size=26>" +
                           Loc.T("2.000 coin + 3'er güçlendirici · bitişe") + $" {(int)left.TotalHours}:{left.Minutes:00}</size>";
+                var gol = gift.gameObject.AddComponent<Outline>();   // teklif olduğu görünsün (düz zeminde yazı gibi duruyordu)
+                gol.effectColor = Theme.WithAlpha(Theme.Gold, 0.85f);
+                gol.effectDistance = new Vector2(3, -3);
                 app.Analytics.Track("starter_offer_shown", ("where", "fail"), ("level", run.Level.Id));
             }
 
@@ -569,30 +572,27 @@ namespace Kilim.Game
                 app.Delay(0.9f, () => { if (b != null) Fx.Breathe(b.transform, 0.03f, 1.4f); });
                 return b;
             }
-            Button Side(string label, Action tap, float h = 104, int font = 38)
-            {
-                var b = Ui.Button(card, label, tap, Theme.Panel, Theme.Ink, h, font);
-                foreach (Transform c in b.transform) if (c.name == "Gloss") c.gameObject.SetActive(false);
-                return b;
-            }
+            // İkincil düğmeler çıkış düğmeleriyle aynı sakin zeminde (Panel rengi kartın üstünde görünmüyor, etiket gibi duruyordu)
+            Button Side(string label, Action tap, float h = 104, int font = 38) => Ui.Button(card, label, tap, Theme.Neutral, Theme.Ink, h, font);
             void Note(string text) => Ui.Fit(Ui.Label(card, text, 30, Theme.Muted, TextAnchor.MiddleCenter, false, 44), 0.75f);
 
-            // 1) Elindeki güçlendirici (bedava, internet gerekmez): altın düğme
+            // 1) Elindeki, GERÇEKTEN kurtaran güçlendirici (bedava, internet gerekmez): altın düğme.
+            //    Geri Al her zaman işe yarar. Yama yalnız kalan boş karelerin hepsini kapatmaya yetiyorsa (ve desen eşiği
+            //    tutuyorsa) önerilir; yoksa hakkı boşa harcatırdı. Değiştir bir şans denemesidir, öne çıkarılmaz.
             Booster? owned = null;
             BoosterService boosters = null;
             try
             {
                 boosters = new BoosterService(wallet, cfg);
-                foreach (Booster b in new[] { Booster.Undo, Booster.SingleStitch, Booster.Swap })
-                {
-                    if (wallet.BoosterCount(b) <= 0 || !Applicable(s, boosters, b)) continue;
-                    owned = b;
-                    break;
-                }
+                if (wallet.BoosterCount(Booster.Undo) > 0 && Applicable(s, boosters, Booster.Undo)) owned = Booster.Undo;
+                else if (holes > 0 && wallet.BoosterCount(Booster.SingleStitch) >= holes && s.Board.MatchCount >= s.MinMatchToWin
+                         && Applicable(s, boosters, Booster.SingleStitch)) owned = Booster.SingleStitch;
                 if (owned.HasValue)
                 {
                     var ob = owned.Value;
                     Main(Loc.T(GameScreen.BoosterName(ob)) + " · " + Loc.T($"{wallet.BoosterCount(ob)} hakkın var"), () => { Close(); game.Rescue(ob); });
+                    if (ob == Booster.SingleStitch)
+                        Note(holes == 1 ? Loc.T("Kalan tek boş kareyi Yama ile kapatıp bölümü bitirebilirsin.") : Loc.T($"Kalan {holes} boş kareyi Yama ile kapatıp bölümü bitirebilirsin."));
                     app.Analytics.Track("fail_primary", ("level", run.Level.Id), ("kind", ob.ToString()));
                 }
             }
@@ -613,7 +613,7 @@ namespace Kilim.Game
             // 3) Öteki güçlendiriciler (elindeki ya da coin'le): küçük sıra
             try
             {
-                var rescue = Ui.HStack(card, 14, 0, TextAnchor.MiddleCenter, 136, "Rescue");
+                var rescue = Ui.HStack(card, 14, 0, TextAnchor.MiddleCenter, 100, "Rescue");
                 int shown = 0;
                 foreach (Booster b in new[] { Booster.SingleStitch, Booster.Undo, Booster.Swap })
                 {
@@ -623,17 +623,7 @@ namespace Kilim.Game
                     if (!usable || !affordable || boosters == null || !Applicable(s, boosters, b)) continue;
                     var bb = b;
                     string cost = wallet.BoosterCount(b) > 0 ? $"×{wallet.BoosterCount(b)}" : $"● {cfg.BoosterPrice[b]}";
-                    var btn = Ui.Button(rescue, "", () => { Close(); game.Rescue(bb); }, Theme.Panel, Theme.Ink, 136, 30);
-                    foreach (Transform c in btn.transform) if (c.name == "Gloss") c.gameObject.SetActive(false);
-                    var inner = Ui.HStack(btn.transform, 10, 0, TextAnchor.MiddleCenter);
-                    inner.Stretch(12, 8, 12, 14);
-                    inner.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
-                    var ic = Ui.Icon(inner, Art.Icon(b == Booster.Undo ? "undo" : b == Booster.Swap ? "swap" : "stitch"), 56, Theme.Ink);
-                    Ui.Size(ic.gameObject, 56, 56, 0);
-                    var col = Ui.VStack(inner, 0, 0, TextAnchor.MiddleLeft);
-                    Ui.Size(col.gameObject, 190, 100, 0);
-                    Ui.Label(col, GameScreen.BoosterName(b), 30, Theme.Ink, TextAnchor.MiddleLeft, true, 46);
-                    Ui.Label(col, cost, 30, Theme.Muted, TextAnchor.MiddleLeft, true, 44);
+                    Ui.Button(rescue, Loc.T(GameScreen.BoosterName(b)) + " · " + cost, () => { Close(); game.Rescue(bb); }, Theme.Neutral, Theme.Ink, 100, 34);
                     shown++;
                 }
                 if (shown == 0) UnityEngine.Object.Destroy(rescue.gameObject);
@@ -785,8 +775,7 @@ namespace Kilim.Game
                 {
                     app.Nav.Close(card);
                     app.Buy(sku, "booster", after);
-                }, Theme.Panel, Theme.Ink, p.badge != null ? 124 : 104, p.badge != null ? 32 : 40);
-                foreach (Transform c in pb.transform) if (c.name == "Gloss") c.gameObject.SetActive(false);
+                }, Theme.Neutral, Theme.Ink, p.badge != null ? 124 : 104, p.badge != null ? 32 : 40);
                 Ui.ButtonLabel(pb).text = Loc.T($"{Fmt.N(p.coins)} coin · {app.Iap.LocalizedPrice(sku)}") + (p.badge != null ? "\n<size=26><color=#E8B64C>" + Loc.T(p.badge) + "</color></size>" : "");
             }
             Ui.Button(card, "Vazgeç", () => { app.Nav.Close(card); after?.Invoke(); }, Theme.Neutral, Theme.Ink);

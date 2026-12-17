@@ -1716,6 +1716,33 @@ namespace Kilim.Game
                 Refresh();
             });
         }
+
+        /// <summary>
+        /// QA: kayıp kartındaki "Nine yol göstersin" uçtan uca: plan kurulur ve uygulanır, sonra gösterilen her hamle gerçek
+        /// bırakma yolundan (OnDrop) oynanır; bölüm kazanılana kadar sürer. Her adım logcat'e yazılır.
+        /// </summary>
+        public void QaGuideFollow()
+        {
+            App.Nav.CloseAllModals();
+            int before = S.PlacementCount, coins = App.Meta.Wallet.Coins;
+            var plan = PlanGuide();
+            Debug.Log($"[Kilim][QA] guide plan: {(plan == null ? "yok" : $"geri={plan.Undo} adım={plan.Plan.Count} tam={plan.Exact}")} ücret={GuideCost} yerleşim={before}");
+            if (plan == null || !ApplyGuide(plan)) { Debug.Log("[Kilim][QA] guide uygulanamadı"); return; }
+            Resume();
+            Debug.Log($"[Kilim][QA] guide uygulandı: yerleşim={S.PlacementCount} coin {coins}›{App.Meta.Wallet.Coins} durum={S.State} sonraki ücret={GuideCost}");
+            void Step()
+            {
+                if (Closed || S.State != SessionState.Playing) { Debug.Log("[Kilim][QA] guide bitti: " + S.State + " yıldız=" + S.Stars); return; }
+                var mv = _rescue != null ? _rescue.Next(S) : null;
+                if (mv == null) { Debug.Log("[Kilim][QA] guide: hamle yok"); return; }
+                var target = Shape.From(mv.Cells);
+                for (int k = 0; k < 4 && !S.Tray[mv.Slot].Shape.Equals(target); k++) S.Rotate(mv.Slot);
+                bool ok = OnDrop(mv.Slot, new Cell(MinRow(mv.Cells), MinCol(mv.Cells)));
+                Debug.Log($"[Kilim][QA] guide hamle yuva={mv.Slot} ok={ok} kalan={S.RemainingPieces} rehber={_suGuide}");
+                App.Delay(1.8f, Step);
+            }
+            App.Delay(3.5f, Step);
+        }
 #endif
 
         // -----------------------------------------------------------------
@@ -2366,6 +2393,8 @@ namespace Kilim.Game
             btn.name = "Hint";
             Ui.Size(btn.gameObject, BoosterW, 140, 0);
             _hintBtn = btn;
+            // Altın düğmelerin ortak "ışık geçişi" malzemesi burada kapalı: İpucu yalnız oyuncu durunca parlar (HintIdleTick)
+            if (Mats.Shine != null && btn.targetGraphic.material == Mats.Shine) btn.targetGraphic.material = null;
             var label = Ui.ButtonLabel(btn);
             label.text = "";
             var inner = Ui.VStack(btn.transform, 2, 6, TextAnchor.MiddleCenter);

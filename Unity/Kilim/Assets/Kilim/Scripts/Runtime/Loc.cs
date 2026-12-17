@@ -291,6 +291,8 @@ namespace Kilim.Game
             { "Reklam izle · +1 ilmek", "Watch ad · +1 knot" },
             { "+1 ilmek! İş hazır.", "+1 knot! The job is ready." },
             { "Sıradaki iş", "Next job" },
+            { "Kalan tek boş kareyi Yama ile kapatıp bölümü bitirebilirsin.", "You can finish the level by patching the last empty cell." },
+            { "Kalan {0} boş kareyi Yama ile kapatıp bölümü bitirebilirsin.", "You can finish the level by patching the last {0} empty cells." },
             { "Nine yol gösteriyor: parlayan parçayı parlayan yere koy.", "Grandma is guiding you: put the glowing piece on the glowing spot." },
             { "Sınırsız can 1 saat", "Unlimited lives 1 hour" },
             { "Sınırsız can 2 saat", "Unlimited lives 2 hours" },

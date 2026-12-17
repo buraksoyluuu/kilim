@@ -68,6 +68,8 @@ namespace Kilim.Game
 
         /// <summary>Bu oturum QA komutuyla (emülatör/CI) açıldı.</summary>
         public static bool QaSession;
+        /// <summary>QA ("~ads"): gerçek reklam SDK'sı yerine test penceresi; ödüllü reklam akışları emülatörde uçtan uca sınanır.</summary>
+        public static bool QaMockAds;
 
         private static bool? _emu;
         /// <summary>Android emülatörü mü (gerçek reklam gösterilmez).</summary>
@@ -128,7 +130,8 @@ namespace Kilim.Game
 #if KILIM_ADMOB
             // Test reklamı: uzaktan ayar, emülatör ya da QA ile açılmış oturum (CI testleri gerçek reklam göstermesin: AdMob geçersiz trafik riski)
             AdMobAdService.TestMode = () => (Meta != null && Meta.Config.AdsTestMode) || IsEmulator || QaSession;
-            Ads = new AdMobAdService();
+            if (QaMockAds) { var mock = new MockAdService(this); mock.Initialize(false, true); Ads = mock; }
+            else Ads = new AdMobAdService();
             Consent = new UmpConsentService();
 #else
             Ads = new MockAdService(this);
@@ -334,7 +337,13 @@ namespace Kilim.Game
                 p.MaxLevelReached = System.Math.Max(p.MaxLevelReached, p.CurrentLevel);
                 Save();
                 intent.Call("removeExtra", "qa");
-                if (qAds) { Ads = new MockAdService(this); Ads.Initialize(false, true); }
+                if (qAds) QaMockAds = true;   // servisler bu kancadan sonra kurulur: bayrak orada okunur
+                if (qa.StartsWith("homecoach"))   // homecoach[:t0] › ana ekran rehberi sıfırlanır (t0: evde hiç iş yapılmamış)
+                {
+                    foreach (var k in new[] { "home_basic", "home_lives", "home_house" }) p.CoachSeen.Remove(k);
+                    if (qa.Contains(":t0")) p.HomeTasksDone.Clear();
+                    Save();
+                }
                 if (qInf) { Meta.Lives.GrantUnlimited(System.TimeSpan.FromMinutes(30)); Save(); }
                 if (qa == "winshot") Delay(6f, () => QaWinShot(false));
                 if (qa == "winilmek") Delay(6f, () => QaWinShot(true));   // kazanç ekranı, sıradaki işe tam 1 ilmek kala ("+1 ilmek" reklamı)
@@ -356,6 +365,8 @@ namespace Kilim.Game
                     Save();
                     Delay(6f, () => StartLevel(slv));
                     Delay(12f, () => { if (Nav.Current is GameScreen gs) gs.QaStuck(seed); });
+                    // ":follow" › kayıp kartı açıldıktan sonra Nine'nin planı uygulanır ve hamleler sırayla oynanır
+                    if (sp.Contains("follow")) Delay(18f, () => { if (Nav.Current is GameScreen gs) gs.QaGuideFollow(); });
                 }
                 if (qa == "share") Delay(8f, () => StartCoroutine(KilimShare.ShareScreen("Kilim QA", ok => Debug.Log("[share] ok=" + ok))));
                 if (qa == "chest") { p.DailyChestDay = System.DateTime.Parse(Meta.Daily.Today).AddDays(-1).ToString("yyyy-MM-dd"); p.ChestStreak = 3; Save(); Delay(7f, () => NineChest.Show(this, null)); }   // kazanç ekranı (coin dökümü) sınaması
