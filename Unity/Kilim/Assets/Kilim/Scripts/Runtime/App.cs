@@ -1006,7 +1006,7 @@ namespace Kilim.Game
                     new (string, Action)[]
                     {
                         (Loc.T("Sakin · süre yok, kayıp yok"), () => Pick(PlayStyle.Calm)),
-                        (Loc.T("Dengeli · süreli, bir tıkanma affedilir"), () => Pick(PlayStyle.Balanced)),
+                        (Loc.T("Dengeli · süreli (6. bölümden), bir tıkanma affedilir"), () => Pick(PlayStyle.Balanced)),
                     });
                 return;
             }

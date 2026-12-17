@@ -139,7 +139,18 @@ namespace Kilim.Core
         /// <summary>Tüm sürelere çarpan (uzak ayar: timer_mult; 1 = varsayılan).</summary>
         public double TimerMult = 1.5;
         /// <summary>Süreli bölümler bu bölümden başlar (öğrenme dönemi süresiz). Uzak ayar: timer_from.</summary>
-        public int TimerFromLevel = 21;   // süre öğrenme döneminden (1–20) sonra
+        public int TimerFromLevel = 6;    // 17.12: 21'den 6'ya. Dengeli/Uzman seçen oyuncu 20 bölüm boyunca hiç süre görmüyordu.
+        /// <summary>Bölüm süreli mi (Günün Deseni ve Sakin tarz hariç).</summary>
+        public bool TimedLevel(int levelId, bool easy, bool daily) => TimerOn && !daily && !easy && levelId >= TimerFromLevel;
+        public bool SoftTimer(int levelId) => levelId <= TimerSoftUntil;
+        public double EarlyTimerMult(int levelId) => levelId <= TimerEarlyUntil ? TimerEarlyMult : 1.0;
+        /// <summary>Bu bölüme kadar (dahil) süre "yumuşak": bitince bölüm kaybedilmez, yalnız süre bonusu gider. Uzak ayar: timer_soft_until.</summary>
+        public int TimerSoftUntil = 20;
+        /// <summary>İlk süreli bölümlerde (TimerFromLevel..TimerEarlyUntil) süre bu kadar bol. Uzak ayar: timer_early_mult.</summary>
+        public double TimerEarlyMult = 1.7;
+        public int TimerEarlyUntil = 10;
+        /// <summary>Süreli bölümü süre dolmadan bitirene ek coin (0 = kapalı). Uzak ayar: time_bonus_coins.</summary>
+        public int TimeBonusCoins = 10;
         /// <summary>Oyuncu ödüllü reklam izlediyse bu kadar saniye zorunlu reklam gösterilmez. Uzak ayar: inter_after_rewarded_s.</summary>
         public int InterAfterRewardedSeconds = 180;
         /// <summary>Süre dolunca eklenen saniye ve coin bedeli.</summary>
@@ -249,6 +260,10 @@ namespace Kilim.Core
             TimerOn = Data.Int(d, "timer_on", TimerOn ? 1 : 0) == 1;
             TimerMult = Math.Max(0.5, Math.Min(3.0, Data.Double(d, "timer_mult", TimerMult)));
             TimerFromLevel = Math.Max(1, Data.Int(d, "timer_from", TimerFromLevel));
+            TimerSoftUntil = Math.Max(0, Data.Int(d, "timer_soft_until", TimerSoftUntil));
+            TimerEarlyMult = Math.Max(1.0, Math.Min(3.0, Data.Double(d, "timer_early_mult", TimerEarlyMult)));
+            TimerEarlyUntil = Math.Max(0, Data.Int(d, "timer_early_until", TimerEarlyUntil));
+            TimeBonusCoins = Math.Max(0, Math.Min(200, Data.Int(d, "time_bonus_coins", TimeBonusCoins)));
             InterAfterRewardedSeconds = Math.Max(0, Data.Int(d, "inter_after_rewarded_s", InterAfterRewardedSeconds));
             TimeExtendSeconds = Math.Max(5, Data.Int(d, "time_extend_s", TimeExtendSeconds));
             TimeExtendCoins = Math.Max(0, Data.Int(d, "time_extend_coins", TimeExtendCoins));

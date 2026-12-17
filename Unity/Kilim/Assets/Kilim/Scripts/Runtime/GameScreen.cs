@@ -41,7 +41,7 @@ namespace Kilim.Game
         private Text _remaining, _percent, _star2, _star3;
         private bool _light;                       // zincir ödülü: bir hamle boyunca desen tahtada aydınlık
         // Bölüm süresi (ilk dokunuşta başlar; modal/duraklatmada durur)
-        private bool _timerOn, _timerStarted, _timeUpShown;
+        private bool _timerOn, _timerStarted, _timeUpShown, _softTimer;
         private float _timeLeft;
         private int _timeTotal, _extendsAd, _lastWholeSec = -1;
         private Text _timerText;
@@ -106,8 +106,12 @@ namespace Kilim.Game
             // Uzman: iz Dengeli'den bir kademe az (5–15 yalnız şekil, 16+ boş tahta). Eskiden 5. bölümde tahta bir anda boşalıyordu.
             _hint = HintPolicy.For(L.Id, App.Profile.EasyMode, _run.IsDaily, master, App.Config.TutorialLastLevel);
             _rank = Mechanics.RankOf(L.Id);
-            _timerOn = !_run.IsDaily && !App.Profile.EasyMode && App.Config.TimerOn && L.Id >= App.Config.TimerFromLevel;   // öğrenme döneminde ve Sakin modda süre yok
-            _timeTotal = LevelTimer.Seconds(L, S.Board.Knots.Count, App.Profile.EasyMode, App.Config.TimerMult * (App.Config.TierOn ? App.Config.TierTimerMult[L.Tier] : 1.0) * (master ? PlayStyles.MasterTimerMult : 1.0)
+            // Süre 6. bölümden (17.12; eskiden 21): ilk 5 bölümde, Sakin tarzda ve Günün Deseni'nde süre yok.
+            // 6–10 bol süre; 20. bölüme kadar süre dolarsa bölüm kaybedilmez (yalnız süre bonusu gider).
+            _timerOn = App.Config.TimedLevel(L.Id, App.Profile.EasyMode, _run.IsDaily);
+            _softTimer = _timerOn && App.Config.SoftTimer(L.Id);
+            _run.Timed = _timerOn;
+            _timeTotal = LevelTimer.Seconds(L, S.Board.Knots.Count, App.Profile.EasyMode, App.Config.TimerMult * App.Config.EarlyTimerMult(L.Id) * (App.Config.TierOn ? App.Config.TierTimerMult[L.Tier] : 1.0) * (master ? PlayStyles.MasterTimerMult : 1.0)
                 * (_run.AssistLevel >= 1 ? 1 + App.Config.AssistTimePct / 100.0 : 1.0));   // uyarlanır yardım: sessizce daha uzun süre
             _timeLeft = _timeTotal;
             S.StateChanged += OnState;
@@ -513,7 +517,9 @@ namespace Kilim.Game
             }
             if (_timerOn && _timerBg != null && !Coach.Seen(App, "game_timer"))
             {
-                steps.Add(new Coach.Step((RectTransform)_timerBg.transform, "Süre", "İlk dokunuşunda başlar. Süre biterse ek süre alabilir ya da yeniden deneyebilirsin."));
+                steps.Add(new Coach.Step((RectTransform)_timerBg.transform, "Süre", _softTimer
+                    ? "İlk dokunuşunda başlar. Süre içinde bitirirsen bonus coin kazanırsın; süre dolarsa bölüm kaybolmaz."
+                    : "İlk dokunuşunda başlar. Süre biterse ek süre alabilir ya da yeniden deneyebilirsin."));
                 Coach.Run(App, "game_timer", steps);
                 return;
             }
@@ -1264,9 +1270,10 @@ namespace Kilim.Game
             var l = App.Meta.Lives;
             int held = _lifeHeld && !l.Unlimited ? 1 : 0;
             int n = l.Unlimited ? -2 : l.Count + held;
-            LivesModal.PillText(_livesText, App, held);
-            _livesText.fontSize = Mathf.Min(_livesText.fontSize, 28);
-            _livesText.resizeTextMaxSize = _livesText.fontSize;
+            // Oyun içinde can sayacı geri sayım göstermez (17.12): "∞ 27:25" bölüm süresi sanılıyordu. Sayaç ana ekranda.
+            _livesText.text = l.Unlimited ? Loc.T("∞ can") : Loc.T($"{n} can");
+            _livesText.fontSize = 30;
+            _livesText.resizeTextMaxSize = 30;
             if (_livesShown >= 0 && n != _livesShown) Fx.Pop(_livesText.transform.parent, n < _livesShown ? 1.25f : 1.12f);
             _livesShown = n;
         }
@@ -1351,7 +1358,7 @@ namespace Kilim.Game
             }
             SyncHintBubble();
             // Bekçi: bölüm bitti/süre doldu ama açık pencere yoksa (ör. kullanıcı kapattı) ekran kilitli kalmasın.
-            if ((_ending || _timeUpShown) && S.State != SessionState.Won && !App.Nav.HasModal && App.Nav.Current == this)
+            if ((_ending || (_timeUpShown && !_softTimer)) && S.State != SessionState.Won && !App.Nav.HasModal && App.Nav.Current == this)
             {
                 _stuck += Tm.Dt;
                 if (_stuck > 1.2f)
@@ -1391,12 +1398,27 @@ namespace Kilim.Game
                     else if (frac < 0.35f && whole > 0) Juice.Squash(_timerBg.transform, 0.07f, 0.3f);
                 }
             }
-            if (_timeLeft <= 0) OnTimeUp();
+            if (_timeLeft <= 0) { if (_softTimer) SoftTimeUp(); else OnTimeUp(); }
+        }
+
+        /// <summary>Yumuşak süre (6–20. bölüm): süre dolunca bölüm sürer, can gitmez; yalnız süre bonusu kaybedilir.</summary>
+        private void SoftTimeUp()
+        {
+            _timerOn = false;      // sayaç durur (pencere yok, oyun sürer)
+            _timeLeft = 0;
+            _run.TimeRanOut = true;
+            if (_timerText != null) { _timerText.text = "0:00"; _timerText.color = Theme.WithAlpha(Color.white, 0.6f); }
+            if (_timerBg != null) { _timerBg.color = Theme.NavyDeep; Juice.Squash(_timerBg.transform, 0.12f, 0.3f); }
+            Audio.Play("click", 0.5f);
+            Haptic.Tick();
+            App.Analytics.Track("time_up_soft", ("level", L.Id));
+            NineSay(Loc.T("Süre doldu, dert etme! Bitirmeye devam et; yalnız süre bonusu kaçtı."), 5f);
         }
 
         private void OnTimeUp()
         {
             _timeUpShown = true;
+            _run.TimeRanOut = true;
             _timeLeft = 0;
             Audio.Play("invalid");
             Haptic.Medium();
@@ -3050,8 +3072,14 @@ namespace Kilim.Game
                 App.Save();
                 RankCeremony();
             }
-            if (_timerOn && L.Id == App.Config.TimerFromLevel && Mechanics.RankOf(L.Id).FromLevel != L.Id)
-                NewThing("Süreli bölümler başladı", "Artık her bölümün bir süresi var. Süre ilk dokunuşunda başlar; süre biterse ek süre alabilirsin.", Art.Icon("pattern"));
+            // İlk süreli bölüm (17.12): bir kez, açıkça söylenir. Süreyi zaten tanıyan eski oyuncuya (21+) gösterilmez.
+            if (_timerOn && !Coach.Seen(App, "timer_intro"))
+            {
+                App.Profile.CoachSeen.Add("timer_intro");
+                App.Save();
+                if (App.Profile.MaxLevelReached <= App.Config.TimerSoftUntil + 1)
+                    NewThing("Bu bölüm süreli!", $"Süre ilk dokunuşunda başlar. Süre içinde bitirirsen +{App.Config.TimeBonusCoins} coin bonus!\nYetişemezsen dert etme: {App.Config.TimerSoftUntil}. bölüme kadar süre dolunca bölüm kaybolmaz.", Art.Icon("clock") ?? Art.Icon("pattern"));
+            }
             if (!App.Profile.EasyMode && !App.Profile.MasterMode && L.Id == HintPolicy.GlyphFrom)
                 NewThing("Usta dokumacı", "Tahtada renkler soldu, motifler duruyor. Renkleri sağ üstteki desen kartından oku. Bu bölümde can harcanmaz!", Art.Icon("pattern"));
             if (S.Moths.Count > 0 && !Coach.Seen(App, "moth_intro"))

@@ -628,4 +628,45 @@ namespace Kilim.Core.Tests
             Assert.False(m2.Starter.OnNeed(m2.Profile));
         }
     }
+
+    public static class V058Tests
+    {
+        [Test("TIMER-FROM")]
+        public static void TimerStartsAtLevelSixOutsideCalmAndDaily()
+        {
+            var c = new GameConfig();
+            Assert.False(c.TimedLevel(5, false, false), "ilk 5 bölüm süresiz");
+            Assert.True(c.TimedLevel(6, false, false), "6. bölümden süreli");
+            Assert.False(c.TimedLevel(12, true, false), "Sakin tarzda süre yok");
+            Assert.False(c.TimedLevel(12, false, true), "Günün Deseni süresiz");
+            Assert.True(c.SoftTimer(6) && c.SoftTimer(20), "20. bölüme kadar süre dolunca kayıp yok");
+            Assert.False(c.SoftTimer(21), "21'den sonra süre gerçek");
+            Assert.True(c.EarlyTimerMult(6) > 1.5 && c.EarlyTimerMult(10) > 1.5, "6–10 bol süre");
+            Assert.Equal(1.0, c.EarlyTimerMult(11));
+            c.Apply("{\"timer_from\":21,\"timer_soft_until\":0}");
+            Assert.False(c.TimedLevel(6, false, false), "uzak ayarla eski hâline döner");
+            Assert.False(c.SoftTimer(6));
+        }
+
+        [Test("TIMER-BONUS")]
+        public static void TimeBonusOnlyWhenFinishedInTime()
+        {
+            var m = MetaTests.NewMeta();
+            var l = TestLevels.Region1[0];
+            LevelRun Play(bool timed, bool ranOut)
+            {
+                var run = m.StartLevel(l);
+                run.Timed = timed; run.TimeRanOut = ranOut;
+                foreach (var step in run.Level.Solution) TestLevels.PlaceCells(run.Session, TestLevels.SlotOf(run.Session, step.QueueIndex), step.Cells);
+                return run;
+            }
+            var a = m.CompleteWin(Play(true, false));
+            Assert.Equal(m.Config.TimeBonusCoins, a.TimeCoins, "süre içinde bitirdi");
+            Assert.True(a.Coins >= a.BaseCoins + a.TimeCoins, "bonus toplam coin'e dahil");
+            var b = m.CompleteWin(Play(true, true));
+            Assert.Equal(0, b.TimeCoins, "süre doldu (tekrar oynama da)");
+            var c = m.CompleteWin(Play(false, false));
+            Assert.Equal(0, c.TimeCoins, "süresiz bölüm");
+        }
+    }
 }

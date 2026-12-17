@@ -274,6 +274,7 @@ namespace Kilim.Game
             if (_r.MasterCoins > 0) lines.Add((Loc.T("Uzman bonusu (%25)"), _r.MasterCoins, false));
             if (_r.PerkCoins > 0) lines.Add((Loc.T("Kahvehane"), _r.PerkCoins, false));
             if (_r.ChallengeCoins > 0) lines.Add((Loc.T("Hız görevi"), _r.ChallengeCoins, false));
+            if (_r.TimeCoins > 0) lines.Add((Loc.T("Süre bonusu"), _r.TimeCoins, false));
             if (_r.GoldCoins > 0) lines.Add((Loc.T($"Altın ilmek ×{_r.GoldMatched}"), _r.GoldCoins, false));
             if (_r.KapCoins > 0) lines.Add((Loc.T("Peri bacaları"), _r.KapCoins, false));
             // "Uzman tarzında +%25 olurdu" satırı kaldırıldı (17.12): yeni oyuncuyu her bölüm sonunda zor tarza özendiriyordu.

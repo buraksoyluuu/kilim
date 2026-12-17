@@ -23,6 +23,8 @@ namespace Kilim.Core
         /// <summary>Uyarlanır yardım kademesi (0–3) bu deneme başında; hız görevi süresi (0 = yok).</summary>
         public int AssistLevel { get; internal set; }
         public int ChallengeSeconds { get; internal set; }
+        /// <summary>Bölüm süreliydi ve süre doldu mu (ekran işaretler). Süre bonusu yalnız süre dolmadan bitirene.</summary>
+        public bool Timed, TimeRanOut;
         public bool Completed { get; internal set; }
         public WinReport Report { get; internal set; }
     }
@@ -34,6 +36,8 @@ namespace Kilim.Core
         public double PatternPercent;
         /// <summary>Hız görevi tamamlandıysa verilen coin (Coins'e dahil).</summary>
         public int ChallengeCoins;
+        /// <summary>Süreli bölümü süre dolmadan bitirme ödülü (Coins'e dahil).</summary>
+        public int TimeCoins;
         public int Coins;
         /// <summary>Zor/zorlu bölüm bonusu (Coins'e dahil).</summary>
         public int TierBonusCoins;
@@ -316,6 +320,11 @@ namespace Kilim.Core
                 if (run.ChallengeSeconds > 0 && r.DurationSeconds <= run.ChallengeSeconds && Config.ChallengeCoins > 0)
                 {
                     Wallet.AddCoins(Config.ChallengeCoins); coins += Config.ChallengeCoins; r.ChallengeCoins = Config.ChallengeCoins;
+                }
+                // Süre bonusu: süreli bölümü süre dolmadan bitiren (tekrar oynamada yok)
+                if (run.Timed && !run.TimeRanOut && !r.IsReplay && Config.TimeBonusCoins > 0)
+                {
+                    Wallet.AddCoins(Config.TimeBonusCoins); coins += Config.TimeBonusCoins; r.TimeCoins = Config.TimeBonusCoins;
                 }
                 Assist.OnWin(Profile, Config, run.Level.Id, run.Attempt, r.DurationSeconds,
                     LevelTimer.Seconds(run.Level, run.Session.Board.Knots.Count, Profile.EasyMode, Config.TimerMult), stars,
