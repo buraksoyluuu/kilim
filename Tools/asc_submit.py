@@ -5,8 +5,8 @@ exec(open('Tools/asc_prepare.py').read().split("app = call('GET'")[0])
 VERSION = os.environ['VERSION']
 BUILD = os.environ.get('BUILD', '').strip()
 NOTES = {
-    'tr': "Daha adil ve daha net bir oyun!\n• Bölümden çıkarken can gidecekse artık önce soruyoruz; ilk hamlelerde çıkmak ücretsiz\n• Zorlu bölümlerde güçlendirici eklerken bakiyeni görürsün, yanlışlıkla iki kez harcama olmaz\n• Dekor seçimlerinde isimler ve fiyatlar her ekranda okunaklı\n• Simgeler ve yazılarda görünüm düzeltmeleri\nKeyifli dokumalar!",
-    'en': "A fairer, clearer game!\n• Leaving a level now asks first if it costs a life; leaving in your first moves is free\n• On boss levels you see your balance when adding boosters, with no accidental double spend\n• Decor names and prices are readable on every screen\n• Visual fixes for icons and text\nHappy weaving!",
+    'tr': "Nine artık yanında!\n• Takıldığında Nine yol gösterir: yalnızca gereken hamleler geri alınır, bölüm bitene kadar sıradaki hamle parlar. İlk 10 bölümde ücretsiz\n• \"Az kaldı\" ekranı sadeleşti: en iyi çıkış yolu tek dokunuşta\n• Coin'in az kaldıysa küçük eksiği kısa bir reklamla tamamlayabilirsin\n• Ev ekranında sıradaki işe tek dokunuşla geçilir, albüm sayacı anında güncellenir\n• Kazanç ekranı daha sakin ve okunaklı\n• İlk oturumda daha az pencere, daha çok oyun\nKeyifli dokumalar!",
+    'en': "Grandma is by your side!\n• Stuck? Grandma's guide undoes only the moves it has to and lights up each next move until the level ends. Free for the first 10 levels\n• A simpler \"So close\" screen: the best way out is one tap away\n• Short on coins? Cover a small gap with a quick ad\n• Jump to the next job in one tap on the house screen; the album counter updates instantly\n• A calmer, easier-to-read win screen\n• Fewer pop-ups in your first session, more play\nHappy weaving!",
 }
 app = call('GET', f'/v1/apps?filter[bundleId]={BUNDLE}')['data'][0]
 aid = app['id']

@@ -29,7 +29,7 @@ namespace Kilim.Game
             ClaimRaceIfEnded();
             // Haftalık Usta sıralaması ödülü (haftada bir sorulur)
             app.Score.ClaimWeekly((coins, top, frame) =>
-                RewardPopup.Coins(app, coins, Loc.T($"Geçen hafta ilk %{top}'tesin!") + (frame ? "\n" + Loc.T("Usta çerçevesi kazandın") : ""), () => app.GoHome()));
+                RewardPopup.Coins(app, coins, Loc.T($"Geçen hafta ilk %{top}{TrText.InYouAre(top)}!") + (frame ? "\n" + Loc.T("Usta çerçevesi kazandın") : ""), () => app.GoHome()));
             app.Score.Refresh();
 
             Ambient.Add(root, 1.6f);
@@ -84,7 +84,7 @@ namespace Kilim.Game
             bool legacy = p.MetaGate == 1;
             int raceAt = legacy ? 15 : RaceFromLevel, passAt = legacy ? 20 : PassFromLevel;
             bool showRace = lvlNow >= raceAt, showPass = lvlNow >= passAt;
-            bool showPiggy = legacy ? lvlNow >= 8 || m.Wallet.Piggy > 0 : lvlNow >= PiggyFromLevel;
+            bool showPiggy = PiggyVisible(app);
             int budget = 1;   // aynı anda tek kırmızı nokta (12.12): en önemlisi yanar
             bool B(bool want) { if (!want || budget <= 0) return false; budget--; return true; }
             bool bTask = B(nextT != null && m.Wallet.Ilmek >= Home.CostOf(nextT));
@@ -216,22 +216,41 @@ namespace Kilim.Game
             });
             Tick();
 
-            // İlk açılış rehberi (bir kez): ekrandaki her bölüm ne işe yarar
+            // İlk açılış rehberi (17.12: üç adım tek seferde değil, işe yaradığı an). Videoda oyuncu ana ekrana ilk geldiğinde
+            // 7 tamir yapmış ve sınırsız can almıştı; yine de "İlmek" ve "Nine'nin evi" anlatılıyor, üstüne sandık ve izin
+            // soruları biniyordu (6 pencere). Artık:
+            //  - "Canların": yalnız can sınırlıyken (sınırsız can sürerken değil; bittiği ilk gelişte anlatılır)
+            //  - "İlmek" + "Nine'nin evi": oyuncu evde henüz hiç iş yapmadıysa (yaptıysa zaten biliyor)
+            // Eski "home_basic" turunu görmüş oyuncuya hiçbiri yeniden gösterilmez.
             var houseRt = v.childCount > 0 ? FindByName(v, "HouseCard") : null;
             app.Delay(0.7f, () =>
             {
-                if (app.Nav.Current != this || app.Nav.HasModal) return;
+                if (app.Nav.Current != this || app.Nav.HasModal || Coach.Seen(app, "home_basic")) return;
                 RectTransform C(Transform t, int i) => t != null && t.childCount > i ? (RectTransform)t.GetChild(i) : null;
-                Coach.Run(app, "home_basic", new System.Collections.Generic.List<Coach.Step>
+                bool livesDue = !Coach.Seen(app, "home_lives") && !m.Lives.Unlimited;
+                bool houseDue = !Coach.Seen(app, "home_house") && p.HomeTasksDone.Count == 0;
+                if (!houseDue && !Coach.Seen(app, "home_house")) { p.CoachSeen.Add("home_house"); app.Save(); }
+                var steps = new System.Collections.Generic.List<Coach.Step>();
+                if (livesDue) steps.Add(new Coach.Step(C(top, 0), "Canların", "Her bölüm 1 can. Kazanınca can geri gelir; her can 30 dakikada dolar."));
+                if (houseDue)
                 {
-                    new Coach.Step(C(top, 0), "Canların", "Her bölüm 1 can. Kazanınca can geri gelir; her can 30 dakikada dolar."),
-                    new Coach.Step(C(top, 2), "İlmek", "Evi onarmak için harcanır. Her kazandığın bölüm ilmek verir."),
-                    new Coach.Step(houseRt, "Nine'nin evi", "İlmeklerle odaları onar. Dokununca ev ekranı açılır."),
-                }, () => { });
+                    steps.Add(new Coach.Step(C(top, 2), "İlmek", "Evi onarmak için harcanır. Her kazandığın bölüm ilmek verir."));
+                    steps.Add(new Coach.Step(houseRt, "Nine'nin evi", "İlmeklerle odaları onar. Dokununca ev ekranı açılır."));
+                }
+                if (steps.Count == 0) return;
+                if (livesDue && houseDue) p.CoachSeen.Add("home_house");   // tek turda ikisi de anlatıldı
+                Coach.Run(app, livesDue ? "home_lives" : "home_house", steps, () => { });
             });
         }
 
         public const int UnlockNav = 3, UnlockDaily = 8, UnlockEvents = 15;
+
+        /// <summary>Kumbara oyuncuya açıldı mı (yeni oyuncuda 30. bölüm; eski kayıtlarda eski eşik). Kazanç ekranı da bunu kullanır.</summary>
+        public static bool PiggyVisible(App app)
+        {
+            var p = app.Profile;
+            return p.MetaGate == 1 ? p.CurrentLevel >= 8 || app.Meta.Wallet.Piggy > 0 : p.CurrentLevel >= PiggyFromLevel;
+        }
         private static RectTransform Last(Transform t) => t.childCount > 0 ? (RectTransform)t.GetChild(t.childCount - 1) : null;
 
         /// <summary>Etkinliklerin kademeli açılışı (yeni oyuncuya ilk saatte tek seferde her sistem gösterilmez).</summary>
@@ -874,7 +893,8 @@ namespace Kilim.Game
                 var roomTasks = _house.Tasks.Skip(aIdx * 4).Take(4).ToList();
                 int ao = roomTasks.Sum(t => Enumerable.Range(0, 3).Count(i => Decor.Owns(p, t, i)));
                 int at = roomTasks.Count * 3;
-                Ui.Button(header, Loc.T($"Albüm {ao}/{at}"), () => app.Nav.Show(new AlbumScreen(_house)), Theme.Panel, Theme.Ink, 80, 26, 190);
+                var ab = Ui.Button(header, Loc.T($"Albüm {ao}/{at}"), () => app.Nav.Show(new AlbumScreen(_house)), Theme.Panel, Theme.Ink, 80, 26, 190);
+                _albumLabel = Ui.ButtonLabel(ab);
                 // Paylaş (16.12): odanın ekran görüntüsü sistem paylaşım sayfasıyla; 18 altı için önce ebeveyn onayı
                 Ui.Button(header, Loc.T("Paylaş"), () =>
                 {
@@ -981,7 +1001,21 @@ namespace Kilim.Game
             }
         }
 
-        private Text _areaTag;
+        private Text _areaTag, _albumLabel;
+
+        /// <summary>Başlıktaki "Albüm 3/12": iş yapınca ya da süs alınca hemen güncellenir (eskiden ekrandan çıkıp girince).</summary>
+        private void RefreshAlbum()
+        {
+            if (_albumLabel == null || _house == null) return;
+            var p = App.Profile;
+            int aIdx = Mathf.Clamp(_area, 0, _house.Areas.Length - 1);
+            var roomTasks = _house.Tasks.Skip(aIdx * 4).Take(4).ToList();
+            int ao = roomTasks.Sum(t => Enumerable.Range(0, 3).Count(i => Decor.Owns(p, t, i)));
+            string txt = Loc.T($"Albüm {ao}/{roomTasks.Count * 3}");
+            if (_albumLabel.text == txt) return;
+            _albumLabel.text = txt;
+            Fx.Pop(_albumLabel.transform.parent, 1.12f, 0.3f);
+        }
 
         private void BuildStrip()
         {
@@ -1059,6 +1093,7 @@ namespace Kilim.Game
             var app = App;
             var p = app.Profile;
             EndPreview();
+            RefreshAlbum();
             Ui.Clear(_card);
             var tasks = _house.Tasks.Skip(_area * 4).Take(4).ToList();
             var next = Home.NextTask(p);
@@ -1134,7 +1169,24 @@ namespace Kilim.Game
             row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
             var title = Ui.Label(row, focus.Title, 38, fDone ? Theme.Muted : Theme.Ink, TextAnchor.MiddleLeft, true);
             Ui.Size(title.gameObject, -1, 70, 1);
-            if (fDone) Ui.Label(row, "✓", 52, Theme.Ok, TextAnchor.MiddleCenter, true);
+            Ui.Fit(title, 0.6f);
+            if (fDone)
+            {
+                Ui.Label(row, "✓", 52, Theme.Ok, TextAnchor.MiddleCenter, true);
+                // Sıradaki iş (17.12): biten işin süs kartındayken sıradaki işe tek, belirgin düğmeyle geçilir. Eskiden yalnız
+                // üstteki küçük "Sıradaki" dilimi vardı; oyuncu süs seçeneklerinde kalıyor, sıradaki işi arıyordu.
+                if (next != null && next.House == _house.Id)
+                {
+                    bool can = Home.CanDo(p, next);
+                    int nextArea = Array.IndexOf(_house.Areas, next.Area);
+                    var nb = Ui.Button(row, Loc.T("Sıradaki iş") + " ›", () =>
+                    {
+                        if (nextArea != _area) app.Nav.Show(new DecorScreen(_house, nextArea));
+                        else SelectTask(next, true);
+                    }, can ? Theme.Primary : Theme.Panel, can ? Theme.OnAccent : Theme.Ink, 70, 30, 300);
+                    if (can) Fx.Breathe(nb.transform, 0.03f, 1.4f);
+                }
+            }
             else
             {
                 var ic = Ui.Icon(row, Art.Ilmek, 52);
@@ -1210,9 +1262,11 @@ namespace Kilim.Game
                     Fx.Breathe(b.transform, 0.03f, 1.4f);
                     // İlk ev ziyareti (15.12): Nine ilk tamiri gösterir, bir kez
                     var brt = (RectTransform)b.transform;
+                    // Yalnız evde henüz hiç iş yapılmadıysa (videoda 3 iş bittikten sonra "ilk işi birlikte yapalım" çıkıyordu)
+                    if (p.HomeTasksDone.Count > 0 && !Coach.Seen(app, "decor_first")) { p.CoachSeen.Add("decor_first"); app.Save(); }
                     app.Delay(0.9f, () =>
                     {
-                        if (app.Nav.Current != this || app.Nav.HasModal || brt == null) return;
+                        if (app.Nav.Current != this || app.Nav.HasModal || brt == null || p.HomeTasksDone.Count > 0) return;
                         Coach.Run(app, "decor_first", new System.Collections.Generic.List<Coach.Step>
                         {
                             new Coach.Step(brt, Loc.T("Nine'nin evi"), Loc.T("Kazandığın ilmeklerle evi onarırsın. İlk işi birlikte yapalım: \"Yap\"a dokun.")),
@@ -1360,7 +1414,10 @@ namespace Kilim.Game
                     app.Analytics.Track("room_completed", ("room", _house.Areas[_area]), ("house", _house.Id), ("coins", rc));
                     app.Save();
                     string reward = rc > 0 ? Loc.T($"Ödül: ● {rc} coin") + (rb.HasValue ? " + " + GameScreen.BoosterName(rb.Value) : "") + "\n" : "";
-                    RoomCompare.Show(app, _house, _area, p, () => app.Nav.Confirm($"{_house.Areas[_area]} tamamlandı!", reward + (mins > 0 ? Loc.T($"Hediye: {mins} dakika sınırsız can ∞") + "\n" : "") + $"Nine: \"{t.NineNote}\"", "Sıradaki alan", () => app.Nav.Show(new DecorScreen(_house, Mathf.Min(_area + 1, 4))), "Burada kal, süsle", null));
+                    // Oda bitti: bildirim izni için en doğru an (ilk soru burada; kutlama kapanınca, bir kez)
+                    RoomCompare.Show(app, _house, _area, p, () => app.Nav.Confirm($"{_house.Areas[_area]} tamamlandı!", reward + (mins > 0 ? Loc.T($"Hediye: {mins} dakika sınırsız can ∞") + "\n" : "") + $"Nine: \"{t.NineNote}\"",
+                        "Sıradaki alan", () => { app.Nav.Show(new DecorScreen(_house, Mathf.Min(_area + 1, 4))); app.MaybeAskNotifications(afterRoom: true); },
+                        "Burada kal, süsle", () => app.MaybeAskNotifications(afterRoom: true)));
                 }
                 else
                 {

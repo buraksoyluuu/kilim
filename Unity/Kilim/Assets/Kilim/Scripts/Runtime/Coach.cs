@@ -47,6 +47,7 @@ namespace Kilim.Game
         {
             if (Suppress || Running || Seen(app, key) || steps == null || steps.Count == 0) { done?.Invoke(); return; }
             _running = true;
+            app.NoteHomePopup();   // rehber balonundan hemen sonra izin sorusu sıraya binmesin
             app.Profile.CoachSeen.Add(key);   // gösterildiği an görüldü: kapatılmasa da bir daha çıkmaz
             app.Save();
             app.Analytics.Track("coach_shown", ("key", key), ("steps", steps.Count));

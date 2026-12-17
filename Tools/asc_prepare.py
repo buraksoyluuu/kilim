@@ -17,8 +17,10 @@ REVIEW_NOTES = (
     "the home screen) and in the lives/coins popups. Rewarded ads are optional and are always behind a button.\n"
     "Ages: a neutral birth-year screen appears right after the first puzzle (level 1 takes about one minute; no ads, "
     "tracking or analytics run before it). Players under 18 get non-personalized, child-safe ads and no analytics; "
-    "the App Tracking Transparency prompt is shown to players 18+ immediately after that birth-year screen. Purchases are behind a parent "
-    "check (a multiplication question). Leaderboard nicknames are assigned by the system (no user-generated text).")
+    "the App Tracking Transparency prompt is shown to players 18+ immediately after that birth-year screen. For players under 18 "
+    "(or when no age was given) purchases are behind a parent check (a multiplication question) and an extra real-money "
+    "confirmation; players 18+ go straight to the App Store payment sheet. Leaderboard nicknames are assigned by the system "
+    "(no user-generated text).")
 
 
 def token():

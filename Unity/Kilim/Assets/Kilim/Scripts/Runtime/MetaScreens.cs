@@ -734,6 +734,7 @@ namespace Kilim.Game
             var p = app.Profile;
             var d = app.Meta.Daily;
             int today = d.ChestDay(p);
+            app.NoteHomePopup();   // sandıktan hemen sonra izin sorusu sıraya binmesin
             var card = app.Nav.Modal();   // dışarı dokununca kapanmaz: akış (sıradaki bölüm) yarıda kalmasın
             var face = Ui.Icon(card, Art.NineFor("yeni") ?? Art.Nine, 150);
             Fx.PopIn(face.transform, 0.4f, 0.05f);

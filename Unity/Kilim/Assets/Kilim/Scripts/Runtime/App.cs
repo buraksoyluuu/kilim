@@ -192,16 +192,27 @@ namespace Kilim.Game
         /// Bildirim izni: kazanılan bölümden sonra önce oyunun kendi sorusu ("Nine seni çağırsın mı?").
         /// Evet › sistem penceresi (daha önce sistemde reddettiyse ayarlar açılır). Şimdi değil › birkaç gün sonra tekrar, en çok 3 kez.
         /// </summary>
-        private void MaybeAskNotifications()
+        /// <summary>
+        /// İlk soru için doğru an (17.12): ilk oda bittiğinde (oyuncu emeğinin karşılığını gördü, "Nine haber versin" anlamlı)
+        /// ya da 10. bölümü geçtiğinde. Eskiden ilk galibiyetten sonraki ilk ana ekranda, sandık ve rehber balonlarının
+        /// arasında soruluyordu. Tekrar soruları (birkaç gün sonra) eskisi gibi.
+        /// </summary>
+        private bool NotifMomentReady() =>
+            Profile.NotifAskCount > 0 || Profile.CurrentLevel > 10 || (Home.Houses.Count > 0 && Home.DoneInArea(Profile, Home.Houses[0], 0) >= 4);
+
+        public void MaybeAskNotifications(bool afterRoom = false)
         {
             if (!Profile.Notifications || Push.Permitted) return;
             var c = Config.Notif;
             var today = Clock.LocalDate().ToString("yyyy-MM-dd");
             if (!NotificationPlanner.ShouldAsk(Profile, c, today)) return;
+            if (!NotifMomentReady()) return;
             DelayGlobal(0.8f, () =>
             {
                 if (Nav.HasModal || Coach.Running) return;   // başka pencere açıksa bu sefer sorma (sayaç artmaz)
-                if (!(Nav.Current is HomeScreen)) return;     // hikâye/tanıtım ya da oyun ekranının üstüne binmesin; ana ekranda sorulur
+                // hikâye/tanıtım ya da oyun ekranının üstüne binmesin; ana ekranda (ve oda bitince ev ekranında) sorulur
+                if (!(Nav.Current is HomeScreen) && !(afterRoom && Nav.Current is DecorScreen)) return;
+                if (!afterRoom && HomePopupRecently) return;
                 Profile.NotifAskCount++;
                 Profile.NotifAskDay = today;
                 Profile.NotifAsked = true;
@@ -250,6 +261,10 @@ namespace Kilim.Game
                 if (string.IsNullOrEmpty(qa)) return;
                 QaSession = true;
                 var p = Meta.Profile;
+                // "~coach": rehber balonları açık kalsın · "~ads": test reklam penceresi (ödüllü reklam akışları emülatörde sınanır)
+                // "~inf": 30 dk sınırsız can (ana ekran rehberinin "Canların" adımı sınaması)
+                bool qCoach = qa.Contains("~coach"), qAds = qa.Contains("~ads"), qInf = qa.Contains("~inf");
+                qa = qa.Replace("~coach", "").Replace("~ads", "").Replace("~inf", "");
                 if (qa.StartsWith("fresh:"))   // fresh:<bölüm> › yeni oyuncu akışı (yaş/rıza/rehber açık): bölüm açılır ve çözülür
                 {
                     int flv = int.Parse(qa.Substring(6));
@@ -269,7 +284,7 @@ namespace Kilim.Game
                 // "<durum>@tr" / "@en": mağaza görüntüleri için dil
                 int at = qa.IndexOf('@');
                 if (at > 0) { var lg = qa.Substring(at + 1); qa = qa.Substring(0, at); p.Language = lg; Loc.Set(lg); }
-                Audio.QaLog = true; Coach.Suppress = true;
+                Audio.QaLog = true; Coach.Suppress = !qCoach;
                 // "<durum>#<ekran>": durum kurulduktan sonra o ekranı aç (görsel denetim)
                 int hs = qa.IndexOf('#');
                 if (hs > 0)
@@ -319,7 +334,29 @@ namespace Kilim.Game
                 p.MaxLevelReached = System.Math.Max(p.MaxLevelReached, p.CurrentLevel);
                 Save();
                 intent.Call("removeExtra", "qa");
-                if (qa == "winshot") Delay(6f, QaWinShot);
+                if (qAds) { Ads = new MockAdService(this); Ads.Initialize(false, true); }
+                if (qInf) { Meta.Lives.GrantUnlimited(System.TimeSpan.FromMinutes(30)); Save(); }
+                if (qa == "winshot") Delay(6f, () => QaWinShot(false));
+                if (qa == "winilmek") Delay(6f, () => QaWinShot(true));   // kazanç ekranı, sıradaki işe tam 1 ilmek kala ("+1 ilmek" reklamı)
+                if (qa == "styleask") { p.StyleAsked = false; Save(); Delay(7f, () => ChoosePlayStyle("first_ask", null)); }   // ilk tarz sorusu (iki seçenek)
+                if (qa.StartsWith("coinshort:")) { int miss = int.Parse(qa.Substring(10)); Delay(7f, () => CoinPacks.Show(this, miss, null)); }   // coin yetmiyor penceresi
+                if (qa.StartsWith("stuck:"))   // stuck:<bölüm>[:m][:u<n>][:c<coin>][:s<tohum>][:nob] › renge bakmadan oynanır, kayıp kartı açılır
+                {
+                    var sp = qa.Substring(6).Split(':');
+                    int slv = int.Parse(sp[0]), seed = 7;
+                    p.CalmOffered = true;
+                    foreach (var f in sp.Skip(1))
+                    {
+                        if (f == "m") p.MasterMode = true;
+                        else if (f == "nob") { foreach (var b in new[] { Booster.Undo, Booster.Swap, Booster.SingleStitch }) while (p.Wallet.TryConsumeBooster(b)) { } }
+                        else if (f.StartsWith("u")) { while (p.Wallet.TryConsumeBooster(Booster.Undo)) { } int n = int.Parse(f.Substring(1)); if (n > 0) p.Wallet.AddBooster(Booster.Undo, n); }
+                        else if (f.StartsWith("c")) { p.Wallet.TrySpend(p.Wallet.Coins); p.Wallet.AddCoins(int.Parse(f.Substring(1))); }
+                        else if (f.StartsWith("s")) seed = int.Parse(f.Substring(1));
+                    }
+                    Save();
+                    Delay(6f, () => StartLevel(slv));
+                    Delay(12f, () => { if (Nav.Current is GameScreen gs) gs.QaStuck(seed); });
+                }
                 if (qa == "share") Delay(8f, () => StartCoroutine(KilimShare.ShareScreen("Kilim QA", ok => Debug.Log("[share] ok=" + ok))));
                 if (qa == "chest") { p.DailyChestDay = System.DateTime.Parse(Meta.Daily.Today).AddDays(-1).ToString("yyyy-MM-dd"); p.ChestStreak = 3; Save(); Delay(7f, () => NineChest.Show(this, null)); }   // kazanç ekranı (coin dökümü) sınaması
                 if (qa.StartsWith("decor:"))   // decor:<ev>:<alan>:<stil> › o odanın tüm eşyaları o stilde, oda ekranı açık
@@ -397,7 +434,7 @@ namespace Kilim.Game
 
 #if KILIM_QA || UNITY_EDITOR
         /// <summary>QA: zorlu bir bölümü çözümüyle bitirip kazanç ekranını açar (coin dökümü, rozetler).</summary>
-        private void QaWinShot()
+        private void QaWinShot(bool oneIlmekShort)
         {
             LevelData lv = null;
             for (int id = Profile.CurrentLevel; id < Profile.CurrentLevel + 60 && lv == null; id++)
@@ -422,6 +459,17 @@ namespace Kilim.Game
             }
             if (s.State != SessionState.Won) { Debug.LogWarning("[Kilim][QA] winshot çözülemedi"); return; }
             var report = Meta.CompleteWin(run);
+            if (oneIlmekShort)
+            {
+                var g = Goals.Next(Profile);
+                if (g != null)
+                {
+                    int want = g.Cost - 1, have = Profile.Wallet.Ilmek;
+                    if (have > want) Profile.Wallet.TrySpendIlmek(have - want); else if (have < want) Profile.Wallet.AddIlmek(want - have);
+                    report.Goal = Goals.Next(Profile);
+                    report.TaskAffordable = false;
+                }
+            }
             Debug.Log($"[Kilim][QA] winshot L{lv.Id} {lv.Tier} coins={report.Coins} base={report.BaseCoins} tier={report.TierBonusCoins} cap={report.CappedCoins}");
             Nav.Show(new WinScreen(run, report));
         }
@@ -736,8 +784,17 @@ namespace Kilim.Game
             if ((Coach.Running || Nav.HasModal) && tries < 15) { DelayGlobal(2f, () => HomeArrived(tries + 1)); return; }
             if (SoftUpdatePrompt()) return;
             if (StylePrompts()) return;
-            if (!AskAttOnce()) MaybeAskNotifications();   // izin pencereleri üst üste gelmesin: önce ATT, sonraki gelişte bildirim
+            if (AskAttOnce()) return;   // iOS izleme izni eskisi gibi (yaş ekranından sonraki ilk ana ekran); bildirim sonraki gelişte
+            // Bildirim sorusu: bu gelişte zaten bir pencere/rehber gösterildiyse (sandık, tanıtım balonu) sıraya binmez; bir
+            // sonraki sakin gelişte sorulur (video: ilk ana ekranda üst üste 6 pencere).
+            if (tries > 0 || HomePopupRecently) return;
+            MaybeAskNotifications();
         }
+
+        private float _homePopupAt = -999f;
+        /// <summary>Ana ekranda bir pencere/rehber gösterildi (sandık, tanıtım): izin soruları bu gelişte çıkmaz.</summary>
+        public void NoteHomePopup() => _homePopupAt = Time.unscaledTime;
+        private bool HomePopupRecently => Time.unscaledTime - _homePopupAt < 30f;
 
         /// <summary>iOS reklam izleme izni (yalnız yetişkin): kendi açıklamamız, sonra sistem penceresi. Bir kez sorulur.</summary>
         private bool AskAttOnce()
@@ -926,11 +983,25 @@ namespace Kilim.Game
             string Mark(PlayStyle s, string label) => (s == cur && Profile.StyleAsked ? "✓ " : "") + Loc.T(label);
             void Pick(PlayStyle s) { SetPlayStyle(s, source); Nav.Toast(Loc.T($"Oyun tarzı: {Loc.T(PlayStyles.Name(s))}"), 2f); then?.Invoke(); }
             int pct = Config.MasterCoinBonusPct;
+            // İlk soru (17.12): yalnız Sakin ve Dengeli, kısa ve tek bakışta. Uzman, oyuncu hızlı/3 yıldızlı seriyle kanıtlayınca
+            // ayrıca önerilir ve Ayarlar'dan her zaman seçilir. Eskiden 4. bölümden sonra "Uzman · coin +%25" seçeneği yeni
+            // oyuncuyu bilmeden zor tarza çekiyordu (video: 8. bölümde üst üste 4 kayıp).
+            if (source != null && source.StartsWith("first_ask"))
+            {
+                Nav.Choice("Nasıl oynamak istersin?",
+                    Loc.T("Bölümler aynı, kurallar değişir. Seçimini istediğin zaman Ayarlar'dan değiştirebilirsin."),
+                    new (string, Action)[]
+                    {
+                        (Loc.T("Sakin · süre yok, kayıp yok"), () => Pick(PlayStyle.Calm)),
+                        (Loc.T("Dengeli · süreli, bir tıkanma affedilir"), () => Pick(PlayStyle.Balanced)),
+                    });
+                return;
+            }
             Nav.Choice("Nasıl oynamak istersin?",
                 Loc.T("Bölümler aynı, kurallar değişir. Seçimini istediğin zaman Ayarlar'dan değiştirebilirsin.") + "\n\n"
                 + Loc.T("Sakin: süre yok, tıkanınca son ilmek sökülür, ipucu hep tahtada.") + "\n"
                 + Loc.T("Dengeli: süre var, bölüm başına bir tıkanma bağışlanır.") + "\n"
-                + (pct > 0 ? Loc.T($"Uzman: ipucu ve bağışlama yok, süre daha sıkı; kazanılan coin +%{pct}.") : Loc.T("Uzman: ipucu ve bağışlama yok, süre daha sıkı.")),
+                + (pct > 0 ? Loc.T($"Uzman: tahtadaki iz azalır, tıkanma bağışlanmaz, süre daha sıkı; kazanılan coin +%{pct}.") : Loc.T("Uzman: tahtadaki iz azalır, tıkanma bağışlanmaz, süre daha sıkı.")),
                 new (string, Action)[]
                 {
                     (Mark(PlayStyle.Calm, "Sakin"), () => Pick(PlayStyle.Calm)),
@@ -975,8 +1046,8 @@ namespace Kilim.Game
                 int pct = Config.MasterCoinBonusPct;
                 string lead = fast ? Loc.T($"Son {streak} deseni çok hızlı ve ipucusuz dokudun!") : Loc.T($"Üst üste {streak} bölümü 3 yıldızla geçtin!");
                 Nav.Choice("Uzman tarzını denemek ister misin?",
-                    lead + " " + (pct > 0 ? Loc.T($"Uzman tarzda ipucu ve bağışlama yok, süre daha sıkı; kazandığın coin +%{pct}.")
-                            : Loc.T("Uzman tarzda ipucu ve bağışlama yok, süre daha sıkı.")),
+                    lead + " " + (pct > 0 ? Loc.T($"Uzman tarzda tahtadaki iz azalır, tıkanma bağışlanmaz, süre daha sıkı; kazandığın coin +%{pct}.")
+                            : Loc.T("Uzman tarzda tahtadaki iz azalır, tıkanma bağışlanmaz, süre daha sıkı.")),
                     new (string, Action)[]
                     {
                         ("Uzman oyna", () => { SetPlayStyle(PlayStyle.Master, "master_offer"); Nav.Show(new HomeScreen()); }),
@@ -1006,8 +1077,8 @@ namespace Kilim.Game
                 int pct = Config.MasterCoinBonusPct;
                 string lead = fast ? Loc.T($"Son {streak} deseni çok hızlı ve ipucusuz dokudun!") : Loc.T($"Üst üste {streak} bölümü 3 yıldızla geçtin!");
                 Nav.Choice("Uzman tarzını denemek ister misin?",
-                    lead + " " + (pct > 0 ? Loc.T($"Uzman tarzda ipucu ve bağışlama yok, süre daha sıkı; kazandığın coin +%{pct}.")
-                            : Loc.T("Uzman tarzda ipucu ve bağışlama yok, süre daha sıkı.")),
+                    lead + " " + (pct > 0 ? Loc.T($"Uzman tarzda tahtadaki iz azalır, tıkanma bağışlanmaz, süre daha sıkı; kazandığın coin +%{pct}.")
+                            : Loc.T("Uzman tarzda tahtadaki iz azalır, tıkanma bağışlanmaz, süre daha sıkı.")),
                     new (string, Action)[]
                     {
                         ("Uzman oyna", () => { SetPlayStyle(PlayStyle.Master, "master_offer"); then?.Invoke(); }),
@@ -1111,7 +1182,7 @@ namespace Kilim.Game
             if (!calm && !Coach.Suppress && WinStylePrompt(levelWon, then)) return;
             if (!calm && !Coach.Suppress && NineChest.Due(this)) { var t0 = then; NineChest.Show(this, () => LeaveWin(levelWon, t0, calm)); return; }
             var next = then;
-            then = () => { next?.Invoke(); MaybeAskNotifications(); };
+            then = () => { next?.Invoke(); MaybeAskNotifications(); };   // yalnız ana ekrana dönüldüyse ve uygun andaysa sorar
             // Her 10 bölümde Nine'nin hikâye anı (ev, tezgâh, mektup ve müzik aynı hikâyede); bir kez, reklamdan önce
             var beat = Coach.Suppress ? null : StoryBeats.At(Profile, levelWon);
             if (beat.HasValue)
@@ -1213,6 +1284,10 @@ namespace Kilim.Game
         public void Buy(string sku, string source, Action onGranted = null)
         {
             Analytics.Track("iap_view", ("sku", sku), ("source", source));
+            // 18+ (doğum yılı ekranında yetişkin): ebeveyn sorusu ve ek "emin misin" yok; fiyatı mağazanın kendi ödeme
+            // penceresi gösterir ve onaylatır (video: yetişkin oyuncu Apple penceresine 17 saniyede, iki ek adımla ulaştı).
+            // 18 altı ve yaşı bilinmeyen profilde iki adım da aynen sürer (çocuk koruması; uygulama Çocuk kategorisinde değil).
+            if (Profile.Age == AgeBand.Adult) { DoBuy(sku, source, onGranted); return; }
             // Ebeveyn kapısı (12.12): gerçek para öncesi yetişkin sorusu; geçilince 5 dk geçerli, sonra fiyat onayı
             ParentGate(() => Nav.Confirm("Bu satın alma gerçek para", $"{Iap.LocalizedPrice(sku)} ödenecek. Emin misin?",
                 "Evet, satın al", () => DoBuy(sku, source, onGranted), "Vazgeç", null), "iap");

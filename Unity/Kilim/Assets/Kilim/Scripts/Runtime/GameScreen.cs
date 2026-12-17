@@ -47,7 +47,11 @@ namespace Kilim.Game
         private Text _timerText;
         private Image _timerBg;
         private Rank _rank;
-        private HintLevel EffHint => (_light && S.Chain > 0) || S.LightMoves > 0 ? HintLevel.Full : _hint;
+        private HintLevel EffHint => _traceOn || (_light && S.Chain > 0) || S.LightMoves > 0 ? HintLevel.Full : _hint;
+        /// <summary>"Nine yol göstersin" kullanıldı: desen izi bu denemenin sonuna kadar tahtada tam görünür.</summary>
+        private bool _traceOn;
+        /// <summary>Nine'nin kurtarma planı: bölüm bitene kadar sıradaki hamle tahtada ve tezgâhta parlar.</summary>
+        private HintPolicy.Rescue _rescue;
         private RectTransform _powerRow, _mothLayer;
         private readonly List<Image> _mothViews = new List<Image>();
         private System.Action<float> _bar;
@@ -98,9 +102,9 @@ namespace Kilim.Game
             Audio.UseTheme(MusicThemes.ClipsFor(L.Id));
             MusicThemes.Prefetch(App, L.Id);
             Audio.Track(MusicFor(L, _run.IsDaily));
-            _hint = HintPolicy.For(L.Id, App.Profile.EasyMode, _run.IsDaily);
             bool master = App.Profile.MasterMode && !_run.IsDaily;
-            if (master && L.Id > App.Config.TutorialLastLevel) _hint = HintLevel.None;   // Usta: eğitimden sonra ipucu yok
+            // Uzman: iz Dengeli'den bir kademe az (5–15 yalnız şekil, 16+ boş tahta). Eskiden 5. bölümde tahta bir anda boşalıyordu.
+            _hint = HintPolicy.For(L.Id, App.Profile.EasyMode, _run.IsDaily, master, App.Config.TutorialLastLevel);
             _rank = Mechanics.RankOf(L.Id);
             _timerOn = !_run.IsDaily && !App.Profile.EasyMode && App.Config.TimerOn && L.Id >= App.Config.TimerFromLevel;   // öğrenme döneminde ve Sakin modda süre yok
             _timeTotal = LevelTimer.Seconds(L, S.Board.Knots.Count, App.Profile.EasyMode, App.Config.TimerMult * (App.Config.TierOn ? App.Config.TierTimerMult[L.Tier] : 1.0) * (master ? PlayStyles.MasterTimerMult : 1.0)
@@ -113,7 +117,7 @@ namespace Kilim.Game
                 // Parça sığsa da desen tamamlanamıyorsa oyuncu aynı çıkmaza döner: tamamlanabilir hâle kadar sök.
                 // Tüm modlarda (Günün Deseni dahil): tamamlanabildiği kanıtlanamıyorsa en az geri almayla çözülebilir hâle dön.
                 // Eskiden Günün Deseni ve 31+ bölümler hariçti; oyuncu %81'de aynı sökülen hamleyle sonsuz döngüye giriyordu.
-                int extraUndo = S.State == SessionState.Playing && HintSolver.Solvable(L, S) != true ? HintPolicy.RewindUntilSolvable(L, S) : 0;
+                int extraUndo = _rescue == null && S.State == SessionState.Playing && HintSolver.Solvable(L, S) != true ? HintPolicy.RewindUntilSolvable(L, S) : 0;
                 Refresh();
                 Audio.Play("rotate", 0.7f);
                 App.Analytics.Track("stuck_undo", ("level", L.Id), ("count", S.AutoUndoCount), ("daily", _run.IsDaily));
@@ -187,8 +191,13 @@ namespace Kilim.Game
             _trayRow = Ui.HStack(v, 14, 0, TextAnchor.MiddleCenter, _traySize + 8, "Tray");
             _bonusRow = Ui.HStack(v, 14, 0, TextAnchor.MiddleCenter, 120, "Bonus");
             _boosterRow = Ui.HStack(v, 16, 0, TextAnchor.MiddleCenter, 160, "Boosters");
+            // Düğmeler sabit genişlikte ve ortada (17.12): tek başına kalan İpucu bütün satırı kaplayıp ekranın en büyük,
+            // en parlak düğmesi oluyordu (ilk 3 bölümde oyuncuyu coin harcamaya çağırıyordu).
+            _boosterRow.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+            // Alt boşluk: ana çubuğu olan telefonlarda (iPhone, hareketle gezinen Android) güvenli alan zaten boşluk bırakır;
+            // üstüne 60 birim daha eklenince altta geniş boş bant kalıyordu.
             var bottomPad = Ui.Rect(v, "BottomPad");
-            Ui.Size(bottomPad.gameObject, -1, 60);
+            Ui.Size(bottomPad.gameObject, -1, Screen.safeArea.yMin > 1f ? 16 : 60);
 
             BuildTray();
             App.Delay(0.8f, () => ShowRotateCoach());
@@ -373,7 +382,8 @@ namespace Kilim.Game
                         Fx.Pop(target, 1.18f);
                         Particles.Emit(Burst.Sparkle, target, Vector2.zero, 10, Theme.Gold, 0.8f);
                         // İlk bölümlerde: hedef kartının yeri ve dokununca büyüdüğü öğretilsin
-                        if (L.Id <= 5 && !_run.IsDaily) Fx.FloatText(target, new Vector2(-40, -110), Loc.T("Dokun, büyüt"), Theme.Primary, 34);
+                        // Etiket kartın soluna ve altına: kart sağ üst köşede olduğu için ortalanmış yazı ekran kenarında kesiliyordu
+                        if (L.Id <= 5 && !_run.IsDaily) Fx.FloatText(target, new Vector2(-150, -176), Loc.T("Dokun, büyüt"), Theme.Primary, 34);
                     });
                 }
                 else app.Nav.Close(card);
@@ -486,9 +496,9 @@ namespace Kilim.Game
                 Coach.Run(App, "game_tray", steps);
                 return;
             }
-            if (L.Id >= 3 && !Coach.Seen(App, "game_basic") && !Coach.Seen(App, "game_hint") && _boosterRow != null)
+            if (L.Id >= 3 && !Coach.Seen(App, "game_basic") && !Coach.Seen(App, "game_hint") && _hintBtn != null)
             {
-                steps.Add(new Coach.Step((RectTransform)_boosterRow.GetChild(_boosterRow.childCount - 1), "İpucu", "Takılırsan doğru parçayı ve yerini gösterir."));
+                steps.Add(new Coach.Step((RectTransform)_hintBtn.transform, "İpucu", "Takılırsan doğru parçayı ve yerini gösterir."));
                 Coach.Run(App, "game_hint", steps);
                 return;
             }
@@ -498,17 +508,22 @@ namespace Kilim.Game
                 Coach.Run(App, "game_timer", steps);
                 return;
             }
-            if (_boosterRow != null && _boosterRow.childCount > 1 && !Coach.Seen(App, "game_boosters"))
+            if (_boosterRow != null && !Coach.Seen(App, "game_boosters"))
             {
-                for (int i = 0; i < _boosterRow.childCount - 1; i++)
+                // Her düğme kendi adıyla anlatılır (17.12): eskiden ilk düğme hep "Geri Al" diye anlatılıyordu; oyuncunun elinde
+                // yalnız sandıktan gelen Değiştir varken balon Değiştir'i gösterip Geri Al'ı anlatıyordu.
+                for (int i = 0; i < _boosterRow.childCount && steps.Count < 2; i++)
                 {
                     var b = (RectTransform)_boosterRow.GetChild(i);
-                    steps.Add(new Coach.Step(b, i == 0 ? "Güçlendiriciler" : "Güçlendirici", i == 0
-                        ? "Geri Al son hamleyi geri alır. Yeşil rozet kalan hakkın; hak bitince fiyatı görünür, sorulmadan coin harcanmaz."
-                        : "Değiştir parçayı sıranın sonuna yollar; Yama tek boş kareyi kapatır."));
-                    if (i >= 1) break;
+                    if (b == null || !b.name.StartsWith("B_") || !b.gameObject.activeInHierarchy) continue;
+                    string what = b.name == "B_" + Booster.Undo ? Loc.T("Geri Al son hamleyi geri alır.")
+                        : b.name == "B_" + Booster.Swap ? Loc.T("Değiştir, dokunduğun parçayı sıranın sonuna yollar; yerine sıradaki gelir.")
+                        : Loc.T("Yama tek boş kareyi kapatır.");
+                    steps.Add(steps.Count == 0
+                        ? new Coach.Step(b, "Güçlendiriciler", what + " " + Loc.T("Yeşil rozet kalan hakkın; hak bitince fiyatı görünür, sorulmadan coin harcanmaz."))
+                        : new Coach.Step(b, "Güçlendirici", what));
                 }
-                Coach.Run(App, "game_boosters", steps);
+                if (steps.Count > 0) Coach.Run(App, "game_boosters", steps);
             }
         }
 
@@ -960,6 +975,13 @@ namespace Kilim.Game
         {
             StartTimer();
             if (!IsPlaying || App.Nav.HasModal) return;
+            if (_rescue != null)
+            {
+                Refresh();
+                if (_guideSlot >= 0 && _guideSlot < _slots.Count) _slots[_guideSlot].PopIn();
+                App.Nav.Toast(Loc.T("Nine yol gösteriyor: parlayan parçayı parlayan yere koy."), 2.2f);
+                return;
+            }
             var cost = App.Config.HintCoins;
             // Bölüm başına reklamla ücretsiz ek ipucu (uzak ayar rv_hint_per_level); seçim oyuncuda.
             if (!_run.IsDaily && _rvHints < App.Config.RewardedHintsPerLevel && App.RewardedOffer(RvPlacement.Hint))
@@ -995,11 +1017,15 @@ namespace Kilim.Game
             var pre = HintPolicy.NextMove(L, S);
             if (pre == null && !S.IsOnSolutionPath())
             {
-                App.Nav.Choice(Loc.T("Bu dizilimle desen tamamlanmıyor"), Loc.T("Yanlış giden hamleleri geri alıp doğru yolu göstereyim mi?"), new (string, System.Action)[]
+                // Kaç hamlenin gideceği onaydan ÖNCE yazılır (eskiden oyuncu ancak geri alındıktan sonra görüyordu)
+                int will = HintPolicy.PreviewRewind(L, S, 1500);
+                App.Nav.Choice(Loc.T("Bu dizilimle desen tamamlanmıyor"),
+                    will > 0 ? Loc.T($"Doğru yolu göstermem için son {will} hamlenin geri alınması gerekiyor. Geri alayım mı?")
+                             : Loc.T("Yanlış giden hamleleri geri alıp doğru yolu göstereyim mi?"), new (string, System.Action)[]
                 {
                     (paid ? Loc.T($"Evet, geri al ve göster · {App.Config.HintCoins} coin") : Loc.T("Evet, geri al ve göster (ücretsiz)"), () =>
                     {
-                        int rewound = HintPolicy.RewindUntilSolvable(L, S);
+                        int rewound = will > 0 ? HintPolicy.Rewind(S, will) : HintPolicy.RewindUntilSolvable(L, S);
                         if (rewound > 0) { Refresh(); App.Nav.Toast(Loc.T($"{rewound} hamle geri alındı."), 2f); }
                         ShowHintMove(paid, null);
                     }),
@@ -1098,7 +1124,7 @@ namespace Kilim.Game
             SetGhost(null, null, null);
             if (!IsPlaying) return false;
             if (!anchor.HasValue) { Invalid(slot); return false; }
-            if (!TutorialAllowsMove(slot, anchor.Value)) { Invalid(slot); ExplainWrong(slot, anchor.Value); return false; }
+            if (_rescue == null && !TutorialAllowsMove(slot, anchor.Value)) { Invalid(slot); ExplainWrong(slot, anchor.Value); return false; }
             var piece = S.Tray[slot];
             bool rotated = piece.Rotation != 0;
             int starsBefore = CurrentStars();
@@ -1116,7 +1142,7 @@ namespace Kilim.Game
             if (_light && !lightBefore) ChainLight();
             MothAndMotifFx();
             if (slot < GameSession.TraySlots && S.Tray[slot] != null) _slots[slot].PopIn(0.12f);
-            if (!GuardUnsolvable()) GuardDeadEnd();
+            if (_rescue == null && !GuardUnsolvable()) GuardDeadEnd();
             if (S.PlacementCount == 1) App.Delay(0.8f, CoachAfterPlace);
             return true;
         }
@@ -1210,6 +1236,7 @@ namespace Kilim.Game
         public void StartTimer()
         {
             _idle = 0; _assistIdle = 0;
+            HintActivity();
             if (!_timerOn || _timerStarted) return;
             _timerStarted = true;
             if (_timerBg != null) Juice.Squash(_timerBg.transform, 0.2f, 0.4f);
@@ -1331,6 +1358,7 @@ namespace Kilim.Game
             if (_livesTick >= 1f) { _livesTick = 0; UpdateLives(); }
             GuideTick();
             AssistIdleTick();
+            HintIdleTick();
             if (!_timerOn || !_timerStarted || _timeUpShown || _ending || S.State != SessionState.Playing || App.Nav.HasModal || Coach.Active) return;
             _timeLeft -= Tm.Dt;
             int whole = Mathf.CeilToInt(Mathf.Max(0, _timeLeft));
@@ -1464,7 +1492,7 @@ namespace Kilim.Game
             {
                 ("Devam et", () => { ShowNextMoveGhost(3f); }),
             };
-            if (!S.IsOnSolutionPath()) opts.Add((Loc.T($"Yol göster · ● {app.Config.HintCoins}"), () => { RewindAndGuide(); }));
+            if (!S.IsOnSolutionPath()) opts.Add((GuideCost > 0 ? Loc.T($"Nine yol göstersin · ● {GuideCost}") : Loc.T("Nine yol göstersin · ücretsiz"), () => OfferGuide(null)));
             opts.Add((app.Meta.ResetIsFree(_run) ? "Tezgâhı sıfırla" : "Tezgâhı sıfırla · ♥ 1 can", () => ResetBoard(false)));   // aynı düzen, "Tezgâhı sıfırla" ile aynı akış
             app.Nav.Choice("Biraz yardım ister misin?", lifeCost
                 ? Loc.T($"Son ilmeği söktük, kaldığın yerden sürdürebilirsin. İlerlemen: %{MatchedPercent()}. Yeniden başlarsan 1 can gider (kalan {app.Meta.Lives.Count} olur).")
@@ -1537,6 +1565,7 @@ namespace Kilim.Game
         /// <summary>Sıradaki doğru hamleyi (ücretsiz) bir süre parlat.</summary>
         private void ShowNextMoveGhost(float seconds)
         {
+            if (_rescue != null) { Refresh(); return; }   // Nine zaten sıradaki hamleyi kalıcı olarak gösteriyor
             var mv = HintPolicy.NextMove(L, S);
             if (mv == null || S.Tray[mv.Slot] == null) return;
             _ghost.Clear();
@@ -1613,28 +1642,183 @@ namespace Kilim.Game
         /// <summary>
         /// Devam (reklam ya da coin) sonrası: tahta çözülemez hâldeyse hatalı hamleler ücretsiz geri alınır ve doğru yer
         /// gösterilir. Eskiden reklam izleyen oyuncu aynı tıkalı tahtaya dönüyor, hemen ardından 100 coin isteniyordu.
+        /// 17.12: kurtarma planıyla (en az geri alma; Nine bölüm bitene kadar gösterir). Plan kurulamazsa eski yol.
         /// </summary>
         public void GuideAfterContinue()
         {
             if (S.State != SessionState.Playing) return;
             if (!S.Board.IsFull && HintSolver.Solvable(L, S) == true) return;
+            var plan = PlanGuide();
+            if (plan != null)
+            {
+                int k = HintPolicy.Rewind(S, plan.Undo);
+                _rescue = plan; _traceOn = true; _suNoPath = false;
+                _streak = 0; _undoneThisMove = true;
+                Refresh();
+                if (k > 0) App.Nav.Toast(Loc.T("Hatalı hamleleri geri aldık. Parlayan yere koy."), 2.6f);
+                return;
+            }
             int n = HintPolicy.RewindUntilSolvable(L, S);
             Refresh();
             if (n > 0) App.Nav.Toast(Loc.T("Hatalı hamleleri geri aldık. Parlayan yere koy."), 2.6f);
             ShowNextMoveGhost(4f);
         }
 
-        /// <summary>Kayıp kartından "Yol göster": hatalı hamleleri geri sarar, sıradaki doğru hamleyi gösterir (coin karşılığı).</summary>
-        public bool RewindAndGuide()
+#if KILIM_QA || UNITY_EDITOR
+        /// <summary>
+        /// QA: oyuncu parçaları şekline göre düzgün ama RENGE BAKMADAN yerleştirir (videodaki Uzman oyuncu); tıkanınca kayıp
+        /// kartı açılır. Öğrenme bölümlerinin "tıkanınca geri al" yardımı bu oturumda kapatılır.
+        /// </summary>
+        public void QaStuck(int seed)
         {
-            int cost = App.Config.HintCoins;   // İpucu ile aynı iş, aynı fiyat (üç yerde üç fiyat vardı)
-            if (!App.Meta.Wallet.TrySpend(cost)) { CoinPacks.Show(App, cost - App.Meta.Wallet.Coins, Refresh); return false; }
-            HintPolicy.RewindUntilSolvable(L, S);
+            _goalBegin?.Invoke();
+            App.Delay(1.2f, () =>
+            {
+                if (Closed) return;
+                S.AutoUndoOnStuck = false; S.StuckForgive = 0;
+                var rng = new System.Random(seed);
+                int guard = 0;
+                while (S.State == SessionState.Playing && guard++ < 200)
+                {
+                    var cands = new List<(int slot, IReadOnlyList<Cell> cells)>();
+                    for (int i = 0; i < GameSession.TraySlots; i++)
+                    {
+                        var p = S.Tray[i];
+                        if (p == null || L.Solution == null) continue;
+                        foreach (var st in L.Solution)
+                        {
+                            if (st.Cells.Count != p.BaseShape.Count) continue;
+                            bool free = true;
+                            foreach (var c in st.Cells) if (!S.Board.IsFree(c.Row, c.Col)) { free = false; break; }
+                            if (!free) continue;
+                            var target = Shape.From(st.Cells);
+                            foreach (var rot in p.BaseShape.DistinctRotations()) if (rot.Equals(target)) { cands.Add((i, st.Cells)); break; }
+                        }
+                    }
+                    if (cands.Count > 0 && rng.Next(100) < 80)
+                    {
+                        var (slot, cells) = cands[rng.Next(cands.Count)];
+                        var target = Shape.From(cells);
+                        for (int k = 0; k < 4 && !S.Tray[slot].Shape.Equals(target); k++) S.Rotate(slot);
+                        S.Place(slot, new Cell(MinRow(cells), MinCol(cells)));
+                        continue;
+                    }
+                    var opts = new List<(int, Cell)>();
+                    for (int i = 0; i < GameSession.TraySlots; i++)
+                        for (int r = 0; r < L.Size; r++)
+                            for (int c = 0; c < L.Size; c++)
+                                if (S.Tray[i] != null && S.CanPlace(i, new Cell(r, c))) opts.Add((i, new Cell(r, c)));
+                    if (opts.Count == 0) { for (int i = 0; i < GameSession.TraySlots; i++) if (S.Tray[i] != null) S.Rotate(i); if (guard > 150) break; continue; }
+                    var (os, oa) = opts[rng.Next(opts.Count)];
+                    S.Place(os, oa);
+                }
+                Debug.Log($"[Kilim][QA] stuck L{L.Id}: durum={S.State} yerleşim={S.PlacementCount} desen=%{Mathf.RoundToInt((float)S.PatternPercent * 100)}");
+                Refresh();
+            });
+        }
+#endif
+
+        // -----------------------------------------------------------------
+        // Kayıp kartı › "Nine yol göstersin" (17.12)
+        // Eski "Yol göster": 100 coin alıp desene TAM uyan hâle kadar geri sarıyor (çoğu zaman tahtanın tamamına yakını),
+        // tek hamleyi 4 sn gösterip bırakıyordu; oyuncu iki kez ödeyip iki kez kaybetti (video). Şimdi:
+        //  - plan önce kurulur, oyuncu kaç hamlenin geri alınacağını ÖDEMEDEN görür;
+        //  - en az geri alma: renge uymayan parçalar yerinde kalsa da tahta bitirilebiliyorsa onlar sökülmez;
+        //  - Nine bölüm bitene kadar her hamleyi gösterir (plandan çıkılırsa plan yeniden kurulur), desen izi tahtada kalır;
+        //  - ilk bölümlerde ücretsiz; aynı bölümde ikinci kez ücret alınmaz.
+        // -----------------------------------------------------------------
+
+        private string GuidePaidKey => "guide_paid_" + L.Id;
+        /// <summary>Kurtarma şu an ücretsiz mi: ilk bölümler, günün deseni ya da bu bölümde daha önce ödendi.</summary>
+        public bool GuideFree => _run.IsDaily || L.Id <= App.Config.GuideFreeUntilLevel || App.Profile.CoachSeen.Contains(GuidePaidKey);
+        public int GuideCost => GuideFree ? 0 : App.Config.HintCoins;
+
+        /// <summary>Kurtarma planı (oturuma dokunmaz): kaç hamle geri alınacak + bitişe giden hamleler. Yol yoksa null.</summary>
+        public HintPolicy.Rescue PlanGuide()
+        {
+            if (Closed || S.State == SessionState.Won) return null;
+            var plan = HintPolicy.PlanRescue(L, S);
+            return plan != null && plan.Plan != null && plan.Plan.Count > 0 && (plan.Undo > 0 || S.State == SessionState.Playing) ? plan : null;
+        }
+
+        /// <summary>
+        /// "Nine yol göstersin" akışı: plan kurulur; ücretsizse hemen uygulanır, ücretliyse kaç hamlenin geri alınacağı
+        /// gösterilip onay istenir (coin yetmiyorsa önce coin penceresi). onBack: vazgeçildi ya da yol yok (kayıp kartı
+        /// yeniden açılır); onApplied: plan uygulandı, oyun sürüyor.
+        /// </summary>
+        public void OfferGuide(System.Action onBack, System.Action onApplied = null)
+        {
+            if (Closed) return;
+            var plan = PlanGuide();
+            if (plan == null)
+            {
+                App.Nav.Toast(Loc.T("Bu dizilimde yol gösterilemiyor. Baştan denemek en iyisi."), 2.8f);
+                onBack?.Invoke();
+                return;
+            }
+            int cost = GuideCost;
+            void Go() { if (ApplyGuide(plan)) onApplied?.Invoke(); else onBack?.Invoke(); }
+            if (cost == 0) { Go(); return; }
+            if (App.Meta.Wallet.Coins < cost)
+            {
+                CoinPacks.Show(App, cost - App.Meta.Wallet.Coins, () => { Refresh(); onBack?.Invoke(); });
+                return;
+            }
+            string what = plan.Undo > 1 ? Loc.T($"Son {plan.Undo} hamle geri alınacak.") : plan.Undo == 1 ? Loc.T("Yalnızca son hamle geri alınacak.") : Loc.T("Hiçbir hamle geri alınmayacak.");
+            App.Nav.Choice(Loc.T("Nine yol göstersin"),
+                what + " " + Loc.T("Sonra Nine bölüm bitene kadar her hamleyi gösterir. Bu bölümde yeniden ücret alınmaz."),
+                new (string, System.Action)[]
+                {
+                    (Loc.T($"Tamam · ● {cost}"), Go),
+                    (Loc.T("Vazgeç"), onBack),
+                });
+        }
+
+        /// <summary>
+        /// Planı uygular: ücret (varsa) düşer, hamleler geri alınır, iz açılır ve Nine sıradaki hamleyi göstermeye başlar.
+        /// Coin yetmezse hiçbir şey değişmez ve false döner.
+        /// </summary>
+        public bool ApplyGuide(HintPolicy.Rescue plan)
+        {
+            if (plan == null || Closed || S.State == SessionState.Won) return false;
+            int cost = GuideCost;
+            if (cost > 0 && !App.Meta.Wallet.TrySpend(cost)) return false;
+            if (cost > 0) App.Profile.CoachSeen.Add(GuidePaidKey);
+            int n = HintPolicy.Rewind(S, plan.Undo);
+            _rescue = plan;
+            _traceOn = true;
+            _suNoPath = false;
+            _streak = 0; _undoneThisMove = true;
+            _run.HintsUsed++;   // yardım alındı: hız serisine (Uzman önerisi) sayılmaz
             App.Save();
-            App.Analytics.Track("rewind_guide", ("level", L.Id), ("coins", cost));
+            App.Analytics.Track("rewind_guide", ("level", L.Id), ("coins", cost), ("undo", n), ("exact", plan.Exact), ("steps", plan.Plan.Count));
             Refresh();
-            ShowNextMoveGhost(4f);
+            Audio.Play("rotate", 0.7f);
+            NineReact("dikkat");
+            NineSay(Loc.T("Parlayan parçayı parlayan yere koy, sonuna kadar yanındayım."), 7f);
             return true;
+        }
+
+        /// <summary>Plandaki sıradaki hamle. Oyuncu planın dışına çıktıysa plan bulunduğu yerden yeniden kurulur; hamlesi yolu kapattıysa geri alınır.</summary>
+        private NextMove RescueMove()
+        {
+            if (_rescue == null || S.State != SessionState.Playing || S.Board.IsFull) return null;
+            var mv = _rescue.Next(S);
+            if (mv != null) return mv;
+            var again = HintPolicy.PlanRescue(L, S, 800);
+            if (again == null || again.Plan == null || again.Plan.Count == 0) { _rescue = null; return null; }
+            if (again.Undo > 0)
+            {
+                int n = HintPolicy.Rewind(S, again.Undo);
+                _streak = 0; _undoneThisMove = true;
+                Audio.Play("rotate", 0.7f);
+                App.Analytics.Track("guide_replan", ("level", L.Id), ("undo", n));
+                ToastWhenFree(n > 1
+                    ? Loc.T("Son {0} hamle deseni kapatıyordu, geri aldık. Parlayan yere koy.").Replace("{0}", n.ToString())
+                    : Loc.T("Bu yerleşimle desen tamamlanmıyor, geri aldık. Parlayan yere koy."), 3f);
+            }
+            _rescue = again;
+            return _rescue.Next(S);
         }
 
         /// <summary>Komşusu dokunan düğümler çözülür: patlama, ışık, ses.</summary>
@@ -2144,13 +2328,44 @@ namespace Kilim.Game
             BoosterButton(Booster.Undo, "Geri Al", "undo");
             BoosterButton(Booster.Swap, _swapMode ? "Vazgeç" : "Değiştir", "swap");
             BoosterButton(Booster.SingleStitch, "Yama", "stitch");
-            HintButton();
+            // İpucu 3. bölümde açılır (rehber balonu da orada tanıtır); ilk iki bölümde yol zaten kendiliğinden gösterilir.
+            _hintBtn = null;
+            if (L.Id >= HintFromLevel) HintButton();
             _boosterRow.gameObject.SetActive(_boosterRow.childCount > 0);
+        }
+
+        private const int HintFromLevel = 3;
+        private const float BoosterW = 250f, HintIdleSeconds = 10f;
+        private Button _hintBtn;
+        private float _hintIdle;
+        private bool _hintShimmer;
+
+        /// <summary>İpucu düğmesi yalnız oyuncu bir süre hamle yapmayınca parlar (eskiden sürekli parlıyordu).</summary>
+        private void HintIdleTick()
+        {
+            if (_hintBtn == null || !IsPlaying || Coach.Active) { _hintIdle = 0; return; }
+            _hintIdle += Tm.Dt;
+            if (_hintShimmer || _hintIdle < HintIdleSeconds) return;
+            _hintShimmer = true;
+            Fx.Shimmer(_hintBtn.targetGraphic, 3.2f, 0.45f);
+        }
+
+        private void HintActivity()
+        {
+            _hintIdle = 0;
+            if (!_hintShimmer) return;
+            _hintShimmer = false;
+            if (_hintBtn == null) return;
+            var sh = _hintBtn.transform.Find("Shimmer");
+            if (sh != null) UnityEngine.Object.Destroy(sh.gameObject);
         }
 
         private void HintButton()
         {
             var btn = Ui.Button(_boosterRow, "", OnHintTap, Theme.Gold, Theme.OnAccent, 140, 30);
+            btn.name = "Hint";
+            Ui.Size(btn.gameObject, BoosterW, 140, 0);
+            _hintBtn = btn;
             var label = Ui.ButtonLabel(btn);
             label.text = "";
             var inner = Ui.VStack(btn.transform, 2, 6, TextAnchor.MiddleCenter);
@@ -2166,7 +2381,7 @@ namespace Kilim.Game
             Ui.Size(coin.gameObject, 26, 26, 0);
             var pl = Ui.Label(price, App.Config.HintCoins.ToString(), 24, Theme.Ink, TextAnchor.MiddleLeft, true);
             Ui.Size(pl.gameObject, -1, 30, 0);
-            Fx.Shimmer(btn.targetGraphic, 3.2f, 0.45f);
+            if (_hintShimmer) Fx.Shimmer(btn.targetGraphic, 3.2f, 0.45f);   // sıra yeniden kurulduysa parıltı sürer
         }
 
         private static readonly int[] FunnelLevels = { 1, 3, 5, 10, 15, 20, 30, 50, 80 };
@@ -2181,6 +2396,8 @@ namespace Kilim.Game
             bool active = b == Booster.Swap && _swapMode;
             var bg = active ? Theme.Gold : unlocked ? Theme.Panel : Theme.Neutral;
             var btn = Ui.Button(_boosterRow, "", () => OnBoosterTap(b), bg, Theme.Ink, 140, 30);
+            btn.name = "B_" + b;
+            Ui.Size(btn.gameObject, BoosterW, 140, 0);
             var label = Ui.ButtonLabel(btn);
             var inner = Ui.VStack(btn.transform, 2, 6, TextAnchor.MiddleCenter);
             inner.Stretch(8, 8, 8, 14);
@@ -2323,6 +2540,15 @@ namespace Kilim.Game
                     if (OnceOf("su_toast", 2)) App.Nav.Toast(Loc.T("Su Yolu: parlayan parçayı parlayan yere koy"), 2.6f);
                 }
                 _suGuide = true;
+            }
+            else if (_rescue != null && S.State == SessionState.Playing)
+            {
+                // Nine yol gösteriyor: plandaki sıradaki hamle (Su Yolu ile aynı görünüm: altın hedef + parlayan parça)
+                var mv = RescueMove();
+                _ghost.Clear();
+                _guideSlot = -1;
+                if (mv != null && S.Tray[mv.Slot] != null) { _ghostColor = S.Tray[mv.Slot].Color; foreach (var c in mv.Cells) _ghost.Add(c); _guideSlot = mv.Slot; }
+                _suGuide = _guideSlot >= 0;
             }
             else if (_suGuide) { _suGuide = false; _guideSlot = -1; _ghost.Clear(); }
             RefreshBoard();
@@ -2482,6 +2708,7 @@ namespace Kilim.Game
                     if (_run.IsFree) { FreeWin(); return; }
                     if (_run.EventDay >= 0) { EventWin(); return; }
                     var report = App.Meta.CompleteWin(_run);
+                    App.Profile.CoachSeen.Remove(GuidePaidKey);
                     App.Save();   // ödül tek işlemde kalıcı (UAT WIN-08)
                     if (report.RaceFlag) App.Backend.RaceFlag(L.Id, _run.Attempt);
                     App.Score.SubmitWin(_run, report.Stars);
@@ -2686,7 +2913,7 @@ namespace Kilim.Game
         /// <summary>Rehberli bölümde oyuncu 5 sn (2. bölümden sonra 8 sn) bir şey yapmazsa sıradaki doğru hamle parlar.</summary>
         private void GuideTick()
         {
-            if (!Guided || _guideShowing || !IsPlaying || Coach.Active) { _idle = 0; return; }
+            if (!Guided || _rescue != null || _guideShowing || !IsPlaying || Coach.Active) { _idle = 0; return; }
             _idle += Tm.Dt;
             if (_idle >= (L.Id <= 2 ? 5f : 8f)) { _idle = 0; ShowGuide(-1); }
         }

@@ -31,6 +31,7 @@ namespace Kilim.Core
         {
             { RvPlacement.DailyGift, 1 }, { RvPlacement.WinDouble, 0 }, { RvPlacement.Hint, 0 }, { RvPlacement.Lives, 5 },
             { RvPlacement.WeeklyChest, 1 }, { RvPlacement.TimeExtend, 0 }, { RvPlacement.Continue, 0 },
+            { RvPlacement.CoinShort, 3 }, { RvPlacement.WinIlmek, 3 },
         };
         /// <summary>Yer bazında aç/kapa (uzak ayar: rv_on_&lt;yer&gt; = 0/1).</summary>
         public readonly Dictionary<string, bool> RewardedPlacementOn = new Dictionary<string, bool>();
@@ -114,6 +115,14 @@ namespace Kilim.Core
         public bool AlbumOn = true;
         public int StarterPackLevel = 8;
         public int StarterPackHours = 48;
+        /// <summary>
+        /// Coin yetmediğinde reklamla kapatılabilen en büyük eksik ve reklamın verdiği coin adımı (uzak ayar: coin_short_ad_max,
+        /// coin_short_ad_step; 0 = kapalı). Eksik ≤ adım ise bir adım, değilse iki adım verilir: 42 coin eksik olan oyuncu
+        /// 49,99 TL'lik pakete değil bir reklama yönelir (17.12 videosu: 8. dakikada, kayıp anında ödeme duvarı).
+        /// </summary>
+        public int CoinShortAdMax = 100, CoinShortAdStep = 50;
+        /// <summary>Kayıp kartındaki "Nine yol göstersin" bu bölüme kadar ücretsiz (uzak ayar: guide_free_until).</summary>
+        public int GuideFreeUntilLevel = 10;
         public int NoAdsOfferAfterInterstitials = 3;
         public int WinDoubleFromLevel = 5;
         /// <summary>"Reklam izle · coin ×2" ile tek bölümde eklenen en çok coin (uzak ayar: win_double_max). Coin şişmesini sınırlar.</summary>
@@ -339,6 +348,9 @@ namespace Kilim.Core
             WeeklyChestOn = Data.Int(d, "weekly_chest_on", WeeklyChestOn ? 1 : 0) == 1;
             WeeklyChestCoins = Math.Max(0, Data.Int(d, "weekly_chest_coins", WeeklyChestCoins));
             StarterPackLevel = Data.Int(d, "starter_pack_level", StarterPackLevel);
+            CoinShortAdMax = Math.Max(0, Data.Int(d, "coin_short_ad_max", CoinShortAdMax));
+            CoinShortAdStep = Math.Max(0, Data.Int(d, "coin_short_ad_step", CoinShortAdStep));
+            GuideFreeUntilLevel = Math.Max(0, Data.Int(d, "guide_free_until", GuideFreeUntilLevel));
             WinDoubleMax = Data.Int(d, "win_double_max", WinDoubleMax);
             RaceEnabled = Data.Bool(d, "race_enabled", RaceEnabled);
             SeasonId = Data.Str(d, "season_id", SeasonId);
@@ -357,7 +369,11 @@ namespace Kilim.Core
         public const string TimeExtend = "time_extend";
         public const string Continue = "continue";
         public const string Skip = "skip";
-        public static readonly string[] All = { DailyGift, WinDouble, Hint, Lives, WeeklyChest, TimeExtend, Continue, Skip };
+        /// <summary>Coin yetmedi penceresinde küçük eksiği kapatan reklam.</summary>
+        public const string CoinShort = "coin_short";
+        /// <summary>Kazanç ekranında sıradaki ev işine 1 ilmek kala reklamla +1 ilmek.</summary>
+        public const string WinIlmek = "win_ilmek";
+        public static readonly string[] All = { DailyGift, WinDouble, Hint, Lives, WeeklyChest, TimeExtend, Continue, Skip, CoinShort, WinIlmek };
     }
 
     /// <summary>Mağaza ürünleri (Spec 2 §3). Fiyatlar mağazadan yerel para birimiyle gelir; buradaki USD yedek gösterimdir.</summary>
@@ -413,6 +429,13 @@ namespace Kilim.Core
                 case Lives7: return "0,99 $";
                 default: return "";
             }
+        }
+
+        /// <summary>Coin eksiğini kapatan reklam ödülü: eksik ≤ adım → adım, ≤ en çok → iki adıma kadar; daha büyük eksikte 0 (reklam sunulmaz).</summary>
+        public static int CoinShortAdReward(int missing, int step, int max)
+        {
+            if (missing <= 0 || step <= 0 || max <= 0 || missing > max) return 0;
+            return (missing + step - 1) / step * step;
         }
 
         /// <summary>Coin yetmediğinde gösterilecek en küçük uygun coin paketi (Spec 2 §3).</summary>

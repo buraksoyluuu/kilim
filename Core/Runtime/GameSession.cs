@@ -522,8 +522,104 @@ namespace Kilim.Core
         public int RewindToSolutionPath()
         {
             int n = 0;
-            while (!IsOnSolutionPath() && _history.Count > 0 && Undo()) n++;
+            while (!IsOnSolutionPath() && _history.Count > 0 && RewindOne()) n++;
             return n;
+        }
+
+        /// <summary>
+        /// İç geri sarma (yol gösterme, kurtarma): son yerleşimi, araya Değiştir ya da Tek İlmek girmiş olsa da geri alır.
+        /// Oyuncunun Geri Al güçlendiricisi kuralı değişmez (yalnızca son eylem yerleştirmeyse kullanılabilir).
+        /// </summary>
+        public bool RewindOne()
+        {
+            if (!Live || _history.Count == 0) return false;
+            _lastActionWasPlacement = true;
+            return Undo();
+        }
+
+        /// <summary>Tahtadaki yerleşim sayısı (geri alınabilecek hamle).</summary>
+        public int HistoryCount => _history.Count;
+
+        /// <summary>Hücreyi kapatan parçanın kuyruk sırası (Tek İlmek −1, boş hücre −2).</summary>
+        public int PieceAt(int r, int c)
+        {
+            if (Board.OwnerAt(r, c) == Board.Empty) return -2;
+            var cell = new Cell(r, c);
+            foreach (var m in _history) if (m.Cells.Contains(cell)) return m.Piece.QueueIndex;
+            return -2;
+        }
+
+        /// <summary>Çözücü için salt-okunur durum: şu anki hâl ya da son <paramref name="undone"/> yerleşim geri alınmış hâl.</summary>
+        public sealed class View
+        {
+            public bool[,] Occ;
+            public HashSet<Cell> Knots;
+            public TrayPiece[] Tray;
+            public List<int> Pending;
+            public int Free, Undone;
+            /// <summary>Tahtada desene uyan hücre sayısı (Board.MatchCount'un bu görüntüdeki karşılığı; sökük hücreler sayılmaz).</summary>
+            public int Match;
+            /// <summary>Kalan yerleşimlerin hepsi kayıtlı çözümle birebir mi (IsOnSolutionPath ile aynı kural).</summary>
+            public bool OnPath;
+        }
+
+        /// <summary>
+        /// Son k yerleşim geri alınsaydı durum ne olurdu: oturuma DOKUNMADAN hesaplar (Undo ile aynı kurallar: yuvadaki
+        /// parça kuyruğun başına döner, düğümler hamle öncesine gelir). "Kaç hamle geri alınacak" ön izlemesi için.
+        /// k, yerleşim sayısından büyükse null.
+        /// </summary>
+        public View ViewAfterUndo(int k)
+        {
+            if (k < 0 || k > _history.Count) return null;
+            int n = _level.Size;
+            var v = new View { Occ = new bool[n, n], Tray = (TrayPiece[])_tray.Clone(), Pending = new List<int>(_pending), Knots = Board.KnotSet, Undone = k };
+            for (int r = 0; r < n; r++)
+                for (int c = 0; c < n; c++) v.Occ[r, c] = Board.OwnerAt(r, c) != Board.Empty;
+            var moves = _history.ToArray();   // [0] = en son hamle
+            var eaten = Board.EatenSet;
+            for (int i = 0; i < k; i++)
+            {
+                var m = moves[i];
+                foreach (var c in m.Cells) v.Occ[c.Row, c.Col] = false;
+                if (m.Before != null)
+                {
+                    eaten = m.Before.Eaten;
+                    v.Knots = new HashSet<Cell>();
+                    foreach (var kn in m.Before.Knots) if (!v.Occ[kn.Row, kn.Col]) v.Knots.Add(kn);
+                }
+                int back = m.Slot;
+                if (!IsQueueSlot(m.Slot) && v.Tray[m.Slot] != null)
+                {
+                    back = -1;
+                    for (int s = TraySlots; s < TraySlots + BonusSlots; s++) if (v.Tray[s] == null) { back = s; break; }
+                    if (back < 0) return null;   // gerçek Undo da burada durur
+                }
+                if (IsQueueSlot(m.Slot) && v.Tray[m.Slot] != null) v.Pending.Insert(0, v.Tray[m.Slot].QueueIndex);
+                v.Tray[back] = m.Piece;
+            }
+            for (int r = 0; r < n; r++)
+                for (int c = 0; c < n; c++)
+                {
+                    if (!_level.IsPlayable(r, c)) continue;
+                    if (!v.Occ[r, c]) v.Free++;
+                    else if (_level.Matches(r, c, Board.ColorAt(r, c)) && !eaten.Contains(new Cell(r, c))) v.Match++;
+                }
+            v.OnPath = true;
+            if (_level.Solution != null && _level.Solution.Count > 0)
+                for (int i = k; i < moves.Length && v.OnPath; i++) v.OnPath = MatchesSolution(moves[i]);
+            return v;
+        }
+
+        private bool MatchesSolution(Move m)
+        {
+            if (m.Piece == null || m.Piece.IsSingleStitch) return false;
+            foreach (var st in _level.Solution)
+            {
+                if (st.QueueIndex != m.Piece.QueueIndex || st.Cells.Count != m.Cells.Count) continue;
+                var set = new HashSet<Cell>(st.Cells);
+                if (m.Cells.All(set.Contains)) return true;
+            }
+            return false;
         }
 
         /// <summary>Geri Al (Spec 1 §5): son yerleşimi geri alır; parça eski yuvasına, kuyruk eski haline döner.
@@ -531,8 +627,17 @@ namespace Kilim.Core
         public bool Undo()
         {
             if (!CanUndo) return false;
+            var m = _history.Peek();
+            // Ek yuvadan konmuş Tek İlmek geri gelirken yuvası başka bir Tek İlmek'le dolmuşsa öbür ek yuvaya döner
+            // (üstüne yazılıp kaybolmasın); iki ek yuva da doluysa bu hamle geri alınamaz.
+            int back = m.Slot;
+            if (!IsQueueSlot(m.Slot) && _tray[m.Slot] != null)
+            {
+                back = FirstFreeBonusSlot();
+                if (back < 0) return false;
+            }
             Chain = 0;
-            var m = _history.Pop();
+            _history.Pop();
             Board.Remove(m.Cells);
             // Hamleyle yakalanan güve, yenen ilmek ve çözülen düğüm de geri gelir (yanlış parçayla güve "bedava" yakalanmasın).
             if (m.Before != null)
@@ -544,12 +649,16 @@ namespace Kilim.Core
                 CellsEaten = m.Before.Ate;
                 _mothActedAt = m.Before.MothAt;
             }
-            if (m.Refill != null)
+            // Yuvada o an duran parça kuyruğun başına döner. Çoğu zaman bu, hamleyle çekilen parçadır; araya Değiştir
+            // girdiyse onun getirdiği parçadır (eskiden hep "çekilen parça" geri konuyordu: Değiştir'den sonraki çoklu geri
+            // almada bir parça çoğalıyor, biri kayboluyordu).
+            if (IsQueueSlot(m.Slot))
             {
-                _pending.Insert(0, m.Refill.QueueIndex);
+                var cur = _tray[m.Slot];
+                if (cur != null) _pending.Insert(0, cur.QueueIndex);
             }
             // Parça yerleştiği andaki döndürmesiyle geri gelir.
-            _tray[m.Slot] = m.Piece;
+            _tray[back] = m.Piece;
             PlacementCount--;
             _lastActionWasPlacement = _history.Count > 0;
             if (m.Piece.IsSingleStitch) UsedSingleStitch = _history.Any(h => h.Piece.IsSingleStitch);

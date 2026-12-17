@@ -97,7 +97,8 @@ namespace Kilim.Game
             if (s == null || s.Total <= 0) return Loc.T("Bölüm kazandıkça Usta Puanı topla");
             if (s.ShowRank) return Loc.T($"{Fmt.N(s.Players)} oyuncu arasında {Fmt.N(s.Rank)}.");
             int better = Mathf.Clamp(100 - s.Percentile, 0, 99);
-            return better > 0 ? Loc.T($"Oyuncuların %{better}'inden iyisin") : Loc.T("Sıralamaya girdin, yukarı tırman!");
+            // Ek sayının okunuşuna göre: "%23'ünden", "%67'sinden", "%40'ından" (eskiden hep "'inden" yazıyordu)
+            return better > 0 ? Loc.T($"Oyuncuların %{better}{TrText.OfFrom(better)} iyisin") : Loc.T("Sıralamaya girdin, yukarı tırman!");
         }
     }
 }

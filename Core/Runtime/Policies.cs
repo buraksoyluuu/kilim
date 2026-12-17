@@ -134,6 +134,17 @@ namespace Kilim.Core
                 p.StarterOfferStartMs = Data.ToMs(_clock.UtcNow);
         }
 
+        /// <summary>
+        /// İhtiyaç anı (coin ilk kez yetmedi): teklif, bölüm eşiği beklenmeden başlar. Eskiden yalnız 8. bölüm KAZANILINCA
+        /// açılıyordu; 8. bölümde takılıp coin'i biten oyuncu en uygun paketi hiç göremiyordu. Başladıysa true.
+        /// </summary>
+        public bool OnNeed(PlayerProfile p)
+        {
+            if (p.StarterOfferStartMs != 0 || p.StarterBought) return false;
+            p.StarterOfferStartMs = Data.ToMs(_clock.UtcNow);
+            return true;
+        }
+
         public TimeSpan Remaining(PlayerProfile p)
         {
             if (p.StarterOfferStartMs == 0 || p.StarterBought) return TimeSpan.Zero;

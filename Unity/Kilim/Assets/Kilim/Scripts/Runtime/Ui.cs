@@ -129,7 +129,11 @@ namespace Kilim.Game
         {
             if (bubble == null || t == null) return;
             t.resizeTextForBestFit = false;
-            float lineH = t.fontSize * 1.25f;
+            // Satır yüksekliği yazı tipinin kendi ölçüsünden (Kilim Sans: 1,5 em × satır aralığı). Eskiden 1,25 varsayılıyordu:
+            // iki satırlık söz balona sığmıyor, ikinci satır hiç çizilmiyordu ("…küçükleri", "…desen yıldızı" diye kesiliyordu).
+            float em = t.font != null && t.font.fontSize > 0 && t.font.lineHeight > 0 ? (float)t.font.lineHeight / t.font.fontSize : 1.5f;
+            float lineH = t.fontSize * Mathf.Clamp(em, 1.25f, 1.8f) * Mathf.Max(0.8f, t.lineSpacing);
+            t.verticalOverflow = VerticalWrapMode.Overflow;   // ölçü biraz şaşsa da satır atlanmaz
             float maxText = Mathf.Max(420f, maxW - leftPad - rightPad);   // asla kelime bölecek kadar daralmaz
             // preferredWidth yerleşim kurulmadan küçük dönebiliyor: karakter sayısından tahminle birlikte büyüğü alınır
             float est = (t.text ?? "").Length * t.fontSize * 0.56f;

@@ -178,7 +178,20 @@ namespace UnityEngine
     public static class Input { public static bool GetKeyDown(KeyCode k) => false; }
     public enum KeyCode { Escape }
     public class TextAsset : Object { public string text => ""; }
-    public class Font : Object { }
+    public class Font : Object { public int fontSize => 16; public int lineHeight => 24; }
+    // KILIM_QA tip kontrolü için (dotnet build -p:DefineConstants="KILIM_QA;UNITY_ANDROID")
+    public class AndroidJavaObject : System.IDisposable
+    {
+        public AndroidJavaObject() { }
+        public AndroidJavaObject(string className, params object[] args) { }
+        public T CallStatic<T>(string method, params object[] args) => default;
+        public void CallStatic(string method, params object[] args) { }
+        public T Call<T>(string method, params object[] args) => default;
+        public void Call(string method, params object[] args) { }
+        public T GetStatic<T>(string field) => default;
+        public void Dispose() { }
+    }
+    public class AndroidJavaClass : AndroidJavaObject { public AndroidJavaClass(string name) : base() { } }
     public static class Resources
     {
         public static T Load<T>(string path) where T : Object => null;
