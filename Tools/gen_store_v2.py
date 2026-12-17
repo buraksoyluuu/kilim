@@ -61,7 +61,10 @@ def compose(lang, shots, W, H):
     for i, s in enumerate(shots):
         c = background(W, H)
         y = caption(c, CAP[lang][i], W, int(H * 0.055))
-        m = int(W * 0.1); top = y + int(H * 0.04)
+        top = y + int(H * 0.04)
+        # Telefon alt kenara kadar insin (kısa ekran görüntüsünde altta boşluk kalmasın); en fazla genişliğin %90'ı
+        pw = min(int(W * 0.9), int((H - top + int(H * 0.03)) * s.width / s.height))
+        m = (W - pw) // 2
         phone(c, s, (m, top, W - m, H + 400), int(W * 0.06))
         outs.append(c.convert('RGB'))
     return outs
