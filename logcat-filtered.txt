@@ -1,0 +1,1816 @@
+12-17 06:49:09.429  4035  4035 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-17 06:49:09.451  4035  4035 I AndroidRuntime: Using default boot image
+12-17 06:49:09.451  4035  4035 I AndroidRuntime: Leaving lock profiling enabled
+12-17 06:49:09.733  4035  4035 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-17 06:49:09.903  4035  4035 I AndroidRuntime: VM exiting with result code 0.
+12-17 06:49:24.864  4658  4658 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:49:28.300  4634  4634 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:49:28.800  5516  5516 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:49:59.619  6052  6052 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:01.229  6103  6103 I ilimgames.kilim: Using CollectorTypeCC GC.
+12-17 06:50:01.243  6103  6103 W ilimgames.kilim: Unexpected CPU variant for x86: x86_64.
+12-17 06:50:01.243  6103  6103 W ilimgames.kilim: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-17 06:50:01.459  6103  6103 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10174; state: ENABLED
+12-17 06:50:01.505  6103  6103 D nativeloader: Configuring classloader-namespace for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=36, uses_libraries=ALL, library_path=/data/app/~~vnyHXboJ2ix1WvaTN58UCQ==/com.kilimgames.kilim-qsi-uxE8zRl16MegxfNTEQ==/lib/x86_64:/data/app/~~vnyHXboJ2ix1WvaTN58UCQ==/com.kilimgames.kilim-qsi-uxE8zRl16MegxfNTEQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.kilimgames.kilim
+12-17 06:50:01.517  6103  6103 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~vnyHXboJ2ix1WvaTN58UCQ==/com.kilimgames.kilim-qsi-uxE8zRl16MegxfNTEQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~vnyHXboJ2ix1WvaTN58UCQ==/com.kilimgames.kilim-qsi-uxE8zRl16MegxfNTEQ==/lib/x86_64:/data/app/~~vnyHXboJ2ix1WvaTN58UCQ==/com.kilimgames.kilim-qsi-uxE8zRl16MegxfNTEQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.kilimgames.kilim
+12-17 06:50:01.529  6103  6103 V GraphicsEnvironment: ANGLE Developer option for 'com.kilimgames.kilim' set to: 'default'
+12-17 06:50:01.529  6103  6103 V GraphicsEnvironment: ANGLE GameManagerService for com.kilimgames.kilim: false
+12-17 06:50:01.529  6103  6103 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-17 06:50:01.530  6103  6103 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 06:50:01.531  6103  6103 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-17 06:50:01.552  6103  6103 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10174; state: ENABLED
+12-17 06:50:01.580  6103  6103 I FirebaseApp: Device unlocked: initializing all Firebase APIs for app [DEFAULT]
+12-17 06:50:01.631  6103  6103 I FirebaseInitProvider: FirebaseApp initialization successful
+12-17 06:50:01.666  6103  6103 D WM-WrkMgrInitializer: Initializing WorkManager with default configuration.
+12-17 06:50:01.786  6103  6146 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10174; state: ENABLED
+12-17 06:50:01.793  6103  6136 W ziparchive: Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000002/DynamiteLoader.dm': No such file or directory
+12-17 06:50:01.793  6103  6136 W ziparchive: Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000002/DynamiteLoader.dm': No such file or directory
+12-17 06:50:01.795  6103  6103 W com.facebook.UserSettingsManager: The value for AdvertiserIDCollectionEnabled is currently set to FALSE so you're sending app events without collecting Advertiser ID. This can affect the quality of your advertising and analytics results.
+12-17 06:50:01.801  6103  6136 I DynamiteModule: Considering local module com.google.android.gms.measurement.dynamite:155 and remote module com.google.android.gms.measurement.dynamite:90
+12-17 06:50:01.801  6103  6136 I DynamiteModule: Selected local version of com.google.android.gms.measurement.dynamite
+12-17 06:50:01.826  6103  6157 W com.facebook.internal.NativeProtocol: Apps that target Android API 30+ (Android 11+) cannot call Facebook native apps unless the package visibility needs are declared. Please follow https://developers.facebook.com/docs/android/troubleshooting/#faq_267321845055988 to make the declaration.
+12-17 06:50:01.837  6103  6152 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-17 06:50:01.838  6103  6152 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-17 06:50:01.838  6103  6157 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-17 06:50:01.847  6103  6161 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-17 06:50:01.849  6103  6161 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-17 06:50:01.849  6103  6161 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-17 06:50:01.882  6103  6154 I FA      : App measurement disabled by setAnalyticsCollectionEnabled(false)
+12-17 06:50:01.883  6103  6154 I FA      : App measurement initialized, version: 133005
+12-17 06:50:01.883  6103  6154 I FA      : To enable debug logging run: adb shell setprop log.tag.FA VERBOSE
+12-17 06:50:01.883  6103  6154 I FA      : To enable faster debug mode event logging run:
+12-17 06:50:01.883  6103  6154 I FA      :   adb shell setprop debug.firebase.analytics.app com.kilimgames.kilim
+12-17 06:50:02.004  6103  6154 W FA      : Analytics storage consent denied; will not get app instance id
+12-17 06:50:02.593  6176  6176 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:03.250  6103  6103 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+12-17 06:50:03.302  6103  6103 D gti.InputConnection: InputConnection created
+12-17 06:50:03.382  6103  6103 I IL2CPP  : JNI_OnLoad
+12-17 06:50:03.382  6103  6103 V Unity   : Context Type: GameActivity
+12-17 06:50:03.389  6103  6103 I GameActivity: Looking for library libgame.so
+12-17 06:50:03.389  6103  6103 I GameActivity: Found library libgame.so. Loading...
+12-17 06:50:03.394  6103  6103 D GameActivity: GameActivity_register
+12-17 06:50:03.395  6103  6103 D GameActivity: SDK version: 33
+12-17 06:50:03.395  6103  6279 I Unity   : UnityApplication::CreateInstance
+12-17 06:50:03.395  6103  6279 I Unity   : GameActivity Package Version '3.0.5'
+12-17 06:50:03.396  6103  6279 I Unity   : Starting Game Loop
+12-17 06:50:03.400  6103  6279 I Unity   : Handle cmd APP_CMD_START(11)
+12-17 06:50:03.406  6103  6279 I Unity   : Handle cmd APP_CMD_RESUME(12)
+12-17 06:50:03.407  6103  6103 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10174; state: DISABLED
+12-17 06:50:03.425  6103  6103 D gti.InputConnection: onApplyWindowInsetsfalse
+12-17 06:50:03.425  6103  6103 V GameActivity: onImeInsetsChanged from Text Listener
+12-17 06:50:03.426  6103  6279 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 06:50:03.427  6103  6103 D gti.InputConnection: onApplyWindowInsetsfalse
+12-17 06:50:03.427  6103  6103 V GameActivity: onImeInsetsChanged from Text Listener
+12-17 06:50:03.427  6103  6279 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 06:50:03.427  6103  6103 D gti.InputConnection: onApplyWindowInsetsfalse
+12-17 06:50:03.427  6103  6103 V GameActivity: onImeInsetsChanged from Text Listener
+12-17 06:50:03.427  6103  6103 D gti.InputConnection: onApplyWindowInsetsfalse
+12-17 06:50:03.427  6103  6103 V GameActivity: onImeInsetsChanged from Text Listener
+12-17 06:50:03.427  6103  6279 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 06:50:03.427  6103  6279 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 06:50:03.427  6103  6279 I Unity   : Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+12-17 06:50:03.428  6103  6279 I Unity   : Handle cmd APP_CMD_INIT_WINDOW(1)
+12-17 06:50:03.428  6103  6103 E SurfaceSyncer: Failed to find sync for id=0
+12-17 06:50:03.434  6103  6103 I Gralloc4: mapper 4.x is not supported
+12-17 06:50:03.436  6103  6279 I Unity   : MemoryManager: Using 'Dynamic Heap' Allocator.
+12-17 06:50:03.480  6103  6103 W Gralloc4: allocator 4.x is not supported
+12-17 06:50:03.492  6103  6103 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 06:50:03.502  6103  6103 D gti.InputConnection: onApplyWindowInsetsfalse
+12-17 06:50:03.502  6103  6103 V GameActivity: onImeInsetsChanged from Text Listener
+12-17 06:50:03.502  6103  6103 D gti.InputConnection: onApplyWindowInsetsfalse
+12-17 06:50:03.502  6103  6103 V GameActivity: onImeInsetsChanged from Text Listener
+12-17 06:50:03.509  6103  6103 D gti.InputConnection: onApplyWindowInsetsfalse
+12-17 06:50:03.509  6103  6103 V GameActivity: onImeInsetsChanged from Text Listener
+12-17 06:50:03.509  6103  6103 D gti.InputConnection: onApplyWindowInsetsfalse
+12-17 06:50:03.509  6103  6103 V GameActivity: onImeInsetsChanged from Text Listener
+12-17 06:50:03.509  6103  6103 E SurfaceSyncer: Failed to find sync for id=0
+12-17 06:50:03.617  6103  6279 I Unity   : SystemInfo CPU = x86-64 SSE3 SSE4.1 SSE4.2 AVX, Cores = 2, Memory = 1966mb
+12-17 06:50:03.617  6103  6279 I Unity   : ApplicationInfo 'com.kilimgames.kilim', Version '0.5.7', Min API Level '24', Target API Level '36'
+12-17 06:50:03.617  6103  6279 I Unity   : Built from '6000.0/respin/6000.0.58f2-44b8bf3a32' branch, Version '6000.0.58f2 (92dee566b325)', Build type 'Release', Scripting Backend 'il2cpp', CPU 'x86_64', Stripping 'Enabled'
+12-17 06:50:03.617  6103  6279 I Unity   : Device Model 'Google sdk_gphone64_x86_64', OS 'Android OS 13 (API 33)'
+12-17 06:50:03.627  6103  6103 D gti.InputConnection: onApplyWindowInsetsfalse
+12-17 06:50:03.627  6103  6103 V GameActivity: onImeInsetsChanged from Text Listener
+12-17 06:50:03.627  6103  6103 D gti.InputConnection: onApplyWindowInsetsfalse
+12-17 06:50:03.627  6103  6103 V GameActivity: onImeInsetsChanged from Text Listener
+12-17 06:50:03.643  6103  6103 D gti.InputConnection: onApplyWindowInsetsfalse
+12-17 06:50:03.643  6103  6103 V GameActivity: onImeInsetsChanged from Text Listener
+12-17 06:50:03.643  6103  6103 D gti.InputConnection: onApplyWindowInsetsfalse
+12-17 06:50:03.643  6103  6103 V GameActivity: onImeInsetsChanged from Text Listener
+12-17 06:50:03.643  6103  6103 D gti.InputConnection: onApplyWindowInsetsfalse
+12-17 06:50:03.643  6103  6103 V GameActivity: onImeInsetsChanged from Text Listener
+12-17 06:50:03.773  6103  6103 D gti.InputConnection: onApplyWindowInsetsfalse
+12-17 06:50:03.773  6103  6103 V GameActivity: onImeInsetsChanged from Text Listener
+12-17 06:50:03.775  6103  6279 I Unity   : Company Name: Burak Soylu
+12-17 06:50:03.775  6103  6279 I Unity   : Product Name: Kilim
+12-17 06:50:03.786  6103  6279 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 06:50:03.796  6103  6279 D vulkan  : searching for layers in '/data/app/~~vnyHXboJ2ix1WvaTN58UCQ==/com.kilimgames.kilim-qsi-uxE8zRl16MegxfNTEQ==/lib/x86_64'
+12-17 06:50:03.796  6103  6279 D vulkan  : searching for layers in '/data/app/~~vnyHXboJ2ix1WvaTN58UCQ==/com.kilimgames.kilim-qsi-uxE8zRl16MegxfNTEQ==/base.apk!/lib/x86_64'
+12-17 06:50:03.807  6103  6279 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-17 06:50:03.807  6103  6279 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-17 06:50:03.807  6103  6279 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-17 06:50:03.807  6103  6279 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-17 06:50:03.822  6103  6279 I SwappyWrapper: SwappyWrapperInit() succeeded. Build: Thu Dec 17 06:26:03 2026
+12-17 06:50:03.823  6103  6279 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-17 06:50:03.824  6103  6279 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-17 06:50:03.824  6103  6279 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-17 06:50:03.824  6103  6279 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-17 06:50:03.825  6103  6279 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-17 06:50:03.825  6103  6279 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-17 06:50:03.894  6103  6345 D Choreographer: Attaching thread to JVM for AChoreographer
+12-17 06:50:03.906  6103  6279 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-17 06:50:03.907  6103  6279 I MediaRouter: Skip setBluetoothA2dpOn(): types=8388615, isPlaybackActive()=false, BT route=null
+12-17 06:50:03.911  6103  6343 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 06:50:03.930  6103  6279 I AAudio  : AAudioStreamBuilder_openStream() called ----------------------------------------
+12-17 06:50:03.931  6103  6279 I AudioStreamBuilder: rate   =  24000, channels  = 2, channelMask = 0x80000003, format   = 5, sharing = SH, dir = OUTPUT
+12-17 06:50:03.931  6103  6279 I AudioStreamBuilder: device =      0, sessionId = -1, perfMode = 12, callback: ON with frames = 512
+12-17 06:50:03.931  6103  6279 I AudioStreamBuilder: usage  =      0, contentType = 0, inputPreset = 0, allowedCapturePolicy = 0
+12-17 06:50:03.931  6103  6279 I AudioStreamBuilder: privacy sensitive = false, opPackageName = (null), attributionTag = (null)
+12-17 06:50:03.932  6103  6279 D ilimgames.kilim: PlayerBase::PlayerBase()
+12-17 06:50:03.932  6103  6279 D AudioStreamTrack: open(), request notificationFrames = 0, frameCount = 8192
+12-17 06:50:03.942  6103  6279 D AudioStreamTrack: open() flags changed from 0x00000104 to 0x00000000
+12-17 06:50:03.942  6103  6279 D AudioStreamTrack: open() perfMode changed from 12 to 10
+12-17 06:50:03.942  6103  6279 D AAudioStream: setState(s#1) from 0 to 2
+12-17 06:50:03.942  6103  6279 I AAudio  : AAudioStreamBuilder_openStream() returns 0 = AAUDIO_OK for s#1 ----------------
+12-17 06:50:03.943  6103  6279 D AAudio  : AAudioStream_requestStart(s#1) called --------------
+12-17 06:50:03.943  6103  6279 D AAudioStream: setState(s#1) from 2 to 3
+12-17 06:50:03.943  6103  6279 D AAudio  : AAudioStream_requestStart(s#1) returned 0 ---------
+12-17 06:50:03.944  6103  6103 D MediaRouter: onRestoreRoute() : route=RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-17 06:50:03.944  6103  6103 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-17 06:50:03.964  6103  6283 D AudioStreamLegacy: onAudioDeviceUpdate(deviceId = 2)
+12-17 06:50:03.970  6103  6350 D AAudioStream: setState(s#1) from 3 to 4
+12-17 06:50:04.107  6103  6279 I Unity   :     HasWindow = 1, HasFocus = 0
+12-17 06:50:04.107  6103  6279 I Unity   : Handle cmd APP_CMD_WINDOW_RESIZED(3)
+12-17 06:50:04.107  6103  6279 I Unity   : Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+12-17 06:50:04.107  6103  6279 I Unity   : Handle cmd APP_CMD_LOW_MEMORY(10)
+12-17 06:50:04.107  6103  6279 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 06:50:04.108  6103  6279 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 06:50:04.108  6103  6279 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 06:50:04.108  6103  6279 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 06:50:04.108  6103  6279 I Unity   : Handle cmd APP_CMD_GAINED_FOCUS(7)
+12-17 06:50:04.108  6103  6279 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 06:50:04.108  6103  6279 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 06:50:04.108  6103  6279 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 06:50:04.108  6103  6279 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 06:50:04.108  6103  6279 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 06:50:04.108  6103  6279 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 06:50:04.339  6103  6103 D GameActivity: ************** mainWorkCallback *********
+12-17 06:50:04.369  6103  6279 I IL2CPP  : Locale en-US
+12-17 06:50:04.373  6103  6103 D gti.InputConnection: onApplyWindowInsetsfalse
+12-17 06:50:04.373  6103  6103 V GameActivity: onImeInsetsChanged from Text Listener
+12-17 06:50:04.373  6103  6103 D gti.InputConnection: onApplyWindowInsetsfalse
+12-17 06:50:04.373  6103  6103 V GameActivity: onImeInsetsChanged from Text Listener
+12-17 06:50:04.464  6103  6279 I Unity   : [Kilim] 160 bölüm yüklendi
+12-17 06:50:04.464  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:04.464  6103  6279 I Unity   : Kilim.Game.Levels:LoadAll()
+12-17 06:50:04.464  6103  6279 I Unity   : Kilim.Game.App:Awake()
+12-17 06:50:04.464  6103  6279 I Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+12-17 06:50:04.464  6103  6279 I Unity   : UnityEngine.GameObject:AddComponent()
+12-17 06:50:04.464  6103  6279 I Unity   : 
+12-17 06:50:04.561  6103  6279 I Unity   : [Kilim][QA] durum: stuck:8:m:u0:c58:s3
+12-17 06:50:04.561  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:04.561  6103  6279 I Unity   : Kilim.Game.App:QaHook()
+12-17 06:50:04.561  6103  6279 I Unity   : Kilim.Game.App:Awake()
+12-17 06:50:04.561  6103  6279 I Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+12-17 06:50:04.561  6103  6279 I Unity   : UnityEngine.GameObject:AddComponent()
+12-17 06:50:04.561  6103  6279 I Unity   : 
+12-17 06:50:04.615  6103  6400 D UserMessagingPlatform: Stored info not exists: IDFA_freqCapNumViews
+12-17 06:50:04.615  6103  6400 D UserMessagingPlatform: Stored info not exists: UMP_CoMoAdStoragePurposeConsentStatus
+12-17 06:50:04.615  6103  6400 D UserMessagingPlatform: Stored info not exists: IABTCF_TCString
+12-17 06:50:04.615  6103  6400 D UserMessagingPlatform: Stored info not exists: UMP_CoMoAnalyticsStoragePurposeConsentStatus
+12-17 06:50:04.615  6103  6400 D UserMessagingPlatform: Stored info not exists: UMP_aaos
+12-17 06:50:04.615  6103  6400 D UserMessagingPlatform: Stored info not exists: UMP_CoMoAdPersonalizationPurposeConsentStatus
+12-17 06:50:04.615  6103  6400 D UserMessagingPlatform: Stored info not exists: UMP_CoMoAdUserDataPurposeConsentStatus
+12-17 06:50:04.615  6103  6400 D UserMessagingPlatform: Stored info not exists: IABTCF_AddtlConsent
+12-17 06:50:04.615  6103  6400 D UserMessagingPlatform: Stored info not exists: IABTCF_idfaFlowControl
+12-17 06:50:04.626  6103  6400 I WebViewFactory: Loading com.google.android.webview version 109.0.5414.123 (code 541412337)
+12-17 06:50:04.627  6103  6400 W ziparchive: Unable to open '/data/app/~~EqjFm7H-iUDBhx67Rxh6uw==/com.google.android.trichromelibrary_541412337-JZ6Oo61PbuWMxXUuBNQpKw==/TrichromeLibrary.dm': No such file or directory
+12-17 06:50:04.627  6103  6400 W ziparchive: Unable to open '/data/app/~~EqjFm7H-iUDBhx67Rxh6uw==/com.google.android.trichromelibrary_541412337-JZ6Oo61PbuWMxXUuBNQpKw==/TrichromeLibrary.dm': No such file or directory
+12-17 06:50:04.627  6103  6400 W ilimgames.kilim: Entry not found
+12-17 06:50:04.628  6103  6400 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~EqjFm7H-iUDBhx67Rxh6uw==/com.google.android.trichromelibrary_541412337-JZ6Oo61PbuWMxXUuBNQpKw==/TrichromeLibrary.apk. target_sdk_version=33, uses_libraries=ALL, library_path=/data/app/~~7NnUp3bXFrhkuN2pjkLfZw==/com.google.android.webview-fRWyQhWrs1EUnxGkeCbGVg==/lib/x86_64:/data/app/~~7NnUp3bXFrhkuN2pjkLfZw==/com.google.android.webview-fRWyQhWrs1EUnxGkeCbGVg==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~EqjFm7H-iUDBhx67Rxh6uw==/com.google.android.trichromelibrary_541412337-JZ6Oo61PbuWMxXUuBNQpKw==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-17 06:50:04.628  6103  6400 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~7NnUp3bXFrhkuN2pjkLfZw==/com.google.android.webview-fRWyQhWrs1EUnxGkeCbGVg==/WebViewGoogle.apk. target_sdk_version=33, uses_libraries=, library_path=/data/app/~~7NnUp3bXFrhkuN2pjkLfZw==/com.google.android.webview-fRWyQhWrs1EUnxGkeCbGVg==/lib/x86_64:/data/app/~~7NnUp3bXFrhkuN2pjkLfZw==/com.google.android.webview-fRWyQhWrs1EUnxGkeCbGVg==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~EqjFm7H-iUDBhx67Rxh6uw==/com.google.android.trichromelibrary_541412337-JZ6Oo61PbuWMxXUuBNQpKw==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-17 06:50:04.685  6103  6400 I cr_WVCFactoryProvider: Loaded version=109.0.5414.123 minSdkVersion=29 isBundle=false multiprocess=true packageId=2
+12-17 06:50:04.703  6103  6410 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.kilimgames.kilim/app_webview/variations_seed_new"
+12-17 06:50:04.705  6103  6103 I cr_LibraryLoader: Successfully loaded native library
+12-17 06:50:04.706  6103  6103 I cr_CachingUmaRecorder: Flushed 9 samples from 9 histograms.
+12-17 06:50:04.713  6103  6103 I cr_VariationsUtils: Loaded seed with age 64s
+12-17 06:50:04.948  6103  6465 D CompatibilityChangeReporter: Compat change id reported: 194532703; UID 10174; state: ENABLED
+12-17 06:50:04.959  6417  6417 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:04.972  6103  6279 W Unity   : Unity IAP: <b>Unity In-App Purchasing</b> requires <b>Unity Gaming Services</b> to have been initialized before use.
+12-17 06:50:04.972  6103  6279 W Unity   : - Find out how to initialize <b>Unity Gaming Services</b> by following the documentation <i>https://docs.unity.com/ugs-overview/services-core-api.html#InitializationExample</i>
+12-17 06:50:04.972  6103  6279 W Unity   : or download the <i>06 Initialize Gaming Services</i> sample from <i>Package Manager > In-App Purchasing > Samples</i>.
+12-17 06:50:04.972  6103  6279 W Unity   : - If you are using the codeless API, you may want to enable the enable <b>Unity Gaming Services</b> automatic initialization by checking the <b>Automatically initialize Unity Gaming Services</b> checkbox at the bottom of the <b>IAP Catalog</b> window
+12-17 06:50:04.972  6103  6279 W Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:04.972  6103  6279 W Unity   : UnityEngine.Purchasing.UnityPurchasing:Initialize(IStoreListener, ConfigurationBuilder, ILogger, String, IAnalyticsAdapter, IAnalyticsAdapter, ICatalogProvider, IUnityServicesInitializationChecker)
+12-17 06:50:04.972  6103  6279 W Unity   : UnityEngine.Purchasing.UnityPurchasing:Initialize(IDetailedStoreListener, Configurat
+12-17 06:50:04.976  6103  6103 D CompatibilityChangeReporter: Compat change id reported: 214741472; UID 10174; state: ENABLED
+12-17 06:50:05.002  6103  6400 D TrafficStats: tagSocket(203) with statsTag=0xffffffff, statsUid=-1
+12-17 06:50:05.156  6103  6279 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 06:50:05.157  6103  6279 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 06:50:05.157  6103  6103 D gti.InputConnection: onApplyWindowInsetsfalse
+12-17 06:50:05.157  6103  6103 V GameActivity: onImeInsetsChanged from Text Listener
+12-17 06:50:05.157  6103  6103 D gti.InputConnection: onApplyWindowInsetsfalse
+12-17 06:50:05.157  6103  6103 V GameActivity: onImeInsetsChanged from Text Listener
+12-17 06:50:05.160  6103  6279 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 06:50:05.160  6103  6279 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 06:50:05.174  6103  6279 I Unity   : [Kilim][Analytics] app_start (anonim) {"version":"0.5.7"}
+12-17 06:50:05.174  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:05.174  6103  6279 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-17 06:50:05.174  6103  6279 I Unity   : Kilim.Game.Analytics:Track(String, ValueTuple`2[])
+12-17 06:50:05.174  6103  6279 I Unity   : Kilim.Game.App:Start()
+12-17 06:50:05.174  6103  6279 I Unity   : 
+12-17 06:50:05.231  6103  6279 W UnityNotifications: No custom_notification_android_activity found, attempting to find app activity class
+12-17 06:50:05.293  6103  6400 D UserMessagingPlatform: Action[clear]: {"keys":["UMP_eids"]}
+12-17 06:50:05.296  6103  6400 D UserMessagingPlatform: Action[write]: {"UMP_consentModeValues":"4444","IABTCF_CmpSdkID":300,"IABTCF_gdprApplies":0}
+12-17 06:50:05.296  6103  6400 D UserMessagingPlatform: Writing to storage: [UMP_consentModeValues] 4444
+12-17 06:50:05.297  6103  6400 D UserMessagingPlatform: Writing to storage: [IABTCF_CmpSdkID] 300
+12-17 06:50:05.297  6103  6400 D UserMessagingPlatform: Writing to storage: [IABTCF_gdprApplies] 0
+12-17 06:50:05.556  6103  6500 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 06:50:05.674  6103  6103 D gti.InputConnection: onApplyWindowInsetsfalse
+12-17 06:50:05.674  6103  6103 V GameActivity: onImeInsetsChanged from Text Listener
+12-17 06:50:05.674  6103  6103 D gti.InputConnection: onApplyWindowInsetsfalse
+12-17 06:50:05.674  6103  6103 V GameActivity: onImeInsetsChanged from Text Listener
+12-17 06:50:05.681  6103  6397 I firebase: Firebase Analytics API Initializing
+12-17 06:50:05.681  6103  6397 I firebase: analytics API Initialized
+12-17 06:50:05.707  6103  6279 I firebase: Firebase Analytics API Initializing
+12-17 06:50:05.707  6103  6279 I firebase: analytics API Initialized
+12-17 06:50:05.724  6103  6279 I firebase: SetConsent: 521 -> 553
+12-17 06:50:05.725  6103  6279 I firebase: SetConsent: 525 -> 557
+12-17 06:50:05.725  6103  6279 I firebase: SetConsent: 529 -> 561
+12-17 06:50:05.725  6103  6279 I firebase: SetConsent: 533 -> 565
+12-17 06:50:05.746  6103  6279 I Unity   : Firebase Analytics API Initializing
+12-17 06:50:05.746  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:05.746  6103  6279 I Unity   : Firebase.AppUtilPINVOKE:PollCallbacks()
+12-17 06:50:05.746  6103  6279 I Unity   : Firebase.AppUtil:PollCallbacks()
+12-17 06:50:05.746  6103  6279 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-17 06:50:05.746  6103  6279 I Unity   : 
+12-17 06:50:05.746  6103  6279 I Unity   : analytics API Initialized
+12-17 06:50:05.746  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:05.746  6103  6279 I Unity   : Firebase.AppUtilPINVOKE:PollCallbacks()
+12-17 06:50:05.746  6103  6279 I Unity   : Firebase.AppUtil:PollCallbacks()
+12-17 06:50:05.746  6103  6279 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-17 06:50:05.746  6103  6279 I Unity   : 
+12-17 06:50:05.746  6103  6279 I Unity   : SetConsent: 521 -> 553
+12-17 06:50:05.746  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:05.746  6103  6279 I Unity   : Firebase.AppUtilPINVOKE:PollCallbacks()
+12-17 06:50:05.746  6103  6279 I Unity   : Firebase.AppUtil:PollCallbacks()
+12-17 06:50:05.746  6103  6279 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-17 06:50:05.746  6103  6279 I Unity   : 
+12-17 06:50:05.746  6103  6279 I Unity   : SetConsent: 525 -> 557
+12-17 06:50:05.746  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:05.746  6103  6279 I Unity   : Firebase.AppUtilPINVOKE:PollCallbacks()
+12-17 06:50:05.746  6103  6279 I Unity   : Firebase.AppUtil:PollCallbacks()
+12-17 06:50:05.746  6103  6279 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-17 06:50:05.746  6103  6279 I Unity   : 
+12-17 06:50:05.746  6103  6279 I Unity   : SetConsent: 529 -> 561
+12-17 06:50:05.746  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:05.746  6103  6279 I Unity   : Firebase.AppUtilPINVOKE:PollCallbacks()
+12-17 06:50:05.746  6103  6279 I Unity   : Firebase.AppUtil:PollCallbacks()
+12-17 06:50:05.746  6103  6279 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-17 06:50:05.746  6103  6279 I Unity   : 
+12-17 06:50:05.746  6103  6279 I Unity   : SetConsent: 533 -> 565
+12-17 06:50:05.746  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:05.746  6103  6279 I Unity   : Firebase.AppUtilPINVOKE:PollCallbacks()
+12-17 06:50:05.746  6103  6279 I Unity   : Firebase.AppUtil:PollCallbacks()
+12-17 06:50:05.746  6103  6279 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-17 06:50:05.746  6103  6279 I Unity   : 
+12-17 06:50:05.771  6103  6279 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 06:50:05.771  6103  6279 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-17 06:50:05.804  6103  6279 I Unity   : [QaSfx] sfx place 0.80 1.453 1797490205.804
+12-17 06:50:05.804  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:05.804  6103  6279 I Unity   : Kilim.Game.Audio:Play(String, Single)
+12-17 06:50:05.804  6103  6279 I Unity   : Kilim.Game.<>c__DisplayClass3_0:<Build>b__1()
+12-17 06:50:05.804  6103  6279 I Unity   : Kilim.Game.Fx:Update()
+12-17 06:50:05.804  6103  6279 I Unity   : 
+12-17 06:50:06.327  6519  6519 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:06.933  6103  6538 D ProfileInstaller: Skipping profile installation for com.kilimgames.kilim
+12-17 06:50:06.986  6103  6279 W BillingClient: There was an exception while unbinding service!
+12-17 06:50:06.986  6103  6279 W BillingClient: java.lang.IllegalArgumentException: Service not registered: com.android.billingclient.api.zzbw@649b9c9
+12-17 06:50:06.986  6103  6279 W BillingClient: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1991)
+12-17 06:50:06.986  6103  6279 W BillingClient: 	at android.app.ContextImpl.unbindService(ContextImpl.java:2076)
+12-17 06:50:06.986  6103  6279 W BillingClient: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:889)
+12-17 06:50:06.986  6103  6279 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.zzbj(com.android.billingclient:billing@@8.3.0:1)
+12-17 06:50:06.986  6103  6279 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.zzbi(com.android.billingclient:billing@@8.3.0:10)
+12-17 06:50:06.986  6103  6279 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.startConnection(com.android.billingclient:billing@@8.3.0:2)
+12-17 06:50:07.199  6103  6279 W BillingClient: There was an exception while unbinding service!
+12-17 06:50:07.199  6103  6279 W BillingClient: java.lang.IllegalArgumentException: Service not registered: com.android.billingclient.api.zzbw@50e33ef
+12-17 06:50:07.199  6103  6279 W BillingClient: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1991)
+12-17 06:50:07.199  6103  6279 W BillingClient: 	at android.app.ContextImpl.unbindService(ContextImpl.java:2076)
+12-17 06:50:07.199  6103  6279 W BillingClient: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:889)
+12-17 06:50:07.199  6103  6279 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.zzbj(com.android.billingclient:billing@@8.3.0:1)
+12-17 06:50:07.199  6103  6279 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.zzbi(com.android.billingclient:billing@@8.3.0:10)
+12-17 06:50:07.199  6103  6279 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.startConnection(com.android.billingclient:billing@@8.3.0:2)
+12-17 06:50:07.233  6103  6279 E Unity   : [Kilim][IAP] init: PurchasingUnavailable GoogleBillingResponseCode: BillingUnavailable
+12-17 06:50:07.233  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:07.233  6103  6279 E Unity   : Kilim.Game.UnityIapService:OnInitializeFailed(InitializationFailureReason, String)
+12-17 06:50:07.233  6103  6279 E Unity   : UnityEngine.Purchasing.Extension.UnityUtil:Update()
+12-17 06:50:07.233  6103  6279 E Unity   : 
+12-17 06:50:07.777  6543  6543 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:07.818  6103  6279 I Unity   : Handle cmd APP_CMD_LOW_MEMORY(10)
+12-17 06:50:08.144  6103  6279 I Unity   : [Kilim][Analytics] consent analytics=False adult=True ads=False
+12-17 06:50:08.144  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:08.144  6103  6279 I Unity   : Kilim.Game.DebugAnalyticsSink:ConsentChanged(AnalyticsContext)
+12-17 06:50:08.144  6103  6279 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-17 06:50:08.144  6103  6279 I Unity   : Kilim.Game.Analytics:RefreshConsent()
+12-17 06:50:08.144  6103  6279 I Unity   : Kilim.Game.SplashScreen:Route()
+12-17 06:50:08.144  6103  6279 I Unity   : Kilim.Game.Fx:Update()
+12-17 06:50:08.144  6103  6279 I Unity   : 
+12-17 06:50:08.145  6103  6279 I firebase: SetConsent: 589 -> 613
+12-17 06:50:08.154  6103  6279 I Unity   : SetConsent: 589 -> 613
+12-17 06:50:08.154  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:08.154  6103  6279 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternalPINVOKE:SetConsentWithInts(HandleRef)
+12-17 06:50:08.154  6103  6279 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternal:SetConsentWithInts(IntIntMap)
+12-17 06:50:08.154  6103  6279 I Unity   : Firebase.Analytics.FirebaseAnalytics:SetConsent(IDictionary`2)
+12-17 06:50:08.154  6103  6279 I Unity   : Kilim.Game.FirebaseAnalyticsSink:Apply(AnalyticsContext)
+12-17 06:50:08.154  6103  6279 I Unity   : Kilim.Game.FirebaseAnalyticsSink:ConsentChanged(AnalyticsContext)
+12-17 06:50:08.154  6103  6279 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-17 06:50:08.154  6103  6279 I Unity   : Kilim.Game.Analytics:RefreshConsent()
+12-17 06:50:08.154  6103  6279 I Unity   : Kilim.Game.SplashScreen:Route()
+12-17 06:50:08.154  6103  6279 I Unity   : Kilim.Game.Fx:Update()
+12-17 06:50:08.154  6103  6279 I Unity   : 
+12-17 06:50:08.154  6103  6279 I firebase: SetConsent: 593 -> 617
+12-17 06:50:08.154  6103  6279 I Unity   : SetConsent: 593 -> 617
+12-17 06:50:08.154  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:08.154  6103  6279 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternalPINVOKE:SetConsentWithInts(HandleRef)
+12-17 06:50:08.154  6103  6279 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternal:SetConsentWithInts(IntIntMap)
+12-17 06:50:08.154  6103  6279 I Unity   : Firebase.Analytics.FirebaseAnalytics:SetConsent(IDictionary`2)
+12-17 06:50:08.154  6103  6279 I Unity   : Kilim.Game.FirebaseAnalyticsSink:Apply(AnalyticsContext)
+12-17 06:50:08.154  6103  6279 I Unity   : Kilim.Game.FirebaseAnalyticsSink:ConsentChanged(AnalyticsContext)
+12-17 06:50:08.154  6103  6279 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-17 06:50:08.154  6103  6279 I Unity   : Kilim.Game.Analytics:RefreshConsent()
+12-17 06:50:08.154  6103  6279 I Unity   : Kilim.Game.SplashScreen:Route()
+12-17 06:50:08.154  6103  6279 I Unity   : Kilim.Game.Fx:Update()
+12-17 06:50:08.154  6103  6279 I Unity   : 
+12-17 06:50:08.154  6103  6279 I firebase: SetConsent: 597 -> 621
+12-17 06:50:08.155  6103  6279 I Unity   : SetConsent: 597 -> 621
+12-17 06:50:08.155  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:08.155  6103  6279 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternalPINVOKE:SetConsentWithInts(HandleRef)
+12-17 06:50:08.155  6103  6279 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternal:SetConsentWithInts(IntIntMap)
+12-17 06:50:08.155  6103  6279 I Unity   : Firebase.Analytics.FirebaseAnalytics:SetConsent(IDictionary`2)
+12-17 06:50:08.155  6103  6279 I Unity   : Kilim.Game.FirebaseAnalyticsSink:Apply(AnalyticsContext)
+12-17 06:50:08.155  6103  6279 I Unity   : Kilim.Game.FirebaseAnalyticsSink:ConsentChanged(AnalyticsContext)
+12-17 06:50:08.155  6103  6279 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-17 06:50:08.155  6103  6279 I Unity   : Kilim.Game.Analytics:RefreshConsent()
+12-17 06:50:08.155  6103  6279 I Unity   : Kilim.Game.SplashScreen:Route()
+12-17 06:50:08.155  6103  6279 I Unity   : Kilim.Game.Fx:Update()
+12-17 06:50:08.155  6103  6279 I Unity   : 
+12-17 06:50:08.155  6103  6279 I firebase: SetConsent: 601 -> 625
+12-17 06:50:08.156  6103  6279 I Unity   : SetConsent: 601 -> 625
+12-17 06:50:08.156  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:08.156  6103  6279 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternalPINVOKE:SetConsentWithInts(HandleRef)
+12-17 06:50:08.156  6103  6279 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternal:SetConsentWithInts(IntIntMap)
+12-17 06:50:08.156  6103  6279 I Unity   : Firebase.Analytics.FirebaseAnalytics:SetConsent(IDictionary`2)
+12-17 06:50:08.156  6103  6279 I Unity   : Kilim.Game.FirebaseAnalyticsSink:Apply(AnalyticsContext)
+12-17 06:50:08.156  6103  6279 I Unity   : Kilim.Game.FirebaseAnalyticsSink:ConsentChanged(AnalyticsContext)
+12-17 06:50:08.156  6103  6279 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-17 06:50:08.156  6103  6279 I Unity   : Kilim.Game.Analytics:RefreshConsent()
+12-17 06:50:08.156  6103  6279 I Unity   : Kilim.Game.SplashScreen:Route()
+12-17 06:50:08.156  6103  6279 I Unity   : Kilim.Game.Fx:Update()
+12-17 06:50:08.156  6103  6279 I Unity   : 
+12-17 06:50:08.270  6103  6103 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10174; state: ENABLED
+12-17 06:50:08.276  6571  6571 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:08.352  6103  6453 W cr_media: BLUETOOTH_CONNECT permission is missing.
+12-17 06:50:08.353  6103  6453 W cr_media: registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-17 06:50:08.384  6103  6607 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-17 06:50:08.386  6103  6607 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-17 06:50:08.387  6103  6607 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-17 06:50:08.516  6103  6607 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-17 06:50:08.526  6103  6607 D EGL_emulation: eglCreateContext: 0x7b78f58d8c50: maj 3 min 0 rcv 3
+12-17 06:50:08.526  6103  6607 D EGL_emulation: eglMakeCurrent: 0x7b78f58d8c50: ver 3 0 (tinfo 0x7b7b218b0200) (first time)
+12-17 06:50:08.555  6103  6607 D EGL_emulation: eglCreateContext: 0x7b78f58d8c50: maj 3 min 0 rcv 3
+12-17 06:50:08.729  6103  6618 I Ads     : This request is sent from a test device.
+12-17 06:50:08.758  6103  6619 D GASS    : Clearcut logging disabled
+12-17 06:50:08.875  6103  6627 D GASS    : Clearcut logging disabled
+12-17 06:50:08.913  6103  6618 I Ads     : This request is sent from a test device.
+12-17 06:50:09.009  6103  6566 W Ads     : Not retrying to fetch app settings
+12-17 06:50:09.016  6103  6595 W Ads     : Not retrying to fetch app settings
+12-17 06:50:09.017  6103  6655 W GooglePlayServicesUtil: Google Play services out of date for com.kilimgames.kilim.  Requires 254730000 but found 231818047
+12-17 06:50:09.021  6103  6620 D nativeloader: Configuring classloader-namespace for other apk . target_sdk_version=36, uses_libraries=ALL, library_path=, permitted_path=/data:/mnt/expand
+12-17 06:50:09.023  6103  6656 W GooglePlayServicesUtil: Google Play services out of date for com.kilimgames.kilim.  Requires 254730000 but found 231818047
+12-17 06:50:09.034  6637  6637 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:09.050  6103  6103 W AdWorker(Defaul: type=1400 audit(0.0:39): avc: granted { execute } for path="/data/data/com.kilimgames.kilim/app_pccache/6/1A248EA38BC1D18B7C98685EC93375F414DDDC7B/pcam.jar" dev="dm-34" ino=139403 scontext=u:r:untrusted_app:s0:c174,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c174,c256,c512,c768 tclass=file app=com.kilimgames.kilim
+12-17 06:50:09.110  6103  6607 D EGL_emulation: eglCreateContext: 0x7b78f58d9a90: maj 3 min 0 rcv 3
+12-17 06:50:09.477  6661  6661 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:09.744  6103  6607 D EGL_emulation: eglCreateContext: 0x7b78f58dabd0: maj 3 min 0 rcv 3
+12-17 06:50:09.863  6103  6103 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1122)
+12-17 06:50:09.866  6103  6103 I chromium: [INFO:CONSOLE(1122)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html (1122)
+12-17 06:50:09.967  6680  6680 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:10.034  6103  6279 I Unity   : Handle cmd APP_CMD_LOW_MEMORY(10)
+12-17 06:50:10.154  6701  6701 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:10.175  6103  6103 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.js?n=true&lv=sdk_20261214_RC00:1115)
+12-17 06:50:10.175  6103  6103 I chromium: [INFO:CONSOLE(1115)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.js?n=true&lv=sdk_20261214_RC00 (1115)
+12-17 06:50:10.306  6720  6720 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:10.340  6103  6620 I Ads     : SDK version: afma-sdk-a-v263305000.263305000.0
+12-17 06:50:10.343  6103  6620 I Ads     : HTTP timeout: 60000 milliseconds.
+12-17 06:50:10.356  6103  6620 D TrafficStats: tagSocket(238) with statsTag=0xffffffff, statsUid=-1
+12-17 06:50:10.369  6103  6570 I Ads     : SDK version: afma-sdk-a-v263305000.263305000.0
+12-17 06:50:10.375  6103  6570 I Ads     : HTTP timeout: 60000 milliseconds.
+12-17 06:50:10.375  6103  6570 D TrafficStats: tagSocket(300) with statsTag=0xffffffff, statsUid=-1
+12-17 06:50:10.502  6742  6742 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:10.577  6103  6279 I Unity   : [Kilim][Analytics] free_undo_granted (anonim) {"level":8}
+12-17 06:50:10.577  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.577  6103  6279 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-17 06:50:10.577  6103  6279 I Unity   : Kilim.Game.Analytics:Track(String, ValueTuple`2[])
+12-17 06:50:10.577  6103  6279 I Unity   : Kilim.Game.App:StartLevel(Int32, Boolean)
+12-17 06:50:10.577  6103  6279 I Unity   : Kilim.Game.<DelayCo>d__94:MoveNext()
+12-17 06:50:10.577  6103  6279 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-17 06:50:10.577  6103  6279 I Unity   : 
+12-17 06:50:10.581  6103  6279 I Unity   : [Kilim][Analytics] level_start (anonim) {"level":8,"tier":"normal","attempt":2,"region":1,"style":"master"}
+12-17 06:50:10.581  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.581  6103  6279 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-17 06:50:10.581  6103  6279 I Unity   : Kilim.Game.Analytics:Track(String, ValueTuple`2[])
+12-17 06:50:10.581  6103  6279 I Unity   : Kilim.Game.App:StartLevel(Int32, Boolean)
+12-17 06:50:10.581  6103  6279 I Unity   : Kilim.Game.<DelayCo>d__94:MoveNext()
+12-17 06:50:10.581  6103  6279 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-17 06:50:10.581  6103  6279 I Unity   : 
+12-17 06:50:10.614  6760  6760 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:10.658  6103  6279 I Unity   : [Kilim] müzik teması açıldı: ussak_b
+12-17 06:50:10.658  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.658  6103  6279 I Unity   : Kilim.Game.MusicThemes:ClipsFor(Int32)
+12-17 06:50:10.658  6103  6279 I Unity   : Kilim.Game.GameScreen:Build(RectTransform)
+12-17 06:50:10.658  6103  6279 I Unity   : Kilim.Game.Navigator:Show(UiScreen)
+12-17 06:50:10.658  6103  6279 I Unity   : Kilim.Game.App:StartLevel(Int32, Boolean)
+12-17 06:50:10.658  6103  6279 I Unity   : Kilim.Game.<DelayCo>d__94:MoveNext()
+12-17 06:50:10.658  6103  6279 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-17 06:50:10.658  6103  6279 I Unity   : 
+12-17 06:50:10.687  6778  6778 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:10.766  6103  6279 I Unity   : [QaSfx] sfx click 0.60 6.203 1797490210.766
+12-17 06:50:10.766  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.766  6103  6279 I Unity   : Kilim.Game.Audio:Play(String, Single)
+12-17 06:50:10.766  6103  6279 I Unity   : Kilim.Game.GameScreen:ShowGoalIntro()
+12-17 06:50:10.766  6103  6279 I Unity   : Kilim.Game.GameScreen:Build(RectTransform)
+12-17 06:50:10.766  6103  6279 I Unity   : Kilim.Game.Navigator:Show(UiScreen)
+12-17 06:50:10.766  6103  6279 I Unity   : Kilim.Game.App:StartLevel(Int32, Boolean)
+12-17 06:50:10.766  6103  6279 I Unity   : Kilim.Game.<DelayCo>d__94:MoveNext()
+12-17 06:50:10.766  6103  6279 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-17 06:50:10.766  6103  6279 I Unity   : 
+12-17 06:50:10.773  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.773  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.773  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.773  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.773  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.773  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.773  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.773  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.773  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMin(Vector2)
+12-17 06:50:10.773  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.773  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.773  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.773  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.773  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.773  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.773  6103  6279 E Unity   : 
+12-17 06:50:10.773  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.773  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.773  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.773  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.773  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.773  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.773  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.773  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.773  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMin(Vector2)
+12-17 06:50:10.773  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.773  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.773  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.773  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.773  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.773  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.773  6103  6279 E Unity   : 
+12-17 06:50:10.774  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.774  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.774  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMin(Vector2)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.774  6103  6279 E Unity   : 
+12-17 06:50:10.774  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.774  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.774  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMin(Vector2)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.774  6103  6279 E Unity   : 
+12-17 06:50:10.774  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.774  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.774  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMax(Vector2)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.774  6103  6279 E Unity   : 
+12-17 06:50:10.774  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.774  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.774  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMax(Vector2)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.774  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.774  6103  6279 E Unity   : 
+12-17 06:50:10.775  6103  6103 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-17 06:50:10.775  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.775  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.775  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMax(Vector2)
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.775  6103  6279 E Unity   : 
+12-17 06:50:10.775  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.775  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.775  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMax(Vector2)
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.775  6103  6279 E Unity   : 
+12-17 06:50:10.775  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.775  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.775  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.RectTransform:set_sizeDelta(Vector2)
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.775  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.775  6103  6279 E Unity   : 
+12-17 06:50:10.776  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.776  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.776  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.RectTransform:set_sizeDelta(Vector2)
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.776  6103  6279 E Unity   : 
+12-17 06:50:10.776  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.776  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.776  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.RectTransform:set_sizeDelta(Vector2)
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.776  6103  6279 E Unity   : 
+12-17 06:50:10.776  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.776  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.776  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.RectTransform:set_sizeDelta(Vector2)
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.776  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.776  6103  6279 E Unity   : 
+12-17 06:50:10.777  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.777  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.777  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMin(Vector2)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.777  6103  6279 E Unity   : 
+12-17 06:50:10.777  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.777  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.777  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMin(Vector2)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.777  6103  6279 E Unity   : 
+12-17 06:50:10.777  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.777  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.777  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMin(Vector2)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.777  6103  6279 E Unity   : 
+12-17 06:50:10.777  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.777  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.777  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMin(Vector2)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.777  6103  6279 E Unity   : 
+12-17 06:50:10.777  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.777  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.777  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMin(Vector2)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.777  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.777  6103  6279 E Unity   : 
+12-17 06:50:10.778  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.778  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.778  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMin(Vector2)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.778  6103  6279 E Unity   : 
+12-17 06:50:10.778  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.778  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.778  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMin(Vector2)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.778  6103  6279 E Unity   : 
+12-17 06:50:10.778  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.778  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.778  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMin(Vector2)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.778  6103  6279 E Unity   : 
+12-17 06:50:10.778  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.778  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.778  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMax(Vector2)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.778  6103  6279 E Unity   : 
+12-17 06:50:10.778  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.778  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.778  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMax(Vector2)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.778  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.778  6103  6279 E Unity   : 
+12-17 06:50:10.779  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.779  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.779  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMax(Vector2)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.779  6103  6279 E Unity   : 
+12-17 06:50:10.779  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.779  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.779  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMax(Vector2)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.779  6103  6279 E Unity   : 
+12-17 06:50:10.779  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.779  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.779  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMax(Vector2)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.779  6103  6279 E Unity   : 
+12-17 06:50:10.779  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.779  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.779  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMax(Vector2)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.779  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.779  6103  6279 E Unity   : 
+12-17 06:50:10.780  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.780  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.780  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMax(Vector2)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.780  6103  6279 E Unity   : 
+12-17 06:50:10.780  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.780  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.780  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMax(Vector2)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.780  6103  6279 E Unity   : 
+12-17 06:50:10.780  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.780  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.780  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.RectTransform:set_sizeDelta(Vector2)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.780  6103  6279 E Unity   : 
+12-17 06:50:10.780  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.780  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.780  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.RectTransform:set_sizeDelta(Vector2)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.780  6103  6279 E Unity   : 
+12-17 06:50:10.780  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.780  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.780  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.RectTransform:set_sizeDelta(Vector2)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.780  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.780  6103  6279 E Unity   : 
+12-17 06:50:10.781  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.781  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.781  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.RectTransform:set_sizeDelta(Vector2)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.781  6103  6279 E Unity   : 
+12-17 06:50:10.781  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.781  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.781  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.RectTransform:set_sizeDelta(Vector2)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.781  6103  6279 E Unity   : 
+12-17 06:50:10.781  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.781  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.781  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.RectTransform:set_sizeDelta(Vector2)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.781  6103  6279 E Unity   : 
+12-17 06:50:10.781  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.781  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.781  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.RectTransform:set_sizeDelta(Vector2)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.781  6103  6279 E Unity   : 
+12-17 06:50:10.781  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.781  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.781  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.RectTransform:set_sizeDelta(Vector2)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.781  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.781  6103  6279 E Unity   : 
+12-17 06:50:10.782  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.782  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.782  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMin(Vector2)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.782  6103  6279 E Unity   : 
+12-17 06:50:10.782  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.782  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.782  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMin(Vector2)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.782  6103  6279 E Unity   : 
+12-17 06:50:10.782  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.782  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.782  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMin(Vector2)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.782  6103  6279 E Unity   : 
+12-17 06:50:10.782  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.782  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.782  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMin(Vector2)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.782  6103  6279 E Unity   : 
+12-17 06:50:10.782  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.782  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.782  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMin(Vector2)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.782  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.782  6103  6279 E Unity   : 
+12-17 06:50:10.783  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.783  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.783  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMin(Vector2)
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.783  6103  6279 E Unity   : 
+12-17 06:50:10.783  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.783  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.783  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMax(Vector2)
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.783  6103  6279 E Unity   : 
+12-17 06:50:10.783  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.783  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.783  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMax(Vector2)
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.783  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.783  6103  6279 E Unity   : 
+12-17 06:50:10.784  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.784  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.784  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMax(Vector2)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.784  6103  6279 E Unity   : 
+12-17 06:50:10.784  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.784  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.784  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMax(Vector2)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.784  6103  6279 E Unity   : 
+12-17 06:50:10.784  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.784  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.784  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMax(Vector2)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.784  6103  6279 E Unity   : 
+12-17 06:50:10.784  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.784  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.784  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMax(Vector2)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.784  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.784  6103  6279 E Unity   : 
+12-17 06:50:10.785  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.785  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.785  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.RectTransform:set_sizeDelta(Vector2)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.785  6103  6279 E Unity   : 
+12-17 06:50:10.785  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.785  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.785  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.RectTransform:set_sizeDelta(Vector2)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.785  6103  6279 E Unity   : 
+12-17 06:50:10.785  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.785  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.785  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.RectTransform:set_sizeDelta(Vector2)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.785  6103  6279 E Unity   : 
+12-17 06:50:10.785  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.785  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.785  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.RectTransform:set_sizeDelta(Vector2)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.785  6103  6279 E Unity   : 
+12-17 06:50:10.785  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.785  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.785  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.RectTransform:set_sizeDelta(Vector2)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.785  6103  6279 E Unity   : 
+12-17 06:50:10.785  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.785  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.785  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.RectTransform:set_sizeDelta(Vector2)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.785  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.785  6103  6279 E Unity   : 
+12-17 06:50:10.786  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.786  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.786  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMin(Vector2)
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.786  6103  6279 E Unity   : 
+12-17 06:50:10.786  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.786  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.786  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMin(Vector2)
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.786  6103  6279 E Unity   : 
+12-17 06:50:10.786  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.786  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.786  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMin(Vector2)
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.786  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.786  6103  6279 E Unity   : 
+12-17 06:50:10.787  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.787  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.787  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMin(Vector2)
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.787  6103  6279 E Unity   : 
+12-17 06:50:10.787  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.787  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.787  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMax(Vector2)
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.787  6103  6279 E Unity   : 
+12-17 06:50:10.787  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.787  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.787  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMax(Vector2)
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.787  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.787  6103  6279 E Unity   : 
+12-17 06:50:10.788  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.788  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.788  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.788  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.788  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.788  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.788  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.788  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.788  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMax(Vector2)
+12-17 06:50:10.788  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.788  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.788  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.788  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.788  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.788  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.788  6103  6279 E Unity   : 
+12-17 06:50:10.788  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.788  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.788  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.788  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.788  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.788  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.788  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.788  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.788  6103  6279 E Unity   : UnityEngine.RectTransform:set_anchorMax(Vector2)
+12-17 06:50:10.788  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.788  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.788  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.788  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.788  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.788  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.788  6103  6279 E Unity   : 
+12-17 06:50:10.789  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.789  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.789  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.789  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.789  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.789  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.789  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.789  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.789  6103  6279 E Unity   : UnityEngine.RectTransform:set_sizeDelta(Vector2)
+12-17 06:50:10.789  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.789  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.789  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.789  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.789  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.789  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.789  6103  6279 E Unity   : 
+12-17 06:50:10.789  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.789  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.789  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.789  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.789  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.789  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.789  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.789  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.789  6103  6279 E Unity   : UnityEngine.RectTransform:set_sizeDelta(Vector2)
+12-17 06:50:10.789  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.789  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.789  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.789  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.789  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.789  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.789  6103  6279 E Unity   : 
+12-17 06:50:10.790  6103  6279 E Unity   : Trying to remove P (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.790  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.790  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.790  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.790  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.790  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.790  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.790  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.790  6103  6279 E Unity   : UnityEngine.RectTransform:set_sizeDelta(Vector2)
+12-17 06:50:10.790  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.790  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.790  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.790  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.790  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.790  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.790  6103  6279 E Unity   : 
+12-17 06:50:10.790  6103  6279 E Unity   : Trying to remove Icon (UnityEngine.UI.Image) from rebuild list while we are already inside a rebuild loop. This is not supported.
+12-17 06:50:10.790  6103  6279 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.790  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:DisableCanvasElementForRebuild(ICanvasElement)
+12-17 06:50:10.790  6103  6279 E Unity   : UnityEngine.UI.Graphic:OnDisable()
+12-17 06:50:10.790  6103  6279 E Unity   : UnityEngine.UI.MaskableGraphic:OnDisable()
+12-17 06:50:10.790  6103  6279 E Unity   : UnityEngine.UI.Image:OnDisable()
+12-17 06:50:10.790  6103  6279 E Unity   : Kilim.Game.Ui:Clear(Transform)
+12-17 06:50:10.790  6103  6279 E Unity   : Kilim.Game.TraySlotView:Render()
+12-17 06:50:10.790  6103  6279 E Unity   : UnityEngine.RectTransform:set_sizeDelta(Vector2)
+12-17 06:50:10.790  6103  6279 E Unity   : UnityEngine.UI.LayoutGroup:SetChildAlongAxisWithScale(RectTransform, Int32, Single, Single, Single)
+12-17 06:50:10.790  6103  6279 E Unity   : UnityEngine.UI.HorizontalOrVerticalLayoutGroup:SetChildrenAlongAxis(Int32, Boolean)
+12-17 06:50:10.790  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.790  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:PerformLayoutControl(RectTransform, UnityAction`1)
+12-17 06:50:10.790  6103  6279 E Unity   : UnityEngine.UI.LayoutRebuilder:Rebuild(CanvasUpdate)
+12-17 06:50:10.790  6103  6279 E Unity   : UnityEngine.UI.CanvasUpdateRegistry:PerformUpdate()
+12-17 06:50:10.790  6103  6279 E Unity   : 
+12-17 06:50:10.795  6796  6796 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:10.795  6103  6607 D EGL_emulation: eglCreateContext: 0x7b78f58dc190: maj 3 min 0 rcv 3
+12-17 06:50:10.797  6103  6279 I Unity   : [QaSfx] sfx click 0.35 6.453 1797490210.798
+12-17 06:50:10.797  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:10.797  6103  6279 I Unity   : Kilim.Game.Audio:Play(String, Single)
+12-17 06:50:10.797  6103  6279 I Unity   : Kilim.Game.GameScreen:Tick()
+12-17 06:50:10.797  6103  6279 I Unity   : Kilim.Game.Navigator:Tick()
+12-17 06:50:10.797  6103  6279 I Unity   : 
+12-17 06:50:10.892  6813  6813 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:10.932  6103  6279 I Unity   : Handle cmd APP_CMD_LOW_MEMORY(10)
+12-17 06:50:11.016  6103  6607 D EGL_emulation: eglCreateContext: 0x7b78f58dbad0: maj 3 min 0 rcv 3
+12-17 06:50:11.737  6103  6607 D EGL_emulation: eglCreateContext: 0x7b78f58dd150: maj 3 min 0 rcv 3
+12-17 06:50:11.756  6103  6112 I ilimgames.kilim: Background concurrent copying GC freed 422819(19MB) AllocSpace objects, 164(23MB) LOS objects, 49% free, 10MB/20MB, paused 26us,23us total 465.220ms
+12-17 06:50:11.940  6103  6103 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1122)
+12-17 06:50:11.941  6103  6103 I chromium: [INFO:CONSOLE(1122)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html (1122)
+12-17 06:50:12.629  6103  6279 I Unity   : [Kilim][Analytics] goal_intro_start (anonim) {"level":8,"quick":1}
+12-17 06:50:12.629  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:12.629  6103  6279 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-17 06:50:12.629  6103  6279 I Unity   : Kilim.Game.Analytics:Track(String, ValueTuple`2[])
+12-17 06:50:12.629  6103  6279 I Unity   : Kilim.Game.<>c__DisplayClass65_0:<ShowGoalIntro>g__Begin|1()
+12-17 06:50:12.629  6103  6279 I Unity   : Kilim.Game.<DelayCo>d__94:MoveNext()
+12-17 06:50:12.629  6103  6279 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-17 06:50:12.629  6103  6279 I Unity   : 
+12-17 06:50:12.630  6103  6279 I Unity   : [QaSfx] sfx rotate 0.70 8.236 1797490212.630
+12-17 06:50:12.630  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:12.630  6103  6279 I Unity   : Kilim.Game.Audio:Play(String, Single)
+12-17 06:50:12.630  6103  6279 I Unity   : Kilim.Game.<>c__DisplayClass65_0:<ShowGoalIntro>g__Begin|1()
+12-17 06:50:12.630  6103  6279 I Unity   : Kilim.Game.<DelayCo>d__94:MoveNext()
+12-17 06:50:12.630  6103  6279 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-17 06:50:12.630  6103  6279 I Unity   : 
+12-17 06:50:12.940  6103  6607 D EGL_emulation: eglCreateContext: 0x7b78f58d5350: maj 3 min 0 rcv 3
+12-17 06:50:13.093  6103  6463 E cr_MediaCodecUtil: Decoder for type video/av01 is not supported on this device [requireSoftware=false, requireHardware=true].
+12-17 06:50:13.108  6103  6607 D EGL_emulation: eglCreateContext: 0x7b78f58dcfd0: maj 3 min 0 rcv 3
+12-17 06:50:13.137  6103  6103 D CompatibilityChangeReporter: Compat change id reported: 210923482; UID 10174; state: ENABLED
+12-17 06:50:14.412  6103  6103 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit" (https://www.gstatic.com/mysidia/40ac1ac94340c1e30137f268a45c6d46.js?tag=addon/rewarded_video:506)
+12-17 06:50:14.412  6103  6103 I chromium: [INFO:CONSOLE(506)] "Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit"", source: https://www.gstatic.com/mysidia/40ac1ac94340c1e30137f268a45c6d46.js?tag=addon/rewarded_video (506)
+12-17 06:50:14.414  6103  6103 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsDownloaded" (https://www.gstatic.com/mysidia/40ac1ac94340c1e30137f268a45c6d46.js?tag=addon/rewarded_video:506)
+12-17 06:50:14.414  6103  6103 I chromium: [INFO:CONSOLE(506)] "Refused to get unsafe header "X-Afma-Gcache-IsDownloaded"", source: https://www.gstatic.com/mysidia/40ac1ac94340c1e30137f268a45c6d46.js?tag=addon/rewarded_video (506)
+12-17 06:50:14.414  6103  6103 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-CachedBytes" (https://www.gstatic.com/mysidia/40ac1ac94340c1e30137f268a45c6d46.js?tag=addon/rewarded_video:506)
+12-17 06:50:14.414  6103  6103 I chromium: [INFO:CONSOLE(506)] "Refused to get unsafe header "X-Afma-Gcache-CachedBytes"", source: https://www.gstatic.com/mysidia/40ac1ac94340c1e30137f268a45c6d46.js?tag=addon/rewarded_video (506)
+12-17 06:50:14.416  6103  6103 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit" (https://www.gstatic.com/mysidia/40ac1ac94340c1e30137f268a45c6d46.js?tag=addon/rewarded_video:506)
+12-17 06:50:14.416  6103  6103 I chromium: [INFO:CONSOLE(506)] "Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit"", source: https://www.gstatic.com/mysidia/40ac1ac94340c1e30137f268a45c6d46.js?tag=addon/rewarded_video (506)
+12-17 06:50:14.416  6103  6103 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsDownloaded" (https://www.gstatic.com/mysidia/40ac1ac94340c1e30137f268a45c6d46.js?tag=addon/rewarded_video:506)
+12-17 06:50:14.416  6103  6103 I chromium: [INFO:CONSOLE(506)] "Refused to get unsafe header "X-Afma-Gcache-IsDownloaded"", source: https://www.gstatic.com/mysidia/40ac1ac94340c1e30137f268a45c6d46.js?tag=addon/rewarded_video (506)
+12-17 06:50:14.417  6103  6103 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-CachedBytes" (https://www.gstatic.com/mysidia/40ac1ac94340c1e30137f268a45c6d46.js?tag=addon/rewarded_video:506)
+12-17 06:50:14.417  6103  6103 I chromium: [INFO:CONSOLE(506)] "Refused to get unsafe header "X-Afma-Gcache-CachedBytes"", source: https://www.gstatic.com/mysidia/40ac1ac94340c1e30137f268a45c6d46.js?tag=addon/rewarded_video (506)
+12-17 06:50:14.603  6103  6453 I AAudio  : AAudioStreamBuilder_openStream() called ----------------------------------------
+12-17 06:50:14.605  6103  6453 I AudioStreamBuilder: rate   =  44100, channels  = 2, channelMask = 0x80000003, format   = 5, sharing = SH, dir = OUTPUT
+12-17 06:50:14.605  6103  6453 I AudioStreamBuilder: device =      0, sessionId = -1, perfMode = 11, callback: ON with frames = 2116
+12-17 06:50:14.605  6103  6453 I AudioStreamBuilder: usage  =      1, contentType = 0, inputPreset = 0, allowedCapturePolicy = 0
+12-17 06:50:14.605  6103  6453 I AudioStreamBuilder: privacy sensitive = false, opPackageName = (null), attributionTag = (null)
+12-17 06:50:14.606  6103  6453 D AudioStreamBuilder: build() MMAP not used because AAUDIO_PERFORMANCE_MODE_LOW_LATENCY not requested.
+12-17 06:50:14.606  6103  6453 D ilimgames.kilim: PlayerBase::PlayerBase()
+12-17 06:50:14.612  6103  6453 D AudioStreamTrack: open(), request notificationFrames = 0, frameCount = 0
+12-17 06:50:14.667  6103  6455 I cr_MediaCodecBridge: create MediaCodec video decoder, mime video/x-vnd.on2.vp9
+12-17 06:50:14.696  6103  6455 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-17 06:50:14.697  6103  6455 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-17 06:50:14.699  6103  6453 D AudioStreamTrack: open() flags changed from 0x00000008 to 0x00000000
+12-17 06:50:14.700  6103  6453 D AudioStreamTrack: open() perfMode changed from 11 to 10
+12-17 06:50:14.700  6103  6453 D AAudioStream: setState(s#2) from 0 to 2
+12-17 06:50:14.703  6103  6453 I AAudio  : AAudioStreamBuilder_openStream() returns 0 = AAUDIO_OK for s#2 ----------------
+12-17 06:50:14.704  6103  6453 D AAudio  : AAudioStream_requestStart(s#2) called --------------
+12-17 06:50:14.704  6103  6453 D AAudioStream: setState(s#2) from 2 to 3
+12-17 06:50:14.705  6103  6453 D AAudio  : AAudioStream_requestStart(s#2) returned 0 ---------
+12-17 06:50:14.741  6103  6123 D AudioStreamLegacy: onAudioDeviceUpdate(deviceId = 2)
+12-17 06:50:14.742  6103  6103 D MediaRouter: onRestoreRoute() : route=RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-17 06:50:14.742  6103  6103 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-17 06:50:14.746  6103  6882 D AAudioStream: setState(s#2) from 3 to 4
+12-17 06:50:14.763  6103  6889 D CCodec  : allocate(c2.goldfish.vp9.decoder)
+12-17 06:50:14.814  6103  6889 I Codec2Client: Available Codec2 services: "default" "software"
+12-17 06:50:14.846  6103  6889 I CCodec  : setting up 'default' as default (vendor) store
+12-17 06:50:14.905  6103  6889 I CCodec  : Created component [c2.goldfish.vp9.decoder]
+12-17 06:50:14.922  6103  6889 D CCodecConfig: read media type: video/x-vnd.on2.vp9
+12-17 06:50:14.923  6103  6889 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+12-17 06:50:14.924  6103  6889 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+12-17 06:50:14.924  6103  6889 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-17 06:50:14.924  6103  6889 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-17 06:50:14.924  6103  6889 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-17 06:50:14.924  6103  6889 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+12-17 06:50:14.924  6103  6889 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-17 06:50:14.929  6103  6889 D ReflectedParamUpdater: ignored struct field coded.color-format.locations
+12-17 06:50:14.930  6103  6889 D CCodecConfig: ignoring local param raw.size (0xd2001800) as it is already supported
+12-17 06:50:14.930  6103  6889 D CCodecConfig: ignoring local param default.color (0x5200180b) as it is already supported
+12-17 06:50:14.930  6103  6889 D ReflectedParamUpdater: ignored struct field raw.hdr-static-info.mastering
+12-17 06:50:14.982  6103  6889 I CCodecConfig: query failed after returning 11 values (BAD_INDEX)
+12-17 06:50:14.983  6103  6889 D CCodecConfig: c2 config diff is Dict {
+12-17 06:50:14.983  6103  6889 D CCodecConfig:   c2::u32 coded.pl.level = 28680
+12-17 06:50:14.983  6103  6889 D CCodecConfig:   c2::u32 coded.pl.profile = 28672
+12-17 06:50:14.983  6103  6889 D CCodecConfig:   c2::u32 default.color.matrix = 0
+12-17 06:50:14.983  6103  6889 D CCodecConfig:   c2::u32 default.color.primaries = 0
+12-17 06:50:14.983  6103  6889 D CCodecConfig:   c2::u32 default.color.range = 0
+12-17 06:50:14.983  6103  6889 D CCodecConfig:   c2::u32 default.color.transfer = 0
+12-17 06:50:14.983  6103  6889 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 6291456
+12-17 06:50:14.983  6103  6889 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-17 06:50:14.983  6103  6889 D CCodecConfig:   Buffer input.hdr10-plus-info.value = {
+12-17 06:50:14.983  6103  6889 D CCodecConfig:   }
+12-17 06:50:14.983  6103  6889 D CCodecConfig:   string input.media-type.value = "video/x-vnd.on2.vp9"
+12-17 06:50:14.983  6103  6889 D CCodecConfig:   Buffer output.hdr10-plus-info.value = {
+12-17 06:50:14.983  6103  6889 D CCodecConfig:   }
+12-17 06:50:14.983  6103  6889 D CCodecConfig:   string output.media-type.value = "video/raw"
+12-17 06:50:14.983  6103  6889 D CCodecConfig:   c2::u32 raw.max-size.height = 240
+12-17 06:50:14.983  6103  6889 D CCodecConfig:   c2::u32 raw.max-size.width = 320
+12-17 06:50:14.983  6103  6889 D CCodecConfig:   c2::u32 raw.pixel-format.value = 35
+12-17 06:50:14.983  6103  6889 D CCodecConfig:   c2::i32 raw.rotation.flip = 0
+12-17 06:50:14.983  6103  6889 D CCodecConfig:   c2::i32 raw.rotation.value = 0
+12-17 06:50:14.983  6103  6889 D CCodecConfig:   c2::u32 raw.sar.height = 1
+12-17 06:50:14.983  6103  6889 D CCodecConfig:   c2::u32 raw.sar.width = 1
+12-17 06:50:14.983  6103  6889 D CCodecConfig:   c2::u32 raw.size.height = 240
+12-17 06:50:14.983  6103  6889 D CCodecConfig:   c2::u32 raw.size.width = 320
+12-17 06:50:14.983  6103  6889 D CCodecConfig:   c2::u32 raw.surface-scaling.value = 1
+12-17 06:50:14.983  6103  6889 D CCodecConfig: }
+12-17 06:50:14.990  6103  6889 W ColorUtils: expected specified color aspects (0:0:0:0)
+12-17 06:50:14.993  6103  6884 I MediaCodec: MediaCodec will operate in async mode
+12-17 06:50:15.002  6103  6884 D MediaCodec: flushMediametrics
+12-17 06:50:15.018  6103  6884 D SurfaceUtils: connecting to surface 0x7b79e59165c0, reason connectToSurface
+12-17 06:50:15.023  6103  6884 I MediaCodec: [c2.goldfish.vp9.decoder] setting surface generation to 6249473
+12-17 06:50:15.023  6103  6884 D SurfaceUtils: disconnecting from surface 0x7b79e59165c0, reason connectToSurface(reconnect)
+12-17 06:50:15.023  6103  6884 D SurfaceUtils: connecting to surface 0x7b79e59165c0, reason connectToSurface(reconnect)
+12-17 06:50:15.028  6103  6889 D CCodec  : [c2.goldfish.vp9.decoder] buffers are bound to CCodec for this session
+12-17 06:50:15.028  6103  6889 D CCodecConfig: no c2 equivalents for native-window
+12-17 06:50:15.028  6103  6889 D CCodecConfig: no c2 equivalents for flags
+12-17 06:50:15.028  6103  6889 D CCodecConfig: config failed => CORRUPTED
+12-17 06:50:15.029  6103  6889 D CCodecConfig: c2 config diff is   c2::u32 raw.max-size.height = 360
+12-17 06:50:15.029  6103  6889 D CCodecConfig:   c2::u32 raw.max-size.width = 640
+12-17 06:50:15.029  6103  6889 D CCodecConfig:   c2::u32 raw.size.height = 360
+12-17 06:50:15.029  6103  6889 D CCodecConfig:   c2::u32 raw.size.width = 640
+12-17 06:50:15.029  6103  6889 W Codec2Client: query -- param skipped: index = 1107298332.
+12-17 06:50:15.029  6103  6889 D CCodec  : client requested max input size 86400, which is smaller than what component recommended (6291456); overriding with component recommendation.
+12-17 06:50:15.029  6103  6889 W CCodec  : This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+12-17 06:50:15.029  6103  6889 D CCodec  : encoding statistics level = 0
+12-17 06:50:15.029  6103  6889 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-17 06:50:15.029  6103  6889 D CCodec  :   int32_t height = 360
+12-17 06:50:15.029  6103  6889 D CCodec  :   int32_t level = 256
+12-17 06:50:15.029  6103  6889 D CCodec  :   int32_t max-input-size = 6291456
+12-17 06:50:15.029  6103  6889 D CCodec  :   string mime = "video/x-vnd.on2.vp9"
+12-17 06:50:15.029  6103  6889 D CCodec  :   int32_t profile = 1
+12-17 06:50:15.029  6103  6889 D CCodec  :   int32_t width = 640
+12-17 06:50:15.029  6103  6889 D CCodec  :   Rect crop(0, 0, 639, 359)
+12-17 06:50:15.029  6103  6889 D CCodec  : }
+12-17 06:50:15.030  6103  6889 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+12-17 06:50:15.030  6103  6889 D CCodec  :   int32_t android._color-format = 2135033992
+12-17 06:50:15.030  6103  6889 D CCodec  :   int32_t android._video-scaling = 1
+12-17 06:50:15.030  6103  6889 D CCodec  :   Rect crop(0, 0, 639, 359)
+12-17 06:50:15.030  6103  6889 D CCodec  :   int32_t color-standard = 4
+12-17 06:50:15.030  6103  6889 D CCodec  :   int32_t color-range = 2
+12-17 06:50:15.030  6103  6889 D CCodec  :   int32_t color-transfer = 3
+12-17 06:50:15.030  6103  6889 D CCodec  :   Buffer hdr10-plus-info = {
+12-17 06:50:15.030  6103  6889 D CCodec  :   }
+12-17 06:50:15.030  6103  6889 D CCodec  :   int32_t height = 360
+12-17 06:50:15.030  6103  6889 D CCodec  :   int32_t max-height = 360
+12-17 06:50:15.030  6103  6889 D CCodec  :   int32_t max-width = 640
+12-17 06:50:15.030  6103  6889 D CCodec  :   string mime = "video/raw"
+12-17 06:50:15.030  6103  6889 D CCodec  :   int32_t rotation-degrees = 0
+12-17 06:50:15.030  6103  6889 D CCodec  :   int32_t sar-height = 1
+12-17 06:50:15.030  6103  6889 D CCodec  :   int32_t sar-width = 1
+12-17 06:50:15.030  6103  6889 D CCodec  :   int32_t width = 640
+12-17 06:50:15.030  6103  6889 D CCodec  :   int32_t android._dataspace = 259
+12-17 06:50:15.030  6103  6889 D CCodec  :   int32_t color-format = 2130708361
+12-17 06:50:15.030  6103  6889 D CCodec  : }
+12-17 06:50:15.030  6103  6889 I CCodecConfig: query failed after returning 11 values (BAD_INDEX)
+12-17 06:50:15.059  6103  6455 D MediaCodec: keep callback message for reclaim
+12-17 06:50:15.060  6103  6889 W Codec2Client: query -- param skipped: index = 1342179345.
+12-17 06:50:15.060  6103  6889 W Codec2Client: query -- param skipped: index = 2415921170.
+12-17 06:50:15.061  6103  6889 W Codec2Client: query -- param skipped: index = 2684356609.
+12-17 06:50:15.063  6103  6889 D C2Store : Using DMABUF Heaps
+12-17 06:50:15.068  6103  6889 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#857] Created input block pool with allocatorID 16 => poolID 17 - OK (0)
+12-17 06:50:15.068  6103  6889 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#857] Query output surface allocator returned 0 params => BAD_INDEX (6)
+12-17 06:50:15.076  6103  6889 I CCodecBufferChannel: [c2.goldfish.vp9.decoder#857] Created output block pool with allocatorID 18 => poolID 18 - OK
+12-17 06:50:15.076  6103  6889 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#857] Configured output block pool ids 18 => OK
+12-17 06:50:15.077  6103  6889 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-17 06:50:15.077  6103  6889 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-17 06:50:15.077  6103  6889 D Codec2Client: setOutputSurface -- generation=6249473 consumer usage=0x900
+12-17 06:50:15.114  6103  6889 D Codec2Client: Surface configure completed
+12-17 06:50:15.114  6103  6889 I DMABUFHEAPS: Using DMA-BUF heap named: system
+12-17 06:50:15.176  6103  6889 D CCodecConfig: c2 config diff is   c2::u32 raw.crop.height = 360
+12-17 06:50:15.176  6103  6889 D CCodecConfig:   c2::u32 raw.crop.left = 0
+12-17 06:50:15.176  6103  6889 D CCodecConfig:   c2::u32 raw.crop.top = 0
+12-17 06:50:15.176  6103  6889 D CCodecConfig:   c2::u32 raw.crop.width = 640
+12-17 06:50:15.812  6103  6445 W cr_MediaCodecBridge: Releasing: c2.goldfish.vp9.decoder
+12-17 06:50:15.813  6103  6884 D SurfaceUtils: connecting to surface 0x7b79e58f00a0, reason connectToSurface
+12-17 06:50:15.813  6103  6884 I MediaCodec: [c2.goldfish.vp9.decoder] setting surface generation to 6249474
+12-17 06:50:15.813  6103  6884 D SurfaceUtils: disconnecting from surface 0x7b79e58f00a0, reason connectToSurface(reconnect)
+12-17 06:50:15.813  6103  6884 D SurfaceUtils: connecting to surface 0x7b79e58f00a0, reason connectToSurface(reconnect)
+12-17 06:50:15.816  6103  6884 D Codec2-OutputBufferQueue: remote graphic buffer migration 0/0
+12-17 06:50:15.817  6103  6884 D Codec2Client: setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+12-17 06:50:15.817  6103  6884 D Codec2Client: setOutputSurface -- generation=6249474 consumer usage=0x900
+12-17 06:50:15.818  6103  6453 D AAudio  : AAudioStream_requestStop(s#2) called
+12-17 06:50:15.818  6103  6453 D AAudioStream: setState(s#2) from 4 to 9
+12-17 06:50:15.818  6103  6453 D AudioTrack: stop(19): called with 43763 frames delivered
+12-17 06:50:15.819  6103  6453 D AAudioStream: setState(s#2) from 9 to 10
+12-17 06:50:15.821  6103  6884 D Codec2Client: Surface configure completed
+12-17 06:50:15.821  6103  6884 D SurfaceUtils: disconnecting from surface 0x7b79e59165c0, reason disconnectFromSurface
+12-17 06:50:15.822  6103  6884 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#857] MediaCodec discarded an unknown buffer
+12-17 06:50:15.825  6103  6884 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#857] MediaCodec discarded an unknown buffer
+12-17 06:50:15.825  6103  6884 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#857] MediaCodec discarded an unknown buffer
+12-17 06:50:15.825  6103  6884 D CCodecBufferChannel: [c2.goldfish.vp9.decoder#857] MediaCodec discarded an unknown buffer
+12-17 06:50:15.826  6103  6103 D MediaRouter: onRestoreRoute() : route=RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-17 06:50:15.826  6103  6103 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-17 06:50:15.826  6103  6445 W cr_MediaCodecBridge: Codec released
+12-17 06:50:15.851  6103  6922 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-17 06:50:15.852  6103  6884 D SurfaceUtils: disconnecting from surface 0x7b79e58f00a0, reason disconnectFromSurface
+12-17 06:50:15.853  6103  6884 D MediaCodec: flushMediametrics
+12-17 06:50:15.853  6103  6884 D MediaCodec: flushMediametrics
+12-17 06:50:15.989  6908  6908 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:16.150  6927  6927 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:17.876  6103  6279 I Unity   : [QaSfx] sfx fail 1.00 13.453 1797490217.867
+12-17 06:50:17.876  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:17.876  6103  6279 I Unity   : Kilim.Game.Audio:Play(String, Single)
+12-17 06:50:17.876  6103  6279 I Unity   : Kilim.Game.Audio:Stinger(String, Single)
+12-17 06:50:17.876  6103  6279 I Unity   : Kilim.Game.GameScreen:OnState(SessionState)
+12-17 06:50:17.876  6103  6279 I Unity   : Kilim.Core.GameSession:EvaluateFail()
+12-17 06:50:17.876  6103  6279 I Unity   : Kilim.Core.GameSession:Place(Int32, Cell)
+12-17 06:50:17.876  6103  6279 I Unity   : Kilim.Game.<>c__DisplayClass142_0:<QaStuck>b__0()
+12-17 06:50:17.876  6103  6279 I Unity   : Kilim.Game.<DelayCo>d__94:MoveNext()
+12-17 06:50:17.876  6103  6279 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-17 06:50:17.876  6103  6279 I Unity   : 
+12-17 06:50:17.921  6103  6279 I Unity   : [Kilim][Analytics] level_fail (anonim) {"level":8,"attempt":2,"pieces_left":1,"cells_left":4}
+12-17 06:50:17.921  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:17.921  6103  6279 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-17 06:50:17.921  6103  6279 I Unity   : Kilim.Game.Analytics:Track(String, ValueTuple`2[])
+12-17 06:50:17.921  6103  6279 I Unity   : Kilim.Game.GameScreen:OnState(SessionState)
+12-17 06:50:17.921  6103  6279 I Unity   : Kilim.Core.GameSession:EvaluateFail()
+12-17 06:50:17.921  6103  6279 I Unity   : Kilim.Core.GameSession:Place(Int32, Cell)
+12-17 06:50:17.921  6103  6279 I Unity   : Kilim.Game.<>c__DisplayClass142_0:<QaStuck>b__0()
+12-17 06:50:17.921  6103  6279 I Unity   : Kilim.Game.<DelayCo>d__94:MoveNext()
+12-17 06:50:17.921  6103  6279 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-17 06:50:17.921  6103  6279 I Unity   : 
+12-17 06:50:17.923  6103  6279 I Unity   : [Kilim][QA] stuck L8: durum=Failed yerleşim=10 desen=%38
+12-17 06:50:17.923  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:17.923  6103  6279 I Unity   : Kilim.Game.<>c__DisplayClass142_0:<QaStuck>b__0()
+12-17 06:50:17.923  6103  6279 I Unity   : Kilim.Game.<DelayCo>d__94:MoveNext()
+12-17 06:50:17.923  6103  6279 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-17 06:50:17.923  6103  6279 I Unity   : 
+12-17 06:50:18.553  6103  6279 I Unity   : [Kilim][Analytics] continue_offer (anonim) {"level":8,"step":1,"price":300}
+12-17 06:50:18.553  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:18.553  6103  6279 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-17 06:50:18.553  6103  6279 I Unity   : Kilim.Game.Analytics:Track(String, ValueTuple`2[])
+12-17 06:50:18.553  6103  6279 I Unity   : Kilim.Game.FailFlow:Show(LevelRun, GameScreen)
+12-17 06:50:18.553  6103  6279 I Unity   : Kilim.Game.<DelayCo>d__94:MoveNext()
+12-17 06:50:18.553  6103  6279 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-17 06:50:18.553  6103  6279 I Unity   : 
+12-17 06:50:18.624  6103  6279 I Unity   : [Kilim][Analytics] starter_offer_shown (anonim) {"where":"fail","level":8}
+12-17 06:50:18.624  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:18.624  6103  6279 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-17 06:50:18.624  6103  6279 I Unity   : Kilim.Game.Analytics:Track(String, ValueTuple`2[])
+12-17 06:50:18.624  6103  6279 I Unity   : Kilim.Game.FailFlow:Show(LevelRun, GameScreen)
+12-17 06:50:18.624  6103  6279 I Unity   : Kilim.Game.<DelayCo>d__94:MoveNext()
+12-17 06:50:18.624  6103  6279 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-17 06:50:18.624  6103  6279 I Unity   : 
+12-17 06:50:18.625  6103  6279 I Unity   : [Kilim][Analytics] fail_primary (anonim) {"level":8,"kind":"Undo"}
+12-17 06:50:18.625  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:18.625  6103  6279 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-17 06:50:18.625  6103  6279 I Unity   : Kilim.Game.Analytics:Track(String, ValueTuple`2[])
+12-17 06:50:18.625  6103  6279 I Unity   : Kilim.Game.FailFlow:Show(LevelRun, GameScreen)
+12-17 06:50:18.625  6103  6279 I Unity   : Kilim.Game.<DelayCo>d__94:MoveNext()
+12-17 06:50:18.625  6103  6279 I Unity   : UnityEngine.SetupCoroutine:InvokeMoveNext(IEnumerator, IntPtr)
+12-17 06:50:18.625  6103  6279 I Unity   : 
+12-17 06:50:20.083  6103  6897 D BufferPoolAccessor2.0: bufferpool2 0x7b79459e54c8 : 0(0 size) total buffers - 0(0 size) used buffers - 8/12 (recycle/alloc) - 4/16 (fetch/transfer)
+12-17 06:50:20.083  6103  6897 D BufferPoolAccessor2.0: evictor expired: 1, evicted: 1
+12-17 06:50:21.871  6103  6453 D AAudio  : AAudioStream_close(s#2) called ---------------
+12-17 06:50:21.897  6103  6453 D AAudioStream: setState(s#2) from 10 to 11
+12-17 06:50:21.989  6103  6453 D AAudioStream: setState(s#2) from 11 to 12
+12-17 06:50:21.989  6103  6453 D AAudioStream: ~AudioStream(s#2) mPlayerBase strongCount = 2
+12-17 06:50:21.989  6103  6453 D AAudio  : AAudioStream_close(s#2) returned 0 ---------
+12-17 06:50:23.104  7023  7023 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:23.275  6103  6279 I Unity   : Handle cmd APP_CMD_LOW_MEMORY(10)
+12-17 06:50:23.435  7041  7041 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:30.333  7132  7132 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:30.492  6103  6279 I Unity   : Handle cmd APP_CMD_LOW_MEMORY(10)
+12-17 06:50:30.666  7154  7154 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:30.770  6103  6279 I Unity   : Handle cmd APP_CMD_LOW_MEMORY(10)
+12-17 06:50:30.866  7177  7177 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:30.943  6103  6279 I Unity   : [QaSfx] sfx click 0.60 26.536 1797490230.888
+12-17 06:50:30.943  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:30.943  6103  6279 I Unity   : Kilim.Game.Audio:Play(String, Single)
+12-17 06:50:30.943  6103  6279 I Unity   : Kilim.Game.<>c__DisplayClass15_0:<Button>b__0()
+12-17 06:50:30.943  6103  6279 I Unity   : UnityEngine.Events.UnityEvent:Invoke()
+12-17 06:50:30.943  6103  6279 I Unity   : UnityEngine.EventSystems.ExecuteEvents:Execute(GameObject, BaseEventData, EventFunction`1)
+12-17 06:50:30.943  6103  6279 I Unity   : UnityEngine.EventSystems.StandaloneInputModule:ProcessTouchPress(PointerEventData, Boolean, Boolean)
+12-17 06:50:30.943  6103  6279 I Unity   : UnityEngine.EventSystems.StandaloneInputModule:ProcessTouchEvents()
+12-17 06:50:30.943  6103  6279 I Unity   : UnityEngine.EventSystems.StandaloneInputModule:Process()
+12-17 06:50:30.943  6103  6279 I Unity   : UnityEngine.EventSystems.EventSystem:Update()
+12-17 06:50:30.943  6103  6279 I Unity   : 
+12-17 06:50:30.957  6103  6279 I Unity   : [Kilim][Analytics] booster_used (anonim) {"type":"Undo","level":8,"source":"free"}
+12-17 06:50:30.957  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:30.957  6103  6279 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-17 06:50:30.957  6103  6279 I Unity   : Kilim.Game.Analytics:Track(String, ValueTuple`2[])
+12-17 06:50:30.957  6103  6279 I Unity   : Kilim.Game.GameScreen:UseBooster(Booster, Int32)
+12-17 06:50:30.957  6103  6279 I Unity   : UnityEngine.Events.UnityEvent:Invoke()
+12-17 06:50:30.957  6103  6279 I Unity   : UnityEngine.EventSystems.ExecuteEvents:Execute(GameObject, BaseEventData, EventFunction`1)
+12-17 06:50:30.957  6103  6279 I Unity   : UnityEngine.EventSystems.StandaloneInputModule:ProcessTouchPress(PointerEventData, Boolean, Boolean)
+12-17 06:50:30.957  6103  6279 I Unity   : UnityEngine.EventSystems.StandaloneInputModule:ProcessTouchEvents()
+12-17 06:50:30.957  6103  6279 I Unity   : UnityEngine.EventSystems.StandaloneInputModule:Process()
+12-17 06:50:30.957  6103  6279 I Unity   : UnityEngine.EventSystems.EventSystem:Update()
+12-17 06:50:30.957  6103  6279 I Unity   : 
+12-17 06:50:30.961  6103  6279 I Unity   : [QaSfx] sfx rotate 1.00 26.536 1797490230.962
+12-17 06:50:30.961  6103  6279 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-17 06:50:30.961  6103  6279 I Unity   : Kilim.Game.Audio:Play(String, Single)
+12-17 06:50:30.961  6103  6279 I Unity   : Kilim.Game.GameScreen:UseBooster(Booster, Int32)
+12-17 06:50:30.961  6103  6279 I Unity   : UnityEngine.Events.UnityEvent:Invoke()
+12-17 06:50:30.961  6103  6279 I Unity   : UnityEngine.EventSystems.ExecuteEvents:Execute(GameObject, BaseEventData, EventFunction`1)
+12-17 06:50:30.961  6103  6279 I Unity   : UnityEngine.EventSystems.StandaloneInputModule:ProcessTouchPress(PointerEventData, Boolean, Boolean)
+12-17 06:50:30.961  6103  6279 I Unity   : UnityEngine.EventSystems.StandaloneInputModule:ProcessTouchEvents()
+12-17 06:50:30.961  6103  6279 I Unity   : UnityEngine.EventSystems.StandaloneInputModule:Process()
+12-17 06:50:30.961  6103  6279 I Unity   : UnityEngine.EventSystems.EventSystem:Update()
+12-17 06:50:30.961  6103  6279 I Unity   : 
+12-17 06:50:31.039  7196  7196 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:31.170  7214  7214 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-17 06:50:40.088  6103  6465 I TRuntime.CctTransportBackend: Making request to: https://firebaselogging.googleapis.com/v0cc/log/batch?format=json_proto3
+12-17 06:50:40.138  6103  6465 D TrafficStats: tagSocket(238) with statsTag=0xffffffff, statsUid=-1
+12-17 06:50:40.898  6103  6465 I TRuntime.CctTransportBackend: Status Code: 200
+12-17 06:50:41.301  6103  6279 I Unity   : Handle cmd APP_CMD_LOW_MEMORY(10)
+12-17 06:50:41.712  6103  6279 I Unity   : Handle cmd APP_CMD_LOW_MEMORY(10)
+12-17 06:50:44.039  6103  6103 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10174; state: ENABLED
