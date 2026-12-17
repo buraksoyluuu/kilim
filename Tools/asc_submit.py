@@ -5,8 +5,8 @@ exec(open('Tools/asc_prepare.py').read().split("app = call('GET'")[0])
 VERSION = os.environ['VERSION']
 BUILD = os.environ.get('BUILD', '').strip()
 NOTES = {
-    'tr': "Nine artık yanında!\n• Takıldığında Nine yol gösterir: yalnızca gereken hamleler geri alınır, bölüm bitene kadar sıradaki hamle parlar. İlk 10 bölümde ücretsiz\n• \"Az kaldı\" ekranı sadeleşti: en iyi çıkış yolu tek dokunuşta\n• Coin'in az kaldıysa küçük eksiği kısa bir reklamla tamamlayabilirsin\n• Ev ekranında sıradaki işe tek dokunuşla geçilir, albüm sayacı anında güncellenir\n• Kazanç ekranı daha sakin ve okunaklı\n• İlk oturumda daha az pencere, daha çok oyun\nKeyifli dokumalar!",
-    'en': "Grandma is by your side!\n• Stuck? Grandma's guide undoes only the moves it has to and lights up each next move until the level ends. Free for the first 10 levels\n• A simpler \"So close\" screen: the best way out is one tap away\n• Short on coins? Cover a small gap with a quick ad\n• Jump to the next job in one tap on the house screen; the album counter updates instantly\n• A calmer, easier-to-read win screen\n• Fewer pop-ups in your first session, more play\nHappy weaving!",
+    'tr': "Süreli bölümler daha erken ve daha adil!\n• Dengeli ve Uzman tarzda süre 6. bölümde başlar; ilk süreli bölümlerde süre bol\n• 20. bölüme kadar süre dolsa da bölüm kaybolmaz, yalnız süre bonusu kaçar\n• Süre içinde bitirene +10 coin süre bonusu\n• Oyun içindeki can göstergesi daha anlaşılır\nKeyifli dokumalar!",
+    'en': "Timed levels come earlier and play fairer!\n• In Balanced and Expert styles the timer starts at level 6, with plenty of time at first\n• Up to level 20 you don't lose the level when time runs out; you only miss the time bonus\n• Finish in time for a +10 coin time bonus\n• A clearer lives counter during play\nHappy weaving!",
 }
 app = call('GET', f'/v1/apps?filter[bundleId]={BUNDLE}')['data'][0]
 aid = app['id']
