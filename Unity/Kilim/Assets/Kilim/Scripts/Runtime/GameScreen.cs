@@ -1412,7 +1412,7 @@ namespace Kilim.Game
             Audio.Play("click", 0.5f);
             Haptic.Tick();
             App.Analytics.Track("time_up_soft", ("level", L.Id));
-            NineSay(Loc.T("Süre doldu, dert etme! Bitirmeye devam et; yalnız süre bonusu kaçtı."), 5f);
+            NineSay(Loc.T("Süre doldu, dert etme! Bitirmeye devam et; yalnız süre bonusu kaçtı."), 8f);
         }
 
         private void OnTimeUp()
