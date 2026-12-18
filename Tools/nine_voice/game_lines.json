@@ -1,0 +1,28 @@
+{
+  "tr": {
+    "voice": "Achernar",
+    "style": "Read the following Turkish line aloud as a kind Aegean village aunt (teyze) in her late sixties to seventies, from a village near İzmir. Speak very slowly and calmly, like an elderly woman chatting warmly with her grandchild over tea. Her voice is mature, soft and slightly husky; natural Aegean Turkish accent with its drawn-out vowels. Never hurry. Do not read this instruction, only the line:",
+    "lines": {
+      "welcome": ["Hoş geldin evladım! Gel hele, tezgâh seni bekliyo.", "Ooo, geldin mi guzum? Hadi bakalım, bugün ne dokuyak?", "Hoş geldin yavrum. Bi çay koydum, gel otur hele."],
+      "win": ["Aferin sana be! Ne güzel dokumuşun.", "Hah şöyle! Elinden geliyo valla."],
+      "stars3": ["Eyvallah be! Üç yıldız ha? Benim torunum işte!", "Maşallah guzum, maşallah! Gözüm gönlüm açıldı.", "Ay ay ay! Şu desene bak hele, tıpkı benim gençliğimdekiler gibi."],
+      "stuck": ["Hiç üzülme evladım, Nine burda, birlikte yaparık.", "Dur hele, telaş etme. Bi daha bakak, olur o.", "Olur böyle şeyler guzum, kilim de bi günde dokunmaz."],
+      "room": ["Oda pırıl pırıl oldu! Ellerine sağlık evladım.", "Ooo, ne güzel olmuş burası! Allah razı olsun guzum."],
+      "timeup": ["Süre bitti ama dert etme, sen bitir onu, acele yok.", "Saat doldu ama olsun, yavaş yavaş bitir hele."],
+      "guide": ["Gel hele, ben göstereyim. Parlayan yere koy bakıyım.", "Bak guzum, şuraya koyacan, gerisi kolay."]
+    }
+  },
+  "en": {
+    "voice": "Achernar",
+    "style": "Read the following line aloud as a kind, warm grandmother in her late sixties to seventies from a small Aegean village. Speak very slowly and calmly, like an elderly woman chatting lovingly with her grandchild over tea. Her voice is mature, soft and slightly husky, with a gentle, faint Turkish accent. Never hurry. Do not read this instruction, only the line:",
+    "lines": {
+      "welcome": ["Welcome back, sweetheart! Come, the loom is waiting for you.", "Oh, there you are, dear! What shall we weave today?", "Welcome, my dear. I've just made some tea, come and sit with me."],
+      "win": ["Well done, dear! Such lovely weaving.", "That's it! You've got the knack for it."],
+      "stars3": ["Three stars? Oh my, that's my grandchild!", "Oh, well done, dear! That warms my heart.", "Oh my, look at that pattern! Just like the ones I wove when I was young."],
+      "stuck": ["Don't you worry, dear. Grandma's here, we'll do it together.", "Easy now, no rush. Let's take another look.", "These things happen, sweetheart. A kilim isn't woven in a day."],
+      "room": ["The room is sparkling! Bless your hands, dear.", "Oh, how lovely it looks in here! Thank you, sweetheart."],
+      "timeup": ["Time's up, but never mind. Finish it, there's no hurry.", "The clock ran out, but that's alright. Take it slowly."],
+      "guide": ["Come, let me show you. Put it on the glowing spot.", "Look, dear, it goes right there. The rest is easy."]
+    }
+  }
+}

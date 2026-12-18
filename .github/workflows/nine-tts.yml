@@ -6,6 +6,7 @@ on:
       voices: { description: 'Gemini sesleri (virgülle)', default: 'Gacrux,Sulafat,Achernar' }
       model: { description: 'Model (boş = en uygun TTS modeli)', default: '' }
       variants: { description: 'etiket|model|ses|satırlar|yönerge ; ...', default: '' }
+      game: { description: '1 = oyun içi sözlerin hepsini üret (gen_game.py)', default: '0' }
 permissions: { contents: read }
 jobs:
   tts:
@@ -15,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null && pip install -q requests
       - env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", VOICES: "${{ inputs.voices }}", MODEL: "${{ inputs.model }}", VARIANTS: "${{ inputs.variants }}", OUT: out }
-        run: python3 Tools/nine_voice/gen.py
+        run: if [ "${{ inputs.game }}" = "1" ]; then python3 Tools/nine_voice/gen_game.py; else python3 Tools/nine_voice/gen.py; fi
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: nine-voice, path: out/, if-no-files-found: ignore }
