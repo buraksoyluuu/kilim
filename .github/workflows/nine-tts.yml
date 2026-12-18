@@ -1,0 +1,19 @@
+# Nine'nin sesi örnekleri (Gemini TTS). Gerekli secret: GEMINI_API_KEY (kilim-game, ücretsiz katman).
+name: Nine ses örnekleri
+on:
+  workflow_dispatch:
+    inputs:
+      voices: { description: 'Gemini sesleri (virgülle)', default: 'Gacrux,Sulafat,Achernar' }
+      model: { description: 'Model (boş = en uygun TTS modeli)', default: '' }
+permissions: { contents: read }
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null && pip install -q requests
+      - env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", VOICES: "${{ inputs.voices }}", MODEL: "${{ inputs.model }}", OUT: out }
+        run: python3 Tools/nine_voice/gen.py
+      - uses: actions/upload-artifact@v4
+        with: { name: nine-voice, path: out/ }
