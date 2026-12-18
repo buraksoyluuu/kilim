@@ -54,7 +54,12 @@ for lang in LANGS:
 if DRY:
     S.delete(f'{API}/edits/{edit}'); print('DRY: değişiklik yok'); sys.exit(0)
 r = S.post(f'{API}/edits/{edit}:commit')
-if r.status_code >= 300 and 'changesNotSentForReview' in r.text:
+if r.status_code >= 300:
+    try: e = r.json().get('error', {}); print('commit hata:', e.get('status'), '|', ' '.join(e.get('message', '').split())[:400].replace(PKG, 'PKG'))
+    except Exception: pass
     r = S.post(f'{API}/edits/{edit}:commit?changesNotSentForReview=true')
-print('commit', r.status_code, r.text[:300])
+print('commit', r.status_code)
+if r.status_code >= 300:
+    try: e = r.json().get('error', {}); print('commit2 hata:', e.get('status'), '|', ' '.join(e.get('message', '').split())[:400].replace(PKG, 'PKG'))
+    except Exception: pass
 if r.status_code >= 300: sys.exit(1)
