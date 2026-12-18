@@ -1,0 +1,19 @@
+# Bir çalışmanın artifact'ini bir dala koyar (çalışma alanı artifact deposuna erişemiyor, git'e erişebiliyor).
+name: Artifact'i dala koy
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { description: 'Çalışma id', required: true }
+      name: { description: 'Artifact adı', required: true }
+      branch: { description: 'Hedef dal', required: true }
+permissions: { contents: write, actions: read }
+jobs:
+  put:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: "${{ inputs.name }}", run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}", path: files }
+      - run: |
+          cd files && git init -q -b "${{ inputs.branch }}" && git add -A
+          git -c user.name=ci -c user.email=ci@kilim commit -qm "${{ inputs.name }} (${{ inputs.run_id }})"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:${{ inputs.branch }}"
