@@ -13,7 +13,7 @@ B = 'https://generativelanguage.googleapis.com/v1beta'
 models = [m['name'].split('/')[-1] for m in requests.get(f'{B}/models?pageSize=200', headers=H).json().get('models', [])]
 tts = [m for m in models if 'tts' in m]
 print('TTS modelleri:', tts)
-pref = [m for m in tts if 'pro' in m] + [m for m in tts if 'flash' in m] + tts
+pref = sorted([m for m in tts if 'flash' in m and 'lite' not in m], reverse=True) + tts   # ücretsiz katmanda pro yok (429)
 MODEL = os.environ.get('MODEL') or (pref[0] if pref else 'gemini-2.5-flash-preview-tts')
 print('model:', MODEL)
 
@@ -24,7 +24,7 @@ def say(text, voice):
     for i in range(5):
         r = requests.post(f'{B}/models/{MODEL}:generateContent', headers=H, json=body, timeout=120)
         if r.status_code == 200: break
-        print('  tekrar', r.status_code, r.text[:200].replace(KEY, '***')); time.sleep(8 * (i + 1))
+        print('  tekrar', r.status_code, r.text[:200].replace(KEY, '***')); time.sleep(25 * (i + 1))
     else: sys.exit(1)
     d = r.json()['candidates'][0]['content']['parts'][0]['inlineData']
     return base64.b64decode(d['data']), d.get('mimeType', '')
@@ -39,7 +39,7 @@ for v in VOICES:
         ogg = f'{OUT}/{v}_{name}.ogg'
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', rate, '-ac', '1', '-i', raw, '-c:a', 'libopus', '-b:a', '40k', ogg], check=True)
         parts.append(raw); print('✓', v, name, len(pcm) // 48000, 'sn')
-        time.sleep(2)
+        time.sleep(21)   # ücretsiz katman dakika sınırı
     # tümü tek dosya, aralarda 0.7 sn sessizlik
     sil = b'\0' * int(24000 * 2 * 0.7)
     allpcm = b''.join(open(p, 'rb').read() + sil for p in parts)
