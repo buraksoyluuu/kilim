@@ -17,13 +17,17 @@ print('denenecek modeller:', cands)
 OLDER = ("Read the following Turkish lines aloud as a very warm, 75-year-old grandmother from an Aegean village near İzmir. "
          "Her voice is a little husky and soft with age, she speaks slowly, smiles while talking and drags the ends of sentences lovingly, "
          "with a strong, natural Aegean village accent. Leave a short pause between lines. Do not read this instruction, only the lines:")
+SLOW = ("Read the following Turkish lines aloud as a kind Aegean village aunt (teyze) in her late sixties to seventies, from a village near İzmir. "
+        "Speak VERY slowly and calmly, with long, relaxed pauses between phrases, like an elderly woman chatting warmly with her grandchild over tea. "
+        "Her voice is mature, soft and slightly husky; natural Aegean Turkish accent with its drawn-out vowels. Never hurry. "
+        "Leave a two-second pause between lines. Do not read this instruction, only the lines:")
 # VARIANTS: "etiket|model|ses|satır dosyası|yönerge(style/older)" ; ile ayrılır. Boşsa VOICES ile eski davranış.
 VAR = [x.split('|') for x in os.environ.get('VARIANTS', '').split(';') if x.strip()]
 if not VAR: VAR = [[v, '', v, 'lines.json', 'style'] for v in VOICES]
 ok_any = False
 for tag, vm, v, lf, st in VAR:
     LL = json.load(open(os.path.join(D, lf), encoding='utf-8'))
-    text = (OLDER if st == 'older' else LL['style']) + '\n\n' + '\n\n'.join(t for _, t in LL['lines'])
+    text = (SLOW if st == 'slow' else OLDER if st == 'older' else LL['style']) + '\n\n' + '\n\n'.join(t for _, t in LL['lines'])
     mc = ([vm] if vm else []) + [m for m in cands if m != vm]
     body = {'contents': [{'parts': [{'text': text}]}],
             'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': v}}}}}
