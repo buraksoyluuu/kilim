@@ -20,6 +20,17 @@ cred = service_account.Credentials.from_service_account_info(json.loads(os.envir
 cred.refresh(Request())
 S = requests.Session(); S.headers['Authorization'] = 'Bearer ' + cred.token
 
+import time
+_req = S.request
+def _retry(method, url, **kw):
+    # Play API arada 5xx veriyor (18.12: 503): 5 kez, artan beklemeyle tekrar dene
+    for i in range(5):
+        r = _req(method, url, **kw)
+        if r.status_code < 500: return r
+        print('  tekrar', r.status_code, url.split('/edits/')[-1][:60]); time.sleep(3 * (i + 1))
+    return r
+S.request = _retry
+
 def ok(r, what):
     if r.status_code >= 300: print('!!', what, r.status_code, r.text[:400]); sys.exit(1)
     return r.json() if r.text else {}
