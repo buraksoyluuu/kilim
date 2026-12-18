@@ -1,0 +1,17 @@
+# Play mağaza girişi çevirileri (metin + telefon ekran görüntüleri). Gerekli secret: GOOGLE_PLAY_JSON.
+name: Play mağaza girişi çevirileri
+on:
+  workflow_dispatch:
+    inputs:
+      langs: { description: 'Diller (virgülle)', default: 'de-DE,fr-FR,es-ES,es-419,pt-BR' }
+      dry: { description: '1 = yalnız göster, yükleme yok', default: '1' }
+permissions: { contents: read }
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests google-auth
+      - env: { GOOGLE_PLAY_JSON: "${{ secrets.GOOGLE_PLAY_JSON }}", LANGS: "${{ inputs.langs }}", DRY: "${{ inputs.dry }}" }
+        run: python3 Tools/play_listing.py

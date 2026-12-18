@@ -14,6 +14,15 @@ CAP = {
            "Yüzlerce el yapımı bölüm,\nher gün yeni desen", "Sakin, keyifli,\nstressiz bir mola"],
     'en': ["Restore Grandma's\nhome room by room", "Weave Anatolian\npatterns piece by piece", "Tour rooms in 3D,\ndecorate your way",
            "Hundreds of handcrafted\nlevels, a new pattern daily", "A calm, cozy,\nstress-free break"],
+    # 18.12: oyun içi dil EN olduğundan bu dillerde ekranlar EN ham görüntülerden
+    'de': ["Richte Omas Haus\nRaum für Raum ein", "Webe anatolische Muster\nStück für Stück", "Räume in 3D erkunden,\nnach deinem Stil",
+           "Hunderte handgemachte Level,\ntäglich ein neues Muster", "Eine ruhige, gemütliche\nPause ohne Stress"],
+    'fr': ["Rénove la maison\nde Mamie pièce par pièce", "Tisse des motifs\nanatoliens un à un", "Visite les pièces en 3D,\ndécore à ta façon",
+           "Des centaines de niveaux,\nun nouveau motif par jour", "Une pause calme,\ndouce et sans stress"],
+    'es': ["Renueva la casa\nde Nana paso a paso", "Teje patrones de\nAnatolia pieza a pieza", "Recorre las salas en 3D\ny decora a tu estilo",
+           "Cientos de niveles hechos\na mano, un patrón al día", "Un descanso tranquilo\ny sin estrés"],
+    'pt': ["Reforme a casa da\nvovó cômodo a cômodo", "Teça padrões da Anatólia\npeça por peça", "Explore cômodos em 3D\ne decore do seu jeito",
+           "Centenas de fases feitas\nà mão, um padrão por dia", "Uma pausa calma,\naconchegante e sem estresse"],
 }
 
 def font(s): return ImageFont.truetype(F, s)
@@ -35,7 +44,10 @@ def background(W, H):
     return img
 
 def caption(c, text, W, top):
-    d = ImageDraw.Draw(c); f = font(int(W * 0.068)); y = top
+    d = ImageDraw.Draw(c); size = int(W * 0.068); f = font(size); y = top
+    # Uzun dillerde (DE, PT) satır kenara taşmasın: en uzun satır genişliğin %92'sine sığana dek küçült
+    while size > int(W * 0.05) and max(d.textlength(l, font=f) for l in text.split('\n')) > W * 0.92:
+        size -= 2; f = font(size)
     for line in text.split('\n'):
         w = d.textlength(line, font=f)
         d.text(((W - w) / 2, y + 5), line, font=f, fill=(0, 0, 0, 70)); d.text(((W - w) / 2, y), line, font=f, fill=CREAM)
@@ -71,8 +83,10 @@ def compose(lang, shots, W, H):
 
 if __name__ == '__main__':
     raw = sys.argv[1]
-    for lang in ('tr', 'en'):
-        shots = [Image.open(os.path.join(raw, lang, f's{k}.png')) for k in range(1, 6)]
+    langs = sys.argv[2].split(',') if len(sys.argv) > 2 else ['tr', 'en']
+    for lang in langs:
+        src = lang if os.path.isdir(os.path.join(raw, lang)) else 'en'
+        shots = [Image.open(os.path.join(raw, src, f's{k}.png')) for k in range(1, 6)]
         os.makedirs(f'{OUT}/{lang}', exist_ok=True)
         for k, im in enumerate(compose(lang, shots, 1290, 2796)): im.save(f'{OUT}/{lang}/ios_{k + 1}.png')
         for k, im in enumerate(compose(lang, shots, 1080, 1920)): im.save(f'{OUT}/{lang}/play_{k + 1}.png')
