@@ -918,7 +918,7 @@ namespace Kilim.Game
             { "Kumbaran doldu", "Your piggy bank is full" }, { "Biriken altınlar kırılmayı bekliyor.", "Your saved coins are ready to collect." },
             { "Avlunun çeşmesi seni bekliyor", "The courtyard fountain misses you" }, { "Nine'nin evi seni özledi, kaldığın yerden devam et.", "Grandma's house misses you — pick up where you left off." },
             { "Tezgâh tozlanmasın", "Don't let the loom gather dust" }, { "Yeni desenler ve ödüller seni bekliyor.", "New patterns and rewards are waiting." },
-            { "Müzik", "Music" }, { "Efektler", "Sound effects" }, { "Titreşim", "Vibration" }, { "Sol el modu", "Left-handed mode" },
+            { "Müzik", "Music" }, { "Efektler", "Sound effects" }, { "Nine'nin sesi", "Grandma's voice" }, { "Titreşim", "Vibration" }, { "Sol el modu", "Left-handed mode" },
             { "Günlük desen bildirimi", "Daily pattern reminder" }, { "Dil: Türkçe", "Language: Turkish" }, { "Dil: English", "Language: English" },
             { "Bulut kayıt (Game Center / Play Games)", "Cloud save (Game Center / Play Games)" },
             { "Bulut kayıt bu sürümde test modunda.", "Cloud save is in test mode in this build." }, { "Destek", "Support" }, { "Gizlilik", "Privacy" },

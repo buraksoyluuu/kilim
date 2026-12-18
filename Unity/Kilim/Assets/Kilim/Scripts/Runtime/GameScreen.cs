@@ -1423,6 +1423,7 @@ namespace Kilim.Game
             Haptic.Tick();
             App.Analytics.Track("time_up_soft", ("level", L.Id));
             NineSay(Loc.T("Süre doldu, dert etme! Bitirmeye devam et; yalnız süre bonusu kaçtı."), 8f);
+            NineVoice.Say("timeup", true);
         }
 
         private void OnTimeUp()
@@ -1853,6 +1854,7 @@ namespace Kilim.Game
             if (cost > 0 && !App.Meta.Wallet.TrySpend(cost)) return false;
             if (cost > 0) App.Profile.CoachSeen.Add(GuidePaidKey);
             int n = HintPolicy.Rewind(S, plan.Undo);
+            NineVoice.Say("guide", true);
             _rescue = plan;
             _traceOn = true;
             _suNoPath = false;
@@ -2768,6 +2770,7 @@ namespace Kilim.Game
                 _ending = true;
                 if (_swapMode) ExitSwapMode();
                 Audio.Stinger(S.Stars >= 3 ? "win3" : "win1", 4.2f);
+                { bool three = S.Stars >= 3; App.DelayGlobal(2.2f, () => NineVoice.Say(three ? "stars3" : "win")); }   // kutlama ezgisinin ardından
                 Haptic.Success();
                 NineReact(S.Stars >= 3 ? "harika" : "aferin", true);
                 Refresh();
@@ -2803,6 +2806,7 @@ namespace Kilim.Game
                 if (_swapMode) ExitSwapMode();
                 Refresh();
                 Audio.Stinger("fail", 3.2f);
+                App.DelayGlobal(1.6f, () => NineVoice.Say("stuck"));
                 Haptic.Light();
                 Fx.Shake(_board, 6, 0.3f);     // sert sarsıntı "ceza" gibi hissettiriyordu
                 App.Analytics.Track("level_fail", ("level", L.Id), ("attempt", _run.Attempt), ("pieces_left", S.RemainingPieces),

@@ -510,6 +510,7 @@ namespace Kilim.Game
             Audio.Sfx = Profile.Sfx;
             Audio.Haptics = Profile.Haptics;
             Audio.SetMusic(Profile.Music);
+            NineVoice.On = Profile.NineVoice;
             Loc.Set(Profile.Language);
             Theme.ColorBlind = Profile.ColorBlind;
         }
@@ -795,6 +796,7 @@ namespace Kilim.Game
             if (!(Nav.Current is HomeScreen)) return;
             // Rehber ya da başka pencere açıksa bitmesini bekle (en çok ~30 sn), sonra sor
             if ((Coach.Running || Nav.HasModal) && tries < 15) { DelayGlobal(2f, () => HomeArrived(tries + 1)); return; }
+            NineVoice.Welcome();
             if (SoftUpdatePrompt()) return;
             if (StylePrompts()) return;
             if (AskAttOnce()) return;   // iOS izleme izni eskisi gibi (yaş ekranından sonraki ilk ana ekran); bildirim sonraki gelişte

@@ -681,5 +681,16 @@ namespace Kilim.Core.Tests
             p.CurrentLevel = 11;
             Assert.True(Assist.MasterOfferDue(p, m.Config, PlayStyles.MasterOfferStreak), "10'dan sonra seri varsa sorulur");
         }
+
+        [Test("VOICE-SETTING")]
+        public static void NineVoiceSettingPersistsAndDefaultsOn()
+        {
+            var p = new PlayerProfile();
+            Assert.True(p.NineVoice, "varsayılan açık");
+            p.NineVoice = false;
+            Assert.False(PlayerProfile.FromJson(p.ToJson()).NineVoice, "kapalı kalır");
+            var old = new PlayerProfile().ToJson().Replace("\"nineVoice\":true", "\"nineVoice_x\":true");
+            Assert.True(PlayerProfile.FromJson(old).NineVoice, "eski kayıtta açık başlar");
+        }
     }
 }

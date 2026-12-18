@@ -34,6 +34,8 @@ namespace Kilim.Core
 
         // Ayarlar
         public bool Music = true, Sfx = true, Haptics = true, LeftHanded, DailyNotification, Notifications = true, NotifAsked, RotateLearned;
+        /// <summary>Nine'nin sesli sözleri (19.12). Ayarlardan kapatılabilir.</summary>
+        public bool NineVoice = true;
         /// <summary>Kolay mod: desen ipucu her bölümde tahtada (HintPolicy).</summary>
         public bool EasyMode;
         /// <summary>Can sayısı ve yenilenme sayacının başladığı an (UTC tick, 0 = dolu).</summary>
@@ -187,7 +189,7 @@ namespace Kilim.Core
                 { "level", CurrentLevel }, { "maxLevel", MaxLevelReached },
                 { "attempts", Attempts.ToDictionary(k => k.Key.ToString(), k => (object)k.Value) },
                 { "undoGift", FreeUndoGiftGiven.Cast<object>().ToList() }, { "consecFails", ConsecutiveFails },
-                { "music", Music }, { "sfx", Sfx }, { "haptics", Haptics }, { "leftHanded", LeftHanded },
+                { "music", Music }, { "nineVoice", NineVoice }, { "sfx", Sfx }, { "haptics", Haptics }, { "leftHanded", LeftHanded },
                 { "dailyNotif", DailyNotification }, { "notif", Notifications }, { "notifAsked", NotifAsked }, { "rotLearned", RotateLearned }, { "lang", Language },
                 { "easy", EasyMode }, { "lives", Lives }, { "livesSince", LivesSinceUtc }, { "intro", IntroSeen }, { "housesIntro", HousesIntroduced.Cast<object>().ToList() },
                 { "noAds", NoAds }, { "noAdsUntil", NoAdsUntilMs }, { "lastPurchase", LastPurchaseMs },
@@ -243,7 +245,7 @@ namespace Kilim.Core
                 CurrentLevel = Math.Max(1, Data.Int(d, "level", 1)),
                 MaxLevelReached = Math.Max(1, Data.Int(d, "maxLevel", 1)),
                 ConsecutiveFails = Data.Int(d, "consecFails"),
-                Music = Data.Bool(d, "music", true), Sfx = Data.Bool(d, "sfx", true),
+                Music = Data.Bool(d, "music", true), NineVoice = Data.Bool(d, "nineVoice", true), Sfx = Data.Bool(d, "sfx", true),
                 Haptics = Data.Bool(d, "haptics", true), LeftHanded = Data.Bool(d, "leftHanded"),
                 DailyNotification = Data.Bool(d, "dailyNotif"), Notifications = Data.Bool(d, "notif", true), NotifAsked = Data.Bool(d, "notifAsked"), RotateLearned = Data.Bool(d, "rotLearned"), Language = Data.Str(d, "lang", "tr"),
                 EasyMode = Data.Bool(d, "easy"), Lives = Data.Int(d, "lives", 5), LivesSinceUtc = Data.Long(d, "livesSince"), IntroSeen = Data.Bool(d, "intro"),

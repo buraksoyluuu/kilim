@@ -1415,6 +1415,7 @@ namespace Kilim.Game
                     app.Save();
                     string reward = rc > 0 ? Loc.T($"Ödül: ● {rc} coin") + (rb.HasValue ? " + " + GameScreen.BoosterName(rb.Value) : "") + "\n" : "";
                     // Oda bitti: bildirim izni için en doğru an (ilk soru burada; kutlama kapanınca, bir kez)
+                    app.DelayGlobal(1.2f, () => NineVoice.Say("room", true));
                     RoomCompare.Show(app, _house, _area, p, () => app.Nav.Confirm($"{_house.Areas[_area]} tamamlandı!", reward + (mins > 0 ? Loc.T($"Hediye: {mins} dakika sınırsız can ∞") + "\n" : "") + $"Nine: \"{t.NineNote}\"",
                         "Sıradaki alan", () => { app.Nav.Show(new DecorScreen(_house, Mathf.Min(_area + 1, 4))); app.MaybeAskNotifications(afterRoom: true); },
                         "Burada kal, süsle", () => app.MaybeAskNotifications(afterRoom: true)));

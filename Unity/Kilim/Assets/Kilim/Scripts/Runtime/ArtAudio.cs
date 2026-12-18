@@ -269,6 +269,24 @@ namespace Kilim.Game
             Fx.To(_music, 0.8f, Ease.Linear, k => _music.volume = MusicVolume * (0.15f + 0.85f * k), null, seconds, "vol2");
         }
 
+        private static AudioSource _voice;
+
+        /// <summary>Nine'nin sözü: ayrı kaynaktan çalar, söz boyunca müzik %30'a iner (radyo gibi), sonra yerine döner.</summary>
+        public static void Voice(AudioClip clip, float volume = 1f)
+        {
+            if (clip == null || _host == null) return;
+            if (_voice == null) { _voice = _host.AddComponent<AudioSource>(); _voice.playOnAwake = false; }
+            _voice.Stop();
+            _voice.clip = clip; _voice.volume = volume; _voice.Play();
+            float sec = clip.length + 0.3f;
+            if (_layersOn) { _duckLevel = 0.3f; _duckUntil = Tm.Now + sec; return; }
+            if (_music == null || !_musicOn || !_music.isPlaying) return;
+            Fx.To(_music, 0.4f, Ease.Linear, k => _music.volume = MusicVolume * (1 - 0.7f * k), null, 0, "vol");
+            Fx.To(_music, 0.8f, Ease.Linear, k => _music.volume = MusicVolume * (0.3f + 0.7f * k), null, sec, "vol2");
+        }
+
+        public static bool VoicePlaying => _voice != null && _voice.isPlaying;
+
         public static void Click() => Play("click", 0.6f);
 
         /// <summary>Yerleşim sesi (titreşim Haptic sınıfında, kısa ve hafif).</summary>
