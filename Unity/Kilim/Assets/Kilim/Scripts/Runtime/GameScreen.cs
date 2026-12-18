@@ -2200,6 +2200,16 @@ namespace Kilim.Game
         private float _nineUntil;
 
         /// <summary>Nine oyunda konuşur: tahtanın altındaki balonda kısa süre (oyunu durdurmaz, dokunuşu engellemez).</summary>
+        /// <summary>Nine'nin sesli sözünün yazısı (NineVoice): metin zaten oyuncunun dilinde.</summary>
+        /// Pencere açıksa beklemez (ses şimdi çalıyor): yazı en üstte kısa not olarak çıkar, böylece ses ve yazı hep aynı anda.
+        public void NineSubtitle(string text, float seconds)
+        {
+            if (Closed || _hintText == null || App.Nav.HasModal || Coach.Running) { App.Nav.Toast("Nine: " + text, seconds); return; }
+            _nineLine = text;
+            _nineUntil = Time.unscaledTime + seconds;
+            _hintText.text = text;
+        }
+
         private void NineSay(string text, float seconds = 5f, int waited = 0)
         {
             if (Closed || _hintText == null || string.IsNullOrEmpty(text)) return;

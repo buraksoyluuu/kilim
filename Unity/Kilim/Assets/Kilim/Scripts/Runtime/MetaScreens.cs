@@ -603,7 +603,8 @@ namespace Kilim.Game
             var list = Ui.Scroll(v, 14, 32);
             ConsentScreen.Toggle(list, "Müzik", p.Music, on => { p.Music = on; Audio.SetMusic(on); app.Save(); });
             ConsentScreen.Toggle(list, "Efektler", p.Sfx, on => { p.Sfx = on; app.ApplySettings(); app.Save(); });
-            ConsentScreen.Toggle(list, "Nine'nin sesi", p.NineVoice, on => { p.NineVoice = on; app.ApplySettings(); app.Save(); if (on) NineVoice.Say("welcome", true); });
+            if (NineVoice.Available)   // uzaktan kapatılınca (nine_voice=false) satır da görünmez
+                ConsentScreen.Toggle(list, "Nine'nin sesi", p.NineVoice, on => { p.NineVoice = on; app.ApplySettings(); app.Save(); app.Analytics.Track("nine_voice_toggle", ("on", on ? 1 : 0)); });
             ConsentScreen.Toggle(list, "Titreşim", p.Haptics, on => { p.Haptics = on; app.ApplySettings(); app.Save(); });
             ConsentScreen.Toggle(list, "Sol el modu", p.LeftHanded, on => { p.LeftHanded = on; app.Save(); });
             // Oyun tarzı (Sakin / Dengeli / Usta): eski "Kolay mod" anahtarının yerini aldı

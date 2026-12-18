@@ -692,5 +692,39 @@ namespace Kilim.Core.Tests
             var old = new PlayerProfile().ToJson().Replace("\"nineVoice\":true", "\"nineVoice_x\":true");
             Assert.True(PlayerProfile.FromJson(old).NineVoice, "eski kayıtta açık başlar");
         }
+
+        [Test("VOICE-LINES")]
+        public static void SubtitlesMatchVoiceSourceAndRemoteSwitch()
+        {
+            // Altyazı tablosu, sesleri üreten kaynakla birebir aynı olmalı (ses ile yazı senkron)
+            string dir = System.AppContext.BaseDirectory;
+            string path = null;
+            for (var d = new System.IO.DirectoryInfo(dir); d != null; d = d.Parent)
+            {
+                var f = System.IO.Path.Combine(d.FullName, "Tools", "nine_voice", "game_lines.json");
+                if (System.IO.File.Exists(f)) { path = f; break; }
+            }
+            Assert.True(path != null, "game_lines.json bulundu");
+            var root = MiniJson.Parse(System.IO.File.ReadAllText(path)) as Dictionary<string, object>;
+            int n = 0;
+            foreach (var lang in new[] { "tr", "en" })
+            {
+                var lines = (Dictionary<string, object>)((Dictionary<string, object>)root[lang])["lines"];
+                Assert.Equal(lines.Count, NineLines.All[lang].Count, lang + " olay sayısı");
+                foreach (var kv in lines)
+                {
+                    var arr = (List<object>)kv.Value;
+                    for (int i = 0; i < arr.Count; i++) { Assert.Equal((string)arr[i], NineLines.Text(lang, kv.Key, i), lang + "/" + kv.Key + i); n++; }
+                    Assert.True(NineLines.Text(lang, kv.Key, arr.Count) == null, "fazla söz yok");
+                }
+            }
+            Assert.Equal(34, n, "34 söz");
+            Assert.Equal(NineLines.Text("de", "win", 0), NineLines.Text("en", "win", 0), "diğer diller İngilizce");
+            var c = new GameConfig();
+            Assert.True(c.NineVoiceOn, "varsayılan açık");
+            c.Apply("{\"nine_voice\":false,\"nine_voice_max\":3}");
+            Assert.False(c.NineVoiceOn, "uzaktan kapanır");
+            Assert.Equal(3, c.NineVoiceMaxPerSession);
+        }
     }
 }

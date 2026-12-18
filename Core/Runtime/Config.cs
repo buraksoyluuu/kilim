@@ -151,6 +151,9 @@ namespace Kilim.Core
         public int TimerEarlyUntil = 10;
         /// <summary>Süreli bölümü süre dolmadan bitirene ek coin (0 = kapalı). Uzak ayar: time_bonus_coins.</summary>
         public int TimeBonusCoins = 10;
+        /// <summary>Nine'nin sesi uzaktan kapatılabilir (nine_voice=false: hiç konuşmaz, ayar da gizlenir). Bekleme ve oturum sınırı da uzaktan.</summary>
+        public bool NineVoiceOn = true;
+        public int NineVoiceCooldown = 120, NineVoiceMaxPerSession = 8;
         /// <summary>Oyuncu ödüllü reklam izlediyse bu kadar saniye zorunlu reklam gösterilmez. Uzak ayar: inter_after_rewarded_s.</summary>
         public int InterAfterRewardedSeconds = 180;
         /// <summary>Süre dolunca eklenen saniye ve coin bedeli.</summary>
@@ -264,6 +267,9 @@ namespace Kilim.Core
             TimerEarlyMult = Math.Max(1.0, Math.Min(3.0, Data.Double(d, "timer_early_mult", TimerEarlyMult)));
             TimerEarlyUntil = Math.Max(0, Data.Int(d, "timer_early_until", TimerEarlyUntil));
             TimeBonusCoins = Math.Max(0, Math.Min(200, Data.Int(d, "time_bonus_coins", TimeBonusCoins)));
+            NineVoiceOn = Data.Bool(d, "nine_voice", NineVoiceOn);
+            NineVoiceCooldown = Math.Max(10, Math.Min(3600, Data.Int(d, "nine_voice_cooldown", NineVoiceCooldown)));
+            NineVoiceMaxPerSession = Math.Max(0, Math.Min(100, Data.Int(d, "nine_voice_max", NineVoiceMaxPerSession)));
             InterAfterRewardedSeconds = Math.Max(0, Data.Int(d, "inter_after_rewarded_s", InterAfterRewardedSeconds));
             TimeExtendSeconds = Math.Max(5, Data.Int(d, "time_extend_s", TimeExtendSeconds));
             TimeExtendCoins = Math.Max(0, Data.Int(d, "time_extend_coins", TimeExtendCoins));
