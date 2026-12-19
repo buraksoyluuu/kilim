@@ -187,7 +187,8 @@ namespace Kilim.Game
             Fx.To(g, 0.01f, Ease.OutQuad, k => { }, () => { if (_busy == me) Busy(false); }, 20f, "busy");
         }
 
-        public void Toast(string text, float seconds = 2.2f)
+        /// <param name="at">Ekran yüksekliğine göre konum (0 alt, 1 üst); boşsa her zamanki yer. Nine'nin altyazısı üstte: pencere düğmelerini örtmesin.</param>
+        public void Toast(string text, float seconds = 2.2f, float? at = null)
         {
             Ui.Clear(_toastLayer); // üst üste binmesin
             var box = Ui.Box(_toastLayer, "Toast", new Color(0.17f, 0.12f, 0.09f, 0.94f));
@@ -205,6 +206,7 @@ namespace Kilim.Game
                 }
             }
             catch (Exception) { ay = 0.12f; }
+            if (at.HasValue) ay = at.Value;
             rt.anchorMin = new Vector2(0.08f, ay);
             rt.anchorMax = new Vector2(0.92f, ay);
             rt.sizeDelta = new Vector2(0, 130);

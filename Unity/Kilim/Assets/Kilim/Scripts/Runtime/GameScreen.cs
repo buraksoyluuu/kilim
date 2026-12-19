@@ -1422,8 +1422,7 @@ namespace Kilim.Game
             Audio.Play("click", 0.5f);
             Haptic.Tick();
             App.Analytics.Track("time_up_soft", ("level", L.Id));
-            NineSay(Loc.T("Süre doldu, dert etme! Bitirmeye devam et; yalnız süre bonusu kaçtı."), 8f);
-            NineVoice.Say("timeup", true);
+            if (!NineVoice.Say("timeup", true)) NineSay(Loc.T("Süre doldu, dert etme! Bitirmeye devam et; yalnız süre bonusu kaçtı."), 8f);
         }
 
         private void OnTimeUp()
@@ -1854,7 +1853,6 @@ namespace Kilim.Game
             if (cost > 0 && !App.Meta.Wallet.TrySpend(cost)) return false;
             if (cost > 0) App.Profile.CoachSeen.Add(GuidePaidKey);
             int n = HintPolicy.Rewind(S, plan.Undo);
-            NineVoice.Say("guide", true);
             _rescue = plan;
             _traceOn = true;
             _suNoPath = false;
@@ -1865,7 +1863,8 @@ namespace Kilim.Game
             Refresh();
             Audio.Play("rotate", 0.7f);
             NineReact("dikkat");
-            NineSay(Loc.T("Parlayan parçayı parlayan yere koy, sonuna kadar yanındayım."), 7f);
+            // Nine sesli söylerse yazısı da onun sözü olur (ses ve yazı aynı); sessizse eski yazı
+            if (!NineVoice.Say("guide", true)) NineSay(Loc.T("Parlayan parçayı parlayan yere koy, sonuna kadar yanındayım."), 7f);
             return true;
         }
 
@@ -2204,7 +2203,7 @@ namespace Kilim.Game
         /// Pencere açıksa beklemez (ses şimdi çalıyor): yazı en üstte kısa not olarak çıkar, böylece ses ve yazı hep aynı anda.
         public void NineSubtitle(string text, float seconds)
         {
-            if (Closed || _hintText == null || App.Nav.HasModal || Coach.Running) { App.Nav.Toast("Nine: " + text, seconds); return; }
+            if (Closed || _hintText == null || App.Nav.HasModal || Coach.Running) { App.Nav.Toast("Nine: " + text, seconds, NineVoice.TopY); return; }
             _nineLine = text;
             _nineUntil = Time.unscaledTime + seconds;
             _hintText.text = text;

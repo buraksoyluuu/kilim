@@ -24,6 +24,9 @@ namespace Kilim.Game
         /// <summary>Uzaktan açık mı (ayar satırı da buna göre görünür).</summary>
         public static bool Available => !QaOff && (App.I == null || App.I.Config == null || App.I.Config.NineVoiceOn);
 
+        /// <summary>Altyazı notunun yeri: üst bölüm (pencere düğmeleri ve alt menü altta kalır).</summary>
+        public const float TopY = 0.86f;
+
         /// <summary>Yalnız emülatör testleri (QA): bekleme yok / uzaktan kapalı gibi.</summary>
         public static bool QaNoWait, QaOff;
 
@@ -73,7 +76,7 @@ namespace Kilim.Game
         private static void Subtitle(App app, string text, float seconds)
         {
             if (app.Nav.Current is GameScreen g && !g.Closed) g.NineSubtitle(text, seconds);
-            else app.Nav.Toast("Nine: " + text, seconds);
+            else app.Nav.Toast("Nine: " + text, seconds, TopY);
         }
 
         /// <summary>Uygulama açılışında ana ekrana ilk gelişte bir kez "hoş geldin".</summary>
