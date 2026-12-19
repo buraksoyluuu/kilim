@@ -74,9 +74,24 @@ namespace Kilim.Game
             {
                 bool ok = Data.Str(r, "status") == "ok";
                 _app.Analytics.Track("nick_set", ("ok", ok ? 1 : 0), ("preset", Nicks.IsPreset(nick) ? 1 : 0));
-                if (ok) { _app.Profile.NickAsked = true; _app.Save(); Refresh(() => done?.Invoke(true)); }
+                if (ok) { _app.Profile.NickAsked = true; ApplyNickLocally(nick); _app.Save(); Refresh(() => done?.Invoke(true)); }
                 else done?.Invoke(false);
             }, () => done?.Invoke(false));
+        }
+
+        /// <summary>Yeni ad sunucu cevabını beklemeden önbellekteki tabloya da yazılır (kart ve satırlar hemen güncellenir).</summary>
+        private void ApplyNickLocally(string nick)
+        {
+            var raw = _app.Profile.ScoreCache;
+            if (raw == null) return;
+            raw["nick"] = nick;
+            raw["nickSet"] = true;
+            void Rows(object list) { if (list is List<object> l) foreach (var o in l) if (o is Dictionary<string, object> r && Data.Bool(r, "me")) r["nick"] = nick; }
+            Rows(raw.TryGetValue("around", out var a) ? a : null);
+            if (raw.TryGetValue("boards", out var bs) && bs is Dictionary<string, object> boards)
+                foreach (var b in boards.Values)
+                    if (b is Dictionary<string, object> bd) { Rows(bd.TryGetValue("around", out var x) ? x : null); Rows(bd.TryGetValue("top", out var y) ? y : null); }
+            Changed?.Invoke();
         }
 
         public void Refresh(Action done = null)
