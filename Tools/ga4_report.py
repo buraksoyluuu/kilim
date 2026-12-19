@@ -13,7 +13,20 @@ def run(dims, mets, filt=None, limit=60, order=None):
     if filt: body['dimensionFilter'] = filt
     if order: body['orderBys'] = order
     r = s.post(f'https://analyticsdata.googleapis.com/v1beta/properties/{PROP}:runReport', json=body)
-    if r.status_code != 200: print('HATA', r.status_code, r.text[:400]); sys.exit(1)
+    if r.status_code != 200: print('HATA', r.status_code, r.text[:200]); sys.exit(1)
     return [([d['value'] for d in x['dimensionValues']], [m['value'] for m in x['metricValues']]) for x in r.json().get('rows', [])]
 print('== genel'); [print(*a, *b) for a, b in run(['platform'], ['activeUsers', 'newUsers', 'sessions', 'averageSessionDuration'])]
 print('== olaylar'); [print(*a, *b) for a, b in run(['eventName'], ['eventCount', 'totalUsers'], order=[{'metric': {'metricName': 'eventCount'}, 'desc': True}], limit=40)]
+
+# Ayrıntı: ödüllü reklam hunisi (DETAIL=rv). Özel boyutlar kayıtlı değilse o bölüm atlanır.
+if os.environ.get('DETAIL', 'rv') == 'rv':
+    RV = {'filter': {'fieldName': 'eventName', 'inListFilter': {'values': ['rv_offer_shown', 'rv_started', 'rv_completed', 'rv_failed', 'ad_impression', 'ad_interstitial']}}}
+    print('== rv platform'); [print(*a, *b) for a, b in run(['eventName', 'platform'], ['eventCount', 'totalUsers'], RV)]
+    print('== rv sürüm'); [print(*a, *b) for a, b in run(['eventName', 'appVersion'], ['eventCount', 'totalUsers'], RV, limit=80)]
+    for dim in ('customEvent:placement', 'customEvent:reason', 'customEvent:ad_format'):
+        body_ok = True
+        try:
+            rows = run(['eventName', dim], ['eventCount', 'totalUsers'], RV, limit=80)
+        except SystemExit:
+            print('  (boyut yok)', dim); continue
+        print('==', dim); [print(*a, *b) for a, b in rows]
