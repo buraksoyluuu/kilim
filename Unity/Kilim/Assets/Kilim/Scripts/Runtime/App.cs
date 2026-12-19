@@ -267,7 +267,9 @@ namespace Kilim.Game
                 // "~coach": rehber balonları açık kalsın · "~ads": test reklam penceresi (ödüllü reklam akışları emülatörde sınanır)
                 // "~inf": 30 dk sınırsız can (ana ekran rehberinin "Canların" adımı sınaması)
                 bool qCoach = qa.Contains("~coach"), qAds = qa.Contains("~ads"), qInf = qa.Contains("~inf");
-                qa = qa.Replace("~coach", "").Replace("~ads", "").Replace("~inf", "");
+                // "~nv": Nine'nin sesi beklemesiz, açılış selamı yok (her anın sözü sınanır) · "~nvoff": uzaktan kapalı gibi
+                if (qa.Contains("~nvoff")) NineVoice.QaOff = true; else if (qa.Contains("~nv")) NineVoice.QaNoWait = true;
+                qa = qa.Replace("~coach", "").Replace("~ads", "").Replace("~inf", "").Replace("~nvoff", "").Replace("~nv", "");
                 if (qa.StartsWith("fresh:"))   // fresh:<bölüm> › yeni oyuncu akışı (yaş/rıza/rehber açık): bölüm açılır ve çözülür
                 {
                     int flv = int.Parse(qa.Substring(6));

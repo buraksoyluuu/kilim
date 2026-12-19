@@ -22,7 +22,10 @@ namespace Kilim.Game
         private static readonly Dictionary<string, AudioClip[]> Cache = new Dictionary<string, AudioClip[]>();
 
         /// <summary>Uzaktan açık mı (ayar satırı da buna göre görünür).</summary>
-        public static bool Available => App.I == null || App.I.Config == null || App.I.Config.NineVoiceOn;
+        public static bool Available => !QaOff && (App.I == null || App.I.Config == null || App.I.Config.NineVoiceOn);
+
+        /// <summary>Yalnız emülatör testleri (QA): bekleme yok / uzaktan kapalı gibi.</summary>
+        public static bool QaNoWait, QaOff;
 
         private static string Lang => Loc.Lang == "tr" ? "tr" : "en";
 
@@ -47,7 +50,7 @@ namespace Kilim.Game
             if (!On || !Available || app == null || Audio.VoicePlaying) return false;
             var cfg = app.Config;
             if (_count >= cfg.NineVoiceMaxPerSession) return false;
-            if (!important && Tm.Now - _last < cfg.NineVoiceCooldown) return false;
+            if (!important && !QaNoWait && Tm.Now - _last < cfg.NineVoiceCooldown) return false;
             string lang = Lang;
             var clips = Clips(lang, key);
             if (clips.Length == 0) return false;
@@ -76,7 +79,7 @@ namespace Kilim.Game
         /// <summary>Uygulama açılışında ana ekrana ilk gelişte bir kez "hoş geldin".</summary>
         public static void Welcome()
         {
-            if (_welcomed) return;
+            if (_welcomed || QaNoWait) return;
             _welcomed = true;
             Say("welcome", true);
         }
