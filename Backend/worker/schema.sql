@@ -31,6 +31,14 @@ CREATE TABLE IF NOT EXISTS score_weeks (
   PRIMARY KEY (uid, week)
 );
 CREATE INDEX IF NOT EXISTS score_weeks_rank ON score_weeks(week, pts);
+-- Günlük puan (yerel gün; 0.6.0 günlük sıralama)
+CREATE TABLE IF NOT EXISTS score_days (
+  uid TEXT NOT NULL,
+  day TEXT NOT NULL,
+  pts INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (uid, day)
+);
+CREATE INDEX IF NOT EXISTS score_days_rank ON score_days(day, pts);
 
 -- Anonim ölçüm (12.12): kimlik yok, yalnız günlük sayaçlar. k: ls/lw/lf/lq/tut/iap/adr/adi ya da "open:<kurulum günü>"
 -- (l = kurulumdan bu yana gün → tutunma). l: bölüm numarası ya da gün farkı.

@@ -176,6 +176,8 @@ namespace Kilim.Core
                 // Motif güçleri ve güve (kolay modda güve 1 ve daha seyrek).
                 session.PowersEnabled = Config.MotifOn && level.Id >= Config.MotifFromLevel;
                 session.MotifChain = Config.MotifChain;
+                session.MotifMaxPerLevel = Config.MotifMaxPerLevel;
+                session.SuYoluMoves = Config.SuYoluMoves;
                 int moths = Moths.Count(level, Config);
                 if (Profile.EasyMode) moths = Math.Min(moths, 1);
                 session.MothAssist = Config.MothAssist;

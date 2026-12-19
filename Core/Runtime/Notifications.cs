@@ -5,7 +5,7 @@ using System.Linq;
 namespace Kilim.Core
 {
     // Sıra önemli değil (kimlik artık gün/yuva ile verilir); yenileri sona eklenir.
-    public enum NotifKind { LivesFull, Daily, Streak, RaceEnding, Piggy, Comeback3, Comeback7, Story, Evening, Letter, Loom, Village, Cappadocia, Event }
+    public enum NotifKind { LivesFull, Daily, Streak, RaceEnding, Piggy, Comeback3, Comeback7, Story, Evening, Letter, Loom, Village, Cappadocia, Event, Rank }
 
     public sealed class PlannedNotification
     {
@@ -46,7 +46,10 @@ namespace Kilim.Core
             DateTime? livesAt = m.Lives.IsFull ? (DateTime?)null : now + m.Lives.FullIn;
             DateTime? raceEnd = m.Race.IsActive && m.Race.Flags(p) > 0 ? now + m.Race.Remaining : (DateTime?)null;
             bool piggy = !teen && p.Wallet.Piggy >= m.Config.Economy.PiggyCap;
-            bool usedLives = false, usedRace = false, usedPiggy = false;
+            bool usedLives = false, usedRace = false, usedPiggy = false, usedRank = false;
+            // Sıralama: oynamazsa rakibin oyuncuyu geçeceği an (sunucunun hesapladığı); o andan sonraki ilk yuva bunu söyler
+            DateTime? rankAt = p.RankChaseAtMs > 0 && !string.IsNullOrEmpty(p.RankChaseNick)
+                ? Data.FromMs(p.RankChaseAtMs) + m.Clock.LocalOffset : (DateTime?)null;
 
             for (int day = 0; day < Days; day++)
             {
@@ -60,6 +63,8 @@ namespace Kilim.Core
                     PlannedNotification n = null;
                     if (!usedLives && livesAt.HasValue && livesAt.Value <= at && slot > 0)
                     { usedLives = true; n = Make(NotifKind.LivesFull, "Canların doldu!", "Nine tezgâhta seni bekliyor, bir kilim daha dokuyalım.", "home", 0); }
+                    else if (!usedRank && rankAt.HasValue && rankAt.Value <= at && at - rankAt.Value <= TimeSpan.FromHours(10))
+                    { usedRank = true; n = Make(NotifKind.Rank, string.Format("{0} seni geçti!", p.RankChaseNick), "Sıralamada yerini geri al: bir desen yeter.", "lead", 0); }
                     else if (!usedRace && raceEnd.HasValue && raceEnd.Value > at && raceEnd.Value - at <= TimeSpan.FromHours(8))
                     { usedRace = true; n = Make(NotifKind.RaceEnding, "Yarış bitmek üzere!", "Son saatler: bir bayrak daha kap, sıranı yükselt.", "race", 0); }
                     else if (slot == 0) n = Morning(v, day == 0 && todayPlayed);

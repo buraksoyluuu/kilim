@@ -31,7 +31,7 @@ namespace Kilim.Core
         {
             { RvPlacement.DailyGift, 1 }, { RvPlacement.WinDouble, 0 }, { RvPlacement.Hint, 0 }, { RvPlacement.Lives, 5 },
             { RvPlacement.WeeklyChest, 1 }, { RvPlacement.TimeExtend, 0 }, { RvPlacement.Continue, 0 },
-            { RvPlacement.CoinShort, 3 }, { RvPlacement.WinIlmek, 3 },
+            { RvPlacement.CoinShort, 3 }, { RvPlacement.WinIlmek, 3 }, { RvPlacement.PreBoost, 3 },
         };
         /// <summary>Yer bazında aç/kapa (uzak ayar: rv_on_&lt;yer&gt; = 0/1).</summary>
         public readonly Dictionary<string, bool> RewardedPlacementOn = new Dictionary<string, bool>();
@@ -66,6 +66,8 @@ namespace Kilim.Core
               { LevelTier.Extreme, (0.25, 0.40) }, { LevelTier.Ultra, (0.10, 0.25) } };
         /// <summary>Zor bölüm rozeti ve bölüm öncesi güçlendirici teklifi. Uzak ayar: tier_badge_on, tier_booster_offer_on.</summary>
         public bool TierBadgeOn = true, TierBoosterOfferOn = true;
+        /// <summary>Joker Paketi indirimi (tek tek almaya göre %). Uzak ayar: joker_discount_pct.</summary>
+        public int JokerDiscountPct = 25;
         /// <summary>Aynı bölümde N kayıp → ücretsiz ipucu / kolay mod önerisi. Uzak ayar: churn_offer_on, churn_fail_threshold.</summary>
         public bool ChurnOfferOn = true;
         public int ChurnFailThreshold = 2;
@@ -173,7 +175,10 @@ namespace Kilim.Core
         /// <summary>Motif güçleri (uzak ayar: motif_on, motif_from_level, motif_chain, motif_bereket_pct).</summary>
         public bool MotifOn = true;
         public int MotifFromLevel = 25;
-        public int MotifChain = 3;
+        // 0.6.0: taşlar çok sık geliyordu (Burak, 19.12): zincir 3 → 5, bölümde en çok 2 taş, Su Yolu 3 → 2 hamle
+        public int MotifChain = 5;
+        public int MotifMaxPerLevel = 2;
+        public int SuYoluMoves = 2;
         public int MotifBereketPct = 50;
         /// <summary>Güve tehdidi (uzak ayar: moth_on, moth_from_level, moth_every).</summary>
         public bool MothOn = true;
@@ -246,6 +251,8 @@ namespace Kilim.Core
             MotifOn = Data.Int(d, "motif_on", MotifOn ? 1 : 0) == 1;
             MotifFromLevel = Math.Max(1, Data.Int(d, "motif_from_level", MotifFromLevel));
             MotifChain = Math.Max(2, Data.Int(d, "motif_chain", MotifChain));
+            MotifMaxPerLevel = Math.Max(0, Data.Int(d, "motif_max", MotifMaxPerLevel));
+            SuYoluMoves = Math.Clamp(Data.Int(d, "motif_suyolu_moves", SuYoluMoves), 1, 5);
             MotifBereketPct = Math.Max(0, Data.Int(d, "motif_bereket_pct", MotifBereketPct));
             MothOn = Data.Int(d, "moth_on", MothOn ? 1 : 0) == 1;
             MothFromLevel = Math.Max(1, Data.Int(d, "moth_from_level", MothFromLevel));
@@ -300,6 +307,7 @@ namespace Kilim.Core
             }
             TierBadgeOn = Data.Int(d, "tier_badge_on", TierBadgeOn ? 1 : 0) == 1;
             TierBoosterOfferOn = Data.Int(d, "tier_booster_offer_on", TierBoosterOfferOn ? 1 : 0) == 1;
+            JokerDiscountPct = Math.Clamp(Data.Int(d, "joker_discount_pct", JokerDiscountPct), 0, 60);
             ChurnOfferOn = Data.Int(d, "churn_offer_on", ChurnOfferOn ? 1 : 0) == 1;
             ChurnFailThreshold = Math.Max(1, Data.Int(d, "churn_fail_threshold", ChurnFailThreshold));
             AssistOn = Data.Int(d, "assist_on", AssistOn ? 1 : 0) == 1;
@@ -395,7 +403,9 @@ namespace Kilim.Core
         public const string CoinShort = "coin_short";
         /// <summary>Kazanç ekranında sıradaki ev işine 1 ilmek kala reklamla +1 ilmek.</summary>
         public const string WinIlmek = "win_ilmek";
-        public static readonly string[] All = { DailyGift, WinDouble, Hint, Lives, WeeklyChest, TimeExtend, Continue, Skip, CoinShort, WinIlmek };
+        /// <summary>Zor bölüm hedef ekranında "Güçlü başla": reklamla +1 Geri Al.</summary>
+        public const string PreBoost = "pre_boost";
+        public static readonly string[] All = { DailyGift, WinDouble, Hint, Lives, WeeklyChest, TimeExtend, Continue, Skip, CoinShort, WinIlmek, PreBoost };
     }
 
     /// <summary>Mağaza ürünleri (Spec 2 §3). Fiyatlar mağazadan yerel para birimiyle gelir; buradaki USD yedek gösterimdir.</summary>

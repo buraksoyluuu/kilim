@@ -301,62 +301,7 @@ namespace Kilim.Game
             {
                 int pct = cfg.TierBonusPct(L.Tier);
                 if (pct > 0) Ui.Label(card, Loc.T($"Kazanırsan +%{pct} coin"), 34, Theme.Ink, TextAnchor.MiddleCenter, true);
-                if (cfg.TierBoosterOfferOn)
-                {
-                    // Güçlendirici teklifi (16.12): yalnız elinde HİÇ kalmamış olana; bakiye görünür, alınca düşer;
-                    // her biri bu ekranda bir kez alınır (çift dokunuşla 2 kez coin gitmesin), coin yetmezse soluk durur.
-                    var w = app.Meta.Wallet;
-                    var offer = new List<Booster>();
-                    foreach (var b in new[] { Booster.Undo, Booster.SingleStitch })
-                        if (w.IsUnlocked(b) && w.BoosterCount(b) == 0) offer.Add(b);
-                    if (offer.Count > 0)
-                    {
-                        var bal = Ui.Label(card, Loc.T($"Elinde bitti, istersen ekle · Bakiyen ● {Fmt.N(w.Coins)}"), 30, Theme.Muted, TextAnchor.MiddleCenter, true);
-                        Ui.Fit(bal, 0.6f);
-                        var row = Ui.HStack(card, 12, 0, TextAnchor.MiddleCenter, 100);
-                        var btns = new List<(Button btn, Booster b, int price)>();
-                        void Paint()
-                        {
-                            bal.text = Loc.T($"Elinde bitti, istersen ekle · Bakiyen ● {Fmt.N(w.Coins)}");
-                            foreach (var (btn, b, price) in btns)
-                            {
-                                if (btn == null || !btn.interactable) continue;
-                                bool can = w.Coins >= price;
-                                var img = btn.GetComponent<Image>();
-                                if (img != null) img.color = can ? Theme.Neutral : Theme.WithAlpha(Theme.Neutral, 0.45f);
-                                var t = btn.GetComponentInChildren<Text>();
-                                if (t != null) t.color = can ? Theme.Ink : Theme.Muted;
-                            }
-                        }
-                        foreach (var b in offer)
-                        {
-                            var bb = b;
-                            int price = cfg.Economy.BoosterPrice[b];
-                            Button btn = null;
-                            btn = Ui.Button(row, Loc.T($"{BoosterName(b)} +1 · ● {price}"), () =>
-                            {
-                                if (btn == null || !btn.interactable) return;
-                                if (!w.TrySpend(price)) { CoinPacks.Show(app, price - w.Coins, Paint); return; }
-                                w.AddBooster(bb, 1);
-                                app.Save();
-                                Audio.Play("coin");
-                                app.Analytics.Track("booster_preoffer_bought", ("level", L.Id), ("type", bb.ToString()), ("coins", price));
-                                btn.interactable = false;
-                                var t = btn.GetComponentInChildren<Text>();
-                                if (t != null) { t.text = "✓ " + Loc.T($"{BoosterName(bb)} eklendi"); t.color = Theme.Ink; }
-                                var img = btn.GetComponent<Image>();
-                                if (img != null) img.color = Theme.WithAlpha(Theme.Gold, 0.55f);
-                                Fx.Pop(btn.transform, 1.12f);
-                                Paint();
-                                BuildBoosters();
-                            }, Theme.Neutral, Theme.Ink, 96, 30);
-                            var lt = btn.GetComponentInChildren<Text>();
-                            if (lt != null) Ui.Fit(lt, 0.6f);
-                            btns.Add((btn, b, price));
-                        }
-                        Paint();
-                    }
-                }
+                if (cfg.TierBoosterOfferOn) StrongStartOffer(card);
             }
 
             void Begin()
@@ -1960,7 +1905,7 @@ namespace Kilim.Game
                     var slot = Ui.Box(_powerRow, "PowerSlot", Theme.WithAlpha(Theme.Sand, 0.45f), 300, 104);
                     Ui.Size(slot.gameObject, 300, 104, 0);
                     Ui.Round(slot, 1.2f);
-                    var t = Ui.Label(slot.transform, S.Powers.Count == 0 && i == 0 ? $"Motif taşı: {S.MotifChain}× tam eşleşme" : "Boş taş yuvası", 30, Theme.Ink, TextAnchor.MiddleCenter, false, 104);
+                    var t = Ui.Label(slot.transform, S.Powers.Count == 0 && i == 0 ? Loc.T($"Taş için art arda {S.MotifChain} tam eşleşme") : "Boş taş yuvası", 30, Theme.Ink, TextAnchor.MiddleCenter, false, 104);
                     ((RectTransform)t.transform).Stretch(12, 0, 12, 0);
                 }
             }
@@ -2563,6 +2508,80 @@ namespace Kilim.Game
             Refresh();
         }
 
+        /// <summary>
+        /// "Güçlü başla" (0.6.0, Burak 19.12): zor ve üstü bölümün hedef ekranında tek teklif kartı.
+        /// Joker Paketi (Geri Al ×2 + Yama ×1, coin'le, tek tek almaktan ucuz) ve reklamla +1 Geri Al. Coin yetmezse
+        /// coin paketleri açılır. Her biri bu ekranda bir kez alınır (çift dokunuşla iki kez coin gitmesin).
+        /// </summary>
+        private void StrongStartOffer(RectTransform card)
+        {
+            var app = App;
+            var cfg = app.Config;
+            var w = app.Meta.Wallet;
+            if (!w.IsUnlocked(Booster.Undo)) return;   // güçlendiriciler henüz tanıtılmadıysa teklif yok
+            bool stitch = w.IsUnlocked(Booster.SingleStitch);
+            int full = 2 * cfg.Economy.BoosterPrice[Booster.Undo] + (stitch ? cfg.Economy.BoosterPrice[Booster.SingleStitch] : 0);
+            int price = Mathf.Max(100, Mathf.RoundToInt(full * (100 - cfg.JokerDiscountPct) / 100f / 10f) * 10);
+            string what = stitch ? Loc.T("Geri Al ×2 + Yama ×1") : Loc.T("Geri Al ×2");
+            app.Analytics.Track("strong_start_shown", ("level", L.Id), ("tier", LevelData.TierName(L.Tier)), ("coins", w.Coins));
+
+            var box = Ui.Card(card, 8, 20, Theme.WithAlpha(Theme.Gold, 0.16f));
+            var head = Ui.Label(box, Loc.T("Güçlü başla!"), 40, Theme.Ink, TextAnchor.MiddleCenter, true);
+            Ui.Fit(head, 0.6f);
+            var bal = Ui.Label(box, Loc.T($"Bakiyen ● {Fmt.N(w.Coins)}"), 28, Theme.Muted, TextAnchor.MiddleCenter, true);
+
+            Button joker = null;
+            joker = Ui.Button(box, Loc.T($"Joker Paketi · {what} · ● {price}"), () =>
+            {
+                if (joker == null || !joker.interactable) return;
+                if (!w.TrySpend(price))
+                {
+                    app.Analytics.Track("strong_start_short", ("level", L.Id), ("missing", price - w.Coins));
+                    CoinPacks.Show(app, price - w.Coins, () => bal.text = Loc.T($"Bakiyen ● {Fmt.N(w.Coins)}"));
+                    return;
+                }
+                w.AddBooster(Booster.Undo, 2);
+                if (stitch) w.AddBooster(Booster.SingleStitch, 1);
+                app.Save();
+                Audio.Play("coin");
+                app.Analytics.Track("strong_start_bought", ("level", L.Id), ("kind", "joker"), ("coins", price));
+                joker.interactable = false;
+                var t = joker.GetComponentInChildren<Text>();
+                if (t != null) t.text = "✓ " + Loc.T("Joker Paketi eklendi");
+                Fx.Pop(joker.transform, 1.12f);
+                bal.text = Loc.T($"Bakiyen ● {Fmt.N(w.Coins)}");
+                BuildBoosters();
+            }, Theme.Gold, Theme.Ink, 96, 30);
+            var jt = joker.GetComponentInChildren<Text>();
+            if (jt != null) Ui.Fit(jt, 0.55f);
+            if (cfg.JokerDiscountPct > 0)
+                Ui.Label(box, Loc.T($"Tek tek almaktan %{cfg.JokerDiscountPct} ucuz"), 26, Theme.Primary, TextAnchor.MiddleCenter, true);
+
+            if (app.RewardedOffer(RvPlacement.PreBoost))
+            {
+                Button ad = null;
+                ad = Ui.Button(box, "▶ " + Loc.T("Reklam izle · +1 Geri Al"), () =>
+                {
+                    if (ad == null || !ad.interactable) return;
+                    app.ShowRewarded(RvPlacement.PreBoost, () =>
+                    {
+                        w.AddBooster(Booster.Undo, 1);
+                        app.Save();
+                        Audio.Play("coin");
+                        if (ad != null)
+                        {
+                            ad.interactable = false;
+                            var t = ad.GetComponentInChildren<Text>();
+                            if (t != null) t.text = "✓ " + Loc.T("+1 Geri Al eklendi");
+                        }
+                        BuildBoosters();
+                    });
+                }, Theme.Neutral, Theme.Ink, 88, 30);
+                var at = ad.GetComponentInChildren<Text>();
+                if (at != null) Ui.Fit(at, 0.6f);
+            }
+        }
+
         public static string BoosterName(Booster b) => b == Booster.Undo ? "Geri Al" : b == Booster.Swap ? "Değiştir" : "Yama";
 
         /// <summary>Kayıp kartından kurtarma: güçlendirici uygulanır, oyun kaldığı yerden sürer.</summary>
@@ -2604,7 +2623,7 @@ namespace Kilim.Game
         public void Refresh()
         {
             if (_board == null) return;
-            // Su Yolu: 3 hamle boyunca sıradaki doğru yer tahtada parlar (desen zaten görünürken "aydınlatma" hiçbir şey
+            // Su Yolu: SuYoluMoves hamle boyunca sıradaki doğru yer tahtada parlar (desen zaten görünürken "aydınlatma" hiçbir şey
             // yapmıyordu; 31. bölümden önce ve Sakin tarzda taş işe yaramıyordu).
             if (S.LightMoves > 0 && S.State == SessionState.Playing)
             {
@@ -3149,7 +3168,7 @@ namespace Kilim.Game
             {
                 App.Profile.CoachSeen.Add("motif_intro");
                 App.Save();
-                NewThing("Motif taşları", "Art arda 3 tam eşleşme bir motif taşı kazandırır. Taşa dokununca gücü işler:\nKoçboynuzu düğümleri çözer, Nazarlık söküğü onarır, Su Yolu 3 hamle yol gösterir, Bereket coin kazandırır.", Art.Power(MotifPower.Kocboynuzu));
+                NewThing("Motif taşları", "Art arda 5 tam eşleşme bir motif taşı kazandırır (bölümde en çok 2). Taşa dokununca gücü işler:\nKoçboynuzu düğümleri çözer, Nazarlık söküğü onarır, Su Yolu 2 hamle yol gösterir, Bereket coin kazandırır.", Art.Power(MotifPower.Kocboynuzu));
             }
             if (!App.Profile.EasyMode && !App.Profile.MasterMode && L.Id == HintPolicy.NoneFrom)
                 NewThing("Ezbere dokuma", "Bundan sonra tahta boş. Desen kartına bak, deseni aklında tut ve doku!\n(Ayarlar › Sakin mod ipuçlarını geri getirir.)", Art.Icon("pattern"));

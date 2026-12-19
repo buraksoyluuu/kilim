@@ -24,12 +24,17 @@ namespace Kilim.Game
         public ScoreService(App app) { _app = app; }
 
         public bool On => _app.Config.ScoreOn;
-        private bool Minor => _app.Profile.Age != AgeBand.Adult;
+        /// <summary>18 yaş altı ya da yaşı bilinmeyen: takma adı yalnız hazır listeden seçer.</summary>
+        public bool Minor => _app.Profile.Age != AgeBand.Adult;
 
         private void Store(ScoreSummary s)
         {
             if (s == null || _app.Profile == null) return;
             _app.Profile.ScoreCache = s.ToJson();
+            // Sıralama bildirimi: oynamazsa rakibin geçeceği an (bildirim planı arka plana geçerken bunu kullanır)
+            _app.Profile.RankChaseNick = s.ChaseNick ?? "";
+            _app.Profile.RankChaseAtMs = s.ChaseInMin > 0 && !string.IsNullOrEmpty(s.ChaseNick)
+                ? Data.ToMs(_app.Clock.UtcNow) + s.ChaseInMin * 60_000L : 0;
             _app.Save();
             Changed?.Invoke();
         }
@@ -47,6 +52,9 @@ namespace Kilim.Game
                 { "minor", Minor }, { "tz", _app.Backend.Tz },
             };
             if (run.IsDaily) body["daily"] = _app.Clock.LocalNow().ToString("yyyy-MM-dd");
+#if KILIM_QA
+            body["qa"] = true;   // emülatör/test APK'sı gerçek sıralamaya yazmaz
+#endif
             _app.Backend.Score("POST", "/score", body, r =>
             {
                 Pending = false;
@@ -56,6 +64,19 @@ namespace Kilim.Game
                 Store(s);
                 _app.Analytics.Track("score_submit", ("level", run.Level.Id), ("gained", s.Gained), ("rank", s.Rank), ("players", s.Players));
             }, () => { Pending = false; Changed?.Invoke(); });
+        }
+
+        /// <summary>Takma ad kaydet. done(true) kabul edildi; done(false) uygunsuz ya da bağlantı yok.</summary>
+        public void SetNick(string nick, Action<bool> done)
+        {
+            if (!On) { done?.Invoke(false); return; }
+            _app.Backend.Score("POST", "/score/nick", new Dictionary<string, object> { { "nick", nick }, { "minor", Minor } }, r =>
+            {
+                bool ok = Data.Str(r, "status") == "ok";
+                _app.Analytics.Track("nick_set", ("ok", ok ? 1 : 0), ("preset", Nicks.IsPreset(nick) ? 1 : 0));
+                if (ok) { _app.Profile.NickAsked = true; _app.Save(); Refresh(() => done?.Invoke(true)); }
+                else done?.Invoke(false);
+            }, () => done?.Invoke(false));
         }
 
         public void Refresh(Action done = null)

@@ -75,8 +75,14 @@ namespace Kilim.Game
 
         public void Flush()
         {
+#if KILIM_QA
+            // Emülatör/test APK'sı gerçek oyuncu sayacını kirletmesin (her çalıştırma "yeni kurulum" sayılıyordu)
+            _q.Clear();
+            return;
+#else
             if (_sending || _q.Count == 0 || _app.Backend == null || string.IsNullOrEmpty(_app.Backend.BaseUrl)) return;
             _app.StartCoroutine(Send());
+#endif
         }
 
         private IEnumerator Send()

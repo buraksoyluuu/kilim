@@ -78,6 +78,7 @@ const routes: Record<string, Handler> = {
   'POST /score': async ({ uid, body, board }) => S.submit(board, uid, body, Date.now()),
   'GET /score': async ({ uid, url, board }) => S.summary(board, uid, Date.now(), Number(url.searchParams.get('tz') ?? 0)),
   'POST /score/claim': async ({ uid, body, board }) => S.claim(board, uid, Date.now(), Number(body.tz ?? 0)),
+  'POST /score/nick': async ({ uid, body, board }) => S.setNick(board, uid, body, Date.now()),
   'POST /score/minor': async ({ uid, body, board }) => { await board.setMinor(uid, body.minor ? 1 : 0); return { ok: true }; },
 
   'POST /delete': async ({ uid, store, board }) => { await L.deletePlayer(store, uid, Date.now()); await board.remove(uid); return { ok: true }; },

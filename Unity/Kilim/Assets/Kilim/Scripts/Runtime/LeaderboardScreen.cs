@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Kilim.Core;
 using UnityEngine;
 using UnityEngine.UI;
@@ -6,96 +7,192 @@ using UnityEngine.UI;
 namespace Kilim.Game
 {
     /// <summary>
-    /// Usta Sıralaması: toplam puan + sıra (az oyuncuda yüzdelik), bir üstteki oyuncuya kalan puan, çevrendeki
-    /// 11 oyuncu (sen ortada), bu haftanın sırası ve dilim ödülleri, puanın nasıl kazanıldığı.
-    /// Takma adlar sunucu tarafından atanır; 18 yaş altı oyuncuların adı "Gizli oyuncu" görünür.
+    /// Usta Sıralaması (0.6.0): Bugün / Bu hafta / Tüm zamanlar sekmeleri. Oyuncunun kartı en üstte (sıra, puan,
+    /// bir üstteki oyuncu ve kalan puan), ilk üç kürsüde, ilk 10 listede, oyuncunun çevresi (5 üst 5 alt) altta;
+    /// oyuncunun satırı altın renkte ve nefes alır. Takma adı seçilmediyse "Adını seç" kartı çıkar.
+    /// Sunucu gerçek oyuncuları ve tabloyu dolduran rakipleri tek listede verir (Backend/worker/src/bots.ts).
     /// </summary>
     public sealed class LeaderboardScreen : UiScreen
     {
-        private RectTransform _body;
+        private RectTransform _body, _tabs;
+        private static string _tab = "week";   // ekrandan çıkıp gelince son seçilen sekme kalır
 
         public override void Build(RectTransform root)
         {
             var app = App;
-            var v = Ui.VStack(root, 18, 28).Stretch();
+            var v = Ui.VStack(root, 14, 28).Stretch();
             Ui.Band(v);
             Ui.Header(v, "Usta Sıralaması", app.GoHome, app);
+            _tabs = Ui.HStack(v, 10, 0, TextAnchor.MiddleCenter, 96, "Tabs");
             _body = Ui.Scroll(v, 18, 24);
             Render();
             app.Score.Refresh(() => { if (!Closed) Render(); });
+            app.Analytics.Track("leaderboard_viewed", ("tab", _tab));
         }
+
+        private void Tabs()
+        {
+            Ui.Clear(_tabs);
+            foreach (var (key, label) in new[] { ("day", "Bugün"), ("week", "Bu hafta"), ("all", "Tüm zamanlar") })
+            {
+                var k = key;
+                bool on = _tab == k;
+                var b = Ui.Button(_tabs, Loc.T(label), () => { if (_tab == k) return; _tab = k; App.Analytics.Track("leaderboard_tab", ("tab", k)); Render(); },
+                    on ? Theme.Primary : Theme.Neutral, on ? Theme.OnAccent : Theme.Ink, 88, 32);
+                Ui.Fit(Ui.ButtonLabel(b), 0.6f);
+            }
+        }
+
+        private ScoreBoard Board(ScoreSummary s) => s == null ? null : _tab == "day" ? s.Day : _tab == "all" ? s.All : s.WeekBoard;
 
         private void Render()
         {
             var app = App;
+            Tabs();
             Ui.Clear(_body);
             var s = app.Score.Summary;
+            var b = Board(s);
 
-            // Benim kartım
-            var me = Ui.Card(_body, 10, 30, Theme.NavyDeep);
-            Ui.Label(me, s != null && !string.IsNullOrEmpty(s.Nick) ? s.Nick : Loc.T("Sen"), 34, Theme.WithAlpha(Color.white, 0.8f), TextAnchor.MiddleCenter, true);
-            var tot = Ui.Label(me, "0", 96, Theme.Gold, TextAnchor.MiddleCenter, true, 110);
-            Fx.Count(tot, 0, s?.Total ?? 0, 0.8f, n => Fmt.N(n));
-            Ui.Label(me, Loc.T("Usta Puanı"), 30, Theme.WithAlpha(Color.white, 0.75f), TextAnchor.MiddleCenter);
-            var rl = Ui.Label(me, ScoreService.RankLine(s), 40, Color.white, TextAnchor.MiddleCenter, true);
-            Ui.Fit(rl, 0.6f);
-            if (s != null && s.NextGap > 0)
-                Ui.Label(me, Loc.T($"Bir üstündeki oyuncuya {Fmt.N(s.NextGap)} puan"), 32, Theme.Gold, TextAnchor.MiddleCenter, true);
+            if (s != null && !s.NickSet) NickCard();
+            MyCard(s, b);
+            if (b != null && b.Top.Count > 0)
+            {
+                Podium(b);
+                if (b.Top.Count > 3) List(Loc.T("İlk 10"), b.Top.GetRange(3, b.Top.Count - 3));
+            }
+            if (b != null && b.Rank > 10 && b.Around.Count > 0) List(Loc.T("Çevrendeki oyuncular"), b.Around);
+            if (b == null || b.Pts <= 0) Empty();
+            Footer(s);
+        }
+
+        private void NickCard()
+        {
+            var app = App;
+            var c = Ui.Card(_body, 10, 26, Theme.WithAlpha(Theme.Gold, 0.18f));
+            Ui.Label(c, Loc.T("Sıralamada adın görünsün"), 38, Theme.Ink, TextAnchor.MiddleCenter, true);
+            Ui.Label(c, Loc.T("Diğer oyuncular seni bu adla görür."), 28, Theme.Muted);
+            var btn = Ui.Button(c, Loc.T("Adını seç"), () => NickPrompt.Show(app, () => { if (!Closed) Render(); }), Theme.Primary, Theme.OnAccent, 92, 34);
+            Fx.Breathe(btn.transform, 0.025f, 1.6f);
+        }
+
+        private void MyCard(ScoreSummary s, ScoreBoard b)
+        {
+            var app = App;
+            var me = Ui.Card(_body, 8, 28, Theme.NavyDeep);
+            var nameRow = Ui.HStack(me, 12, 0, TextAnchor.MiddleCenter, 56);
+            nameRow.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+            var nm = Ui.Label(nameRow, s != null && !string.IsNullOrEmpty(s.Nick) ? s.Nick : Loc.T("Sen"), 34, Theme.WithAlpha(Color.white, 0.85f), TextAnchor.MiddleCenter, true);
+            Ui.Size(nm.gameObject, -1, 56, 0);
+            if (s != null && s.NickSet)
+            {
+                var ed = Ui.Button(nameRow, Loc.T("Adı değiştir"), () => NickPrompt.Show(app, () => { if (!Closed) Render(); }), Theme.WithAlpha(Color.white, 0.12f), Color.white, 56, 26, 170);
+                Ui.Size(ed.gameObject, 170, 56, 0);
+            }
+            if (b != null && b.Rank > 0)
+            {
+                var rk = Ui.Label(me, "0", 96, Theme.Gold, TextAnchor.MiddleCenter, true, 110);
+                Fx.Count(rk, Mathf.Min(b.Players, b.Rank + 12), b.Rank, 0.8f, n => Fmt.N(n) + ".");
+                Ui.Label(me, Loc.T($"{Fmt.N(b.Players)} oyuncu arasında · {Fmt.N(b.Pts)} puan"), 32, Color.white, TextAnchor.MiddleCenter, true);
+                if (b.Rank == 1) Ui.Label(me, Loc.T("Zirvedesin! Yerini koru."), 32, Theme.Gold, TextAnchor.MiddleCenter, true);
+                else if (b.NextGap > 0 && !string.IsNullOrEmpty(b.NextNick))
+                {
+                    var nx = Ui.Label(me, Loc.T($"{b.NextNick} adlı oyuncuya {Fmt.N(b.NextGap)} puan"), 32, Theme.Gold, TextAnchor.MiddleCenter, true);
+                    Ui.Fit(nx, 0.6f);
+                }
+            }
+            else
+            {
+                Ui.Label(me, "–", 96, Theme.Gold, TextAnchor.MiddleCenter, true, 110);
+                Ui.Label(me, _tab == "day" ? Loc.T("Bugün bir bölüm kazan, sıralamaya gir.") : _tab == "week" ? Loc.T("Bu hafta bir bölüm kazan, sıralamaya gir.")
+                    : Loc.T("Bölüm kazandıkça Usta Puanı topla"), 30, Color.white, TextAnchor.MiddleCenter);
+            }
             if (!app.Backend.Configured || !app.Backend.Online)
                 Ui.Label(me, Loc.T("Çevrimdışı: son bilinen sıra gösteriliyor."), 26, Theme.WithAlpha(Color.white, 0.6f));
             Fx.PopIn(me.transform, 0.35f);
+        }
 
-            // Bu hafta
-            var wk = Ui.Card(_body, 8, 26, Theme.Cream);
-            Ui.Label(wk, Loc.T("Bu hafta"), 40, Theme.Ink, TextAnchor.MiddleCenter, true);
-            if (s != null && s.WeekPoints > 0)
+        /// <summary>İlk üç: ortada 1., solda 2., sağda 3.; altın, gümüş, bronz.</summary>
+        private void Podium(ScoreBoard b)
+        {
+            var row = Ui.HStack(_body, 12, 0, TextAnchor.LowerCenter, 330, "Podium");
+            var order = new[] { 1, 0, 2 };
+            Color[] medal = { Theme.Gold, Theme.Hex("C9D1E3"), Theme.Hex("D08A54") };
+            float[] h = { 320, 270, 240 };
+            foreach (int i in order)
             {
-                string wr = s.WeekPlayers >= 20 ? Loc.T($"{Fmt.N(s.WeekPoints)} puan · {Fmt.N(s.WeekPlayers)} oyuncu arasında {Fmt.N(s.WeekRank)}.")
-                                                : Loc.T($"{Fmt.N(s.WeekPoints)} puan");
-                Ui.Label(wk, wr, 34, Theme.Ink, TextAnchor.MiddleCenter);
+                if (i >= b.Top.Count) { var gap = Ui.Rect(row, "Empty"); Ui.Size(gap.gameObject, -1, 10, 1); continue; }
+                var r = b.Top[i];
+                var col = Ui.VStack(row, 6, 0, TextAnchor.LowerCenter, "P" + (i + 1));
+                Ui.Size(col.gameObject, -1, h[i], 1);
+                var badge = Ui.Box(col, "Medal", medal[i], 96, 96);
+                Ui.Size(badge.gameObject, 96, 96, 0);
+                Ui.Round(badge, 1f, Art.Pill);
+                var n = Ui.Label(badge.transform, (i + 1).ToString(), 48, Theme.OnAccent, TextAnchor.MiddleCenter, true);
+                ((RectTransform)n.transform).Stretch(0, 0, 0, 0);
+                var nm = Ui.Label(col, r.Nick, 30, r.Me ? Theme.Gold : Theme.Ink, TextAnchor.MiddleCenter, true, 44);
+                Ui.Fit(nm, 0.55f);
+                Ui.Label(col, Fmt.N(r.Total), 30, Theme.Muted, TextAnchor.MiddleCenter, false, 40);
+                var step = Ui.Box(col, "Step", r.Me ? Theme.WithAlpha(Theme.Gold, 0.45f) : Theme.WithAlpha(medal[i], 0.28f), -1, h[i] - 200);
+                Ui.Size(step.gameObject, -1, h[i] - 200, 1);
+                Ui.Round(step, 0.4f);
+                Fx.PopIn(col, 0.35f, 0.08f * (2 - i));
+                if (r.Me) Fx.Breathe(col, 0.03f, 1.4f);
             }
-            else Ui.Label(wk, Loc.T("Bu hafta bir bölüm kazan, haftalık sıralamaya gir."), 32, Theme.Muted);
+        }
+
+        private void List(string title, List<ScoreRow> rows)
+        {
+            var card = Ui.Card(_body, 6, 22, Theme.Panel);
+            Ui.Label(card, title, 34, Theme.Ink, TextAnchor.MiddleCenter, true);
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var r = rows[i];
+                var row = Ui.HStack(card, 12, 0, TextAnchor.MiddleLeft, 74);
+                var hg = row.GetComponent<HorizontalLayoutGroup>();
+                hg.childForceExpandWidth = false;
+                hg.padding = new RectOffset(18, 18, 4, 4);
+                var bg = row.gameObject.AddComponent<Image>();
+                bg.color = r.Me ? Theme.WithAlpha(Theme.Gold, 0.30f) : Theme.WithAlpha(Theme.Neutral, 0.6f);
+                Ui.Round(bg, 1f, Art.Pill);
+                var rk = Ui.Label(row, r.Rank > 0 ? Fmt.N(r.Rank) + "." : "", 30, r.Me ? Theme.Gold : Theme.Muted, TextAnchor.MiddleLeft, true);
+                Ui.Size(rk.gameObject, 110, 60, 0);
+                var nm = Ui.Label(row, r.Me ? r.Nick + "  " + Loc.T("(sen)") : r.Nick, 30, Theme.Ink, TextAnchor.MiddleLeft, r.Me);
+                Ui.Size(nm.gameObject, -1, 60, 1);
+                Ui.Fit(nm, 0.6f);
+                var pt = Ui.Label(row, Fmt.N(r.Total), 30, Theme.Ink, TextAnchor.MiddleRight, true);
+                Ui.Size(pt.gameObject, 180, 60, 0);
+                Fx.PopIn(row, 0.25f, 0.03f * i);
+                if (r.Me) Fx.Breathe(row, 0.02f, 1.4f);
+            }
+        }
+
+        private void Empty()
+        {
+            var c = Ui.Card(_body, 8, 24, Theme.Cream);
+            Ui.Label(c, Loc.T("Bir bölüm kazan, tabloya adın yazılsın!"), 32, Theme.Ink, TextAnchor.MiddleCenter, true);
+        }
+
+        private void Footer(ScoreSummary s)
+        {
+            var app = App;
             var now = app.Clock.LocalNow();
-            var monday = now.Date.AddDays(7 - ((int)now.DayOfWeek + 6) % 7);
-            Ui.Label(wk, Loc.T($"Hafta {Fmt.Span(monday - now)} sonra biter"), 28, Theme.Muted);
-            if (app.Config.ScoreWeeklyPrizesOn)
+            var info = Ui.Card(_body, 6, 24, Theme.Cream);
+            if (_tab == "day")
+                Ui.Label(info, Loc.T($"Gün {Fmt.Span(now.Date.AddDays(1) - now)} sonra biter"), 30, Theme.Ink, TextAnchor.MiddleCenter, true);
+            else if (_tab == "week")
             {
-                var pr = Ui.VStack(wk, 6, 0, TextAnchor.MiddleCenter);
-                Prize(pr, Loc.T("İlk %1"), Loc.T("1.000 coin + Usta çerçevesi"));
-                Prize(pr, Loc.T("İlk %10"), Loc.T("500 coin"));
-                Prize(pr, Loc.T("İlk %25"), Loc.T("250 coin"));
-                Ui.Label(wk, Loc.T("Ödül pazartesi ana ekranda verilir."), 26, Theme.Muted);
-            }
-
-            // Çevren
-            if (s != null && s.Around.Count > 0)
-            {
-                var ar = Ui.Card(_body, 6, 22, Theme.Panel);
-                Ui.Label(ar, Loc.T("Çevrendeki oyuncular"), 36, Theme.Ink, TextAnchor.MiddleCenter, true);
-                int myIdx = s.Around.FindIndex(r => r.Me);
-                for (int i = 0; i < s.Around.Count; i++)
+                var monday = now.Date.AddDays(7 - ((int)now.DayOfWeek + 6) % 7);
+                Ui.Label(info, Loc.T($"Hafta {Fmt.Span(monday - now)} sonra biter"), 30, Theme.Ink, TextAnchor.MiddleCenter, true);
+                if (app.Config.ScoreWeeklyPrizesOn)
                 {
-                    var r = s.Around[i];
-                    int rank = s.Rank > 0 && myIdx >= 0 ? s.Rank + (i - myIdx) : 0;
-                    var row = Ui.HStack(ar, 12, 0, TextAnchor.MiddleLeft, 72);
-                    var hg = row.GetComponent<HorizontalLayoutGroup>();
-                    hg.childForceExpandWidth = false;
-                    hg.padding = new RectOffset(18, 18, 4, 4);
-                    var bg = row.gameObject.AddComponent<Image>();
-                    bg.color = r.Me ? Theme.WithAlpha(Theme.Gold, 0.22f) : Theme.Panel;
-                    Ui.Round(bg, 1f, Art.Pill);
-                    var rk = Ui.Label(row, s.ShowRank && rank > 0 ? Fmt.N(rank) + "." : "", 30, Theme.Muted, TextAnchor.MiddleLeft, true);
-                    Ui.Size(rk.gameObject, 140, 60, 0);
-                    var nm = Ui.Label(row, r.Me ? r.Nick + "  " + Loc.T("(sen)") : r.Nick, 30, Theme.Ink, TextAnchor.MiddleLeft, r.Me);
-                    Ui.Size(nm.gameObject, -1, 60, 1);
-                    Ui.Fit(nm, 0.6f);
-                    var pt = Ui.Label(row, Fmt.N(r.Total), 30, Theme.Ink, TextAnchor.MiddleRight, true);
-                    Ui.Size(pt.gameObject, 180, 60, 0);
-                    Fx.PopIn(row, 0.25f, 0.03f * i);
+                    Prize(info, Loc.T("İlk %1"), Loc.T("1.000 coin + Usta çerçevesi"));
+                    Prize(info, Loc.T("İlk %10"), Loc.T("500 coin"));
+                    Prize(info, Loc.T("İlk %25"), Loc.T("250 coin"));
+                    Ui.Label(info, Loc.T("Ödül pazartesi ana ekranda verilir."), 26, Theme.Muted);
                 }
             }
+            else Ui.Label(info, ScoreService.RankLine(s), 30, Theme.Ink, TextAnchor.MiddleCenter, true);
 
-            // Kurallar
             var how = Ui.Card(_body, 6, 24, Theme.Cream);
             Ui.Label(how, Loc.T("Puan nasıl kazanılır?"), 34, Theme.Ink, TextAnchor.MiddleCenter, true);
             Ui.Label(how, Loc.T("Kolay 100 · Normal 150 · Zor 300 · Zorlu 450 · Ekstra 700 · Ultra 1.000"), 28, Theme.Muted);
@@ -115,5 +212,119 @@ namespace Kilim.Game
         }
 
         public override bool OnBack() { App.GoHome(); return true; }
+    }
+
+    /// <summary>
+    /// Takma ad penceresi. 18 yaş altı (ya da yaşı bilinmeyen) yalnız hazır önerilerden seçer (serbest metin yok:
+    /// kişisel veri ve uygunsuz ad riski yok). Yetişkin kendi adını yazabilir ya da öneri seçebilir; son karar sunucuda
+    /// (küfür süzgeci). "Sonra" ile geçilebilir; bir kez otomatik sorulur, sıralamadan her zaman değiştirilir.
+    /// </summary>
+    public static class NickPrompt
+    {
+        /// <summary>Kazanma sonrası bir kez: 4. bölümden sonra, ad seçilmemişse ve sunucu açıksa.</summary>
+        public static bool Due(App app) =>
+            app.Score.On && !app.Profile.NickAsked && app.Profile.CurrentLevel >= 5 && app.Backend.Configured && app.Backend.Online
+            && !(app.Score.Summary?.NickSet ?? false);
+
+        public static void Show(App app, Action then)
+        {
+            app.Profile.NickAsked = true;   // sonra dese de bir daha kendiliğinden sorulmaz
+            app.Save();
+            app.Analytics.Track("nick_prompt", ("level", app.Profile.CurrentLevel), ("minor", app.Score.Minor ? 1 : 0));
+            bool minor = app.Score.Minor;
+            var rnd = new System.Random();
+            var card = app.Nav.Modal();
+            Ui.Icon(card, Art.NineFor("yeni") ?? Art.Nine, 130);
+            Ui.Label(card, Loc.T("Sıralamada adın ne olsun?"), 46, Theme.Ink, TextAnchor.MiddleCenter, true);
+            Ui.Label(card, minor ? Loc.T("Bir ad seç. Diğer oyuncular seni bu adla görür.")
+                                 : Loc.T("Adını yaz ya da bir öneri seç. Gerçek ad ve soyadını yazma."), 30, Theme.Muted, TextAnchor.MiddleCenter);
+
+            string chosen = Nicks.Suggest(rnd);
+            InputField field = null;
+            var chips = Ui.VStack(card, 10, 0, TextAnchor.MiddleCenter, "Chips");
+            Text status = null;
+
+            void Chips()
+            {
+                Ui.Clear(chips);
+                for (int i = 0; i < 3; i++)
+                {
+                    var n = i == 0 ? chosen : Nicks.Suggest(rnd);
+                    var b = Ui.Button(chips, n, () =>
+                    {
+                        chosen = n;
+                        if (field != null) field.text = n;
+                        Paint();
+                    }, Theme.Neutral, Theme.Ink, 86, 34);
+                    Ui.ButtonLabel(b).text = n;   // ad özel addır: çevrilmez
+                }
+                var more = Ui.Button(chips, Loc.T("Başka öneriler"), () => { chosen = Nicks.Suggest(rnd); Chips(); if (field != null) field.text = chosen; Paint(); },
+                    Theme.WithAlpha(Theme.Neutral, 0.5f), Theme.Muted, 72, 28);
+                more.gameObject.name = "More";
+                Paint();
+            }
+
+            void Paint()
+            {
+                foreach (var b in chips.GetComponentsInChildren<Button>())
+                {
+                    if (b.gameObject.name == "More") continue;
+                    var t = Ui.ButtonLabel(b);
+                    if (t == null) continue;
+                    bool sel = t.text == chosen;
+                    var img = b.GetComponent<Image>();
+                    if (img != null) img.color = sel ? Theme.Primary : Theme.Neutral;
+                    t.color = sel ? Theme.OnAccent : Theme.Ink;
+                }
+            }
+
+            if (!minor) field = Input(card, chosen, v => { chosen = v; Paint(); });
+            Chips();
+            status = Ui.Label(card, "", 28, Theme.Danger, TextAnchor.MiddleCenter, true);
+
+            Button save = null;
+            save = Ui.Button(card, Loc.T("Kaydet"), () =>
+            {
+                string nick = minor ? (Nicks.IsPreset(chosen) ? chosen : null) : Nicks.Clean(chosen);
+                if (nick == null) { status.text = Loc.T("3–16 harf ya da rakam olmalı."); return; }
+                Ui.SetEnabled(save, false);
+                status.text = "";
+                app.Nav.Busy(true, Loc.T("Kaydediliyor…"));
+                app.Score.SetNick(nick, ok =>
+                {
+                    app.Nav.Busy(false);
+                    if (save != null) Ui.SetEnabled(save, true);
+                    if (!ok) { status.text = Loc.T("Bu ad kullanılamıyor, başka bir ad dene."); Audio.Play("invalid"); return; }
+                    Audio.Play("coin");
+                    app.Nav.Close(card);
+                    app.Nav.Toast(Loc.T($"Sıralamada artık {nick} olarak görüneceksin!"), 2.6f);
+                    then?.Invoke();
+                });
+            }, Theme.Primary, Theme.OnAccent, 110, 40);
+            Ui.Button(card, Loc.T("Şimdi değil"), () => { app.Nav.Close(card); then?.Invoke(); }, Theme.Neutral, Theme.Ink, 84, 32);
+        }
+
+        /// <summary>Tek satır ad kutusu (mobil klavye açılır).</summary>
+        private static InputField Input(Transform parent, string initial, Action<string> changed)
+        {
+            var box = Ui.Box(parent, "NickInput", Theme.Ink, -1, 104);
+            Ui.Size(box.gameObject, -1, 104, 1);
+            Ui.Round(box, 0.5f);
+            var txt = Ui.Label(box.transform, "", 40, Theme.InkDark, TextAnchor.MiddleCenter, true);
+            ((RectTransform)txt.transform).Stretch(24, 6, 24, 6);
+            txt.supportRichText = false;
+            var ph = Ui.Label(box.transform, Loc.T("Adını yaz"), 40, Theme.WithAlpha(Theme.InkDark, 0.4f), TextAnchor.MiddleCenter);
+            ((RectTransform)ph.transform).Stretch(24, 6, 24, 6);
+            var f = box.gameObject.AddComponent<InputField>();
+            f.textComponent = txt;
+            f.placeholder = ph;
+            f.characterLimit = 16;
+            f.lineType = InputField.LineType.SingleLine;
+            f.contentType = InputField.ContentType.Standard;
+            f.targetGraphic = box;
+            f.text = initial;
+            f.onValueChanged.AddListener(v => changed(v));
+            return f;
+        }
     }
 }

@@ -267,9 +267,15 @@ namespace UnityEngine.Networking
     }
 }
 
+namespace UnityEngine
+{
+    public enum TouchScreenKeyboardType { Default, ASCIICapable, NumbersAndPunctuation, URL, NumberPad, PhonePad, NamePhonePad, EmailAddress }
+}
+
 namespace UnityEngine.Events
 {
     public sealed class UnityEvent { public void AddListener(Action a) { } public void RemoveAllListeners() { } }
+    public class UnityEvent<T> { public void AddListener(Action<T> a) { } public void RemoveAllListeners() { } }
 }
 
 namespace UnityEngine.EventSystems
@@ -322,7 +328,7 @@ namespace UnityEngine.UI
         public string text; public Font font; public int fontSize; public TextAnchor alignment; public FontStyle fontStyle;
         public HorizontalWrapMode horizontalOverflow; public VerticalWrapMode verticalOverflow; public float lineSpacing;
         public bool resizeTextForBestFit; public int resizeTextMinSize, resizeTextMaxSize;
-        public TextGenerator cachedTextGenerator; public float pixelsPerUnit;
+        public TextGenerator cachedTextGenerator; public float pixelsPerUnit; public bool supportRichText;
     }
     public struct UICharInfo { public Vector2 cursorPos; public float charWidth; }
     public struct UILineInfo { public int startCharIdx; public int height; public float topY; }
@@ -334,6 +340,16 @@ namespace UnityEngine.UI
     public struct ColorBlock { public Color normalColor, highlightedColor, pressedColor, selectedColor, disabledColor; public float fadeDuration, colorMultiplier; }
     public class Selectable : UIBehaviour { public bool interactable; public Graphic targetGraphic; public ColorBlock colors; }
     public sealed class Button : Selectable { public UnityEngine.Events.UnityEvent onClick = new UnityEngine.Events.UnityEvent(); }
+    public sealed class InputField : Selectable
+    {
+        public enum LineType { SingleLine, MultiLineSubmit, MultiLineNewline }
+        public enum ContentType { Standard, Autocorrected, IntegerNumber, DecimalNumber, Alphanumeric, Name, EmailAddress, Password, Pin, Custom }
+        public sealed class StringEvent : UnityEngine.Events.UnityEvent<string> { }
+        public Text textComponent; public Graphic placeholder; public string text; public int characterLimit; public LineType lineType; public ContentType contentType;
+        public bool shouldHideMobileInput; public UnityEngine.TouchScreenKeyboardType keyboardType;
+        public StringEvent onValueChanged = new StringEvent(); public StringEvent onEndEdit = new StringEvent();
+        public void ActivateInputField() { } public void DeactivateInputField() { }
+    }
     public sealed class CanvasScaler : UIBehaviour
     {
         public enum ScaleMode { ConstantPixelSize, ScaleWithScreenSize, ConstantPhysicalSize }

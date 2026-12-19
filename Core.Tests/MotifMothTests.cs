@@ -31,7 +31,9 @@ namespace Kilim.Core.Tests
         public static void ChainEarnsPowersOnceAndCaps()
         {
             var l = All.First(x => x.Id >= 25 && x.Id < 41 && x.Solution.Count >= 9 && x.Solution.All(st => st.Cells.Count >= 2));
-            var s = Session(l, GameConfig.Default, out _);
+            var cfg3 = new GameConfig();
+            cfg3.Apply("{\"motif_chain\":3,\"motif_max\":0}");   // eski kural: mekaniği sınırsız haliyle sına
+            var s = Session(l, cfg3, out _);
             Assert.True(s.PowersEnabled);
             for (int i = 0; i < 3; i++) PlaceCells(s, SlotOf(s, l.Solution[i].QueueIndex), l.Solution[i].Cells);
             Assert.Equal(1, s.Powers.Count, "3 tam eşleşme → 1 taş");
@@ -42,6 +44,31 @@ namespace Kilim.Core.Tests
             Assert.Equal(1, s.Powers.Count, "geri al istismarı yok");
             for (int i = 3; i < 9; i++) PlaceCells(s, SlotOf(s, l.Solution[i].QueueIndex), l.Solution[i].Cells);
             Assert.Equal(MotifRules.MaxHeld, s.Powers.Count, "en çok 2 taş");
+        }
+
+        /// <summary>0.6.0 (Burak 19.12: taşlar çok sık): varsayılan zincir 5, bölümde en çok 2 taş, Su Yolu 2 hamle.</summary>
+        [Test("MOTIF-06")]
+        public static void StonesAreRarerByDefault()
+        {
+            var c = new GameConfig();
+            Assert.Equal(5, c.MotifChain);
+            Assert.Equal(2, c.MotifMaxPerLevel);
+            Assert.Equal(2, c.SuYoluMoves);
+            var l = All.First(x => x.Id >= 25 && x.Id < 41 && x.Solution.Count >= 9 && x.Solution.All(st => st.Cells.Count >= 2));
+            var s = Session(l, c, out _);
+            for (int i = 0; i < 4; i++) PlaceCells(s, SlotOf(s, l.Solution[i].QueueIndex), l.Solution[i].Cells);
+            Assert.Equal(0, s.Powers.Count, "4 eşleşmede taş yok");
+            PlaceCells(s, SlotOf(s, l.Solution[4].QueueIndex), l.Solution[4].Cells);
+            Assert.Equal(1, s.Powers.Count, "5. tam eşleşmede taş");
+            // Bölüm sınırı: elde boş yer olsa bile ikiden fazla taş kazanılmaz
+            var one = new GameConfig();
+            one.Apply("{\"motif_chain\":2,\"motif_max\":1}");
+            var s1 = Session(l, one, out _);
+            for (int i = 0; i < 6; i++) PlaceCells(s1, SlotOf(s1, l.Solution[i].QueueIndex), l.Solution[i].Cells);
+            Assert.Equal(1, s1.StonesEarned, "motif_max=1 → tek taş");
+            // Su Yolu 2 hamle yol gösterir
+            int idx = s.Powers.ToList().FindIndex(p => p == MotifPower.SuYolu);
+            if (idx >= 0) { Assert.True(s.UsePower(idx)); Assert.Equal(2, s.LightMoves); }
         }
 
         [Test("MOTIF-03")]

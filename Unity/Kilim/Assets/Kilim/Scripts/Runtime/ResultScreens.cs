@@ -444,6 +444,29 @@ namespace Kilim.Game
             // Gerçek kazanç (tekrar oynamada yalnız fark sayılır)
             int shown = App.Score.LastEstimate;
             if (res.Gained != shown) Fx.Count(_scoreGain, shown, res.Gained, 0.5f, n => Loc.T($"Usta Puanı +{n}"));
+            var wb = res.WeekBoard;
+            if (wb != null && wb.Rank > 0)
+            {
+                // 0.6.0: haftalık sıralama (rakiplerle dolu tablo): yükseldiyse sayarak akar, geçtiğin oyuncunun adı uçar
+                if (res.PrevWeekRank > wb.Rank)
+                {
+                    int up = res.PrevWeekRank - wb.Rank;
+                    Fx.Count(_scoreRank, res.PrevWeekRank, wb.Rank, 1.2f, n => Loc.T($"Bu hafta {Fmt.N(n)}. sıradasın"), 0.2f);
+                    string who = res.Passed.Count > 0 ? res.Passed[0] : null;
+                    App.Delay(1.5f, () =>
+                    {
+                        if (_scoreRank == null) return;
+                        Fx.FloatText((RectTransform)_scoreRank.transform.parent.parent, new Vector2(0, 90),
+                            who != null ? Loc.T($"{who} adlı oyuncuyu geçtin!") : Loc.T($"{Fmt.N(up)} sıra yükseldin!"), Theme.Gold, 44);
+                        Audio.Play("star3", 0.6f);
+                        Haptic.Light();
+                    });
+                }
+                else _scoreRank.text = Loc.T($"Bu hafta {Fmt.N(wb.Rank)}. sıradasın");
+                if (wb.NextGap > 0 && !string.IsNullOrEmpty(wb.NextNick))
+                    App.Delay(2.9f, () => { if (_scoreRank != null) _scoreRank.text = Loc.T($"{wb.NextNick} adlı oyuncuya {Fmt.N(wb.NextGap)} puan"); });
+                return;
+            }
             if (res.ShowRank && res.PrevRank > res.Rank)
             {
                 // Sıra akışı: eski sıradan yeni sıraya sayar, yükselişi kutlar

@@ -1198,6 +1198,8 @@ namespace Kilim.Game
             // önceden yalnız ana ekranda çıkıyordu. Tarz bir kez (3. bölümden sonra); Uzman teklifi hızlı seride, reddedilirse 10 bölümde bir.
             if (!calm && !Coach.Suppress && WinStylePrompt(levelWon, then)) return;
             if (!calm && !Coach.Suppress && NineChest.Due(this)) { var t0 = then; NineChest.Show(this, () => LeaveWin(levelWon, t0, calm)); return; }
+            // Takma ad (0.6.0): bir kez, 5. bölümden sonra; seçince/sonra deyince oyuncu gideceği yere devam eder
+            if (!calm && !Coach.Suppress && NickPrompt.Due(this)) { var t1 = then; NickPrompt.Show(this, () => LeaveWin(levelWon, t1, calm)); return; }
             var next = then;
             then = () => { next?.Invoke(); MaybeAskNotifications(); };   // yalnız ana ekrana dönüldüyse ve uygun andaysa sorar
             // Her 10 bölümde Nine'nin hikâye anı (ev, tezgâh, mektup ve müzik aynı hikâyede); bir kez, reklamdan önce

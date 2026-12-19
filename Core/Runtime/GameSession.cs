@@ -131,6 +131,12 @@ namespace Kilim.Core
         public bool PowersEnabled { get; set; }
         /// <summary>Taş için gereken art arda tam eşleşme sayısı.</summary>
         public int MotifChain { get; set; } = 3;
+        /// <summary>Bir bölümde kazanılabilecek en çok taş (0 = sınırsız). Taşlar seyrek ve değerli kalsın.</summary>
+        public int MotifMaxPerLevel { get; set; }
+        /// <summary>Su Yolu kaç yerleşim yol gösterir.</summary>
+        public int SuYoluMoves { get; set; } = 3;
+        /// <summary>Bu bölümde kazanılan taş sayısı.</summary>
+        public int StonesEarned { get; private set; }
         private readonly List<MotifPower> _powers = new List<MotifPower>();
         public IReadOnlyList<MotifPower> Powers => _powers;
         /// <summary>Son yerleşimde kazanılan taş (yoksa null) ve kazanıldığı hücre (animasyon çıkış noktası).</summary>
@@ -378,7 +384,7 @@ namespace Kilim.Core
 
             // Motif taşı: zincir eşiği; geri al + yeniden koy aynı taşı ikinci kez vermez (yüksek su işareti).
             if (PowersEnabled && Chain > 0 && Chain % Math.Max(1, MotifChain) == 0 && PlacementCount > _lastEarnAt
-                && _powers.Count < MotifRules.MaxHeld)
+                && _powers.Count < MotifRules.MaxHeld && (MotifMaxPerLevel <= 0 || StonesEarned < MotifMaxPerLevel))
             {
                 var p = MotifRules.Effective(MotifRules.FromColor(piece.Color), Board.Knots.Count, _moths.Count, Board.Eaten.Count);
                 // Boşa giden taş verilmez: Bereket zaten işliyorsa (ya da elde bir Bereket varsa) Su Yolu'na döner;
@@ -391,6 +397,7 @@ namespace Kilim.Core
                 if (!useless)
                 {
                     _powers.Add(p);
+                    StonesEarned++;
                     LastEarned = p;
                     LastEarnedAt = cells[cells.Count / 2];
                 }
@@ -481,7 +488,7 @@ namespace Kilim.Core
                     foreach (var m in _moths) m.Sleep = MotifRules.NazarSleepTurns;
                     break;
                 case MotifPower.SuYolu:
-                    LightMoves = 3;
+                    LightMoves = Math.Max(1, SuYoluMoves);
                     break;
                 case MotifPower.Bereket:
                     if (BereketActive) return false;

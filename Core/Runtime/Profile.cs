@@ -114,6 +114,11 @@ namespace Kilim.Core
         // Usta Puanı (sunucudan son özet; çevrimdışı gösterim) + haftalık ödül
         public Dictionary<string, object> ScoreCache;
         public string ScoreClaimedWeek = "";
+        /// <summary>0.6.0 takma ad: soruldu mu (bir kez otomatik sorulur; sıralamadan her zaman değişir).</summary>
+        public bool NickAsked;
+        /// <summary>Sıralama bildirimi: oynamazsa bu zamanda (UTC ms) bu rakip oyuncuyu geçer.</summary>
+        public string RankChaseNick = "";
+        public long RankChaseAtMs;
         /// <summary>tutorial_complete olayı bir kez gönderildi.</summary>
         public bool TutorialTracked;
 
@@ -207,7 +212,7 @@ namespace Kilim.Core
                 { "chestDay", DailyChestDay },
                 { "raceWeek", RaceWeek }, { "raceFlags", RaceFlags }, { "raceLastFlag", RaceLastFlagMs },
                 { "nick", RaceNickname }, { "raceClaimed", RaceRewardClaimedWeek },
-                { "score", ScoreCache != null ? (object)ScoreCache : null }, { "scoreClaimed", ScoreClaimedWeek }, { "tutTracked", TutorialTracked },
+                { "score", ScoreCache != null ? (object)ScoreCache : null }, { "scoreClaimed", ScoreClaimedWeek }, { "nickAsked", NickAsked }, { "chaseNick", RankChaseNick }, { "chaseAt", RankChaseAtMs }, { "tutTracked", TutorialTracked },
                 { "season", SeasonId }, { "spools", SeasonSpools }, { "passBonus", PassBonusClaimed }, { "passRound", PassRound }, { "passRoundSeen", PassRoundSeen }, { "gold", GoldPass },
                 { "passFree", PassClaimedFree.Cast<object>().ToList() },
                 { "passGold", PassClaimedGold.Cast<object>().ToList() },
@@ -261,7 +266,8 @@ namespace Kilim.Core
                 DailyChestDay = Data.Str(d, "chestDay", ""),
                 RaceWeek = Data.Str(d, "raceWeek", ""), RaceFlags = Data.Int(d, "raceFlags"),
                 RaceLastFlagMs = Data.Long(d, "raceLastFlag"), RaceNickname = Data.Str(d, "nick", ""),
-                ScoreCache = d.TryGetValue("score", out var sc) ? sc as Dictionary<string, object> : null, ScoreClaimedWeek = Data.Str(d, "scoreClaimed", ""), TutorialTracked = Data.Bool(d, "tutTracked"),
+                ScoreCache = d.TryGetValue("score", out var sc) ? sc as Dictionary<string, object> : null, ScoreClaimedWeek = Data.Str(d, "scoreClaimed", ""), NickAsked = Data.Bool(d, "nickAsked"),
+                RankChaseNick = Data.Str(d, "chaseNick", ""), RankChaseAtMs = Data.Long(d, "chaseAt"), TutorialTracked = Data.Bool(d, "tutTracked"),
                 RaceRewardClaimedWeek = Data.Str(d, "raceClaimed", ""),
                 SeasonId = Data.Str(d, "season", ""), SeasonSpools = Data.Int(d, "spools"), PassBonusClaimed = Data.Int(d, "passBonus"), PassRound = Data.Int(d, "passRound"), PassRoundSeen = Data.Int(d, "passRoundSeen"), GoldPass = Data.Bool(d, "gold"),
             };
