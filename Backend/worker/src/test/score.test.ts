@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as S from '../score';
+import * as B from '../bots';
 
 const T0 = Date.UTC(2026, 11, 2, 9); // 2 Aralık 2026 Çarşamba
 const TZ = 180;
@@ -42,8 +43,8 @@ test('sıra, çevre, sonraki hedef; 18 yaş altında serbest ad gizli', async ()
   await S.setNick(b, 'u10', { nick: 'Serbest Ad', minor: false }, T0);
   await b.setMinor('u10', 1);   // sonradan 18 altı olduğu anlaşıldı: serbest ad başkasına görünmez
   const me = await S.summary(b, 'u0', T0, TZ);
-  assert.equal(me.players, 50);   // 12 gerçek + 38 rakip
-  assert.ok(me.rank >= 1 && me.rank <= 50);
+  assert.equal(me.players, 62);   // 12 gerçek + 50 rakip
+  assert.ok(me.rank >= 1 && me.rank <= 62);
   assert.ok(me.around.some((r) => r.me));
   const top = await S.summary(b, 'u11', T0, TZ);
   assert.ok(top.rank < me.rank, 'daha çok puanlı daha üstte');
@@ -77,16 +78,22 @@ test('hafta Pazartesi başlar (yerel)', () => {
   assert.equal(S.weekId(T0, TZ), '2026-11-30');
 });
 
-test('rakipler: 50 kişiye tamamlar, gerçek oyuncu arttıkça azalır, zamanla ilerler', async () => {
+test('rakipler: 50 kişi, gerçek oyuncu 150–200 arasında çekilir, zamanla ilerler', async () => {
+  assert.equal(B.botCount(10), 50);
+  assert.equal(B.botCount(150), 50);
+  assert.equal(B.botCount(175), 25);
+  assert.equal(B.botCount(200), 0);
+  assert.match(B.naturalNick('abc'), /^\S/);
   const b = new S.MemoryBoard();
   await S.submit(b, 'a', { level: 3, stars: 3, hints: 0, attempt: 1, tz: TZ }, T0);
   const s1 = await S.summary(b, 'a', T0, TZ);
-  assert.equal(s1.boards.all.players, 50);
+  assert.equal(s1.boards.all.players, 51);
+  assert.ok(!s1.boards.all.top.some((r) => /#\d{4}$/.test(r.nick)), 'eski otomatik ad görünmez');
   assert.ok(s1.boards.all.top.length === 10 && s1.boards.all.top[0].total > s1.boards.all.top[9].total);
   assert.ok(s1.boards.all.around.some((r) => r.me));
   for (let i = 0; i < 70; i++) await S.submit(b, `r${i}`, { level: 1, stars: 1, tz: TZ }, T0);
   const s2 = await S.summary(b, 'a', T0, TZ);
-  assert.equal(s2.boards.all.players, 71);   // rakip kalmadı
+  assert.equal(s2.boards.all.players, 121);   // 71 gerçek + 50 rakip (henüz 150 altı)
   // Haftalık rakipler hafta ilerledikçe puan toplar
   const e = new S.MemoryBoard();
   await S.submit(e, 'z', { level: 3, stars: 3, tz: TZ }, T0);

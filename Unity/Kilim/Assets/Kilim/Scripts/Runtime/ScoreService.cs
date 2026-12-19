@@ -82,6 +82,10 @@ namespace Kilim.Game
         public void Refresh(Action done = null)
         {
             if (!On) { done?.Invoke(); return; }
+#if KILIM_QA
+            // Test APK'sı sıralamaya yazmadığından sunucu onu tanımaz: son "yazılsaydı" özeti ekranda kalsın (görsel sınama)
+            if (Summary != null && Summary.Total > 0) { done?.Invoke(); return; }
+#endif
             _app.Backend.Score("GET", $"/score?tz={_app.Backend.Tz}", null, r => { Store(ScoreSummary.From(r)); done?.Invoke(); }, () => done?.Invoke());
         }
 

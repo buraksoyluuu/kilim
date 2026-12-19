@@ -1,4 +1,4 @@
-import { BoardKind, BotRow, botCount, bots, chaser } from './bots';
+import { BoardKind, BotRow, botCount, bots, chaser, naturalNick } from './bots';
 
 // Usta Puanı + sıralama. Puanı telefon değil sunucu hesaplar (bölüm, yıldız, ipucu, deneme bilgisinden);
 // her bölümün yalnızca EN İYİ puanı sayılır (aynı bölümü tekrar oynayarak puan şişirilemez).
@@ -125,7 +125,12 @@ export async function setNick(b: Board, uid: string, body: any, nowMs: number) {
 }
 
 /** 18 yaş altında yalnız hazır listeden gelen ad başkalarına görünür; eski otomatik adlar da güvenli. */
-const shown = (r: Row, uid: string) => r.uid === uid || !r.minor || isPresetNick(r.nick) || /^.+ #\d{4}$/.test(r.nick) ? r.nick : 'Gizli oyuncu';
+const AUTO = /^.+ #\d{4}$/;
+/** Ekranda görünen ad: eski otomatik ad ("Muska #2251") doğal ada döner; 18 altında serbest ad gizlenir. */
+const shown = (r: Row, uid: string) => {
+  if (!r.nick || AUTO.test(r.nick)) return naturalNick(r.uid);
+  return r.uid === uid || !r.minor || isPresetNick(r.nick) ? r.nick : 'Gizli oyuncu';
+};
 
 export async function submit(b: Board, uid: string, body: any, nowMs: number) {
   const level = Number(body.level ?? 0), stars = Number(body.stars ?? 0), hints = Number(body.hints ?? 0), attempt = Number(body.attempt ?? 1);
@@ -189,7 +194,7 @@ function merge(uid: string, nick: string, pts: number, realAbove: number, realPl
 /** Oyuncunun üç sıralaması (günlük, haftalık, tüm zamanlar) + bildirim için kovalayan. extra: test sürümünde eklenecek puan. */
 export async function summary(b: Board, uid: string, nowMs: number, tz: number, extra = 0) {
   const me = await b.player(uid);
-  const nick = me?.nick ?? nickFor(uid);
+  const nick = me?.nick && !AUTO.test(me.nick) ? me.nick : naturalNick(uid);
   const total = (me?.total ?? 0) + extra;
   const wk = weekId(nowMs, tz), dy = dayId(nowMs, tz);
   const wStart = startMs(wk, tz), dStart = startMs(dy, tz);
@@ -215,7 +220,7 @@ export async function summary(b: Board, uid: string, nowMs: number, tz: number, 
 
   const chase = chaser('week', nW, wk, wStart, nowMs, wpts) ?? chaser('day', nD, dy, dStart, nowMs, dpts);
   return {
-    nick, nickSet: !!me && me.nick !== nickFor(uid),
+    nick, nickSet: !!me && !!me.nick && !AUTO.test(me.nick),
     // Eski alanlar (0.5.x istemcileri)
     total, rank: total > 0 ? vAll.rank : 0, players: vAll.players,
     percentile: vAll.players > 0 && vAll.rank > 0 ? Math.max(1, Math.ceil((vAll.rank / vAll.players) * 100)) : 100,

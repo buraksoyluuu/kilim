@@ -27,8 +27,25 @@ export function h32(s: string): number {
 const r01 = (s: string) => (h32(s) % 100_000) / 100_000;
 const r10 = (x: number) => Math.max(0, Math.round(x / 10) * 10);
 
-/** Kaç rakip gösterilir: gerçek katılımcıyla birlikte en az BOT_TARGET olsun. */
-export function botCount(real: number): number { return Math.max(0, BOT_TARGET - Math.max(0, real)); }
+/** Rakipler gerçek oyuncu FADE_FROM'a ulaşana kadar tam (50) kalır, FADE_TO'ya kadar azalarak çekilir. */
+export const FADE_FROM = 150, FADE_TO = 200;
+export function botCount(real: number): number {
+  const r = Math.max(0, real);
+  if (r <= FADE_FROM) return BOT_TARGET;
+  if (r >= FADE_TO) return 0;
+  return Math.round(BOT_TARGET * (FADE_TO - r) / (FADE_TO - FADE_FROM));
+}
+
+/** Takma ad seçmemiş gerçek oyuncu için doğal görünen ad (rakiplerle aynı tarz; eski "Muska #2251" biçimi yerine). */
+const FIRST = ['Ayşe', 'Fatma', 'Zehra', 'Elif', 'Merve', 'Seda', 'Gül', 'Hatice', 'Nur', 'Derya', 'Sevgi', 'Esin', 'Ahmet', 'Mehmet', 'Murat', 'Emre',
+  'Cansu', 'Yasemin', 'Tuba', 'Özge', 'Kübra', 'Şule', 'Leyla', 'Hülya', 'Serap', 'Aylin', 'Berk', 'Umut', 'Sinan', 'Ozan', 'Gökhan', 'Fikret'];
+export function naturalNick(uid: string): string {
+  const h = h32('n' + uid);
+  const f = FIRST[h % FIRST.length];
+  const style = (h >>> 8) % 4;
+  const num = 10 + ((h >>> 12) % 90);
+  return style === 0 ? `${f}${num}` : style === 1 ? `${f.toLocaleLowerCase('tr')}_${num}` : style === 2 ? `${f} ${String.fromCharCode(65 + ((h >>> 16) % 26))}.` : `${f}.${num}`;
+}
 
 /** Gösterilecek rakipler: sabit bir karışık sırayla ilk n (azalırken her basamaktan eşit eksilir). */
 export function botIds(n: number): number[] {

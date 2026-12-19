@@ -61,7 +61,6 @@ namespace Kilim.Game
                 if (b.Top.Count > 3) List(Loc.T("İlk 10"), b.Top.GetRange(3, b.Top.Count - 3));
             }
             if (b != null && b.Rank > 10 && b.Around.Count > 0) List(Loc.T("Çevrendeki oyuncular"), b.Around);
-            if (b == null || b.Pts <= 0) Empty();
             Footer(s);
         }
 
@@ -111,30 +110,34 @@ namespace Kilim.Game
             Fx.PopIn(me.transform, 0.35f);
         }
 
-        /// <summary>İlk üç: ortada 1., solda 2., sağda 3.; altın, gümüş, bronz.</summary>
+        /// <summary>İlk üç: ortada 1. (en yüksek), solda 2., sağda 3.; altın, gümüş, bronz kartlar.</summary>
         private void Podium(ScoreBoard b)
         {
-            var row = Ui.HStack(_body, 12, 0, TextAnchor.LowerCenter, 330, "Podium");
+            var row = Ui.HStack(_body, 12, 0, TextAnchor.LowerCenter, 300, "Podium");
+            row.GetComponent<HorizontalLayoutGroup>().childForceExpandHeight = false;
             var order = new[] { 1, 0, 2 };
             Color[] medal = { Theme.Gold, Theme.Hex("C9D1E3"), Theme.Hex("D08A54") };
-            float[] h = { 320, 270, 240 };
+            float[] h = { 300, 260, 236 };
             foreach (int i in order)
             {
                 if (i >= b.Top.Count) { var gap = Ui.Rect(row, "Empty"); Ui.Size(gap.gameObject, -1, 10, 1); continue; }
                 var r = b.Top[i];
-                var col = Ui.VStack(row, 6, 0, TextAnchor.LowerCenter, "P" + (i + 1));
+                var col = Ui.VStack(row, 4, 14, TextAnchor.UpperCenter, "P" + (i + 1));
                 Ui.Size(col.gameObject, -1, h[i], 1);
-                var badge = Ui.Box(col, "Medal", medal[i], 96, 96);
-                Ui.Size(badge.gameObject, 96, 96, 0);
+                var bg = col.gameObject.AddComponent<Image>();
+                bg.color = r.Me ? Theme.WithAlpha(Theme.Gold, 0.40f) : Theme.WithAlpha(medal[i], 0.20f);
+                Ui.Round(bg, 0.35f);
+                // Madalya: sabit boy daire (satır içinde ortalanır, sütun genişliğine yayılmaz)
+                var mrow = Ui.HStack(col, 0, 0, TextAnchor.MiddleCenter, 88, "MedalRow");
+                mrow.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+                var badge = Ui.Box(mrow, "Medal", medal[i], 88, 88);
+                Ui.Size(badge.gameObject, 88, 88, 0);
                 Ui.Round(badge, 1f, Art.Pill);
-                var n = Ui.Label(badge.transform, (i + 1).ToString(), 48, Theme.OnAccent, TextAnchor.MiddleCenter, true);
+                var n = Ui.Label(badge.transform, (i + 1).ToString(), 46, Theme.OnAccent, TextAnchor.MiddleCenter, true);
                 ((RectTransform)n.transform).Stretch(0, 0, 0, 0);
                 var nm = Ui.Label(col, r.Nick, 30, r.Me ? Theme.Gold : Theme.Ink, TextAnchor.MiddleCenter, true, 44);
                 Ui.Fit(nm, 0.55f);
                 Ui.Label(col, Fmt.N(r.Total), 30, Theme.Muted, TextAnchor.MiddleCenter, false, 40);
-                var step = Ui.Box(col, "Step", r.Me ? Theme.WithAlpha(Theme.Gold, 0.45f) : Theme.WithAlpha(medal[i], 0.28f), -1, h[i] - 200);
-                Ui.Size(step.gameObject, -1, h[i] - 200, 1);
-                Ui.Round(step, 0.4f);
                 Fx.PopIn(col, 0.35f, 0.08f * (2 - i));
                 if (r.Me) Fx.Breathe(col, 0.03f, 1.4f);
             }
@@ -164,12 +167,6 @@ namespace Kilim.Game
                 Fx.PopIn(row, 0.25f, 0.03f * i);
                 if (r.Me) Fx.Breathe(row, 0.02f, 1.4f);
             }
-        }
-
-        private void Empty()
-        {
-            var c = Ui.Card(_body, 8, 24, Theme.Cream);
-            Ui.Label(c, Loc.T("Bir bölüm kazan, tabloya adın yazılsın!"), 32, Theme.Ink, TextAnchor.MiddleCenter, true);
         }
 
         private void Footer(ScoreSummary s)
