@@ -1,0 +1,27 @@
+# Salt okunur: anonim ölçüm sayaçları (D1 metrics). Yazmaz.
+name: Metrics read
+on:
+  workflow_dispatch:
+    inputs:
+      days: { default: '30' }
+env:
+  CLOUDFLARE_ACCOUNT_ID: b27e75d57b7f7ca1ade2984c4a43fc06
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  WRANGLER_SEND_METRICS: "false"
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: Backend/worker } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm ci
+      - env: { DAYS: '${{ inputs.days }}' }
+        run: |
+          ID=$(npx wrangler d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{console.log(JSON.parse(s).find(d=>d.name==="kilim").uuid)})')
+          sed -i "s/REPLACE_WITH_D1_ID/$ID/" wrangler.toml
+          SINCE=$(date -u -d "$DAYS days ago" +%F)
+          q(){ echo "== $1"; npx wrangler d1 execute kilim --remote --json --command "$2" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{for(const r of JSON.parse(s)[0].results)console.log(Object.values(r).join(" | "))})'; }
+          q "gunluk reklam/iap/tut" "SELECT day, k, SUM(n) n FROM metrics WHERE day >= '$SINCE' AND k IN ('iap','adr','adi','tut','ls','lw') GROUP BY day,k ORDER BY day,k"
+          q "kohort (kurulum | gun | acan)" "SELECT substr(k,6) c, l, SUM(n) n FROM metrics WHERE k LIKE 'open:%' AND substr(k,6) >= '$SINCE' AND l IN (0,1,2,3,7,14,30) GROUP BY c,l ORDER BY c,l"
