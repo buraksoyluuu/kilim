@@ -721,7 +721,7 @@ namespace Kilim.Core.Tests
             Assert.Equal(34, n, "34 söz");
             Assert.Equal(NineLines.Text("de", "win", 0), NineLines.Text("en", "win", 0), "diğer diller İngilizce");
             var c = new GameConfig();
-            Assert.True(c.NineVoiceOn, "varsayılan açık");
+            Assert.False(c.NineVoiceOn, "varsayılan kapalı (ses kaldırıldı)");
             c.Apply("{\"nine_voice\":false,\"nine_voice_max\":3}");
             Assert.False(c.NineVoiceOn, "uzaktan kapanır");
             Assert.Equal(3, c.NineVoiceMaxPerSession);

@@ -152,7 +152,7 @@ namespace Kilim.Core
         /// <summary>Süreli bölümü süre dolmadan bitirene ek coin (0 = kapalı). Uzak ayar: time_bonus_coins.</summary>
         public int TimeBonusCoins = 10;
         /// <summary>Nine'nin sesi uzaktan kapatılabilir (nine_voice=false: hiç konuşmaz, ayar da gizlenir). Bekleme ve oturum sınırı da uzaktan.</summary>
-        public bool NineVoiceOn = true;
+        public bool NineVoiceOn = false; // ses kaldırıldı (0.5.9): ses dosyası yok, kapalı
         public int NineVoiceCooldown = 120, NineVoiceMaxPerSession = 8;
         /// <summary>Oyuncu ödüllü reklam izlediyse bu kadar saniye zorunlu reklam gösterilmez. Uzak ayar: inter_after_rewarded_s.</summary>
         public int InterAfterRewardedSeconds = 180;

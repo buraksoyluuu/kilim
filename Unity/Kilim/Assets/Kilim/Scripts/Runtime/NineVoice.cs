@@ -22,7 +22,8 @@ namespace Kilim.Game
         private static readonly Dictionary<string, AudioClip[]> Cache = new Dictionary<string, AudioClip[]>();
 
         /// <summary>Uzaktan açık mı (ayar satırı da buna göre görünür).</summary>
-        public static bool Available => !QaOff && (App.I == null || App.I.Config == null || App.I.Config.NineVoiceOn);
+        // 0.5.9: ses beğenilmedi, dosyalar kaldırıldı. Uzaktan açılsa bile çalışmaz; ayar satırı görünmez.
+        public static bool Available => false;
 
         /// <summary>Altyazı notunun yeri: üst bölüm (pencere düğmeleri ve alt menü altta kalır).</summary>
         public const float TopY = 0.86f;
