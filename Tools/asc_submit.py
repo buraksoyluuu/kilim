@@ -4,10 +4,11 @@ import os
 exec(open('Tools/asc_prepare.py').read().split("app = call('GET'")[0])
 VERSION = os.environ['VERSION']
 BUILD = os.environ.get('BUILD', '').strip()
-NOTES = {
-    'tr': "Süreli bölümler daha erken ve daha adil!\n• Dengeli ve Uzman tarzda süre 6. bölümde başlar; ilk süreli bölümlerde süre bol\n• 20. bölüme kadar süre dolsa da bölüm kaybolmaz, yalnız süre bonusu kaçar\n• Süre içinde bitirene +10 coin süre bonusu\n• Oyun içindeki can göstergesi daha anlaşılır\nKeyifli dokumalar!",
-    'en': "Timed levels come earlier and play fairer!\n• In Balanced and Expert styles the timer starts at level 6, with plenty of time at first\n• Up to level 20 you don't lose the level when time runs out; you only miss the time bonus\n• Finish in time for a +10 coin time bonus\n• A clearer lives counter during play\nHappy weaving!",
-}
+import json as _json
+_L = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'store', 'listing_ios.json'), encoding='utf-8'))
+def _notes(loc):
+    k = loc if loc in _L else ('tr' if loc.startswith('tr') else 'en-US')
+    return _L[k]['whatsNew']
 app = call('GET', f'/v1/apps?filter[bundleId]={BUNDLE}')['data'][0]
 aid = app['id']
 ver = [v for v in pages(f'/v1/apps/{aid}/appStoreVersions?filter[platform]=IOS') if v['attributes']['versionString'] == VERSION][0]
@@ -39,7 +40,7 @@ if os.environ.get('REPLACE') in ('1', '2'):   # 2 = yalnız geri çek (görsel d
         call('PATCH', f'/v1/appStoreVersions/{vid}/relationships/build', {'data': {'type': 'builds', 'id': bb['id']}})
         print('✓ derleme bağlandı', BUILD)
 for l in pages(f'/v1/appStoreVersions/{vid}/appStoreVersionLocalizations'):
-    txt = NOTES['tr' if l['attributes']['locale'].startswith('tr') else 'en']
+    txt = _notes(l['attributes']['locale'])
     call('PATCH', f'/v1/appStoreVersionLocalizations/{l["id"]}', {'data': {'type': 'appStoreVersionLocalizations', 'id': l['id'], 'attributes': {'whatsNew': txt}}})
     print('✓ yenilikler', l['attributes']['locale'])
 b = call('GET', f'/v1/appStoreVersions/{vid}/build', quiet=True)

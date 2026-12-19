@@ -144,7 +144,8 @@ for l in pages(f'/v1/appStoreVersions/{vid}/appStoreVersionLocalizations'):
     call('PATCH', f'/v1/appStoreVersionLocalizations/{l["id"]}', {'data': {'type': 'appStoreVersionLocalizations', 'id': l['id'],
          'attributes': {'supportUrl': f'{BASE}/{"destek" if tr else "support"}'}}})
     sets = {s['attributes']['screenshotDisplayType']: s['id'] for s in pages(f'/v1/appStoreVersionLocalizations/{l["id"]}/appScreenshotSets')}
-    folder = 'tr' if tr else 'en'
+    _lc = l['attributes']['locale']
+    folder = 'tr' if tr else next((f for p, f in (('de', 'de'), ('fr', 'fr'), ('es', 'es'), ('pt', 'pt')) if _lc.startswith(p)), 'en')
     for kind, size in (('APP_IPHONE_67', None), ('APP_IPHONE_61', (1206, 2622))):
         sid = sets.get(kind)
         if not sid:

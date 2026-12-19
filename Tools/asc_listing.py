@@ -19,7 +19,26 @@ else:
 print('✓ sürüm', VERSION, ver['id'])
 
 def key(loc):
+    if loc in L: return loc
     return 'tr' if loc.startswith('tr') else ('en-US' if loc.startswith('en') else None)
+
+NEW = [k for k in L if k not in ('tr', 'en-US')]
+# Yeni diller: önce uygulama bilgisi (ad, alt başlık, gizlilik), sonra sürüm yerelleştirmesi
+_infos = pages(f'/v1/apps/{aid}/appInfos')
+_st = lambda i: i['attributes'].get('state') or i['attributes'].get('appStoreState') or ''
+_info = ([i for i in _infos if _st(i) in EDIT] or [i for i in _infos if _st(i) not in ('READY_FOR_DISTRIBUTION', 'READY_FOR_SALE', 'REPLACED_WITH_NEW_INFO')] or _infos)[0]
+_have = {l['attributes']['locale'] for l in pages(f"/v1/appInfos/{_info['id']}/appInfoLocalizations")}
+for k in NEW:
+    if k in _have: continue
+    r = call('POST', '/v1/appInfoLocalizations', {'data': {'type': 'appInfoLocalizations', 'attributes': {'locale': k, 'name': L[k]['name'], 'subtitle': L[k]['subtitle'],
+             'privacyPolicyUrl': 'https://kilim-api.kilimgame.workers.dev/privacy'}, 'relationships': {'appInfo': {'data': {'type': 'appInfos', 'id': _info['id']}}}}})
+    print('✓ yeni dil (bilgi)' if r else '!! yeni dil (bilgi) olmadı', k)
+_vh = {l['attributes']['locale'] for l in pages(f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")}
+for k in NEW:
+    if k in _vh: continue
+    r = call('POST', '/v1/appStoreVersionLocalizations', {'data': {'type': 'appStoreVersionLocalizations', 'attributes': {'locale': k},
+             'relationships': {'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': ver['id']}}}}})
+    print('✓ yeni dil (sürüm)' if r else '!! yeni dil (sürüm) olmadı', k)
 
 for l in pages(f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations"):
     k = key(l['attributes']['locale'])
