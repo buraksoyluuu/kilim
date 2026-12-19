@@ -892,6 +892,7 @@ namespace Kilim.Game
             { "{0} seni geçti!", "{0} passed you!" },
             { "Sıralamada yerini geri al: bir desen yeter.", "Take your place back: one pattern is enough." },
             { "Adı değiştir", "Change name" },
+            { "Bizi puanla", "Rate us" },
             { "2 Geri Al", "2 Undo" },
             { "300 coin", "300 coins" },
             { "1 Yama", "1 Patch" },

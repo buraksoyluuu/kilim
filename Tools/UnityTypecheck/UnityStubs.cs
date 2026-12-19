@@ -192,6 +192,7 @@ namespace UnityEngine
         public void Dispose() { }
     }
     public class AndroidJavaClass : AndroidJavaObject { public AndroidJavaClass(string name) : base() { } }
+    public class AndroidJavaProxy { public AndroidJavaProxy(string javaInterface) { } }
     public static class Resources
     {
         public static T Load<T>(string path) where T : Object => null;
@@ -383,3 +384,8 @@ namespace UnityEngine.UI
     public sealed class Outline : Shadow { }
 }
 namespace UnityEngine.Rendering { public enum IndexFormat { UInt16, UInt32 } public enum BlendMode { Zero, One, SrcAlpha = 5, OneMinusSrcAlpha = 10 } }
+
+namespace UnityEngine.iOS
+{
+    public static class Device { public static void RequestStoreReview() { } }
+}

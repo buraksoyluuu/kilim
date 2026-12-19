@@ -657,6 +657,7 @@ namespace Kilim.Game
             }, Theme.Neutral, Theme.Ink, 110, 40);
             Ui.Button(list, "Bulut kayıt (Game Center / Play Games)", () => app.Nav.Toast("Bulut kayıt bu sürümde test modunda."), Theme.Neutral, Theme.Ink, 110, 36);
             Ui.Button(list, "Satın alımları geri yükle", app.RestorePurchases, Theme.Neutral, Theme.Ink, 110, 40);
+            Ui.Button(list, "Bizi puanla", () => StoreReview.OpenStorePage(app), Theme.Neutral, Theme.Ink, 110, 40);
             Ui.Button(list, "Destek", () => Application.OpenURL("mailto:oyunkilim@gmail.com?subject=Kilim%20" + p.PlayerId.Substring(0, 8)), Theme.Neutral, Theme.Ink, 110, 40);
             Ui.Label(list, "Gizlilik", 40, Theme.Ink, TextAnchor.MiddleLeft, true);
             ConsentScreen.Toggle(list, "Analitik (KVKK açık rıza)", p.AnalyticsConsent, on =>

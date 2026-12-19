@@ -75,5 +75,27 @@ namespace Kilim.Core.Tests
             Assert.Equal(60, c.JokerDiscountPct, "indirim en çok %60");
             Assert.Equal(1, c.RewardedPlacementCap[RvPlacement.PreBoost]);
         }
+
+        [Test("REVIEW-POLICY")]
+        public static void ReviewOnlyForEngagedPlayersAndRarely()
+        {
+            var c = new GameConfig();
+            var now = new DateTime(2026, 12, 20, 12, 0, 0, DateTimeKind.Utc);
+            var p = new PlayerProfile { CurrentLevel = 5, InstallDay = "2026-12-18" };
+            Assert.False(ReviewPolicy.Due(p, c, now, "2026-12-20"), "7. bölümden önce sorulmaz");
+            p.CurrentLevel = 8;
+            Assert.True(ReviewPolicy.Due(p, c, now, "2026-12-20"));
+            p.InstallDay = "2026-12-20";
+            Assert.False(ReviewPolicy.Due(p, c, now, "2026-12-20"), "kurulum gününde sorulmaz");
+            p.InstallDay = "2026-12-18";
+            ReviewPolicy.MarkAsked(p, now);
+            Assert.False(ReviewPolicy.Due(p, c, now.AddDays(59), "2027-02-17"), "60 gün içinde tekrar yok");
+            Assert.True(ReviewPolicy.Due(p, c, now.AddDays(61), "2027-02-19"));
+            c.Apply("{\"review_on\":0}");
+            Assert.False(ReviewPolicy.Due(p, c, now.AddDays(61), "2027-02-19"), "uzaktan kapanır");
+            var back = PlayerProfile.FromJson(p.ToJson());
+            Assert.Equal(p.ReviewAskedMs, back.ReviewAskedMs);
+            Assert.Equal(1, back.ReviewAskCount);
+        }
     }
 }

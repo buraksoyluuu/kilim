@@ -68,6 +68,9 @@ namespace Kilim.Core
         public bool TierBadgeOn = true, TierBoosterOfferOn = true;
         /// <summary>Joker Paketi indirimi (tek tek almaya göre %). Uzak ayar: joker_discount_pct.</summary>
         public int JokerDiscountPct = 25;
+        /// <summary>Mağaza puanlaması (ReviewPolicy). Uzak ayar: review_on, review_from_level, review_gap_days.</summary>
+        public bool ReviewOn = true;
+        public int ReviewFromLevel = 7, ReviewGapDays = 60;
         /// <summary>Aynı bölümde N kayıp → ücretsiz ipucu / kolay mod önerisi. Uzak ayar: churn_offer_on, churn_fail_threshold.</summary>
         public bool ChurnOfferOn = true;
         public int ChurnFailThreshold = 2;
@@ -308,6 +311,9 @@ namespace Kilim.Core
             TierBadgeOn = Data.Int(d, "tier_badge_on", TierBadgeOn ? 1 : 0) == 1;
             TierBoosterOfferOn = Data.Int(d, "tier_booster_offer_on", TierBoosterOfferOn ? 1 : 0) == 1;
             JokerDiscountPct = Math.Clamp(Data.Int(d, "joker_discount_pct", JokerDiscountPct), 0, 60);
+            ReviewOn = Data.Int(d, "review_on", ReviewOn ? 1 : 0) == 1;
+            ReviewFromLevel = Math.Max(1, Data.Int(d, "review_from_level", ReviewFromLevel));
+            ReviewGapDays = Math.Max(14, Data.Int(d, "review_gap_days", ReviewGapDays));
             ChurnOfferOn = Data.Int(d, "churn_offer_on", ChurnOfferOn ? 1 : 0) == 1;
             ChurnFailThreshold = Math.Max(1, Data.Int(d, "churn_fail_threshold", ChurnFailThreshold));
             AssistOn = Data.Int(d, "assist_on", AssistOn ? 1 : 0) == 1;

@@ -461,6 +461,8 @@ namespace Kilim.Game
                         Audio.Play("star3", 0.6f);
                         Haptic.Light();
                     });
+                    // Mutlu an: sıralamada yükseldi (kutlama bitince; kurallar ReviewPolicy'de)
+                    StoreReview.TryAsk(App, "rank", 3.4f);
                 }
                 else _scoreRank.text = Loc.T($"Bu hafta {Fmt.N(wb.Rank)}. sıradasın");
                 if (wb.NextGap > 0 && !string.IsNullOrEmpty(wb.NextNick))

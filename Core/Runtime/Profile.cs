@@ -119,6 +119,9 @@ namespace Kilim.Core
         /// <summary>Sıralama bildirimi: oynamazsa bu zamanda (UTC ms) bu rakip oyuncuyu geçer.</summary>
         public string RankChaseNick = "";
         public long RankChaseAtMs;
+        /// <summary>Mağaza puanlama penceresi en son ne zaman istendi (UTC ms) ve kaç kez.</summary>
+        public long ReviewAskedMs;
+        public int ReviewAskCount;
         /// <summary>tutorial_complete olayı bir kez gönderildi.</summary>
         public bool TutorialTracked;
 
@@ -212,7 +215,7 @@ namespace Kilim.Core
                 { "chestDay", DailyChestDay },
                 { "raceWeek", RaceWeek }, { "raceFlags", RaceFlags }, { "raceLastFlag", RaceLastFlagMs },
                 { "nick", RaceNickname }, { "raceClaimed", RaceRewardClaimedWeek },
-                { "score", ScoreCache != null ? (object)ScoreCache : null }, { "scoreClaimed", ScoreClaimedWeek }, { "nickAsked", NickAsked }, { "chaseNick", RankChaseNick }, { "chaseAt", RankChaseAtMs }, { "tutTracked", TutorialTracked },
+                { "score", ScoreCache != null ? (object)ScoreCache : null }, { "scoreClaimed", ScoreClaimedWeek }, { "nickAsked", NickAsked }, { "chaseNick", RankChaseNick }, { "chaseAt", RankChaseAtMs }, { "reviewAsked", ReviewAskedMs }, { "reviewCount", ReviewAskCount }, { "tutTracked", TutorialTracked },
                 { "season", SeasonId }, { "spools", SeasonSpools }, { "passBonus", PassBonusClaimed }, { "passRound", PassRound }, { "passRoundSeen", PassRoundSeen }, { "gold", GoldPass },
                 { "passFree", PassClaimedFree.Cast<object>().ToList() },
                 { "passGold", PassClaimedGold.Cast<object>().ToList() },
@@ -267,7 +270,7 @@ namespace Kilim.Core
                 RaceWeek = Data.Str(d, "raceWeek", ""), RaceFlags = Data.Int(d, "raceFlags"),
                 RaceLastFlagMs = Data.Long(d, "raceLastFlag"), RaceNickname = Data.Str(d, "nick", ""),
                 ScoreCache = d.TryGetValue("score", out var sc) ? sc as Dictionary<string, object> : null, ScoreClaimedWeek = Data.Str(d, "scoreClaimed", ""), NickAsked = Data.Bool(d, "nickAsked"),
-                RankChaseNick = Data.Str(d, "chaseNick", ""), RankChaseAtMs = Data.Long(d, "chaseAt"), TutorialTracked = Data.Bool(d, "tutTracked"),
+                RankChaseNick = Data.Str(d, "chaseNick", ""), RankChaseAtMs = Data.Long(d, "chaseAt"), ReviewAskedMs = Data.Long(d, "reviewAsked"), ReviewAskCount = Data.Int(d, "reviewCount"), TutorialTracked = Data.Bool(d, "tutTracked"),
                 RaceRewardClaimedWeek = Data.Str(d, "raceClaimed", ""),
                 SeasonId = Data.Str(d, "season", ""), SeasonSpools = Data.Int(d, "spools"), PassBonusClaimed = Data.Int(d, "passBonus"), PassRound = Data.Int(d, "passRound"), PassRoundSeen = Data.Int(d, "passRoundSeen"), GoldPass = Data.Bool(d, "gold"),
             };
