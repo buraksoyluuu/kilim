@@ -138,18 +138,21 @@ namespace Kilim.Game
             Bar(new Vector2(1, 0), new Vector2(1, 1), new Vector2(T, 0));
             Fx.Breathe(rrt, 0.05f, 1.1f);
 
-            // Açıklama balonu: hedef ekranın altındaysa üstte, değilse altta
+            // Açıklama balonu: hedefin üstünde ya da altında hangisinde daha çok yer varsa orada.
+            // 20.12 (iPhone kaydı): büyük hedefte (ev paneli) balon ekranın altından taşıyor, düğmeleri görünmüyordu → oyuncu kilitlendi.
+            // Şimdi yer seçimi boşluğa göre ve yerleşimden sonra balon güvenli alanın içine kıstırılıyor.
+            bool above = (full.yMax - hMax.y) > (hMin.y - full.yMin);
             var bubble = Ui.Card(dim.transform, 16, 36);
             bubble.GetComponent<Image>().color = Theme.Cream;
             var ble = bubble.GetComponent<LayoutElement>() ?? bubble.gameObject.AddComponent<LayoutElement>();
             ble.ignoreLayout = true;
             bubble.anchorMin = new Vector2(0.06f, 0.5f);
             bubble.anchorMax = new Vector2(0.94f, 0.5f);
-            bubble.pivot = new Vector2(0.5f, center.y < 0 ? 0f : 1f);
+            bubble.pivot = new Vector2(0.5f, above ? 0f : 1f);
             var fit = bubble.gameObject.GetComponent<ContentSizeFitter>() ?? bubble.gameObject.AddComponent<ContentSizeFitter>();
             fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             float gap = size.y / 2 + 40;
-            bubble.anchoredPosition = new Vector2(0, center.y < 0 ? center.y + gap : center.y - gap);
+            bubble.anchoredPosition = new Vector2(0, above ? center.y + gap : center.y - gap);
             Ui.Label(bubble, $"{i + 1}/{steps.Count}", 26, Theme.Muted, TextAnchor.MiddleCenter, false, 32);
             Ui.Label(bubble, st.Title, 46, Theme.Primary, TextAnchor.MiddleCenter, true);
             Ui.Label(bubble, st.Body, 34, Theme.Ink);
@@ -163,6 +166,14 @@ namespace Kilim.Game
                 if (last) app.Analytics.Track("coach_done", ("key", key), ("steps", steps.Count));
                 ShowStep(app, steps, i + 1, finish, key);
             }, Theme.Primary, Theme.OnAccent, 90, 34);
+            // Yerleşimi hemen hesapla ve balonu ekrana sığdır (üst/alt güvenli pay; çentik ve ana ekran çubuğu)
+            LayoutRebuilder.ForceRebuildLayoutImmediate(bubble);
+            float h = bubble.rect.height, top = full.yMax - 140f, bottom = full.yMin + 110f;
+            float y = bubble.anchoredPosition.y;
+            float yLow = above ? y : y - h, yHigh = above ? y + h : y;   // balonun alt ve üst kenarı
+            if (yLow < bottom) y += bottom - yLow;
+            if (yHigh + (y - bubble.anchoredPosition.y) > top) y -= yHigh + (y - bubble.anchoredPosition.y) - top;
+            bubble.anchoredPosition = new Vector2(0, y);
             Fx.PopIn(bubble, 0.3f);
         }
     }
