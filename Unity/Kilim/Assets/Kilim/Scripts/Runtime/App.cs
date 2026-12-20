@@ -345,6 +345,7 @@ namespace Kilim.Game
                     foreach (var k in new[] { "home_basic", "home_lives", "home_house" }) p.CoachSeen.Remove(k);
                     if (qa.Contains(":t0")) p.HomeTasksDone.Clear();
                     Save();
+                    Delay(4f, GoHome);   // ana ekran sıfırlamadan önce kurulmuş olabilir: yeniden aç ki rehber başlasın
                 }
                 if (qInf) { Meta.Lives.GrantUnlimited(System.TimeSpan.FromMinutes(30)); Save(); }
                 if (qa == "winshot") Delay(6f, () => QaWinShot(false));
