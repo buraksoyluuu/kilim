@@ -7,6 +7,17 @@ namespace Kilim.Core
     /// <summary>Kayıt/config sözlüklerinden güvenli okuma yardımcıları. Eksik anahtar = varsayılan.</summary>
     public static class Data
     {
+        /// <summary>Süreç/platformdan bağımsız kararlı karma (FNV-1a). string.GetHashCode .NET'te her açılışta rastgeledir.</summary>
+        public static int StableHash(string s)
+        {
+            unchecked
+            {
+                uint h = 2166136261;
+                foreach (char c in s ?? "") { h ^= c; h *= 16777619; }
+                return (int)h;
+            }
+        }
+
         private static readonly Dictionary<string, object> EmptyDict = new Dictionary<string, object>();
         private static readonly List<object> EmptyList = new List<object>();
 

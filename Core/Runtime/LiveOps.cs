@@ -202,7 +202,7 @@ namespace Kilim.Core
         {
             var (s, e) = CurrentWindow();
             double progress = Math.Max(0, Math.Min(1, (_clock.LocalNow() - s).TotalSeconds / (e - s).TotalSeconds));
-            var rng = new Random((WeekId + p.PlayerId).GetHashCode());
+            var rng = new Random(Data.StableHash(WeekId + p.PlayerId));   // string.GetHashCode her açılışta değişir: grup her açılışta yeniden karışıyordu
             var names = Nicknames.Where(n => n != p.RaceNickname).OrderBy(_ => rng.Next()).Take(GroupSize - 1).ToList();
             var list = new List<RaceEntry>();
             long startMs = Data.ToMs(s - _clock.LocalOffset);

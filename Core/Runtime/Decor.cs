@@ -82,7 +82,7 @@ namespace Kilim.Core
             if (cfg.RoomChestOn)
             {
                 var all = (Booster[])Enum.GetValues(typeof(Booster));
-                b = all[Math.Abs(key.GetHashCode()) % all.Length];
+                b = all[(int)(Data.StableHash(key) & 0x7fffffff) % all.Length];
                 p.Wallet.AddBooster(b.Value, 1);
             }
             return (coins, b);
