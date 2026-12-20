@@ -1,0 +1,405 @@
+12-20 21:22:09.629  3846  3846 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-20 21:22:09.662  3846  3846 I AndroidRuntime: Using default boot image
+12-20 21:22:09.662  3846  3846 I AndroidRuntime: Leaving lock profiling enabled
+12-20 21:22:09.957  3846  3846 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-20 21:22:10.385  3846  3846 I AndroidRuntime: VM exiting with result code 0.
+12-20 21:22:43.323  5010  5010 I ilimgames.kilim: Using CollectorTypeCC GC.
+12-20 21:22:43.323  5010  5010 W ilimgames.kilim: Unexpected CPU variant for x86: x86_64.
+12-20 21:22:43.323  5010  5010 W ilimgames.kilim: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-20 21:22:43.406  5010  5010 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10174; state: ENABLED
+12-20 21:22:43.446  5010  5010 D nativeloader: Configuring classloader-namespace for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=36, uses_libraries=ALL, library_path=/data/app/~~DaNY8A1YvSz0hNy_UOOd-Q==/com.kilimgames.kilim-cJq4dTffCgwNCxKZHpYtbA==/lib/x86_64:/data/app/~~DaNY8A1YvSz0hNy_UOOd-Q==/com.kilimgames.kilim-cJq4dTffCgwNCxKZHpYtbA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.kilimgames.kilim
+12-20 21:22:43.477  5010  5010 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~DaNY8A1YvSz0hNy_UOOd-Q==/com.kilimgames.kilim-cJq4dTffCgwNCxKZHpYtbA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~DaNY8A1YvSz0hNy_UOOd-Q==/com.kilimgames.kilim-cJq4dTffCgwNCxKZHpYtbA==/lib/x86_64:/data/app/~~DaNY8A1YvSz0hNy_UOOd-Q==/com.kilimgames.kilim-cJq4dTffCgwNCxKZHpYtbA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.kilimgames.kilim
+12-20 21:22:43.537  5010  5010 V GraphicsEnvironment: ANGLE Developer option for 'com.kilimgames.kilim' set to: 'default'
+12-20 21:22:43.537  5010  5010 V GraphicsEnvironment: ANGLE GameManagerService for com.kilimgames.kilim: false
+12-20 21:22:43.537  5010  5010 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-20 21:22:43.541  5010  5010 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-20 21:22:43.541  5010  5010 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-20 21:22:43.546  5010  5010 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10174; state: ENABLED
+12-20 21:22:43.550  5010  5010 I FirebaseApp: Device unlocked: initializing all Firebase APIs for app [DEFAULT]
+12-20 21:22:43.557  5010  5010 I FirebaseInitProvider: FirebaseApp initialization successful
+12-20 21:22:43.572  5010  5049 W ziparchive: Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000002/DynamiteLoader.dm': No such file or directory
+12-20 21:22:43.572  5010  5049 W ziparchive: Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000002/DynamiteLoader.dm': No such file or directory
+12-20 21:22:43.574  5010  5049 I DynamiteModule: Considering local module com.google.android.gms.measurement.dynamite:155 and remote module com.google.android.gms.measurement.dynamite:90
+12-20 21:22:43.574  5010  5049 I DynamiteModule: Selected local version of com.google.android.gms.measurement.dynamite
+12-20 21:22:43.575  5010  5010 D WM-WrkMgrInitializer: Initializing WorkManager with default configuration.
+12-20 21:22:43.602  5010  5010 W com.facebook.UserSettingsManager: The value for AdvertiserIDCollectionEnabled is currently set to FALSE so you're sending app events without collecting Advertiser ID. This can affect the quality of your advertising and analytics results.
+12-20 21:22:43.620  5010  5066 W com.facebook.internal.NativeProtocol: Apps that target Android API 30+ (Android 11+) cannot call Facebook native apps unless the package visibility needs are declared. Please follow https://developers.facebook.com/docs/android/troubleshooting/#faq_267321845055988 to make the declaration.
+12-20 21:22:43.627  5010  5056 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10174; state: ENABLED
+12-20 21:22:43.642  5010  5061 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-20 21:22:43.643  5010  5061 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-20 21:22:43.644  5010  5070 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-20 21:22:43.648  5010  5010 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+12-20 21:22:43.660  5010  5010 D gti.InputConnection: InputConnection created
+12-20 21:22:43.664  5010  5058 W ConfigurationContentLdr: ContentProvider query returned null cursor, using default values
+12-20 21:22:43.674  5010  5058 I FA      : App measurement disabled by setAnalyticsCollectionEnabled(false)
+12-20 21:22:43.675  5010  5058 I FA      : App measurement initialized, version: 133005
+12-20 21:22:43.675  5010  5058 I FA      : To enable debug logging run: adb shell setprop log.tag.FA VERBOSE
+12-20 21:22:43.675  5010  5058 I FA      : To enable faster debug mode event logging run:
+12-20 21:22:43.675  5010  5058 I FA      :   adb shell setprop debug.firebase.analytics.app com.kilimgames.kilim
+12-20 21:22:43.773  5010  5010 I IL2CPP  : JNI_OnLoad
+12-20 21:22:43.773  5010  5010 V Unity   : Context Type: GameActivity
+12-20 21:22:43.782  5010  5010 I GameActivity: Looking for library libgame.so
+12-20 21:22:43.782  5010  5010 I GameActivity: Found library libgame.so. Loading...
+12-20 21:22:43.796  5010  5010 D GameActivity: GameActivity_register
+12-20 21:22:43.796  5010  5010 D GameActivity: SDK version: 33
+12-20 21:22:43.806  5010  5086 I Unity   : UnityApplication::CreateInstance
+12-20 21:22:43.806  5010  5086 I Unity   : GameActivity Package Version '3.0.5'
+12-20 21:22:43.836  5010  5086 I Unity   : Starting Game Loop
+12-20 21:22:43.845  5010  5086 I Unity   : Handle cmd APP_CMD_START(11)
+12-20 21:22:43.850  5010  5086 I Unity   : Handle cmd APP_CMD_RESUME(12)
+12-20 21:22:43.853  5010  5010 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10174; state: DISABLED
+12-20 21:22:43.881  5010  5086 I Unity   : Handle cmd APP_CMD_LOW_MEMORY(10)
+12-20 21:22:43.886  5010  5010 D gti.InputConnection: onApplyWindowInsetsfalse
+12-20 21:22:43.886  5010  5010 V GameActivity: onImeInsetsChanged from Text Listener
+12-20 21:22:43.892  5010  5086 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-20 21:22:43.893  5010  5010 D gti.InputConnection: onApplyWindowInsetsfalse
+12-20 21:22:43.893  5010  5010 V GameActivity: onImeInsetsChanged from Text Listener
+12-20 21:22:43.893  5010  5086 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-20 21:22:43.893  5010  5010 D gti.InputConnection: onApplyWindowInsetsfalse
+12-20 21:22:43.893  5010  5010 V GameActivity: onImeInsetsChanged from Text Listener
+12-20 21:22:43.893  5010  5010 D gti.InputConnection: onApplyWindowInsetsfalse
+12-20 21:22:43.893  5010  5010 V GameActivity: onImeInsetsChanged from Text Listener
+12-20 21:22:43.893  5010  5086 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-20 21:22:43.893  5010  5086 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-20 21:22:43.893  5010  5086 I Unity   : Handle cmd APP_CMD_CONTENT_RECT_CHANGED(5)
+12-20 21:22:43.911  5010  5086 I Unity   : Handle cmd APP_CMD_INIT_WINDOW(1)
+12-20 21:22:43.912  5010  5010 E SurfaceSyncer: Failed to find sync for id=0
+12-20 21:22:43.920  5010  5086 I Unity   : MemoryManager: Using 'Dynamic Heap' Allocator.
+12-20 21:22:43.930  5010  5010 I Gralloc4: mapper 4.x is not supported
+12-20 21:22:43.945  5010  5010 W Gralloc4: allocator 4.x is not supported
+12-20 21:22:43.950  5010  5010 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-20 21:22:44.054  5010  5070 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-20 21:22:44.063  5010  5010 D gti.InputConnection: onApplyWindowInsetsfalse
+12-20 21:22:44.065  5010  5010 V GameActivity: onImeInsetsChanged from Text Listener
+12-20 21:22:44.068  5010  5010 D gti.InputConnection: onApplyWindowInsetsfalse
+12-20 21:22:44.068  5010  5010 V GameActivity: onImeInsetsChanged from Text Listener
+12-20 21:22:44.088  5010  5070 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-20 21:22:44.097  5010  5010 D gti.InputConnection: onApplyWindowInsetsfalse
+12-20 21:22:44.097  5010  5010 V GameActivity: onImeInsetsChanged from Text Listener
+12-20 21:22:44.097  5010  5010 D gti.InputConnection: onApplyWindowInsetsfalse
+12-20 21:22:44.097  5010  5010 V GameActivity: onImeInsetsChanged from Text Listener
+12-20 21:22:44.097  5010  5010 E SurfaceSyncer: Failed to find sync for id=0
+12-20 21:22:44.098  5010  5070 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-20 21:22:44.174  5010  5070 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-20 21:22:44.175  5010  5070 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-20 21:22:44.175  5010  5070 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-20 21:22:44.176  5010  5070 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-20 21:22:44.176  5010  5070 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-20 21:22:44.176  5010  5070 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-20 21:22:44.177  5010  5070 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-20 21:22:44.178  5010  5070 E com.facebook.GraphResponse: GraphRequest can't be used when Facebook SDK isn't fully initialized
+12-20 21:22:44.181  5010  5058 W FA      : Analytics storage consent denied; will not get app instance id
+12-20 21:22:44.207  5010  5086 I Unity   : SystemInfo CPU = x86-64 SSE3 SSE4.1 SSE4.2 AVX, Cores = 2, Memory = 1966mb
+12-20 21:22:44.208  5010  5086 I Unity   : ApplicationInfo 'com.kilimgames.kilim', Version '0.6.0', Min API Level '24', Target API Level '36'
+12-20 21:22:44.208  5010  5086 I Unity   : Built from '6000.0/respin/6000.0.58f2-44b8bf3a32' branch, Version '6000.0.58f2 (92dee566b325)', Build type 'Release', Scripting Backend 'il2cpp', CPU 'x86_64', Stripping 'Enabled'
+12-20 21:22:44.208  5010  5086 I Unity   : Device Model 'Google sdk_gphone64_x86_64', OS 'Android OS 13 (API 33)'
+12-20 21:22:44.218  5010  5010 D gti.InputConnection: onApplyWindowInsetsfalse
+12-20 21:22:44.219  5010  5010 V GameActivity: onImeInsetsChanged from Text Listener
+12-20 21:22:44.219  5010  5010 D gti.InputConnection: onApplyWindowInsetsfalse
+12-20 21:22:44.219  5010  5010 V GameActivity: onImeInsetsChanged from Text Listener
+12-20 21:22:44.233  5010  5010 D gti.InputConnection: onApplyWindowInsetsfalse
+12-20 21:22:44.235  5010  5010 V GameActivity: onImeInsetsChanged from Text Listener
+12-20 21:22:44.235  5010  5010 D gti.InputConnection: onApplyWindowInsetsfalse
+12-20 21:22:44.235  5010  5010 V GameActivity: onImeInsetsChanged from Text Listener
+12-20 21:22:44.236  5010  5010 D gti.InputConnection: onApplyWindowInsetsfalse
+12-20 21:22:44.236  5010  5010 V GameActivity: onImeInsetsChanged from Text Listener
+12-20 21:22:44.331  5010  5086 I Unity   : Company Name: Burak Soylu
+12-20 21:22:44.331  5010  5086 I Unity   : Product Name: Kilim
+12-20 21:22:44.332  5010  5010 D gti.InputConnection: onApplyWindowInsetsfalse
+12-20 21:22:44.332  5010  5010 V GameActivity: onImeInsetsChanged from Text Listener
+12-20 21:22:44.342  5010  5086 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-20 21:22:44.354  5010  5086 D vulkan  : searching for layers in '/data/app/~~DaNY8A1YvSz0hNy_UOOd-Q==/com.kilimgames.kilim-cJq4dTffCgwNCxKZHpYtbA==/lib/x86_64'
+12-20 21:22:44.355  5010  5086 D vulkan  : searching for layers in '/data/app/~~DaNY8A1YvSz0hNy_UOOd-Q==/com.kilimgames.kilim-cJq4dTffCgwNCxKZHpYtbA==/base.apk!/lib/x86_64'
+12-20 21:22:44.377  5010  5086 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-20 21:22:44.378  5010  5086 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-20 21:22:44.378  5010  5086 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-20 21:22:44.378  5010  5086 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-20 21:22:44.381  5010  5086 I SwappyWrapper: SwappyWrapperInit() succeeded. Build: Sun Dec 20 21:06:44 2026
+12-20 21:22:44.384  5010  5086 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-20 21:22:44.385  5010  5086 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-20 21:22:44.385  5010  5086 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-20 21:22:44.385  5010  5086 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-20 21:22:44.385  5010  5086 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-20 21:22:44.385  5010  5086 D goldfish_vulkan: on_vkEnumerateDeviceExtensionProperties: host has ext semaphore? win32 0 posix 1
+12-20 21:22:44.621  5010  5142 D Choreographer: Attaching thread to JVM for AChoreographer
+12-20 21:22:44.650  5010  5086 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-20 21:22:44.662  5010  5086 I MediaRouter: Skip setBluetoothA2dpOn(): types=8388615, isPlaybackActive()=false, BT route=null
+12-20 21:22:44.666  5010  5140 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-20 21:22:44.726  5010  5086 I AAudio  : AAudioStreamBuilder_openStream() called ----------------------------------------
+12-20 21:22:44.726  5010  5086 I AudioStreamBuilder: rate   =  24000, channels  = 2, channelMask = 0x80000003, format   = 5, sharing = SH, dir = OUTPUT
+12-20 21:22:44.726  5010  5086 I AudioStreamBuilder: device =      0, sessionId = -1, perfMode = 12, callback: ON with frames = 512
+12-20 21:22:44.726  5010  5086 I AudioStreamBuilder: usage  =      0, contentType = 0, inputPreset = 0, allowedCapturePolicy = 0
+12-20 21:22:44.726  5010  5086 I AudioStreamBuilder: privacy sensitive = false, opPackageName = (null), attributionTag = (null)
+12-20 21:22:44.730  5010  5086 D ilimgames.kilim: PlayerBase::PlayerBase()
+12-20 21:22:44.731  5010  5086 D AudioStreamTrack: open(), request notificationFrames = 0, frameCount = 8192
+12-20 21:22:44.750  5010  5086 D AudioStreamTrack: open() flags changed from 0x00000104 to 0x00000000
+12-20 21:22:44.750  5010  5086 D AudioStreamTrack: open() perfMode changed from 12 to 10
+12-20 21:22:44.750  5010  5086 D AAudioStream: setState(s#1) from 0 to 2
+12-20 21:22:44.753  5010  5086 I AAudio  : AAudioStreamBuilder_openStream() returns 0 = AAUDIO_OK for s#1 ----------------
+12-20 21:22:44.754  5010  5086 D AAudio  : AAudioStream_requestStart(s#1) called --------------
+12-20 21:22:44.754  5010  5086 D AAudioStream: setState(s#1) from 2 to 3
+12-20 21:22:44.754  5010  5086 D AAudio  : AAudioStream_requestStart(s#1) returned 0 ---------
+12-20 21:22:44.755  5010  5028 D AudioStreamLegacy: onAudioDeviceUpdate(deviceId = 2)
+12-20 21:22:44.757  5010  5010 D MediaRouter: onRestoreRoute() : route=RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-20 21:22:44.757  5010  5010 V MediaRouter: Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-20 21:22:44.764  5010  5148 D AAudioStream: setState(s#1) from 3 to 4
+12-20 21:22:44.956  5010  5086 I Unity   :     HasWindow = 1, HasFocus = 0
+12-20 21:22:44.956  5010  5086 I Unity   : Handle cmd APP_CMD_WINDOW_RESIZED(3)
+12-20 21:22:44.957  5010  5086 I Unity   : Handle cmd APP_CMD_WINDOW_REDRAW_NEEDED(4)
+12-20 21:22:44.957  5010  5086 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-20 21:22:44.957  5010  5086 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-20 21:22:44.957  5010  5086 I Unity   : Handle cmd APP_CMD_GAINED_FOCUS(7)
+12-20 21:22:44.957  5010  5086 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-20 21:22:44.957  5010  5086 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-20 21:22:44.957  5010  5086 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-20 21:22:44.957  5010  5086 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-20 21:22:44.957  5010  5086 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-20 21:22:44.957  5010  5086 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-20 21:22:44.957  5010  5086 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-20 21:22:44.957  5010  5086 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-20 21:22:45.248  5010  5010 D GameActivity: ************** mainWorkCallback *********
+12-20 21:22:45.283  5010  5086 I IL2CPP  : Locale en-US
+12-20 21:22:45.286  5010  5010 D gti.InputConnection: onApplyWindowInsetsfalse
+12-20 21:22:45.286  5010  5010 V GameActivity: onImeInsetsChanged from Text Listener
+12-20 21:22:45.287  5010  5010 D gti.InputConnection: onApplyWindowInsetsfalse
+12-20 21:22:45.287  5010  5010 V GameActivity: onImeInsetsChanged from Text Listener
+12-20 21:22:45.465  5010  5086 I Unity   : [Kilim] 160 bölüm yüklendi
+12-20 21:22:45.465  5010  5086 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-20 21:22:45.465  5010  5086 I Unity   : Kilim.Game.Levels:LoadAll()
+12-20 21:22:45.465  5010  5086 I Unity   : Kilim.Game.App:Awake()
+12-20 21:22:45.465  5010  5086 I Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+12-20 21:22:45.465  5010  5086 I Unity   : UnityEngine.GameObject:AddComponent()
+12-20 21:22:45.465  5010  5086 I Unity   : 
+12-20 21:22:45.683  5010  5086 I Unity   : [Kilim][QA] durum: homecoach:t0
+12-20 21:22:45.683  5010  5086 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-20 21:22:45.683  5010  5086 I Unity   : Kilim.Game.App:QaHook()
+12-20 21:22:45.683  5010  5086 I Unity   : Kilim.Game.App:Awake()
+12-20 21:22:45.683  5010  5086 I Unity   : UnityEngine.GameObject:Internal_AddComponentWithType(Type)
+12-20 21:22:45.683  5010  5086 I Unity   : UnityEngine.GameObject:AddComponent()
+12-20 21:22:45.683  5010  5086 I Unity   : 
+12-20 21:22:45.729  5010  5211 D UserMessagingPlatform: Stored info not exists: IDFA_freqCapNumViews
+12-20 21:22:45.729  5010  5211 D UserMessagingPlatform: Stored info not exists: UMP_CoMoAdStoragePurposeConsentStatus
+12-20 21:22:45.729  5010  5211 D UserMessagingPlatform: Stored info not exists: IABTCF_TCString
+12-20 21:22:45.729  5010  5211 D UserMessagingPlatform: Stored info not exists: UMP_CoMoAnalyticsStoragePurposeConsentStatus
+12-20 21:22:45.729  5010  5211 D UserMessagingPlatform: Stored info not exists: UMP_aaos
+12-20 21:22:45.729  5010  5211 D UserMessagingPlatform: Stored info not exists: UMP_CoMoAdPersonalizationPurposeConsentStatus
+12-20 21:22:45.729  5010  5211 D UserMessagingPlatform: Stored info not exists: UMP_CoMoAdUserDataPurposeConsentStatus
+12-20 21:22:45.729  5010  5211 D UserMessagingPlatform: Stored info not exists: IABTCF_AddtlConsent
+12-20 21:22:45.729  5010  5211 D UserMessagingPlatform: Stored info not exists: IABTCF_idfaFlowControl
+12-20 21:22:45.755  5010  5211 I WebViewFactory: Loading com.google.android.webview version 109.0.5414.123 (code 541412337)
+12-20 21:22:45.782  5010  5211 W ziparchive: Unable to open '/data/app/~~n3abdaNWBikUQJDeE5lPaQ==/com.google.android.trichromelibrary_541412337-oX8O7klrLv5odMbeL5Gscg==/TrichromeLibrary.dm': No such file or directory
+12-20 21:22:45.783  5010  5211 W ziparchive: Unable to open '/data/app/~~n3abdaNWBikUQJDeE5lPaQ==/com.google.android.trichromelibrary_541412337-oX8O7klrLv5odMbeL5Gscg==/TrichromeLibrary.dm': No such file or directory
+12-20 21:22:45.783  5010  5211 W ilimgames.kilim: Entry not found
+12-20 21:22:45.786  5010  5211 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~n3abdaNWBikUQJDeE5lPaQ==/com.google.android.trichromelibrary_541412337-oX8O7klrLv5odMbeL5Gscg==/TrichromeLibrary.apk. target_sdk_version=33, uses_libraries=ALL, library_path=/data/app/~~h7AY4OxVOocg5mJU4cdcFQ==/com.google.android.webview-0OgCgHYG-SHJlexz0URmlA==/lib/x86_64:/data/app/~~h7AY4OxVOocg5mJU4cdcFQ==/com.google.android.webview-0OgCgHYG-SHJlexz0URmlA==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~n3abdaNWBikUQJDeE5lPaQ==/com.google.android.trichromelibrary_541412337-oX8O7klrLv5odMbeL5Gscg==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-20 21:22:45.790  5010  5211 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~h7AY4OxVOocg5mJU4cdcFQ==/com.google.android.webview-0OgCgHYG-SHJlexz0URmlA==/WebViewGoogle.apk. target_sdk_version=33, uses_libraries=, library_path=/data/app/~~h7AY4OxVOocg5mJU4cdcFQ==/com.google.android.webview-0OgCgHYG-SHJlexz0URmlA==/lib/x86_64:/data/app/~~h7AY4OxVOocg5mJU4cdcFQ==/com.google.android.webview-0OgCgHYG-SHJlexz0URmlA==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~n3abdaNWBikUQJDeE5lPaQ==/com.google.android.trichromelibrary_541412337-oX8O7klrLv5odMbeL5Gscg==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+12-20 21:22:45.915  5010  5211 I cr_WVCFactoryProvider: Loaded version=109.0.5414.123 minSdkVersion=29 isBundle=false multiprocess=true packageId=2
+12-20 21:22:45.962  5010  5010 I cr_LibraryLoader: Successfully loaded native library
+12-20 21:22:45.963  5010  5010 I cr_CachingUmaRecorder: Flushed 9 samples from 9 histograms.
+12-20 21:22:45.975  5010  5010 I cr_VariationsUtils: Loaded seed with age 41s
+12-20 21:22:46.222  5010  5086 W Unity   : Unity IAP: <b>Unity In-App Purchasing</b> requires <b>Unity Gaming Services</b> to have been initialized before use.
+12-20 21:22:46.222  5010  5086 W Unity   : - Find out how to initialize <b>Unity Gaming Services</b> by following the documentation <i>https://docs.unity.com/ugs-overview/services-core-api.html#InitializationExample</i>
+12-20 21:22:46.222  5010  5086 W Unity   : or download the <i>06 Initialize Gaming Services</i> sample from <i>Package Manager > In-App Purchasing > Samples</i>.
+12-20 21:22:46.222  5010  5086 W Unity   : - If you are using the codeless API, you may want to enable the enable <b>Unity Gaming Services</b> automatic initialization by checking the <b>Automatically initialize Unity Gaming Services</b> checkbox at the bottom of the <b>IAP Catalog</b> window
+12-20 21:22:46.222  5010  5086 W Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-20 21:22:46.222  5010  5086 W Unity   : UnityEngine.Purchasing.UnityPurchasing:Initialize(IStoreListener, ConfigurationBuilder, ILogger, String, IAnalyticsAdapter, IAnalyticsAdapter, ICatalogProvider, IUnityServicesInitializationChecker)
+12-20 21:22:46.222  5010  5086 W Unity   : UnityEngine.Purchasing.UnityPurchasing:Initialize(IDetailedStoreListener, Configurat
+12-20 21:22:46.280  5010  5228 D CompatibilityChangeReporter: Compat change id reported: 194532703; UID 10174; state: ENABLED
+12-20 21:22:46.361  5010  5086 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-20 21:22:46.361  5010  5086 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-20 21:22:46.366  5010  5086 I Unity   : [Kilim][Analytics] app_start (anonim) {"version":"0.6.0"}
+12-20 21:22:46.366  5010  5086 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-20 21:22:46.366  5010  5086 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-20 21:22:46.366  5010  5086 I Unity   : Kilim.Game.Analytics:Track(String, ValueTuple`2[])
+12-20 21:22:46.366  5010  5086 I Unity   : Kilim.Game.App:Start()
+12-20 21:22:46.366  5010  5086 I Unity   : 
+12-20 21:22:46.525  5010  5086 W UnityNotifications: No custom_notification_android_activity found, attempting to find app activity class
+12-20 21:22:46.548  5010  5010 D CompatibilityChangeReporter: Compat change id reported: 214741472; UID 10174; state: ENABLED
+12-20 21:22:46.600  5010  5211 D TrafficStats: tagSocket(206) with statsTag=0xffffffff, statsUid=-1
+12-20 21:22:46.628  5010  5010 D gti.InputConnection: onApplyWindowInsetsfalse
+12-20 21:22:46.628  5010  5010 V GameActivity: onImeInsetsChanged from Text Listener
+12-20 21:22:46.629  5010  5010 D gti.InputConnection: onApplyWindowInsetsfalse
+12-20 21:22:46.629  5010  5010 V GameActivity: onImeInsetsChanged from Text Listener
+12-20 21:22:46.673  5010  5211 D UserMessagingPlatform: Action[clear]: {"keys":["UMP_eids"]}
+12-20 21:22:46.673  5010  5211 D UserMessagingPlatform: Action[write]: {"UMP_consentModeValues":"4444","IABTCF_CmpSdkID":300,"IABTCF_gdprApplies":0}
+12-20 21:22:46.674  5010  5211 D UserMessagingPlatform: Writing to storage: [UMP_consentModeValues] 4444
+12-20 21:22:46.674  5010  5211 D UserMessagingPlatform: Writing to storage: [IABTCF_CmpSdkID] 300
+12-20 21:22:46.674  5010  5211 D UserMessagingPlatform: Writing to storage: [IABTCF_gdprApplies] 0
+12-20 21:22:46.905  5010  5086 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-20 21:22:46.907  5010  5086 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-20 21:22:47.029  5010  5205 I firebase: Firebase Analytics API Initializing
+12-20 21:22:47.029  5010  5205 I firebase: analytics API Initialized
+12-20 21:22:47.127  5010  5296 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-20 21:22:47.150  5010  5086 I Unity   : [QaSfx] sfx place 0.80 1.871 1797801767.146
+12-20 21:22:47.150  5010  5086 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-20 21:22:47.150  5010  5086 I Unity   : Kilim.Game.Audio:Play(String, Single)
+12-20 21:22:47.150  5010  5086 I Unity   : Kilim.Game.<>c__DisplayClass3_0:<Build>b__1()
+12-20 21:22:47.150  5010  5086 I Unity   : Kilim.Game.Fx:Update()
+12-20 21:22:47.150  5010  5086 I Unity   : 
+12-20 21:22:47.288  5010  5086 I firebase: Firebase Analytics API Initializing
+12-20 21:22:47.294  5010  5086 I firebase: analytics API Initialized
+12-20 21:22:47.312  5010  5086 I firebase: SetConsent: 513 -> 553
+12-20 21:22:47.312  5010  5086 I firebase: SetConsent: 517 -> 557
+12-20 21:22:47.312  5010  5086 I firebase: SetConsent: 521 -> 561
+12-20 21:22:47.312  5010  5086 I firebase: SetConsent: 525 -> 565
+12-20 21:22:47.326  5010  5086 I Unity   : Firebase Analytics API Initializing
+12-20 21:22:47.326  5010  5086 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-20 21:22:47.326  5010  5086 I Unity   : Firebase.AppUtilPINVOKE:PollCallbacks()
+12-20 21:22:47.326  5010  5086 I Unity   : Firebase.AppUtil:PollCallbacks()
+12-20 21:22:47.326  5010  5086 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-20 21:22:47.326  5010  5086 I Unity   : 
+12-20 21:22:47.326  5010  5086 I Unity   : analytics API Initialized
+12-20 21:22:47.326  5010  5086 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-20 21:22:47.326  5010  5086 I Unity   : Firebase.AppUtilPINVOKE:PollCallbacks()
+12-20 21:22:47.326  5010  5086 I Unity   : Firebase.AppUtil:PollCallbacks()
+12-20 21:22:47.326  5010  5086 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-20 21:22:47.326  5010  5086 I Unity   : 
+12-20 21:22:47.326  5010  5086 I Unity   : SetConsent: 513 -> 553
+12-20 21:22:47.326  5010  5086 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-20 21:22:47.326  5010  5086 I Unity   : Firebase.AppUtilPINVOKE:PollCallbacks()
+12-20 21:22:47.326  5010  5086 I Unity   : Firebase.AppUtil:PollCallbacks()
+12-20 21:22:47.326  5010  5086 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-20 21:22:47.326  5010  5086 I Unity   : 
+12-20 21:22:47.329  5010  5086 I Unity   : SetConsent: 517 -> 557
+12-20 21:22:47.329  5010  5086 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-20 21:22:47.329  5010  5086 I Unity   : Firebase.AppUtilPINVOKE:PollCallbacks()
+12-20 21:22:47.329  5010  5086 I Unity   : Firebase.AppUtil:PollCallbacks()
+12-20 21:22:47.329  5010  5086 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-20 21:22:47.329  5010  5086 I Unity   : 
+12-20 21:22:47.329  5010  5086 I Unity   : SetConsent: 521 -> 561
+12-20 21:22:47.329  5010  5086 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-20 21:22:47.329  5010  5086 I Unity   : Firebase.AppUtilPINVOKE:PollCallbacks()
+12-20 21:22:47.329  5010  5086 I Unity   : Firebase.AppUtil:PollCallbacks()
+12-20 21:22:47.329  5010  5086 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-20 21:22:47.329  5010  5086 I Unity   : 
+12-20 21:22:47.329  5010  5086 I Unity   : SetConsent: 525 -> 565
+12-20 21:22:47.329  5010  5086 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-20 21:22:47.329  5010  5086 I Unity   : Firebase.AppUtilPINVOKE:PollCallbacks()
+12-20 21:22:47.329  5010  5086 I Unity   : Firebase.AppUtil:PollCallbacks()
+12-20 21:22:47.329  5010  5086 I Unity   : Firebase.Platform.FirebaseHandler:Update()
+12-20 21:22:47.329  5010  5086 I Unity   : 
+12-20 21:22:47.439  5010  5010 D gti.InputConnection: onApplyWindowInsetsfalse
+12-20 21:22:47.439  5010  5010 V GameActivity: onImeInsetsChanged from Text Listener
+12-20 21:22:47.440  5010  5010 D gti.InputConnection: onApplyWindowInsetsfalse
+12-20 21:22:47.440  5010  5010 V GameActivity: onImeInsetsChanged from Text Listener
+12-20 21:22:47.600  5010  5086 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-20 21:22:47.601  5010  5086 I Unity   : Handle cmd APP_CMD_WINDOW_INSETS_CHANGED(17)
+12-20 21:22:48.404  5010  5086 W BillingClient: There was an exception while unbinding service!
+12-20 21:22:48.404  5010  5086 W BillingClient: java.lang.IllegalArgumentException: Service not registered: com.android.billingclient.api.zzbw@da3e9f
+12-20 21:22:48.404  5010  5086 W BillingClient: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1991)
+12-20 21:22:48.404  5010  5086 W BillingClient: 	at android.app.ContextImpl.unbindService(ContextImpl.java:2076)
+12-20 21:22:48.404  5010  5086 W BillingClient: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:889)
+12-20 21:22:48.404  5010  5086 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.zzbj(com.android.billingclient:billing@@8.3.0:1)
+12-20 21:22:48.404  5010  5086 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.zzbi(com.android.billingclient:billing@@8.3.0:10)
+12-20 21:22:48.404  5010  5086 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.startConnection(com.android.billingclient:billing@@8.3.0:2)
+12-20 21:22:48.590  5010  5086 W BillingClient: There was an exception while unbinding service!
+12-20 21:22:48.590  5010  5086 W BillingClient: java.lang.IllegalArgumentException: Service not registered: com.android.billingclient.api.zzbw@3ae25bb
+12-20 21:22:48.590  5010  5086 W BillingClient: 	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1991)
+12-20 21:22:48.590  5010  5086 W BillingClient: 	at android.app.ContextImpl.unbindService(ContextImpl.java:2076)
+12-20 21:22:48.590  5010  5086 W BillingClient: 	at android.content.ContextWrapper.unbindService(ContextWrapper.java:889)
+12-20 21:22:48.590  5010  5086 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.zzbj(com.android.billingclient:billing@@8.3.0:1)
+12-20 21:22:48.590  5010  5086 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.zzbi(com.android.billingclient:billing@@8.3.0:10)
+12-20 21:22:48.590  5010  5086 W BillingClient: 	at com.android.billingclient.api.BillingClientImpl.startConnection(com.android.billingclient:billing@@8.3.0:2)
+12-20 21:22:48.743  5010  5086 E Unity   : [Kilim][IAP] init: PurchasingUnavailable GoogleBillingResponseCode: BillingUnavailable
+12-20 21:22:48.743  5010  5086 E Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-20 21:22:48.743  5010  5086 E Unity   : Kilim.Game.UnityIapService:OnInitializeFailed(InitializationFailureReason, String)
+12-20 21:22:48.743  5010  5086 E Unity   : UnityEngine.Purchasing.Extension.UnityUtil:Update()
+12-20 21:22:48.743  5010  5086 E Unity   : 
+12-20 21:22:49.084  5010  5316 D ProfileInstaller: Skipping profile installation for com.kilimgames.kilim
+12-20 21:22:49.281  5010  5010 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10174; state: ENABLED
+12-20 21:22:49.610  5010  5086 I Unity   : [Kilim][Analytics] consent analytics=False adult=True ads=False
+12-20 21:22:49.610  5010  5086 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-20 21:22:49.610  5010  5086 I Unity   : Kilim.Game.DebugAnalyticsSink:ConsentChanged(AnalyticsContext)
+12-20 21:22:49.610  5010  5086 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-20 21:22:49.610  5010  5086 I Unity   : Kilim.Game.Analytics:RefreshConsent()
+12-20 21:22:49.610  5010  5086 I Unity   : Kilim.Game.SplashScreen:Route()
+12-20 21:22:49.610  5010  5086 I Unity   : Kilim.Game.Fx:Update()
+12-20 21:22:49.610  5010  5086 I Unity   : 
+12-20 21:22:49.610  5010  5086 I firebase: SetConsent: 601 -> 629
+12-20 21:22:49.611  5010  5086 I Unity   : SetConsent: 601 -> 629
+12-20 21:22:49.611  5010  5086 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-20 21:22:49.611  5010  5086 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternalPINVOKE:SetConsentWithInts(HandleRef)
+12-20 21:22:49.611  5010  5086 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternal:SetConsentWithInts(IntIntMap)
+12-20 21:22:49.611  5010  5086 I Unity   : Firebase.Analytics.FirebaseAnalytics:SetConsent(IDictionary`2)
+12-20 21:22:49.611  5010  5086 I Unity   : Kilim.Game.FirebaseAnalyticsSink:Apply(AnalyticsContext)
+12-20 21:22:49.611  5010  5086 I Unity   : Kilim.Game.FirebaseAnalyticsSink:ConsentChanged(AnalyticsContext)
+12-20 21:22:49.611  5010  5086 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-20 21:22:49.611  5010  5086 I Unity   : Kilim.Game.Analytics:RefreshConsent()
+12-20 21:22:49.611  5010  5086 I Unity   : Kilim.Game.SplashScreen:Route()
+12-20 21:22:49.611  5010  5086 I Unity   : Kilim.Game.Fx:Update()
+12-20 21:22:49.611  5010  5086 I Unity   : 
+12-20 21:22:49.611  5010  5086 I firebase: SetConsent: 577 -> 633
+12-20 21:22:49.611  5010  5086 I Unity   : SetConsent: 577 -> 633
+12-20 21:22:49.611  5010  5086 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-20 21:22:49.611  5010  5086 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternalPINVOKE:SetConsentWithInts(HandleRef)
+12-20 21:22:49.611  5010  5086 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternal:SetConsentWithInts(IntIntMap)
+12-20 21:22:49.611  5010  5086 I Unity   : Firebase.Analytics.FirebaseAnalytics:SetConsent(IDictionary`2)
+12-20 21:22:49.611  5010  5086 I Unity   : Kilim.Game.FirebaseAnalyticsSink:Apply(AnalyticsContext)
+12-20 21:22:49.611  5010  5086 I Unity   : Kilim.Game.FirebaseAnalyticsSink:ConsentChanged(AnalyticsContext)
+12-20 21:22:49.611  5010  5086 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-20 21:22:49.611  5010  5086 I Unity   : Kilim.Game.Analytics:RefreshConsent()
+12-20 21:22:49.611  5010  5086 I Unity   : Kilim.Game.SplashScreen:Route()
+12-20 21:22:49.611  5010  5086 I Unity   : Kilim.Game.Fx:Update()
+12-20 21:22:49.611  5010  5086 I Unity   : 
+12-20 21:22:49.611  5010  5086 I firebase: SetConsent: 581 -> 609
+12-20 21:22:49.611  5010  5086 I Unity   : SetConsent: 581 -> 609
+12-20 21:22:49.611  5010  5086 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-20 21:22:49.611  5010  5086 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternalPINVOKE:SetConsentWithInts(HandleRef)
+12-20 21:22:49.611  5010  5086 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternal:SetConsentWithInts(IntIntMap)
+12-20 21:22:49.611  5010  5086 I Unity   : Firebase.Analytics.FirebaseAnalytics:SetConsent(IDictionary`2)
+12-20 21:22:49.611  5010  5086 I Unity   : Kilim.Game.FirebaseAnalyticsSink:Apply(AnalyticsContext)
+12-20 21:22:49.611  5010  5086 I Unity   : Kilim.Game.FirebaseAnalyticsSink:ConsentChanged(AnalyticsContext)
+12-20 21:22:49.611  5010  5086 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-20 21:22:49.611  5010  5086 I Unity   : Kilim.Game.Analytics:RefreshConsent()
+12-20 21:22:49.611  5010  5086 I Unity   : Kilim.Game.SplashScreen:Route()
+12-20 21:22:49.611  5010  5086 I Unity   : Kilim.Game.Fx:Update()
+12-20 21:22:49.611  5010  5086 I Unity   : 
+12-20 21:22:49.611  5010  5086 I firebase: SetConsent: 585 -> 613
+12-20 21:22:49.611  5010  5086 I Unity   : SetConsent: 585 -> 613
+12-20 21:22:49.611  5010  5086 I Unity   : UnityEngine.DebugLogHandler:Internal_Log(LogType, LogOption, String, Object)
+12-20 21:22:49.611  5010  5086 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternalPINVOKE:SetConsentWithInts(HandleRef)
+12-20 21:22:49.611  5010  5086 I Unity   : Firebase.Analytics.FirebaseAnalyticsInternal:SetConsentWithInts(IntIntMap)
+12-20 21:22:49.611  5010  5086 I Unity   : Firebase.Analytics.FirebaseAnalytics:SetConsent(IDictionary`2)
+12-20 21:22:49.611  5010  5086 I Unity   : Kilim.Game.FirebaseAnalyticsSink:Apply(AnalyticsContext)
+12-20 21:22:49.611  5010  5086 I Unity   : Kilim.Game.FirebaseAnalyticsSink:ConsentChanged(AnalyticsContext)
+12-20 21:22:49.611  5010  5086 I Unity   : Kilim.Game.Analytics:Safe(Action, IAnalyticsSink)
+12-20 21:22:49.611  5010  5086 I Unity   : Kilim.Game.Analytics:RefreshConsent()
+12-20 21:22:49.611  5010  5086 I Unity   : Kilim.Game.SplashScreen:Route()
+12-20 21:22:49.611  5010  5086 I Unity   : Kilim.Game.Fx:Update()
+12-20 21:22:49.611  5010  5086 I Unity   : 
+12-20 21:22:50.362  5010  5010 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10174; state: ENABLED
+12-20 21:22:51.008  5010  5249 W cr_media: BLUETOOTH_CONNECT permission is missing.
+12-20 21:22:51.073  5010  5249 W cr_media: registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-20 21:22:51.471  5010  5369 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-20 21:22:51.518  5010  5369 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-20 21:22:51.558  5010  5369 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-20 21:22:51.822  5010  5369 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-20 21:22:51.913  5010  5369 D EGL_emulation: eglCreateContext: 0x75188b486510: maj 3 min 0 rcv 3
+12-20 21:22:52.033  5010  5369 D EGL_emulation: eglMakeCurrent: 0x75188b486510: ver 3 0 (tinfo 0x751ab241e200) (first time)
+12-20 21:22:52.490  5010  5369 D EGL_emulation: eglCreateContext: 0x75188b486510: maj 3 min 0 rcv 3
+12-20 21:22:53.221  5010  5369 D EGL_emulation: eglCreateContext: 0x75188b486810: maj 3 min 0 rcv 3
+12-20 21:22:53.510  5010  5010 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1123)
+12-20 21:22:53.511  5010  5010 I chromium: [INFO:CONSOLE(1123)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html (1123)
+12-20 21:22:54.659  5010  5023 I ilimgames.kilim: Background concurrent copying GC freed 96583(7497KB) AllocSpace objects, 38(1336KB) LOS objects, 49% free, 5160KB/10MB, paused 35us,24us total 1.307s
+12-20 21:22:55.261  5010  5482 I Ads     : This request is sent from a test device.
+12-20 21:22:55.343  5010  5495 D GASS    : Clearcut logging disabled
+12-20 21:22:55.577  5010  5349 W ziparchive: Unable to open '/data/user/0/com.kilimgames.kilim/cache/1782164920746.dm': No such file or directory
+12-20 21:22:55.587  5010  5349 D zzbcr   : File /data/user/0/com.kilimgames.kilim/cache/1782164920746.dex not found. No need for deletion
+12-20 21:22:55.610  5010  5544 D GASS    : Clearcut logging disabled
+12-20 21:22:56.225  5010  5023 I ilimgames.kilim: Background young concurrent copying GC freed 27854(2359KB) AllocSpace objects, 11(1448KB) LOS objects, 38% free, 6307KB/10MB, paused 76us,40us total 136.618ms
+12-20 21:22:56.496  5010  5569 W ziparchive: Unable to open '/data/user/0/com.kilimgames.kilim/app_pccache/6/DF669A035904711BBC0EA06EC919FF30289C5A3B/pcam.dm': No such file or directory
+12-20 21:22:56.551  5010  5569 D nativeloader: Configuring classloader-namespace for other apk . target_sdk_version=36, uses_libraries=ALL, library_path=, permitted_path=/data:/mnt/expand
+12-20 21:22:56.549  5010  5010 W pool-14-thread-: type=1400 audit(0.0:27): avc: granted { execute } for path="/data/data/com.kilimgames.kilim/app_pccache/6/DF669A035904711BBC0EA06EC919FF30289C5A3B/pcam.jar" dev="dm-34" ino=139454 scontext=u:r:untrusted_app:s0:c174,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c174,c256,c512,c768 tclass=file app=com.kilimgames.kilim
+12-20 21:22:57.042  5010  5482 I Ads     : This request is sent from a test device.
+12-20 21:22:57.634  5010  5514 W ilimgames.kilim: Long monitor contention with owner gads-1 (5508) at void com.google.android.gms.internal.ads.zzbdf.zza()(com.google.android.gms:play-services-ads@@25.5.0:29) waiters=0 in void com.google.android.gms.internal.ads.zzbdf.zza() for 471ms
+12-20 21:22:57.695  5010  5603 W GooglePlayServicesUtil: Google Play services out of date for com.kilimgames.kilim.  Requires 254730000 but found 231818047
+12-20 21:22:58.764  5010  5369 D EGL_emulation: eglCreateContext: 0x75188b4832d0: maj 3 min 0 rcv 3
+12-20 21:22:59.136  5010  5464 W Ads     : Not retrying to fetch app settings
+12-20 21:22:59.146  5010  5619 W GooglePlayServicesUtil: Google Play services out of date for com.kilimgames.kilim.  Requires 254730000 but found 231818047
+12-20 21:22:59.830  5010  5010 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/canary/sdk-core-v40-impl.js?q=canary-experiment&n=true&lv=sdk_20261217_RC00:1121)
+12-20 21:22:59.833  5010  5010 I chromium: [INFO:CONSOLE(1121)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/canary/sdk-core-v40-impl.js?q=canary-experiment&n=true&lv=sdk_20261217_RC00 (1121)
+12-20 21:23:00.169  5010  5355 I Ads     : SDK version: afma-sdk-a-v263305000.263305000.0
+12-20 21:23:00.169  5010  5355 I Ads     : HTTP timeout: 60000 milliseconds.
+12-20 21:23:00.270  5010  5355 D TrafficStats: tagSocket(84) with statsTag=0xffffffff, statsUid=-1
+12-20 21:23:00.330  5010  5356 I Ads     : SDK version: afma-sdk-a-v263305000.263305000.0
+12-20 21:23:00.330  5010  5356 I Ads     : HTTP timeout: 60000 milliseconds.
+12-20 21:23:00.331  5010  5356 D TrafficStats: tagSocket(293) with statsTag=0xffffffff, statsUid=-1
