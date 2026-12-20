@@ -1,0 +1,12 @@
+# Salt okunur: Play kanallarının ve sürümlerinin durumu. Gerekli secret: GOOGLE_PLAY_JSON.
+name: Play durum
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests google-auth
+      - env: { GOOGLE_PLAY_JSON: "${{ secrets.GOOGLE_PLAY_JSON }}" }
+        run: python3 Tools/play_status.py
