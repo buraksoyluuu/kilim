@@ -36,6 +36,13 @@ def png(p): return open(p, 'rb').read()
 
 edit = ok(S.post(f'{API}/edits'), 'edit')['id']
 langs = [l['language'] for l in ok(S.get(f'{API}/edits/{edit}/listings'), 'listings').get('listings', [])]
+if 'en-US' not in langs:
+    # İngilizce giriş yoktu: İngilizce kullanıcılar Türkçe sayfa görüyordu. App Store metninden oluştur.
+    L = json.load(open(os.path.join(STORE, 'listing_ios.json'), encoding='utf-8'))['en-US']
+    body = {'language': 'en-US', 'title': 'Kilim: Pattern Puzzle', 'shortDescription': "Weave Anatolian kilim patterns piece by piece and restore Grandma's home!", 'fullDescription': L['description'][:4000]}
+    print('en-US girişi eklenecek ›', body['title'], '|', body['shortDescription'])
+    if not DRY: ok(S.put(f'{API}/edits/{edit}/listings/en-US', json=body), 'en-US giriş')
+    langs.append('en-US')
 print('diller:', langs)
 if IMAGES:
     for lang in langs:
