@@ -3109,7 +3109,7 @@ namespace Kilim.Game
                 {
                     // Oyuncu bu güçlendiriciyi oda ödülüyle önceden almış ve tanımışsa (17.12) "Yeni" denmez, yalnız hediye söylenir
                     if (App.Meta.Wallet.BoosterCount(kv.Key) > App.Config.Economy.FreeBoostersOnUnlock)
-                        App.Nav.Toast(Loc.T($"{BoosterName(kv.Key)} hediyesi: +{App.Config.Economy.FreeBoostersOnUnlock}"), 2.6f);
+                        App.Nav.Toast(Loc.T($"{BoosterName(kv.Key)} hediyesi: +{App.Config.Economy.FreeBoostersOnUnlock}"), 2.6f, 0.86f);   // 0.6.1: tanıtım kartının üstüne binmesin
                     else
                         NewThing($"Yeni: {BoosterName(kv.Key)}", App.Config.Economy.FreeBoostersOnUnlock > 0 ? $"{what}\n{App.Config.Economy.FreeBoostersOnUnlock} tane hediye!" : what, Art.Icon(kv.Key == Booster.Undo ? "undo" : kv.Key == Booster.Swap ? "swap" : "stitch"));
                 }

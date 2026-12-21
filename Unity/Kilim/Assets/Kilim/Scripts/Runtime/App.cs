@@ -1188,6 +1188,19 @@ namespace Kilim.Game
         /// <summary>Kazandın ekranından çıkış (sonraki bölüm, tekrar, ana menü); kural uygunsa önce tam ekran reklam (UAT ADS-01..09).</summary>
         public void LeaveWin(int levelWon, Action then, bool calm = false)
         {
+            // 0.6.1 hata (21.12 video): geçiş sürerken ikinci dokunuş (ör. "Bölüm 2"den hemen sonra Usta Puanı satırı)
+            // ilk seçimi eziyordu; yaş sorusundan sonra oyuncu istemediği sıralama ekranına düşüyordu. İlk seçim geçerli.
+            if (levelWon == _leftWinLevel && Time.unscaledTime - _leftWinAt < 3f) { Analytics.Track("win_double_tap", ("level", levelWon)); return; }
+            _leftWinLevel = levelWon;
+            _leftWinAt = Time.unscaledTime;
+            LeaveWinCore(levelWon, then, calm);
+        }
+
+        private int _leftWinLevel = -1;
+        private float _leftWinAt = -10f;
+
+        private void LeaveWinCore(int levelWon, Action then, bool calm)
+        {
             // Önce oyun (15.12): yaş sorusu ilk galibiyetten sonra; bitince oyuncu seçtiği yere (sıradaki bölüm/ev) döner, reklam yok
             if (!Profile.AgeChosen && Profile.Age != AgeBand.Adult && !Coach.Suppress)
             {
@@ -1199,9 +1212,9 @@ namespace Kilim.Game
             // Seri oynayan (ana ekrana hiç uğramayan) oyuncu da tarz sorusunu ve Uzman teklifini görsün (15.12):
             // önceden yalnız ana ekranda çıkıyordu. Tarz bir kez (3. bölümden sonra); Uzman teklifi hızlı seride, reddedilirse 10 bölümde bir.
             if (!calm && !Coach.Suppress && WinStylePrompt(levelWon, then)) return;
-            if (!calm && !Coach.Suppress && NineChest.Due(this)) { var t0 = then; NineChest.Show(this, () => LeaveWin(levelWon, t0, calm)); return; }
+            if (!calm && !Coach.Suppress && NineChest.Due(this)) { var t0 = then; NineChest.Show(this, () => LeaveWinCore(levelWon, t0, calm)); return; }
             // Takma ad (0.6.0): bir kez, 5. bölümden sonra; seçince/sonra deyince oyuncu gideceği yere devam eder
-            if (!calm && !Coach.Suppress && NickPrompt.Due(this)) { var t1 = then; NickPrompt.Show(this, () => LeaveWin(levelWon, t1, calm)); return; }
+            if (!calm && !Coach.Suppress && NickPrompt.Due(this)) { var t1 = then; NickPrompt.Show(this, () => LeaveWinCore(levelWon, t1, calm)); return; }
             var next = then;
             then = () => { next?.Invoke(); MaybeAskNotifications(); };   // yalnız ana ekrana dönüldüyse ve uygun andaysa sorar
             // Her 10 bölümde Nine'nin hikâye anı (ev, tezgâh, mektup ve müzik aynı hikâyede); bir kez, reklamdan önce
