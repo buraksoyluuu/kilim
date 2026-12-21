@@ -1,0 +1,19 @@
+# Play vitrin (lacivert ikon/görseller) ve üretim sürümü. Gerekli secret: GOOGLE_PLAY_JSON.
+name: Play vitrin ve üretim
+on:
+  workflow_dispatch:
+    inputs:
+      images: { description: '1 = ikon, öne çıkan görsel ve ekranları yükle', default: '1' }
+      release: { description: 'Üretime çıkacak versionCode (boş = sürüm yok)', default: '' }
+      fraction: { description: 'Kademeli oran (boş = %100)', default: '' }
+      dry: { description: '1 = yalnız göster', default: '1' }
+permissions: { contents: read }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests google-auth
+      - env: { GOOGLE_PLAY_JSON: "${{ secrets.GOOGLE_PLAY_JSON }}", IMAGES: "${{ inputs.images }}", RELEASE: "${{ inputs.release }}", FRACTION: "${{ inputs.fraction }}", DRY: "${{ inputs.dry }}" }
+        run: python3 Tools/play_publish.py
