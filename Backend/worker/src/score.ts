@@ -1,4 +1,4 @@
-import { BoardKind, BotRow, botCount, bots, chaser, naturalNick } from './bots';
+import { BOT_NICKS, BoardKind, BotRow, botCount, bots, chaser, naturalNick } from './bots';
 
 // Usta Puanı + sıralama. Puanı telefon değil sunucu hesaplar (bölüm, yıldız, ipucu, deneme bilgisinden);
 // her bölümün yalnızca EN İYİ puanı sayılır (aynı bölümü tekrar oynayarak puan şişirilemez).
@@ -72,6 +72,8 @@ export interface Board {
   apply(uid: string, nick: string, minor: number, key: string, best: number, diff: number, week: string, day: string, nowMs: number): Promise<void>;
   setMinor(uid: string, minor: number): Promise<void>;
   setNick(uid: string, nick: string, minor: number, nowMs: number): Promise<void>;
+  /** Adı bu oyuncuya ayırır (büyük/küçük harf, boşluk ve noktalama fark etmez). Başkasındaysa false. */
+  claimNick(uid: string, key: string): Promise<boolean>;
   rankAll(total: number): Promise<{ rank: number; players: number }>;
   activeSince(ms: number): Promise<number>;
   around(uid: string, total: number, n: number): Promise<Row[]>;
@@ -104,9 +106,11 @@ const BAD_WORDS = ['amk', 'amına', 'amina', 'aminako', 'sik', 'siktir', 'sikeri
   'nigga', 'faggot', 'whore', 'slut', 'porn', 'porno', 'sex', 'seks', 'nazi', 'hitler', 'admin', 'moderat', 'kilimgames', 'apple', 'google'];
 const BAD_TOKENS = ['am', 'aq', 'oç', 'oc', 'göt', 'got', 'mal', 'puşt', 'pust'];
 
+// 0.6.1 (Burak, 21.12): herkes kendi adını yazar, öneri yok; her ad tek bir oyuncuya ait.
+// 18 yaş altının yazdığı ad yalnız kendisine görünür, diğerleri "Gizli oyuncu" görür (KVKK/COPPA: kişisel veri yayılmaz).
 export function validNick(raw: string, minor: boolean): string | null {
+  void minor;
   const n = String(raw ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();
-  if (minor) return isPresetNick(n) ? n : null;
   if (isPresetNick(n)) return n;
   if (!/^[\p{L}\p{N} _.\-]{3,16}$/u.test(n) || !/\p{L}/u.test(n)) return null;
   const low = n.toLocaleLowerCase('tr');
@@ -116,10 +120,16 @@ export function validNick(raw: string, minor: boolean): string | null {
   return n;
 }
 
+/** Benzersizlik anahtarı: "Elif K." = "elif_k" = "ELİF K". */
+export const nickKey = (n: string) => n.normalize('NFC').toLocaleLowerCase('tr').replace(/[\s_.\-]+/g, '');
+const BOT_KEYS = new Set(BOT_NICKS.map(nickKey));
+
 export async function setNick(b: Board, uid: string, body: any, nowMs: number) {
   const minor = !!body.minor;
   const n = validNick(body.nick, minor);
   if (!n) return { status: 'invalid' as const };
+  const key = nickKey(n);
+  if (BOT_KEYS.has(key) || !(await b.claimNick(uid, key))) return { status: 'taken' as const };
   await b.setNick(uid, n, minor ? 1 : 0, nowMs);
   return { status: 'ok' as const, nick: n };
 }
@@ -271,6 +281,14 @@ export class MemoryBoard implements Board {
     const p = this.players.get(uid) ?? { uid, nick, total: 0, minor, updated: 0 };
     p.nick = nick; p.minor = minor; this.players.set(uid, p); void nowMs;
   }
+  nicks = new Map<string, string>();
+  async claimNick(uid: string, key: string) {
+    const owner = this.nicks.get(key);
+    if (owner && owner !== uid) return false;
+    for (const [k, u] of [...this.nicks]) if (u === uid && k !== key) this.nicks.delete(k);
+    this.nicks.set(key, uid);
+    return true;
+  }
   async rankAll(total: number) {
     const all = [...this.players.values()].filter((p) => p.total > 0);
     return { rank: all.filter((p) => p.total > total).length + 1, players: all.length };
@@ -305,6 +323,7 @@ export class MemoryBoard implements Board {
   }
   async remove(uid: string) {
     this.players.delete(uid);
+    for (const [k, u] of [...this.nicks]) if (u === uid) this.nicks.delete(k);
     for (const k of [...this.levels.keys()]) if (k.startsWith(uid + '|')) this.levels.delete(k);
     for (const k of [...this.periods.keys()]) if (k.endsWith('|' + uid)) this.periods.delete(k);
   }

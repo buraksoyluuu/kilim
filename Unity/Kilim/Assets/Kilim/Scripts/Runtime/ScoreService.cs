@@ -67,16 +67,18 @@ namespace Kilim.Game
         }
 
         /// <summary>Takma ad kaydet. done(true) kabul edildi; done(false) uygunsuz ya da bağlantı yok.</summary>
-        public void SetNick(string nick, Action<bool> done)
+        /// <summary>Adı kaydeder. done(null) = oldu; aksi hâlde "taken" (başkasının), "invalid" (süzgeç) ya da "net".</summary>
+        public void SetNick(string nick, Action<string> done)
         {
-            if (!On) { done?.Invoke(false); return; }
+            if (!On) { done?.Invoke("net"); return; }
             _app.Backend.Score("POST", "/score/nick", new Dictionary<string, object> { { "nick", nick }, { "minor", Minor } }, r =>
             {
-                bool ok = Data.Str(r, "status") == "ok";
-                _app.Analytics.Track("nick_set", ("ok", ok ? 1 : 0), ("preset", Nicks.IsPreset(nick) ? 1 : 0));
-                if (ok) { _app.Profile.NickAsked = true; ApplyNickLocally(nick); _app.Save(); Refresh(() => done?.Invoke(true)); }
-                else done?.Invoke(false);
-            }, () => done?.Invoke(false));
+                string st = Data.Str(r, "status");
+                bool ok = st == "ok";
+                _app.Analytics.Track("nick_set", ("ok", ok ? 1 : 0), ("status", st ?? ""));
+                if (ok) { _app.Profile.NickAsked = true; ApplyNickLocally(Data.Str(r, "nick") ?? nick); _app.Save(); Refresh(() => done?.Invoke(null)); }
+                else done?.Invoke(st == "taken" ? "taken" : st == "invalid" ? "invalid" : "net");
+            }, () => done?.Invoke("net"));
         }
 
         /// <summary>Yeni ad sunucu cevabını beklemeden önbellekteki tabloya da yazılır (kart ve satırlar hemen güncellenir).</summary>

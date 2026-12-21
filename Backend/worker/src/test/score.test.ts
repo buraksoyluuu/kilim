@@ -129,9 +129,22 @@ test('test sürümü (qa) tabloya yazmaz', async () => {
   assert.equal(b.players.size, 0);
 });
 
-test('takma ad: çocuk yalnız hazır listeden, yetişkin süzgeçten geçer', async () => {
+test('takma ad: herkes kendi adını yazar, süzgeçten geçer, ad tek oyuncuya ait', async () => {
   assert.equal(S.validNick('Mavi Mekik 42', true), 'Mavi Mekik 42');
-  assert.equal(S.validNick('Burak', true), null);
+  assert.equal(S.validNick('Burak', true), 'Burak');   // 0.6.1: çocuk da yazar (başkalarına "Gizli oyuncu" görünür)
+  assert.equal(S.validNick('s1kt1r', true), null);
+  const u = new S.MemoryBoard();
+  assert.equal((await S.setNick(u, 'x', { nick: 'Lale_Kuş' }, T0)).status, 'ok');
+  assert.equal((await S.setNick(u, 'y', { nick: 'lale kuş' }, T0)).status, 'taken', 'büyük/küçük harf ve boşluk fark etmez');
+  assert.equal((await S.setNick(u, 'x', { nick: 'LALE.KUŞ' }, T0)).status, 'ok', 'kendi adını yeniden yazabilir');
+  assert.equal((await S.setNick(u, 'y', { nick: 'Can_06' }, T0)).status, 'taken', 'rakip adları alınmış sayılır');
+  assert.equal((await S.setNick(u, 'x', { nick: 'Yeni Ad' }, T0)).status, 'ok');
+  assert.equal((await S.setNick(u, 'y', { nick: 'Lale Kuş' }, T0)).status, 'ok', 'bırakılan ad boşa çıkar');
+  await S.setNick(u, 'k', { nick: 'Minik Ali', minor: true }, T0);
+  await S.submit(u, 'k', { level: 3, stars: 3, tz: TZ, minor: true }, T0);
+  await S.submit(u, 'y', { level: 3, stars: 3, tz: TZ }, T0);
+  const sy = await S.summary(u, 'y', T0, TZ);
+  assert.ok(!JSON.stringify(sy).includes('Minik Ali'), 'çocuğun yazdığı ad başkasına görünmez');
   assert.equal(S.validNick('Burak', false), 'Burak');
   assert.equal(S.validNick('ab', false), null);
   assert.equal(S.validNick('12345', false), null);
@@ -140,10 +153,10 @@ test('takma ad: çocuk yalnız hazır listeden, yetişkin süzgeçten geçer', a
   assert.equal(S.validNick('Malatyalı', false), 'Malatyalı');   // kelime içinde "mal" serbest
   assert.equal(S.validNick('<script>', false), null);
   const b = new S.MemoryBoard();
-  assert.equal((await S.setNick(b, 'a', { nick: 'Elif K.', minor: false }, T0)).status, 'ok');
+  assert.equal((await S.setNick(b, 'a', { nick: 'Elif Kara', minor: false }, T0)).status, 'ok');
   await S.submit(b, 'a', { level: 3, stars: 3, tz: TZ }, T0);
   const s = await S.summary(b, 'a', T0, TZ);
-  assert.equal(s.nick, 'Elif K.');
+  assert.equal(s.nick, 'Elif Kara');
   assert.equal(s.nickSet, true);
-  assert.ok(s.boards.all.around.some((r) => r.me && r.nick === 'Elif K.'));
+  assert.ok(s.boards.all.around.some((r) => r.me && r.nick === 'Elif Kara'));
 });

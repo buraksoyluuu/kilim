@@ -49,3 +49,9 @@ CREATE TABLE IF NOT EXISTS metrics (
   n INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (day, k, l)
 );
+-- Takma ad benzersizliği (0.6.1): anahtar = küçük harf, boşluk/noktalama yok
+CREATE TABLE IF NOT EXISTS nicks (
+  key TEXT PRIMARY KEY,
+  uid TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS nicks_uid ON nicks(uid);

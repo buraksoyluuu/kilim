@@ -75,8 +75,24 @@ export class D1Board implements Board {
     const r = await this.db.prepare('UPDATE score_weeks SET claimed = 1 WHERE uid = ? AND week = ? AND claimed = 0').bind(uid, week).run();
     return (r.meta?.changes ?? 0) > 0;
   }
+  async claimNick(uid: string, key: string) {
+    const own = await this.db.prepare('SELECT uid FROM nicks WHERE key = ?').bind(key).first<{ uid: string }>();
+    if (own && own.uid !== uid) return false;
+    // nicks tablosundan önce seçilmiş adlar (0.6.0): aynı ad başka oyuncuda varsa alınmış say
+    const old = await this.db.prepare(`SELECT uid FROM scores WHERE uid <> ? AND
+      replace(replace(replace(replace(lower(nick), ' ', ''), '_', ''), '.', ''), '-', '') = ? LIMIT 1`).bind(uid, key).first<{ uid: string }>();
+    if (old) return false;
+    await this.db.batch([
+      this.db.prepare('DELETE FROM nicks WHERE uid = ? AND key <> ?').bind(uid, key),
+      this.db.prepare('INSERT INTO nicks(key, uid) VALUES (?, ?) ON CONFLICT(key) DO NOTHING').bind(key, uid),
+    ]);
+    const now = await this.db.prepare('SELECT uid FROM nicks WHERE key = ?').bind(key).first<{ uid: string }>();
+    return !!now && now.uid === uid;
+  }
+
   async remove(uid: string) {
     await this.db.batch([
+      this.db.prepare('DELETE FROM nicks WHERE uid = ?').bind(uid),
       this.db.prepare('DELETE FROM scores WHERE uid = ?').bind(uid),
       this.db.prepare('DELETE FROM score_levels WHERE uid = ?').bind(uid),
       this.db.prepare('DELETE FROM score_weeks WHERE uid = ?').bind(uid),

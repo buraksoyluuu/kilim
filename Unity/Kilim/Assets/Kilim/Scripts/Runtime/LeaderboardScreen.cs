@@ -228,70 +228,37 @@ namespace Kilim.Game
             app.Profile.NickAsked = true;   // sonra dese de bir daha kendiliğinden sorulmaz
             app.Save();
             app.Analytics.Track("nick_prompt", ("level", app.Profile.CurrentLevel), ("minor", app.Score.Minor ? 1 : 0));
-            bool minor = app.Score.Minor;
-            var rnd = new System.Random();
+            // 0.6.1 (Burak, 21.12): öneri yok; herkes kendi adını yazar ve ad yalnız ona ait olur (sunucu "alınmış" der).
             var card = app.Nav.Modal();
             Ui.Icon(card, Art.NineFor("yeni") ?? Art.Nine, 130);
             Ui.Label(card, Loc.T("Sıralamada adın ne olsun?"), 46, Theme.Ink, TextAnchor.MiddleCenter, true);
-            Ui.Label(card, minor ? Loc.T("Bir ad seç. Diğer oyuncular seni bu adla görür.")
-                                 : Loc.T("Adını yaz ya da bir öneri seç. Gerçek ad ve soyadını yazma."), 30, Theme.Muted, TextAnchor.MiddleCenter);
-
-            string chosen = Nicks.Suggest(rnd);
-            InputField field = null;
-            var chips = Ui.VStack(card, 10, 0, TextAnchor.MiddleCenter, "Chips");
-            Text status = null;
-
-            void Chips()
-            {
-                Ui.Clear(chips);
-                for (int i = 0; i < 3; i++)
-                {
-                    var n = i == 0 ? chosen : Nicks.Suggest(rnd);
-                    var b = Ui.Button(chips, n, () =>
-                    {
-                        chosen = n;
-                        if (field != null) field.text = n;
-                        Paint();
-                    }, Theme.Neutral, Theme.Ink, 86, 34);
-                    Ui.ButtonLabel(b).text = n;   // ad özel addır: çevrilmez
-                }
-                var more = Ui.Button(chips, Loc.T("Başka öneriler"), () => { chosen = Nicks.Suggest(rnd); Chips(); if (field != null) field.text = chosen; Paint(); },
-                    Theme.WithAlpha(Theme.Neutral, 0.5f), Theme.Muted, 72, 28);
-                more.gameObject.name = "More";
-                Paint();
-            }
-
-            void Paint()
-            {
-                foreach (var b in chips.GetComponentsInChildren<Button>())
-                {
-                    if (b.gameObject.name == "More") continue;
-                    var t = Ui.ButtonLabel(b);
-                    if (t == null) continue;
-                    bool sel = t.text == chosen;
-                    var img = b.GetComponent<Image>();
-                    if (img != null) img.color = sel ? Theme.Primary : Theme.Neutral;
-                    t.color = sel ? Theme.OnAccent : Theme.Ink;
-                }
-            }
-
-            if (!minor) field = Input(card, chosen, v => { chosen = v; Paint(); });
-            Chips();
-            status = Ui.Label(card, "", 28, Theme.Danger, TextAnchor.MiddleCenter, true);
+            Ui.Label(card, Loc.T("Kullanıcı adını yaz. Her ad tek bir oyuncuya ait. Gerçek ad ve soyadını yazma."), 30, Theme.Muted, TextAnchor.MiddleCenter);
+            var cur = app.Score.Summary;
+            string chosen = cur != null && cur.NickSet ? cur.Nick : "";
+            var field = Input(card, chosen, v => chosen = v);
+            Ui.Label(card, Loc.T("3–16 karakter: harf, rakam, boşluk, _ . -"), 26, Theme.Muted, TextAnchor.MiddleCenter);
+            var status = Ui.Label(card, "", 28, Theme.Danger, TextAnchor.MiddleCenter, true);
 
             Button save = null;
             save = Ui.Button(card, Loc.T("Kaydet"), () =>
             {
-                string nick = minor ? (Nicks.IsPreset(chosen) ? chosen : null) : Nicks.Clean(chosen);
-                if (nick == null) { status.text = Loc.T("3–16 harf ya da rakam olmalı."); return; }
+                string nick = Nicks.Clean(chosen);
+                if (nick == null) { status.text = Loc.T("3–16 harf ya da rakam olmalı."); Audio.Play("invalid"); return; }
                 Ui.SetEnabled(save, false);
                 status.text = "";
                 app.Nav.Busy(true, Loc.T("Kaydediliyor…"));
-                app.Score.SetNick(nick, ok =>
+                app.Score.SetNick(nick, err =>
                 {
                     app.Nav.Busy(false);
                     if (save != null) Ui.SetEnabled(save, true);
-                    if (!ok) { status.text = Loc.T("Bu ad kullanılamıyor, başka bir ad dene."); Audio.Play("invalid"); return; }
+                    if (err != null)
+                    {
+                        status.text = err == "taken" ? Loc.T("Bu ad alınmış, başka bir ad dene.")
+                            : err == "invalid" ? Loc.T("Bu ad kullanılamıyor, başka bir ad dene.")
+                            : Loc.T("Bağlantı yok, biraz sonra tekrar dene.");
+                        Audio.Play("invalid");
+                        return;
+                    }
                     Audio.Play("coin");
                     app.Nav.Close(card);
                     app.Nav.Toast(Loc.T($"Sıralamada artık {nick} olarak görüneceksin!"), 2.6f);
