@@ -1,4 +1,5 @@
 """Play: lacivert vitrin (ikon, öne çıkan görsel, 5 telefon ekranı; tüm giriş dilleri) ve/veya üretim sürümü, tek düzenlemede.
+Not (21.12): servis hesabının üretime yayın izni yok; RELEASE ile commit 403 verir, üretim sürümü Play Console'dan.
 Ortam: GOOGLE_PLAY_JSON, IMAGES=1, RELEASE=<versionCode> (boşsa sürüm yok), FRACTION (boş = %100), DRY=1."""
 import json, os, sys, time
 import requests
