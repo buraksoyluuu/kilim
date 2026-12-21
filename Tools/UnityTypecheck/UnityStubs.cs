@@ -270,6 +270,7 @@ namespace UnityEngine.Networking
 
 namespace UnityEngine
 {
+    public sealed class TouchScreenKeyboard { public static Rect area => default; public static bool visible => false; }
     public enum TouchScreenKeyboardType { Default, ASCIICapable, NumbersAndPunctuation, URL, NumberPad, PhonePad, NamePhonePad, EmailAddress }
 }
 
@@ -348,7 +349,7 @@ namespace UnityEngine.UI
         public enum ContentType { Standard, Autocorrected, IntegerNumber, DecimalNumber, Alphanumeric, Name, EmailAddress, Password, Pin, Custom }
         public sealed class StringEvent : UnityEngine.Events.UnityEvent<string> { }
         public Text textComponent; public Graphic placeholder; public string text; public int characterLimit; public LineType lineType; public ContentType contentType;
-        public bool shouldHideMobileInput; public UnityEngine.TouchScreenKeyboardType keyboardType;
+        public bool shouldHideMobileInput; public bool isFocused => false; public UnityEngine.TouchScreenKeyboardType keyboardType;
         public StringEvent onValueChanged = new StringEvent(); public StringEvent onEndEdit = new StringEvent();
         public void ActivateInputField() { } public void DeactivateInputField() { }
     }

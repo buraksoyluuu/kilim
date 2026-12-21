@@ -265,6 +265,8 @@ namespace Kilim.Game
                     then?.Invoke();
                 });
             }, Theme.Primary, Theme.OnAccent, 110, 40);
+            var lift = card.gameObject.AddComponent<KeyboardLift>();
+            lift.Field = field; lift.Card = card; lift.Keep = (RectTransform)save.transform; lift.Cam = app.UiCamera;
             Ui.Button(card, Loc.T("Şimdi değil"), () => { app.Nav.Close(card); then?.Invoke(); }, Theme.Neutral, Theme.Ink, 84, 32);
         }
 
@@ -288,7 +290,43 @@ namespace Kilim.Game
             f.targetGraphic = box;
             f.text = initial;
             f.onValueChanged.AddListener(v => changed(v));
+            // 0.6.2 (21.12 video): iOS klavyenin üstündeki yerel giriş çubuğu siyah bir kutu olarak görünüyor ve
+            // "Kaydet"i örtüyordu. Yazı doğrudan bizim kutumuza düşsün; kart klavyenin üstüne kalksın.
+            f.shouldHideMobileInput = true;
             return f;
+        }
+    }
+
+    /// <summary>Kutuya yazılırken pencereyi klavyenin üstüne kaldırır (Kaydet görünür kalsın, üst kenar ekranda kalsın).</summary>
+    public sealed class KeyboardLift : MonoBehaviour
+    {
+        public InputField Field;
+        public RectTransform Card, Keep;
+        public Camera Cam;
+        private float _y;
+        private readonly Vector3[] _c = new Vector3[4];
+
+        private void LateUpdate()
+        {
+            if (Field == null || Card == null || Keep == null) return;
+            float target = 0f;
+            var canvas = Card.GetComponentInParent<Canvas>();
+            if (Field.isFocused && canvas != null && Screen.height > 0)
+            {
+                float kb = TouchScreenKeyboard.area.height;
+                if (kb < 1f) kb = Screen.height * 0.42f;   // Android çoğu cihazda yükseklik vermez
+                float units = ((RectTransform)canvas.transform).rect.height / Screen.height;
+                Keep.GetWorldCorners(_c);
+                float keepBottom = RectTransformUtility.WorldToScreenPoint(Cam, _c[0]).y - _y / units;
+                Card.GetWorldCorners(_c);
+                float cardTop = RectTransformUtility.WorldToScreenPoint(Cam, _c[1]).y - _y / units;
+                float lift = Mathf.Max(0f, kb + 36f - keepBottom);
+                lift = Mathf.Min(lift, Mathf.Max(0f, Screen.height - 40f - cardTop));
+                target = lift * units;
+            }
+            _y = Mathf.Lerp(_y, target, 1f - Mathf.Exp(-14f * Time.unscaledDeltaTime));
+            if (Mathf.Abs(_y - target) < 0.5f) _y = target;
+            Card.anchoredPosition = new Vector2(Card.anchoredPosition.x, _y);
         }
     }
 }
