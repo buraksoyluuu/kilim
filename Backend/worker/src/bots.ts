@@ -67,19 +67,25 @@ export function botTotal(i: number, nowMs: number): number {
 /** İlerleme eğrisi: bazı rakipler haftanın/günün başında hızlı, bazıları sonunda (sıralar kesişir). */
 const curve = (x: number, pace: number) => Math.pow(Math.min(1, Math.max(0, x)), pace);
 
-/** Haftalık puan: hafta başından (Pazartesi 00:00 yerel) bu yana. */
+// 0.6.1 (21.12): hafta/gün başında tüm rakipler 0'dı; yeni oyuncu 2 bölümde "1 oyuncu arasında 1." oluyordu, gece "Bugün"
+// tahtası boştu. Artık rakipler gece de oynar, eğriler öne yüklüdür (pace < 1) ve hafta/gün yarım gün önden başlar:
+// hafta başında oyuncunun önünde ~15 kişi vardır, birincilik emek ister.
+const WEEK_HEAD = 0.5, DAY_HEAD_H = 3;
+
+/** Haftalık puan: hafta başından (Pazartesi 00:00 yerel) bu yana (yarım gün önden). */
 export function botWeek(i: number, week: string, weekStartMs: number, nowMs: number): number {
   const end = 7_000 * Math.pow(0.84, step(i)) * (0.85 + 0.3 * r01(`w${week}${i}`));
-  const pace = 0.55 + 1.0 * r01(`p${week}${i}`);
-  return r10(end * curve((nowMs - weekStartMs) / (7 * DAY), pace));
+  const pace = 0.35 + 0.65 * r01(`p${week}${i}`);
+  const x = ((nowMs - weekStartMs) / DAY + WEEK_HEAD) / (7 + WEEK_HEAD);
+  return r10(end * curve(x, pace));
 }
 
-/** Günlük puan: günün 08:00–23:00 arası oynanır; her gün rakiplerin ~%25'i hiç oynamaz. */
+/** Günlük puan: gün boyu (gece de) oynanır, 3 saat önden; her gün rakiplerin ~%20'si hiç oynamaz. */
 export function botDay(i: number, day: string, dayStartMs: number, nowMs: number): number {
-  if (r01(`a${day}${i}`) < 0.25) return 0;
-  const end = 1_600 * Math.pow(0.84, step(i)) * (0.6 + 0.8 * r01(`d${day}${i}`));
-  const pace = 0.55 + 1.0 * r01(`q${day}${i}`);
-  const x = ((nowMs - dayStartMs) / 3_600_000 - 8) / 15;
+  if (r01(`a${day}${i}`) < 0.2) return 0;
+  const end = 1_800 * Math.pow(0.84, step(i)) * (0.6 + 0.8 * r01(`d${day}${i}`));
+  const pace = 0.35 + 0.85 * r01(`q${day}${i}`);
+  const x = ((nowMs - dayStartMs) / 3_600_000 + DAY_HEAD_H) / (24 + DAY_HEAD_H);
   return r10(end * curve(x, pace));
 }
 

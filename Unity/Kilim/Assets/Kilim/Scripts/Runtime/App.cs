@@ -959,6 +959,7 @@ namespace Kilim.Game
         public void ApplyLevelConfig()
         {
             Levels.EndlessOn = Config.EndlessOn;
+            Levels.Saw = Config.SawLevels;
             Levels.EndlessBudgetMs = Config.EndlessBudgetMs;
         }
 
@@ -1052,7 +1053,7 @@ namespace Kilim.Game
             if (!p.StyleAsked && !_styleAskedNow && p.CurrentLevel >= PlayStyles.AskFromLevel)
             {
                 _styleAskedNow = true;
-                ChoosePlayStyle("first_ask", () => { Nav.Show(new HomeScreen()); DelayGlobal(0.8f, ShowStyleWhere); });
+                ChoosePlayStyle("first_ask", () => Nav.Show(new HomeScreen()));   // 0.6.1: ayarlar rehberi kalktı (seçim metni zaten "Ayarlar'dan değiştirebilirsin" diyor)
                 return true;
             }
             if (p.StyleAsked && Assist.MasterOfferDue(p, Config, PlayStyles.MasterOfferStreak))

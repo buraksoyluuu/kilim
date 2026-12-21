@@ -227,15 +227,15 @@ namespace Kilim.Game
             {
                 if (app.Nav.Current != this || app.Nav.HasModal || Coach.Seen(app, "home_basic")) return;
                 RectTransform C(Transform t, int i) => t != null && t.childCount > i ? (RectTransform)t.GetChild(i) : null;
-                bool livesDue = !Coach.Seen(app, "home_lives") && !m.Lives.Unlimited;
+                // 0.6.1: ilk gelişte tek adım (Nine'nin evi). "Canların" ancak ilk can gidince, "İlmek" ev adımının içinde anlatılır.
+                bool livesDue = !Coach.Seen(app, "home_lives") && !m.Lives.Unlimited && !m.Lives.IsFull;
                 bool houseDue = !Coach.Seen(app, "home_house") && p.HomeTasksDone.Count == 0;
                 if (!houseDue && !Coach.Seen(app, "home_house")) { p.CoachSeen.Add("home_house"); app.Save(); }
                 var steps = new System.Collections.Generic.List<Coach.Step>();
                 if (livesDue) steps.Add(new Coach.Step(C(top, 0), "Canların", "Her bölüm 1 can. Kazanınca can geri gelir; her can 30 dakikada dolar."));
                 if (houseDue)
                 {
-                    steps.Add(new Coach.Step(C(top, 2), "İlmek", "Evi onarmak için harcanır. Her kazandığın bölüm ilmek verir."));
-                    steps.Add(new Coach.Step(houseRt, "Nine'nin evi", "İlmeklerle odaları onar. Dokununca ev ekranı açılır."));
+                    steps.Add(new Coach.Step(houseRt, "Nine'nin evi", "Her kazandığın bölüm ilmek verir. İlmeklerle odaları onar; dokununca ev açılır."));
                 }
                 if (steps.Count == 0) return;
                 if (livesDue && houseDue) p.CoachSeen.Add("home_house");   // tek turda ikisi de anlatıldı
@@ -244,6 +244,9 @@ namespace Kilim.Game
         }
 
         public const int UnlockNav = 3, UnlockDaily = 8, UnlockEvents = 15;
+
+        /// <summary>Sezon kartı oyuncuya açıldı mı (yeni oyuncuda 30. bölüm; eski kayıtlarda 20). Kazanç ekranı da bunu kullanır.</summary>
+        public static bool PassVisible(App app) => app.Profile.CurrentLevel >= (app.Profile.MetaGate == 1 ? 20 : PassFromLevel);
 
         /// <summary>Kumbara oyuncuya açıldı mı (yeni oyuncuda 30. bölüm; eski kayıtlarda eski eşik). Kazanç ekranı da bunu kullanır.</summary>
         public static bool PiggyVisible(App app)

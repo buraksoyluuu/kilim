@@ -639,10 +639,10 @@ namespace Kilim.Core.Tests
             Assert.True(c.TimedLevel(6, false, false), "6. bölümden süreli");
             Assert.False(c.TimedLevel(12, true, false), "Sakin tarzda süre yok");
             Assert.False(c.TimedLevel(12, false, true), "Günün Deseni süresiz");
-            Assert.True(c.SoftTimer(6) && c.SoftTimer(20), "20. bölüme kadar süre dolunca kayıp yok");
-            Assert.False(c.SoftTimer(21), "21'den sonra süre gerçek");
-            Assert.True(c.EarlyTimerMult(6) > 1.5 && c.EarlyTimerMult(10) > 1.5, "6–10 bol süre");
-            Assert.Equal(1.0, c.EarlyTimerMult(11));
+            Assert.True(c.SoftTimer(6) && c.SoftTimer(9), "9. bölüme kadar süre dolunca kayıp yok");
+            Assert.False(c.SoftTimer(10), "0.6.1: 10'dan sonra süre gerçek");
+            Assert.True(c.EarlyTimerMult(6) > 1.5 && c.EarlyTimerMult(9) > 1.5, "6–9 bol süre");
+            Assert.Equal(1.0, c.EarlyTimerMult(10));
             c.Apply("{\"timer_from\":21,\"timer_soft_until\":0}");
             Assert.False(c.TimedLevel(6, false, false), "uzak ayarla eski hâline döner");
             Assert.False(c.SoftTimer(6));

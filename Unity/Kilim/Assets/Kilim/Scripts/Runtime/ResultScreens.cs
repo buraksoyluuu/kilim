@@ -59,6 +59,10 @@ namespace Kilim.Game
         {
             var app = App;
             var v = Ui.VStack(root, 22, 56, TextAnchor.MiddleCenter).Stretch();
+            // 0.6.1 ölçüm: ekonominin nerede daraldığı (cüzdan ve envanter her kazanışta)
+            var w0 = app.Meta.Wallet;
+            app.Analytics.Track("wallet_snapshot", ("level", L.Id), ("coins", w0.Coins), ("ilmek", w0.Ilmek), ("undo", w0.BoosterCount(Booster.Undo)),
+                ("swap", w0.BoosterCount(Booster.Swap)), ("stitch", w0.BoosterCount(Booster.SingleStitch)), ("lives", app.Meta.Lives.Count), ("stars", _r.Stars));
             Ui.Spacer(v);
             // Dokunan kilim, kazanma anının ortasında (yalnız uzun ekranlarda: kısa ekranda düğmelere yer kalmıyor)
             if ((float)Screen.height / Mathf.Max(1, Screen.width) >= 1.95f) Kilim(v, L, 230);
@@ -144,7 +148,7 @@ namespace Kilim.Game
                 if (_r.PerkIlmek > 0) extras.Add(Loc.T("Değirmen") + " +" + _r.PerkIlmek);
                 if (extras.Count > 0) Ui.Fit(Ui.Label(card, string.Join("  ·  ", extras), 30, Theme.Ok, TextAnchor.MiddleCenter, true, 44), 0.6f);
                 if (_r.IsReplay) Ui.Label(card, Loc.T("Tekrar: coin yarı"), 26, Theme.Muted);
-                if (_r.PassLevelAfter > _r.PassLevelBefore)
+                if (_r.PassLevelAfter > _r.PassLevelBefore && HomeScreen.PassVisible(app))
                 {
                     var nb = Ui.Button(card, $"YENİ ÖDÜL · Sezon kartı seviye {_r.PassLevelAfter} ›", () => app.Nav.Show(new PassScreen()), Theme.Ok, Theme.OnAccent, 70, 30);
                     Fx.Pulse(nb.targetGraphic, Theme.Ok, Theme.WithAlpha(Theme.Gold, 0.9f), 1.2f);
@@ -157,7 +161,7 @@ namespace Kilim.Game
                     bool known = app.Meta.Wallet.BoosterCount(_r.UnlocksNext.Value) > 0;
                     Unlock(v, Art.Icon(_r.UnlocksNext.Value == Booster.Undo ? "undo" : _r.UnlocksNext.Value == Booster.Swap ? "swap" : "stitch"),
                         known ? $"{GameScreen.BoosterName(_r.UnlocksNext.Value)} hediyesi" : $"Yeni güçlendirici: {GameScreen.BoosterName(_r.UnlocksNext.Value)}",
-                        known ? "Sıradaki bölümde 3 tane daha!" : "Sıradaki bölümde 3 tane hediye!", null);
+                        FreeBoosterLine(app, known), null);
                 }
                 if (HouseCta(app) != 0) { }   // eve yönlendirme ana düğmede; ilerleme çubuğu tekrar gösterilmez
                 else if (_r.Goal != null) GoalStrip(v, _r.Goal);
@@ -200,7 +204,10 @@ namespace Kilim.Game
             }
             else if (!_r.IsDaily && _r.CanDoubleCoins && !_r.Doubled && app.Ads.RewardedReady && app.RewardedOffer(RvPlacement.WinDouble))
             {
-                _double = Ui.Button(v, app.Config.WinDoubleMax > 0 && _r.Coins > app.Config.WinDoubleMax ? Loc.T($"Reklam izle · +{app.Config.WinDoubleMax} coin") : "Reklam izle · coin ×2", () =>
+                int mult = Mathf.Max(2, app.Config.WinAdMult);
+                int adExtra = _r.Coins * (mult - 1);
+                bool capped = app.Config.WinDoubleMax > 0 && adExtra > app.Config.WinDoubleMax;
+                _double = Ui.Button(v, capped ? Loc.T($"Reklam izle · +{app.Config.WinDoubleMax} coin") : Loc.T($"Reklam izle · coin ×{mult}"), () =>
                     app.ShowRewarded(RvPlacement.WinDouble, () =>
                     {
                         if (App.Meta.DoubleWinCoins(_run))
@@ -217,6 +224,8 @@ namespace Kilim.Game
                 dol.effectColor = Theme.WithAlpha(Theme.Gold, 0.85f);
                 dol.effectDistance = new Vector2(3, -3);
                 foreach (Transform c in _double.transform) if (c.name == "Gloss") c.gameObject.SetActive(false);
+                // 0.6.1: ikincil ama görünür (sönük çerçeve gözden kaçıyordu): yavaş altın parıltı
+                app.Delay(1.6f, () => { if (_double != null) Fx.Pulse(_double.targetGraphic, Theme.Panel, Theme.WithAlpha(Theme.Gold, 0.35f), 1.6f); });
             }
 
             Ui.Spacer(v);
@@ -263,6 +272,14 @@ namespace Kilim.Game
             if (_r.Stars < 3) Ui.Button(row2, "Tekrar oyna", () => app.LeaveWin(L.Id, () => app.StartLevel(L.Id)), Theme.Panel, Theme.Ink, 112, 38);
             Ui.Button(row2, "Ana menü", () => app.LeaveWin(L.Id, app.GoHome), Theme.Panel, Theme.Ink, 112, 38);
             if (!hasNext && !_r.IsReplay) Ui.Label(v, "Yeni desenler yakında!", 32, Theme.Muted);
+        }
+
+        private static string FreeBoosterLine(App app, bool known)
+        {
+            int n = app.Config.Economy.FreeBoostersOnUnlock;
+            if (n <= 0) return Loc.T("Sıradaki bölümde açılıyor!");
+            if (n == 1) return known ? Loc.T("Sıradaki bölümde 1 tane daha!") : Loc.T("Sıradaki bölümde 1 tane hediye!");
+            return known ? Loc.T($"Sıradaki bölümde {n} tane daha!") : Loc.T($"Sıradaki bölümde {n} tane hediye!");
         }
 
         /// <summary>
@@ -359,6 +376,7 @@ namespace Kilim.Game
                 if (L.Id <= 15) return _cta = L.Id >= 2 ? 1 : 0;
                 p.CoachSeen.Add("first_home");   // eski oyuncu: evi zaten biliyor, "ilk ziyaret" yerine yumuşak öneri
             }
+            if (!app.Config.WinHouseSoftCta) return 0;   // 0.6.1: tek ana düğme; "ilmeklerin yetti" ana ekranda ve hedef çubuğunda
             if (!p.CoachSeen.Contains(CtaKey(app, 1))) return _cta = 2;
             if (!p.CoachSeen.Contains(CtaKey(app, 2))) return _cta = 3;
             return 0;
@@ -573,30 +591,18 @@ namespace Kilim.Game
 
             void Close() => app.Nav.Close(card);
 
-            // Nine'nin hediyesi (16.12): başlangıç paketi ihtiyaç anında, en fazla 2 kayıpta bir kez gösterilir (süreli teklif açıkken)
+            // ---------------------------------------------------------------------------------------------------------
+            // 0.6.1 (21.12 video analizi): kart 8 seçenekten 3'e indi. Eskiden en büyük altın düğme bedava "Geri Al" idi,
+            // para teklifi en üstte sönük kalıyordu; oyuncu her seferinde bedavayı seçti. Artık (öğrenme bölümleri hariç):
+            //   1) Ana düğme: coin yetiyorsa "Devam · ● 300", yetmiyorsa büyük Nine'nin hediyesi kartı ya da paketle devam
+            //   2) Reklamla devam (ikincil, parlak çerçeve)
+            //   3) Baştan dene / Ana menü
+            // Elindeki güçlendiriciler küçük bir satırda kalır (kazanılmış hak elden alınmaz, ama öne de çıkarılmaz).
+            // ---------------------------------------------------------------------------------------------------------
             var pr = app.Profile;
-            if (!pr.StarterBought && app.Meta.Starter.IsVisible(pr) && !pr.CoachSeen.Contains("starter_fail_2") && !string.IsNullOrEmpty(app.Iap.LocalizedPrice(Skus.Starter)))
-            {
-                pr.CoachSeen.Add(pr.CoachSeen.Contains("starter_fail_1") ? "starter_fail_2" : "starter_fail_1");
-                app.Save();
-                var left = app.Meta.Starter.Remaining(pr);
-                var gift = Ui.Button(card, "", () => app.Buy(Skus.Starter, "fail_offer", () => { Close(); app.Nav.Toast(Loc.T("Nine'nin hediyesi geldi! Güçlendiricilerle devam et.")); }),
-                    Theme.Cream, Theme.Ink, 112, 30);
-                var gl = Ui.ButtonLabel(gift);
-                gl.text = Loc.T("Nine'nin hediyesi") + " · " + app.Iap.LocalizedPrice(Skus.Starter) + "\n<size=26>" +
-                          Loc.T("2.000 coin + 3'er güçlendirici · bitişe") + $" {(int)left.TotalHours}:{left.Minutes:00}</size>";
-                var gol = gift.gameObject.AddComponent<Outline>();   // teklif olduğu görünsün (düz zeminde yazı gibi duruyordu)
-                gol.effectColor = Theme.WithAlpha(Theme.Gold, 0.85f);
-                gol.effectDistance = new Vector2(3, -3);
-                app.Analytics.Track("starter_offer_shown", ("where", "fail"), ("level", run.Level.Id));
-            }
-
-            // ---------------------------------------------------------------------------------------------------------
-            // Tek altın düğme (17.12): kartta yalnızca EN İYİ çıkış altın renklidir; ötekiler sakin panel. Videoda oyuncunun
-            // elinde 2 Geri Al vardı ama düğme etiket gibi duruyordu; "Yol göster" ve "Tekrar dene" ikisi birden altındı,
-            // oyuncu bedava çıkışı görmeden coin harcadı. Sıra: elindeki güçlendirici › ücretsiz Nine › reklamla/coinle devam.
-            // ---------------------------------------------------------------------------------------------------------
+            bool early = run.Level.Id <= 10;
             bool gold = false;
+            string primaryKind = "";
             Button Main(string label, Action tap)
             {
                 gold = true;
@@ -604,70 +610,44 @@ namespace Kilim.Game
                 app.Delay(0.9f, () => { if (b != null) Fx.Breathe(b.transform, 0.03f, 1.4f); });
                 return b;
             }
-            // İkincil düğmeler çıkış düğmeleriyle aynı sakin zeminde (Panel rengi kartın üstünde görünmüyor, etiket gibi duruyordu)
             Button Side(string label, Action tap, float h = 104, int font = 38) => Ui.Button(card, label, tap, Theme.Neutral, Theme.Ink, h, font);
             void Note(string text) => Ui.Fit(Ui.Label(card, text, 30, Theme.Muted, TextAnchor.MiddleCenter, false, 44), 0.75f);
+            void Choice(string kind) => app.Analytics.Track("fail_choice", ("level", run.Level.Id), ("choice", kind), ("coins", wallet.Coins), ("step", step));
 
-            // 1) Elindeki, GERÇEKTEN kurtaran güçlendirici (bedava, internet gerekmez): altın düğme.
-            //    Geri Al her zaman işe yarar. Yama yalnız kalan boş karelerin hepsini kapatmaya yetiyorsa (ve desen eşiği
-            //    tutuyorsa) önerilir; yoksa hakkı boşa harcatırdı. Değiştir bir şans denemesidir, öne çıkarılmaz.
-            Booster? owned = null;
             BoosterService boosters = null;
-            try
+            try { boosters = new BoosterService(wallet, cfg); } catch (Exception e) { Debug.LogWarning(e); }
+
+            if (early)
             {
-                boosters = new BoosterService(wallet, cfg);
-                if (wallet.BoosterCount(Booster.Undo) > 0 && Applicable(s, boosters, Booster.Undo)) owned = Booster.Undo;
-                else if (holes > 0 && wallet.BoosterCount(Booster.SingleStitch) >= holes && s.Board.MatchCount >= s.MinMatchToWin
-                         && Applicable(s, boosters, Booster.SingleStitch)) owned = Booster.SingleStitch;
-                if (owned.HasValue)
+                // Öğrenme bölümleri: bedava kurtarma öne (elindeki Geri Al ya da ücretsiz Nine), ücretli devam yok.
+                try
                 {
-                    var ob = owned.Value;
-                    Main(Loc.T(GameScreen.BoosterName(ob)) + " · " + Loc.T($"{wallet.BoosterCount(ob)} hakkın var"), () => { Close(); game.Rescue(ob); });
-                    if (ob == Booster.SingleStitch)
-                        Note(holes == 1 ? Loc.T("Kalan tek boş kareyi Yama ile kapatıp bölümü bitirebilirsin.") : Loc.T($"Kalan {holes} boş kareyi Yama ile kapatıp bölümü bitirebilirsin."));
-                    app.Analytics.Track("fail_primary", ("level", run.Level.Id), ("kind", ob.ToString()));
+                    if (boosters != null && wallet.BoosterCount(Booster.Undo) > 0 && Applicable(s, boosters, Booster.Undo))
+                    {
+                        Main(Loc.T(GameScreen.BoosterName(Booster.Undo)) + " · " + Loc.T($"{wallet.BoosterCount(Booster.Undo)} hakkın var"), () => { Choice("undo"); Close(); game.Rescue(Booster.Undo); });
+                        primaryKind = "undo";
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning(e); }
+                if (s.HistoryCount > 0)
+                {
+                    int gc = game.GuideCost;
+                    string gl2 = gc == 0 ? Loc.T("Nine yol göstersin · ücretsiz") : Loc.T($"Nine yol göstersin · ● {gc}");
+                    void Guide() { Choice("guide"); Close(); game.OfferGuide(() => Show(run, game), game.Resume); }
+                    if (!gold && gc == 0) { Main(gl2, Guide); primaryKind = "guide"; }
+                    else Side(gl2, Guide);
+                    Note("Hatalı hamleleri geri alır, sonuna kadar yol gösterir.");
                 }
             }
-            catch (Exception e) { Debug.LogWarning(e); }
-
-            // 2) Nine yol göstersin: en az geri alma + bölüm bitene kadar her hamle gösterilir. İlk bölümlerde ve bu bölümde
-            //    bir kez ödendiyse ücretsiz; ücretliyse kaç hamlenin geri alınacağı onaydan önce yazılır (GameScreen.OfferGuide).
-            if (s.HistoryCount > 0)
-            {
-                int gc = game.GuideCost;
-                string gl2 = gc == 0 ? Loc.T("Nine yol göstersin · ücretsiz") : Loc.T($"Nine yol göstersin · ● {gc}");
-                void Guide() { Close(); game.OfferGuide(() => Show(run, game), game.Resume); }
-                if (!gold && gc == 0) { Main(gl2, Guide); app.Analytics.Track("fail_primary", ("level", run.Level.Id), ("kind", "guide")); }
-                else Side(gl2, Guide);
-                Note("Hatalı hamleleri geri alır, sonuna kadar yol gösterir.");
-            }
-
-            // 3) Öteki güçlendiriciler (elindeki ya da coin'le): küçük sıra
+            else
             try
             {
-                var rescue = Ui.HStack(card, 14, 0, TextAnchor.MiddleCenter, 100, "Rescue");
-                int shown = 0;
-                foreach (Booster b in new[] { Booster.SingleStitch, Booster.Undo, Booster.Swap })
+                // İlk gerçek kayıp: başlangıç paketi 48 saatlik sayacı burada başlar (bir kez).
+                if (app.Config.StarterOnFirstFail && app.Meta.Starter.OnNeed(pr))
                 {
-                    if (owned.HasValue && owned.Value == b) continue;
-                    bool usable = wallet.IsUnlocked(b) || wallet.BoosterCount(b) > 0;
-                    bool affordable = wallet.BoosterCount(b) > 0 || wallet.Coins >= cfg.BoosterPrice[b];
-                    if (!usable || !affordable || boosters == null || !Applicable(s, boosters, b)) continue;
-                    var bb = b;
-                    string cost = wallet.BoosterCount(b) > 0 ? $"×{wallet.BoosterCount(b)}" : $"● {cfg.BoosterPrice[b]}";
-                    Ui.Button(rescue, Loc.T(GameScreen.BoosterName(b)) + " · " + cost, () => { Close(); game.Rescue(bb); }, Theme.Neutral, Theme.Ink, 100, 34);
-                    shown++;
+                    app.Save();
+                    app.Analytics.Track("starter_offer_start", ("why", "first_fail"), ("level", run.Level.Id));
                 }
-                if (shown == 0) UnityEngine.Object.Destroy(rescue.gameObject);
-            }
-            catch (Exception e) { Debug.LogWarning(e); }
-
-            // 4) Devam paketi (merdiven): +2 Yama (Tek İlmek) ve +1 Değiştir. İlk 10 bölümde ücretli devam gösterilmez.
-            //    Yazıda güçlendiricinin oyundaki adı kullanılır (17.12): "Tek İlmek" oyuncunun hiçbir yerde görmediği eski addı.
-            bool early = run.Level.Id <= 10;
-            if (!early)
-            try
-            {
                 void Done(string how)
                 {
                     app.Analytics.Track("continue_result", ("level", run.Level.Id), ("step", step), ("price", price), ("result", how));
@@ -676,45 +656,111 @@ namespace Kilim.Game
                     game.Resume();
                     game.GuideAfterContinue();
                 }
-
-                Ui.Label(card, "Devam paketi: +2 Yama ve +1 Değiştir", 32, Theme.Ink, TextAnchor.MiddleCenter, true);
-                // Reklamla devam bedavadır: altın düğme yoksa o altın olur (coin/para isteyen düğme altın olmaz)
+                string pack = "<size=28>" + Loc.T("+2 Yama ve +1 Değiştir") + "</size>";
                 bool adPossible = app.Config.ContinueAdEnabled && ladder.CanUseAd && app.RewardedAllowed(RvPlacement.Continue);
                 bool adShown = adPossible && app.Ads.RewardedReady && app.RewardedOffer(RvPlacement.Continue);
-                void Ad() => app.ShowRewarded(RvPlacement.Continue, () => { if (ladder.ContinueWithRewardedAd(wallet, run.Session)) Done("ad"); });
-                if (adShown && !gold) { Main(Loc.T("Reklam izle · ücretsiz devam"), Ad); adShown = false; app.Analytics.Track("fail_primary", ("level", run.Level.Id), ("kind", "ad")); }
+                void Ad() { Choice("ad"); app.ShowRewarded(RvPlacement.Continue, () => { if (ladder.ContinueWithRewardedAd(wallet, run.Session)) Done("ad"); }); }
+
                 if (wallet.Coins >= price)
                 {
-                    void Coins() { if (ladder.TryContinueWithCoins(wallet, run.Session)) Done("coin"); }
-                    if (!gold) { Main(Loc.T($"Devam · ● {Fmt.N(price)}"), Coins); app.Analytics.Track("fail_primary", ("level", run.Level.Id), ("kind", "coin")); }
-                    else Side(Loc.T($"Devam · ● {Fmt.N(price)}"), Coins);
+                    var mb = Main(Loc.T($"Devam · ● {Fmt.N(price)}") + "\n" + pack, () => { Choice("coin"); if (ladder.TryContinueWithCoins(wallet, run.Session)) Done("coin"); });
+                    Ui.Size(mb.gameObject, -1, 140);
+                    primaryKind = "coin";
                 }
                 else
                 {
-                    string sku = Skus.SmallestPackCovering(price - wallet.Coins);
-                    Side(Loc.T($"Devam · {app.Iap.LocalizedPrice(sku)}"), () =>
-                        app.Buy(sku, "continue", () =>
+                    string starterPrice = app.Iap.LocalizedPrice(Skus.Starter);
+                    if (!pr.StarterBought && app.Meta.Starter.IsVisible(pr) && !string.IsNullOrEmpty(starterPrice))
+                    {
+                        StarterCard(app, card, run.Level.Id, starterPrice, () => { Choice("starter"); app.Buy(Skus.Starter, "fail_offer", () => { Close(); app.Nav.Toast(Loc.T("Nine'nin hediyesi geldi! Güçlendiricilerle devam et.")); Show(run, game); }); });
+                        gold = true; primaryKind = "starter";
+                    }
+                    else
+                    {
+                        string sku = Skus.SmallestPackCovering(price - wallet.Coins);
+                        var mb = Main(Loc.T($"Devam · {app.Iap.LocalizedPrice(sku)}") + "\n" + pack, () =>
                         {
-                            if (ladder.TryContinueWithCoins(wallet, run.Session)) Done("iap");
-                        }));
-                    Note(Loc.T($"Coin {Fmt.N(wallet.Coins)} / {Fmt.N(price)} · {Fmt.N(Skus.CoinsOf(sku))} coin paketi alınır, {Fmt.N(price)} harcanır"));
+                            Choice("iap");
+                            app.Buy(sku, "continue", () => { if (ladder.TryContinueWithCoins(wallet, run.Session)) Done("iap"); });
+                        });
+                        Ui.Size(mb.gameObject, -1, 140);
+                        Note(Loc.T($"Coin {Fmt.N(wallet.Coins)} / {Fmt.N(price)} · {Fmt.N(Skus.CoinsOf(sku))} coin paketi alınır, {Fmt.N(price)} harcanır"));
+                        primaryKind = "iap";
+                    }
                 }
-                if (adShown) Side(Loc.T("Reklam izle · ücretsiz devam"), Ad);
-                else if (adPossible && !app.Backend.Online)
-                    Note("İnternet yok: reklamla devam şu an kullanılamıyor.");
+                if (adShown)
+                {
+                    var ab = Ui.Button(card, Loc.T("Reklam izle · ücretsiz devam"), Ad, Theme.Panel, Theme.Gold, 108, 38);
+                    var aol = ab.gameObject.AddComponent<Outline>();
+                    aol.effectColor = Theme.WithAlpha(Theme.Gold, 0.9f);
+                    aol.effectDistance = new Vector2(3, -3);
+                    Fx.Pulse(ab.targetGraphic, Theme.Panel, Theme.WithAlpha(Theme.Gold, 0.35f), 1.6f);
+                }
+                else if (adPossible && !app.Backend.Online) Note("İnternet yok: reklamla devam şu an kullanılamıyor.");
             }
             catch (Exception e) { Debug.LogWarning(e); }
+
+            // Elindekiler: kazanılmış güçlendiriciler küçük satırda (yalnız işe yarayanlar; coin'le alınanlar burada yok)
+            if (!early)
+            try
+            {
+                var rescue = Ui.HStack(card, 14, 0, TextAnchor.MiddleCenter, 84, "Rescue");
+                int shown = 0;
+                foreach (Booster b in new[] { Booster.Undo, Booster.SingleStitch, Booster.Swap })
+                {
+                    if (wallet.BoosterCount(b) <= 0 || boosters == null || !Applicable(s, boosters, b)) continue;
+                    var bb = b;
+                    Ui.Button(rescue, Loc.T(GameScreen.BoosterName(b)) + $" ×{wallet.BoosterCount(b)}", () => { Choice("owned_" + bb); Close(); game.Rescue(bb); }, Theme.Neutral, Theme.Ink, 84, 30);
+                    shown++;
+                }
+                if (shown == 0) UnityEngine.Object.Destroy(rescue.gameObject);
+            }
+            catch (Exception e) { Debug.LogWarning(e); }
+
+            app.Analytics.Track("fail_shown", ("level", run.Level.Id), ("primary", primaryKind), ("coins", wallet.Coins), ("step", step),
+                ("undo", wallet.BoosterCount(Booster.Undo)), ("swap", wallet.BoosterCount(Booster.Swap)), ("stitch", wallet.BoosterCount(Booster.SingleStitch)),
+                ("ilmek", wallet.Ilmek), ("lives", app.Meta.Lives.Count));
 
             // 5) Her zaman: baştan dene ve ana menü (etik kural: eşit boy, her durumda görünür; ikisi de sakin renkte).
             bool lifeCost = !app.Meta.LossIsFree(run, false);
             var exits = Ui.HStack(card, 16, 0, TextAnchor.MiddleCenter, 108);
             Ui.Button(exits, lifeCost ? "Baştan dene · 1 can" : "Baştan dene", () =>
             {
+                app.Analytics.Track("fail_choice", ("level", run.Level.Id), ("choice", "restart"), ("coins", wallet.Coins), ("step", step));
                 Close();
                 if (early) { app.GiveUp(run, "fail"); app.Save(); app.StartLevel(run.Level.Id); }
                 else GiveUpConfirm(run, game, restart: true);
             }, Theme.Neutral, Theme.Ink, 108, 36);
-            Ui.Button(exits, "Ana menü", () => { Close(); GiveUpConfirm(run, game, restart: false); }, Theme.Neutral, Theme.Ink, 108, 36);
+            Ui.Button(exits, "Ana menü", () => { app.Analytics.Track("fail_choice", ("level", run.Level.Id), ("choice", "home"), ("coins", wallet.Coins), ("step", step)); Close(); GiveUpConfirm(run, game, restart: false); }, Theme.Neutral, Theme.Ink, 108, 36);
+        }
+
+        /// <summary>Nine'nin hediyesi: görsel kart (içerik ikonları, fiyat, sayaç). Ana teklif; sönük bir satır değil.</summary>
+        internal static void StarterCard(App app, Transform parent, int level, string price, Action buy)
+        {
+            var left = app.Meta.Starter.Remaining(app.Profile);
+            var box = Ui.Card(parent, 10, 24, Theme.Cream);
+            var ol = box.gameObject.AddComponent<Outline>();
+            ol.effectColor = Theme.WithAlpha(Theme.Gold, 0.95f);
+            ol.effectDistance = new Vector2(4, -4);
+            Ui.Label(box, Loc.T("Nine'nin hediyesi"), 44, Theme.Primary, TextAnchor.MiddleCenter, true);
+            var row = Ui.HStack(box, 26, 0, TextAnchor.MiddleCenter, 92);
+            row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+            void Item(Sprite icon, string text)
+            {
+                var it = Ui.HStack(row, 8, 0, TextAnchor.MiddleCenter, 92);
+                it.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+                Ui.Icon(it, icon, 64);
+                Ui.Label(it, text, 36, Theme.Ink, TextAnchor.MiddleLeft, true);
+            }
+            Item(Art.Coin, "2.000");
+            Item(Art.Icon("undo"), "×3");
+            Item(Art.Icon("swap"), "×3");
+            Item(Art.Icon("stitch"), "×3");
+            Ui.Label(box, Loc.T("24 saat reklamsız · tek seferlik teklif") + $" · {(int)left.TotalHours}:{left.Minutes:00}", 28, Theme.Muted, TextAnchor.MiddleCenter);
+            var b = Ui.Button(box, Loc.T("Al ve devam et") + " · " + price, buy, Theme.Gold, Theme.OnAccent, 120, 42);
+            app.Delay(0.9f, () => { if (b != null) Fx.Breathe(b.transform, 0.03f, 1.4f); });
+            Fx.PopIn(box, 0.4f, 0.2f);
+            app.Analytics.Track("starter_offer_shown", ("where", "fail"), ("level", level));
         }
 
         private static bool Applicable(GameSession s, BoosterService boosters, Booster b) =>

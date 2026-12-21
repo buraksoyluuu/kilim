@@ -344,11 +344,15 @@ namespace Kilim.Game
             Debug.Log($"[Kilim] {Count} bölüm yüklendi");
         }
 
+        /// <summary>Zorluk testeresi (0.6.1): bu bölümler en az Zor sayılır (uzak ayar saw_levels).</summary>
+        public HashSet<int> Saw = new HashSet<int>();
+
         public LevelData Get(int id)
         {
             int region = (id - 1) / PerRegion + 1;
-            if (id <= Count) return _regions.TryGetValue(region, out var list) ? list.Find(l => l.Id == id) : null;
-            return GetExtended(id);
+            var l = id <= Count ? (_regions.TryGetValue(region, out var list) ? list.Find(x => x.Id == id) : null) : GetExtended(id);
+            if (l != null && Saw != null && Saw.Contains(id) && l.Tier < LevelTier.Hard) l.Tier = LevelTier.Hard;
+            return l;
         }
 
         public IReadOnlyList<LevelData> Region(int r) => _regions.TryGetValue(r, out var l) ? l : new List<LevelData>();

@@ -11,14 +11,15 @@ namespace Kilim.Core
         public int StartingCoins = 500;
         // Ekonomi dengesi (0.5.1): ortalama oyuncu ~2 bölümde 1 ipucu (100), ~4 bölümde 1 devam (300) kazanır;
         // 1.000 coin paketi (0,99 $) ≈ 12–14 bölüm. Bonuslar temel ödüle TOPLANIR (çarpılmaz) ve tek bölüm üst sınırlıdır.
-        public int WinBase = 40;
-        public int WinPerExtraStar = 15;
+        // 0.6.1 (21.12 video analizi): cüzdan hiç daralmıyordu (16 bölümde 450–900 coin, harcama sebebi yok). Bölüm ödülü yarıya.
+        public int WinBase = 20;
+        public int WinPerExtraStar = 8;
         public int BossBonus = 80;
         /// <summary>Tek bölümden (reklam ×2 hariç) gelebilecek en çok coin. Uzak ayar: win_coin_cap.</summary>
         public int WinCoinCap = 350;
         public int PiggyPerWin = 20;
         public int PiggyCap = 2000;
-        public int FreeBoostersOnUnlock = 3;
+        public int FreeBoostersOnUnlock = 1;   // 0.6.1: tanıtımda 1 tane (önce 3; envanter hep doluydu). Uzak ayar: free_boosters_unlock
         public int[] ContinueLadder = { 300, 900, 1800 };   // ilk devam ucuz (önce 600): ilk kayıpta bırakma azalsın
         public int ContinueGrantSingleStitch = 2;
         public int ContinueGrantSwap = 1;

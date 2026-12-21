@@ -97,5 +97,36 @@ namespace Kilim.Core.Tests
             Assert.Equal(p.ReviewAskedMs, back.ReviewAskedMs);
             Assert.Equal(1, back.ReviewAskCount);
         }
-    }
+    
+        [Test("ECO-061")]
+        public static void MoneyFlow061Defaults()
+        {
+            var c = new GameConfig();
+            Assert.Equal(36, c.Economy.WinCoins(3, false), "bölüm ödülü yarıya");
+            Assert.Equal(1, c.Economy.FreeBoostersOnUnlock);
+            Assert.Equal(10, c.AreaUnlimitedLivesMinutes);
+            Assert.Equal(5, c.AutoUndoUntil);
+            Assert.True(c.SawLevels.Contains(10) && c.SawLevels.Contains(15), "testere dişleri");
+            Assert.Equal(3, c.WinAdMult);
+            c.Apply("{\"saw_levels\":\"12, 18\",\"win_ad_mult\":9,\"free_boosters_unlock\":3,\"auto_undo_until\":12,\"starter_on_fail\":0}");
+            Assert.True(c.SawLevels.SetEquals(new[] { 12, 18 }));
+            Assert.Equal(5, c.WinAdMult, "çarpan en çok 5");
+            Assert.Equal(3, c.Economy.FreeBoostersOnUnlock);
+            Assert.Equal(12, c.AutoUndoUntil);
+            Assert.False(c.StarterOnFirstFail);
+        }
+
+        [Test("WIN-AD-MULT")]
+        public static void WinAdGivesTripleCapped()
+        {
+            var m = MetaTests.NewMeta();
+            var run = MetaTests.WinLevel(m, TestLevels.Region1[5]);
+            var r = m.CompleteWin(run);
+            r.CanDoubleCoins = true;
+            int c0 = m.Wallet.Coins;
+            Assert.True(m.DoubleWinCoins(run));
+            Assert.Equal(Math.Min(r.Coins * 2, m.Config.WinDoubleMax), m.Wallet.Coins - c0, "×3: iki kat ek");
+            Assert.False(m.DoubleWinCoins(run), "bir kez");
+        }
+}
 }

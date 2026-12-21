@@ -20,7 +20,7 @@ namespace Kilim.Core.Tests
         /// <summary>Eski reklam ritmi (6. bölümden, süre aralıksız): kural testleri sabit kalsın.</summary>
         internal static Meta LegacyAds(Meta m) { m.Config.InterFromLevel = 6; m.Config.InterGapSeconds = 0; return m; }
 
-        private static LevelRun WinLevel(Meta m, LevelData l)
+        internal static LevelRun WinLevel(Meta m, LevelData l)
         {
             var run = m.StartLevel(l);
             foreach (var step in run.Level.Solution) PlaceCells(run.Session, SlotOf(run.Session, step.QueueIndex), step.Cells);
@@ -142,7 +142,7 @@ namespace Kilim.Core.Tests
             var r1 = m.CompleteWin(run);
             var r2 = m.CompleteWin(run);
             Assert.True(ReferenceEquals(r1, r2));
-            Assert.Equal(570, m.Wallet.Coins);
+            Assert.Equal(536, m.Wallet.Coins);
             Assert.Equal(3, m.Wallet.Ilmek);
             Assert.Equal(20, m.Wallet.Piggy);
             Assert.Equal(1, m.Profile.SeasonSpools);
@@ -160,7 +160,7 @@ namespace Kilim.Core.Tests
             var json = m.Profile.ToJson();
             var back = PlayerProfile.FromJson(json);
             Assert.Equal(json, back.ToJson(), "aynı JSON");
-            Assert.Equal(570, back.Wallet.Coins);
+            Assert.Equal(536, back.Wallet.Coins);
             Assert.Equal(3, back.Wallet.BestStars(1));
             Assert.True(back.NoAds);
             Assert.True(PlayerProfile.FromJson("{bozuk") == null, "bozuk kayıt null");
@@ -371,16 +371,18 @@ namespace Kilim.Core.Tests
         {
             var clock = NewClock();
             var m = NewMeta(clock);
-            m.Starter.OnLevelWon(m.Profile, 7);
+            int at = m.Config.StarterPackLevel;   // 0.6.1: asıl tetik ilk kayıp (OnNeed); bölüm eşiği yedek
+            m.Starter.OnLevelWon(m.Profile, at - 1);
             Assert.False(m.Starter.IsVisible(m.Profile));
-            m.Starter.OnLevelWon(m.Profile, 8);
+            m.Starter.OnLevelWon(m.Profile, at);
             Assert.True(m.Starter.IsVisible(m.Profile));
             clock.Advance(TimeSpan.FromHours(47));
             Assert.Equal(1, (int)Math.Round(m.Starter.Remaining(m.Profile).TotalHours));
             clock.Advance(TimeSpan.FromHours(2));
             Assert.False(m.Starter.IsVisible(m.Profile));
-            m.Starter.OnLevelWon(m.Profile, 9);
+            m.Starter.OnLevelWon(m.Profile, at + 1);
             Assert.False(m.Starter.IsVisible(m.Profile), "yeniden başlamaz");
+            Assert.False(m.Starter.OnNeed(m.Profile), "kayıpta da yeniden başlamaz");
         }
 
         [Test("IAP-04, IAP-11, IAP-10")]
@@ -856,7 +858,8 @@ namespace Kilim.Core.Tests
         {
             var m = NewMeta();
             Assert.True(m.StartLevel(Region1[1]).Session.AutoUndoOnStuck, "öğrenme bölümü");
-            Assert.True(m.StartLevel(Region1[11]).Session.AutoUndoOnStuck, "ilk 20 bölüm öğrenme");
+            Assert.True(m.StartLevel(Region1[4]).Session.AutoUndoOnStuck, "ilk 5 bölüm öğrenme");
+            Assert.True(!m.StartLevel(Region1[11]).Session.AutoUndoOnStuck, "0.6.1: 6. bölümden sonra otomatik geri alma yok");
             var late = TestLevels.WithId(Region1[11], 25);
             Assert.True(!m.StartLevel(late).Session.AutoUndoOnStuck, "normal bölüm");
             m.Profile.FailsByLevel[25] = 2;

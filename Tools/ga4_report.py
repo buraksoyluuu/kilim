@@ -30,3 +30,14 @@ if os.environ.get('DETAIL', 'rv') == 'rv':
         except SystemExit:
             print('  (boyut yok)', dim); continue
         print('==', dim); [print(*a, *b) for a, b in rows]
+
+# Ayrıntı: kayıp kartı (0.6.1). Hangi ana teklif gösterildi, oyuncu neyi seçti (DETAIL=fail).
+if os.environ.get('DETAIL', 'rv') in ('fail', 'all'):
+    FAIL = {'filter': {'fieldName': 'eventName', 'inListFilter': {'values': ['fail_shown', 'fail_choice', 'starter_offer_shown', 'starter_offer_start', 'continue_result']}}}
+    print('== kayıp kartı sürüm'); [print(*a, *b) for a, b in run(['eventName', 'appVersion'], ['eventCount', 'totalUsers'], FAIL, limit=80)]
+    for dim in ('customEvent:primary', 'customEvent:choice', 'customEvent:result'):
+        try:
+            rows = run(['eventName', dim], ['eventCount', 'totalUsers'], FAIL, limit=80)
+        except SystemExit:
+            print('  (boyut yok)', dim); continue
+        print('==', dim); [print(*a, *b) for a, b in rows]

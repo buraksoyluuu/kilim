@@ -157,7 +157,7 @@ namespace Kilim.Core
                 ZenMode = isDaily,
                 // Usta tarzı: eğitim bölümleri dışında tıkanma bağışlanmaz (ne öğrenme dönemi ne 2 kayıp yardımı ne bölüm bağışı).
                 AutoUndoOnStuck = !isDaily && (Profile.MasterMode ? level.Id <= Config.TutorialLastLevel
-                    : level.Id <= Config.Lives.FreeUntilLevel || Profile.EasyMode || StuckAssist(level.Id)),
+                    : level.Id <= Math.Min(Config.AutoUndoUntil, Config.Lives.FreeUntilLevel) || Profile.EasyMode || StuckAssist(level.Id)),   // 0.6.1: 12 → 5
                 StuckForgive = isDaily || Profile.MasterMode ? 0 : Config.StuckForgive,   // ilk tıkanma kayıp değil: son hamle geri alınır
             };
             // Dengeli/Uzman: tahtayı rastgele doldurmak yetmez, desenin en az yarısı tutmalı (test geri bildirimi)
@@ -396,7 +396,8 @@ namespace Kilim.Core
             var r = run.Report;
             if (r == null || r.Doubled || !r.CanDoubleCoins) return false;
             r.Doubled = true;
-            int extra = Config.WinDoubleMax > 0 ? Math.Min(r.Coins, Config.WinDoubleMax) : r.Coins;
+            int extra = r.Coins * (Math.Max(2, Config.WinAdMult) - 1);   // 0.6.1: ×3 (dolu cüzdana ×2 kimseyi reklama çekmiyordu)
+            if (Config.WinDoubleMax > 0) extra = Math.Min(extra, Config.WinDoubleMax);
             Wallet.AddCoins(extra);
             r.DoubledExtra = extra;
             // Ödüllü reklam sayımı reklamı gösteren katmanda (App.ShowRewarded) tek yerden yapılır.

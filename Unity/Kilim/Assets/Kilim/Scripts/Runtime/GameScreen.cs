@@ -3111,7 +3111,7 @@ namespace Kilim.Game
                     if (App.Meta.Wallet.BoosterCount(kv.Key) > App.Config.Economy.FreeBoostersOnUnlock)
                         App.Nav.Toast(Loc.T($"{BoosterName(kv.Key)} hediyesi: +{App.Config.Economy.FreeBoostersOnUnlock}"), 2.6f);
                     else
-                        NewThing($"Yeni: {BoosterName(kv.Key)}", $"{what}\n3 tane hediye!", Art.Icon(kv.Key == Booster.Undo ? "undo" : kv.Key == Booster.Swap ? "swap" : "stitch"));
+                        NewThing($"Yeni: {BoosterName(kv.Key)}", App.Config.Economy.FreeBoostersOnUnlock > 0 ? $"{what}\n{App.Config.Economy.FreeBoostersOnUnlock} tane hediye!" : what, Art.Icon(kv.Key == Booster.Undo ? "undo" : kv.Key == Booster.Swap ? "swap" : "stitch"));
                 }
                 }
             if (_rank.Index > 0 && App.Profile.RankSeen < _rank.Index)

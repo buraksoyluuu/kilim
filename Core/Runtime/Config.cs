@@ -59,7 +59,7 @@ namespace Kilim.Core
         public int TierCoinBonusHard = 50, TierCoinBonusBoss = 50, TierCoinBonusExtreme = 100, TierCoinBonusUltra = 150;
         /// <summary>Tier başına süre çarpanı (canlı ayar). Uzak ayar: tier_timer_mult_easy/normal/hard/boss.</summary>
         public readonly Dictionary<LevelTier, double> TierTimerMult = new Dictionary<LevelTier, double>
-            { { LevelTier.Easy, 1.0 }, { LevelTier.Normal, 1.0 }, { LevelTier.Hard, 1.0 }, { LevelTier.Boss, 1.0 }, { LevelTier.Extreme, 0.85 }, { LevelTier.Ultra, 0.75 } };
+            { { LevelTier.Easy, 1.0 }, { LevelTier.Normal, 1.0 }, { LevelTier.Hard, 0.8 }, { LevelTier.Boss, 0.85 }, { LevelTier.Extreme, 0.85 }, { LevelTier.Ultra, 0.75 } };
         /// <summary>Hedef ilk deneme kazanma oranı (analitik karşılaştırma). Uzak ayar: tier_win_min_/tier_win_max_&lt;tier&gt;.</summary>
         public readonly Dictionary<LevelTier, (double min, double max)> TierWinTarget = new Dictionary<LevelTier, (double, double)>
             { { LevelTier.Easy, (0.90, 1.0) }, { LevelTier.Normal, (0.75, 0.85) }, { LevelTier.Hard, (0.50, 0.65) }, { LevelTier.Boss, (0.40, 0.55) },
@@ -118,7 +118,7 @@ namespace Kilim.Core
         /// <summary>Evin albümü tamamlanınca coin. Uzak ayar: album_reward_coins, album_on.</summary>
         public int AlbumRewardCoins = 1000;
         public bool AlbumOn = true;
-        public int StarterPackLevel = 8;
+        public int StarterPackLevel = 30;   // 0.6.1: asıl tetik ilk gerçek kayıp (StarterOnFirstFail); bu yalnız hiç kaybetmeyen için yedek
         public int StarterPackHours = 48;
         /// <summary>
         /// Coin yetmediğinde reklamla kapatılabilen en büyük eksik ve reklamın verdiği coin adımı (uzak ayar: coin_short_ad_max,
@@ -150,10 +150,10 @@ namespace Kilim.Core
         public bool SoftTimer(int levelId) => levelId <= TimerSoftUntil;
         public double EarlyTimerMult(int levelId) => levelId <= TimerEarlyUntil ? TimerEarlyMult : 1.0;
         /// <summary>Bu bölüme kadar (dahil) süre "yumuşak": bitince bölüm kaybedilmez, yalnız süre bonusu gider. Uzak ayar: timer_soft_until.</summary>
-        public int TimerSoftUntil = 20;
+        public int TimerSoftUntil = 9;   // 0.6.1: 20 → 9. Dengeli oyuncu 20. bölüme kadar hiç kaybetmiyordu.
         /// <summary>İlk süreli bölümlerde (TimerFromLevel..TimerEarlyUntil) süre bu kadar bol. Uzak ayar: timer_early_mult.</summary>
         public double TimerEarlyMult = 1.7;
-        public int TimerEarlyUntil = 10;
+        public int TimerEarlyUntil = 9;   // 0.6.1: 10. bölüm (testerenin ilk dişi) bol süreyle başlamasın
         /// <summary>Süreli bölümü süre dolmadan bitirene ek coin (0 = kapalı). Uzak ayar: time_bonus_coins.</summary>
         public int TimeBonusCoins = 10;
         /// <summary>Nine'nin sesi uzaktan kapatılabilir (nine_voice=false: hiç konuşmaz, ayar da gizlenir). Bekleme ve oturum sınırı da uzaktan.</summary>
@@ -165,7 +165,7 @@ namespace Kilim.Core
         public int TimeExtendSeconds = 15;
         public int TimeExtendCoins = 200;
         /// <summary>Alan tamamlayınca hediye sınırsız can (dakika).</summary>
-        public int AreaUnlimitedLivesMinutes = 30;
+        public int AreaUnlimitedLivesMinutes = 10;   // 0.6.1: 30 → 10 (videoda oyunun çoğu "∞ can")
         /// <summary>Coinle ipucu: sıradaki doğru hamleyi gösterir.</summary>
         public int HintCoins = 100;
         /// <summary>Dengeli/Uzman tarzda geçmek için en az desen yüzdesi (1★). Sakin, günlük ve ilk bölümlerde yok. Uzak: win_min_pattern_pct.</summary>
@@ -193,6 +193,18 @@ namespace Kilim.Core
         public int GoldCoin = 10;
         /// <summary>KVKK rızası yokken Firebase'e kimliksiz (Consent Mode: analytics_storage=denied) ölçüm gitsin mi.</summary>
         public bool AnalyticsAnonymousOn = true;
+
+        // ---------- 0.6.1 para akışı ----------
+        /// <summary>Dengeli/Uzman'da otomatik geri alma (tıkanınca sökme) bu bölüme kadar. Uzak ayar: auto_undo_until.</summary>
+        public int AutoUndoUntil = 5;
+        /// <summary>Zorluk testeresi: bu bölümler en az "Zor" sayılır (sıkı süre, bonus, Güçlü başla teklifi). Uzak ayar: saw_levels (virgüllü).</summary>
+        public HashSet<int> SawLevels = new HashSet<int> { 10, 15, 25 };
+        /// <summary>Kazanma ekranı reklam çarpanı (2 = coin ×2). Uzak ayar: win_ad_mult.</summary>
+        public int WinAdMult = 3;
+        /// <summary>Başlangıç paketi ilk gerçek kayıpta açılır (48 saat). Uzak ayar: starter_on_fail.</summary>
+        public bool StarterOnFirstFail = true;
+        /// <summary>Kazanma ekranında ev işine yönlendirme yalnız ilk ziyarette (sonrası ana ekranda). Uzak ayar: win_house_soft_cta.</summary>
+        public bool WinHouseSoftCta = false;
 
         public static GameConfig Default => new GameConfig();
         private static DateTime DateOr(string iso, DateTime fallback) =>
@@ -284,6 +296,13 @@ namespace Kilim.Core
             TimeExtendSeconds = Math.Max(5, Data.Int(d, "time_extend_s", TimeExtendSeconds));
             TimeExtendCoins = Math.Max(0, Data.Int(d, "time_extend_coins", TimeExtendCoins));
             AreaUnlimitedLivesMinutes = Math.Max(0, Data.Int(d, "area_inf_lives_min", AreaUnlimitedLivesMinutes));
+            AutoUndoUntil = Math.Max(0, Data.Int(d, "auto_undo_until", AutoUndoUntil));
+            WinAdMult = Clamp(Data.Int(d, "win_ad_mult", WinAdMult), 2, 5);
+            StarterOnFirstFail = Data.Int(d, "starter_on_fail", StarterOnFirstFail ? 1 : 0) == 1;
+            WinHouseSoftCta = Data.Int(d, "win_house_soft_cta", WinHouseSoftCta ? 1 : 0) == 1;
+            Economy.FreeBoostersOnUnlock = Clamp(Data.Int(d, "free_boosters_unlock", Economy.FreeBoostersOnUnlock), 0, 5);
+            var saw = Data.Str(d, "saw_levels", null);
+            if (saw != null) SawLevels = new HashSet<int>(saw.Split(',').Select(x => int.TryParse(x.Trim(), out var n) ? n : 0).Where(n => n > 0));
             InterTeenGapLevels = Data.Int(d, "inter_teen_gap_levels", InterTeenGapLevels);
             RewardedDailyCap = Data.Int(d, "rewarded_daily_cap", RewardedDailyCap);
             RewardedGapSeconds = Math.Max(0, Data.Int(d, "rewarded_gap_s", RewardedGapSeconds));

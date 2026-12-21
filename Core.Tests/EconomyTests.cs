@@ -21,10 +21,10 @@ namespace Kilim.Core.Tests
         [Test("WIN-03")]
         public static void WinCoinsFormula()
         {
-            Assert.Equal(40, Cfg.WinCoins(1, false));
-            Assert.Equal(55, Cfg.WinCoins(2, false));
-            Assert.Equal(70, Cfg.WinCoins(3, false));
-            Assert.Equal(150, Cfg.WinCoins(3, true));
+            Assert.Equal(20, Cfg.WinCoins(1, false));
+            Assert.Equal(28, Cfg.WinCoins(2, false));
+            Assert.Equal(36, Cfg.WinCoins(3, false));
+            Assert.Equal(116, Cfg.WinCoins(3, true));
         }
 
         [Test("STAR-06")]
@@ -36,7 +36,7 @@ namespace Kilim.Core.Tests
             Assert.Equal(1, w.ApplyWin(5, 3, false, Cfg).ilmek, "yalnızca fark");
             Assert.Equal(3, w.Ilmek);
             Assert.Equal(3, w.BestStars(5));
-            Assert.Equal(55 + 40 + 70, w.Coins, "coin her kazanışta");
+            Assert.Equal(28 + 20 + 36, w.Coins, "coin her kazanışta");
         }
 
         [Test("ECO-ADD")]
@@ -47,18 +47,18 @@ namespace Kilim.Core.Tests
             p.MasterMode = true;
             var run = MetaTests.WinFirst(m);
             var r = m.CompleteWin(run);
-            // 3★ normal bölüm: temel 70 + Uzman %25 (temelin) = 87 → çarpma zinciri yok
-            Assert.Equal(70, r.BaseCoins);
-            Assert.Equal(17, r.MasterCoins);
-            Assert.Equal(87, r.Coins);
+            // 3★ normal bölüm: temel 36 + Uzman %25 (temelin) = 45 → çarpma zinciri yok
+            Assert.Equal(36, r.BaseCoins);
+            Assert.Equal(9, r.MasterCoins);
+            Assert.Equal(45, r.Coins);
             Assert.Equal(0, r.CappedCoins);
-            m.Config.Economy.WinCoinCap = 80;
+            m.Config.Economy.WinCoinCap = 40;
             var m2 = MetaTests.NewMeta();
-            m2.Config.Economy.WinCoinCap = 80;
+            m2.Config.Economy.WinCoinCap = 40;
             m2.Profile.MasterMode = true;
             var r2 = m2.CompleteWin(MetaTests.WinFirst(m2));
-            Assert.Equal(80, r2.Coins, "üst sınır");
-            Assert.Equal(7, r2.CappedCoins);
+            Assert.Equal(40, r2.Coins, "üst sınır");
+            Assert.Equal(5, r2.CappedCoins);
         }
 
         [Test("PIG-01, PIG-02")]
@@ -86,12 +86,13 @@ namespace Kilim.Core.Tests
             w.UnlockBoostersUpTo(5, Cfg);
             Assert.False(w.IsUnlocked(Booster.Undo));
             w.UnlockBoostersUpTo(9, Cfg);
-            Assert.Equal(3, w.BoosterCount(Booster.Undo));
-            Assert.Equal(3, w.BoosterCount(Booster.Swap));
+            int f = Cfg.FreeBoostersOnUnlock;   // 0.6.1: 1
+            Assert.Equal(f, w.BoosterCount(Booster.Undo));
+            Assert.Equal(f, w.BoosterCount(Booster.Swap));
             Assert.False(w.IsUnlocked(Booster.SingleStitch));
             w.UnlockBoostersUpTo(12, Cfg);
             w.UnlockBoostersUpTo(13, Cfg);
-            Assert.Equal(3, w.BoosterCount(Booster.SingleStitch), "ikinci kez verilmez");
+            Assert.Equal(f, w.BoosterCount(Booster.SingleStitch), "ikinci kez verilmez");
         }
 
         [Test("BST-09")]
@@ -103,7 +104,7 @@ namespace Kilim.Core.Tests
             var s = new GameSession(ThreeByThree());
             Assert.Equal(BoosterUseResult.NotApplicable, svc.Use(s, Booster.Undo));
             Assert.Equal(BoosterUseResult.NotApplicable, svc.Use(s, Booster.Swap, 0), "kuyruk boş");
-            Assert.Equal(3, w.BoosterCount(Booster.Undo));
+            Assert.Equal(Cfg.FreeBoostersOnUnlock, w.BoosterCount(Booster.Undo));
             Assert.Equal(1000, w.Coins);
         }
 
@@ -114,7 +115,7 @@ namespace Kilim.Core.Tests
             w.UnlockBoostersUpTo(12, Cfg);
             var svc = new BoosterService(w, Cfg);
             var s = new GameSession(Legacy1);
-            for (int i = 0; i < 3; i++) Assert.Equal(BoosterUseResult.Applied, svc.Use(s, Booster.Swap, 0));
+            for (int i = 0; i < Cfg.FreeBoostersOnUnlock; i++) Assert.Equal(BoosterUseResult.Applied, svc.Use(s, Booster.Swap, 0));
             Assert.Equal(0, w.BoosterCount(Booster.Swap));
             Assert.Equal(BoosterUseResult.Applied, svc.Use(s, Booster.Swap, 0));
             Assert.Equal(300, w.Coins, "400 düştü");
