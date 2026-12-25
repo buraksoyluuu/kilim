@@ -18,6 +18,9 @@ def run(dims, mets, filt=None, limit=60, order=None):
 print('== genel'); [print(*a, *b) for a, b in run(['platform'], ['activeUsers', 'newUsers', 'sessions', 'averageSessionDuration'])]
 print('== olaylar'); [print(*a, *b) for a, b in run(['eventName'], ['eventCount', 'totalUsers'], order=[{'metric': {'metricName': 'eventCount'}, 'desc': True}], limit=40)]
 
+# Oda görselleri: hangi platform/sürüm/cihazda iniyor ya da düşüyor (özel boyut gerekmez)
+ROOM = {'filter': {'fieldName': 'eventName', 'inListFilter': {'values': ['room_assets_failed', 'room_assets_downloaded']}}}
+print('== oda görselleri'); [print(*a, *b) for a, b in run(['eventName', 'platform', 'appVersion', 'deviceModel', 'date'], ['eventCount', 'totalUsers'], ROOM, limit=40)]
 # Ayrıntı: ödüllü reklam hunisi (DETAIL=rv). Özel boyutlar kayıtlı değilse o bölüm atlanır.
 if os.environ.get('DETAIL', 'rv') == 'rv':
     RV = {'filter': {'fieldName': 'eventName', 'inListFilter': {'values': ['rv_offer_shown', 'rv_started', 'rv_completed', 'rv_failed', 'ad_impression', 'ad_interstitial']}}}
