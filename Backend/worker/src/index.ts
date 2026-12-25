@@ -192,7 +192,7 @@ function supportPage(lang: string): Response {
 
 // ---------------------------------------------------------------- anonim ölçüm + gösterge sayfası (12.12)
 const STATS_PATH = 'k7w2-dokuma-9fq4x';   // yetenek bağlantısı: yalnız toplu, kişisel olmayan sayılar
-const KEY_RE = /^(ls|lw|lf|lq|tut|iap|adr|adi|open:\d{4}-\d{2}-\d{2})$/;
+const KEY_RE = /^(ls|lw|lf|lq|tut|iap|adr|adi|np|npy|ng|nd|rd|rfi|rff|open:\d{4}-\d{2}-\d{2})$/;
 
 async function metricsIngest(env: Env, body: any) {
   const day = typeof body?.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.d) ? body.d : new Date().toISOString().slice(0, 10);
@@ -214,7 +214,7 @@ async function statsPage(env: Env, url: URL): Promise<Response> {
       SUM(CASE WHEN k='lf' THEN n ELSE 0 END) f, SUM(CASE WHEN k='lq' THEN n ELSE 0 END) q
       FROM metrics WHERE day >= ? AND k IN ('ls','lw','lf','lq') GROUP BY l ORDER BY l`).bind(since).all()).results as any[];
   const op = (await env.DB.prepare(`SELECT k, l, SUM(n) n FROM metrics WHERE k LIKE 'open:%' AND substr(k,6) >= ? GROUP BY k, l`).bind(since).all()).results as any[];
-  const tot = (await env.DB.prepare(`SELECT k, SUM(n) n FROM metrics WHERE day >= ? AND k IN ('iap','adr','adi','tut') GROUP BY k`).bind(since).all()).results as any[];
+  const tot = (await env.DB.prepare(`SELECT k, SUM(n) n FROM metrics WHERE day >= ? AND k IN ('iap','adr','adi','tut','np','npy','ng','nd','rd','rfi','rff') GROUP BY k`).bind(since).all()).results as any[];
   const coh: Record<string, Record<number, number>> = {};
   for (const r of op) { const c = String(r.k).slice(5); (coh[c] ??= {})[Number(r.l)] = Number(r.n); }
   const pct = (a: number, b: number) => (b > 0 ? `${Math.round((100 * a) / b)}%` : '–');
@@ -237,6 +237,8 @@ td,th{border:1px solid #d6dbe8;padding:4px 8px;text-align:right}th{background:#e
 <h2>Kilim · son ${sum(days)} gün (anonim)</h2>
 <div><span class="k">Yeni oyuncu <b>${B}</b></span><span class="k">1. gün <b>${pct(R1, B)}</b></span><span class="k">7. gün <b>${pct(R7, B)}</b></span><span class="k">30. gün <b>${pct(R30, B)}</b></span>
 <span class="k">Satın alma <b>${t.iap ?? 0}</b></span><span class="k">Ödüllü reklam <b>${t.adr ?? 0}</b></span><span class="k">Ara reklam <b>${t.adi ?? 0}</b></span></div>
+<h3>Bildirim izni</h3><div><span class="k">Ön soru <b>${t.np ?? 0}</b></span><span class="k">Evet <b>${t.npy ?? 0}</b></span><span class="k">İzin verdi <b>${t.ng ?? 0}</b></span><span class="k">Reddetti <b>${t.nd ?? 0}</b></span><span class="k">İzin oranı <b>${pct(t.ng ?? 0, t.np ?? 0)}</b></span></div>
+<h3>Oda görselleri</h3><div><span class="k">İndi <b>${t.rd ?? 0}</b></span><span class="k">Liste alınamadı <b>${t.rfi ?? 0}</b></span><span class="k">Dosya inmedi <b>${t.rff ?? 0}</b></span></div>
 <h3>Tutunma (kurulum gününe göre)</h3><table><tr><th>Kurulum</th><th>Oyuncu</th><th>1. gün</th><th>7. gün</th><th>30. gün</th></tr>${cohRows}</table>
 <h3>Bölüm hunisi</h3><p>Kırmızı satır: en az 10 başlangıçta bırakma %8'in üstünde.</p>
 <table><tr><th>Bölüm</th><th>Başladı</th><th>Kazandı</th><th>Kaybetti</th><th>Bıraktı</th><th>Kazanma</th><th>Bırakma</th></tr>${lvRows}</table></html>`;

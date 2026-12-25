@@ -63,6 +63,13 @@ namespace Kilim.Game
                 case "tutorial_complete": Count("tut", Lvl()); break;
                 case "iap_purchase": Count("iap"); break;
                 case "ad_impression": Count(Str("ad_format") == "rewarded" ? "adr" : "adi"); break;
+                // 0.6.3: bildirim izni hunisi (GA4 yalnız rızalı yetişkinden veri alır; çocuk kitlesi burada sayılır)
+                case "notif_preprompt": Count("np"); break;
+                case "notif_preprompt_yes": Count("npy"); break;
+                case "notif_permission": Count(Str("granted") == "1" ? "ng" : "nd"); break;
+                // 0.6.3: oda görseli indirme sonucu
+                case "room_assets_downloaded": Count("rd"); break;
+                case "room_assets_failed": Count(Str("reason") == "index" ? "rfi" : "rff"); break;
             }
         }
 
@@ -75,14 +82,10 @@ namespace Kilim.Game
 
         public void Flush()
         {
-#if KILIM_QA
-            // Emülatör/test APK'sı gerçek oyuncu sayacını kirletmesin (her çalıştırma "yeni kurulum" sayılıyordu)
-            _q.Clear();
-            return;
-#else
+            // Test kurulumu (editör, CI, emülatör APK'sı, TestFlight, geliştirici derlemesi) gerçek oyuncu sayacını kirletmesin
+            if (TestInstall.Is) { _q.Clear(); return; }
             if (_sending || _q.Count == 0 || _app.Backend == null || string.IsNullOrEmpty(_app.Backend.BaseUrl)) return;
             _app.StartCoroutine(Send());
-#endif
         }
 
         private IEnumerator Send()

@@ -132,6 +132,7 @@ namespace UnityEngine
     }
     public static class Debug
     {
+        public static bool isDebugBuild => false;
         public static void Log(object o) { } public static void LogWarning(object o) { } public static void LogError(object o) { } public static void LogException(System.Exception e) { }
     }
     public enum SystemLanguage { Turkish, English, Unknown }
@@ -163,7 +164,7 @@ namespace UnityEngine
     }
     public enum LogType { Error, Assert, Warning, Log, Exception }
     public static class Application
-    { public static void Quit() { } public delegate void LogCallback(string condition, string stackTrace, LogType type); public static event LogCallback logMessageReceived;
+    { public static bool isBatchMode => false; public static void Quit() { } public delegate void LogCallback(string condition, string stackTrace, LogType type); public static event LogCallback logMessageReceived;
         public static RuntimePlatform platform => RuntimePlatform.Android;
         public static SystemLanguage systemLanguage => SystemLanguage.Turkish; public static bool isEditor => true; public static bool isFocused => true;
         public static string persistentDataPath => ""; public static string temporaryCachePath => ""; public static string identifier => ""; public static string version => "";

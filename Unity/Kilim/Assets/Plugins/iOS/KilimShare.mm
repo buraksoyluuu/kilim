@@ -22,3 +22,10 @@ extern "C" void _KilimShare(const char* path, const char* text)
         [root presentViewController:vc animated:YES completion:nil];
     });
 }
+
+// 0.6.3: TestFlight/geliştirici kurulumu mu? (makbuz adı "sandboxReceipt") — ölçüm sayaçları test kurulumunu saymaz
+extern "C" bool _KilimIsTestInstall()
+{
+    NSURL* u = [[NSBundle mainBundle] appStoreReceiptURL];
+    return u != nil && [[u lastPathComponent] isEqualToString:@"sandboxReceipt"];
+}

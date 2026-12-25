@@ -682,9 +682,19 @@ namespace Kilim.Game
         /// <summary>Evin eksik odalarını indirir; bitince done(true/false). Aynı oda için ikinci istek beklemez.</summary>
         public static void EnsureHouse(App app, House h, Action<bool> done)
         {
-            var missing = h.AreaArt.Where(k => Resources.Load<TextAsset>($"rooms/{k}/meta") == null && !IsCached(k) && !Busy.Contains(k)).ToList();
+            var missing = h.AreaArt.Where(k => Resources.Load<TextAsset>($"rooms/{k}/meta") == null && !IsCached(k) && !Busy.Contains(k) && !Cooling(k)).ToList();
             if (missing.Count == 0 || app.Backend == null || string.IsNullOrEmpty(app.Backend.BaseUrl)) { done?.Invoke(HouseReady(h)); return; }
             app.StartCoroutine(Download(app, missing, done));
+        }
+
+        // 0.6.3: düşen oda 2 dk tekrar denenmez (22.12'de bir Android cihaz aynı gün 39 kez üst üste denedi)
+        private static readonly Dictionary<string, float> FailedAt = new Dictionary<string, float>();
+        private static bool Cooling(string key) => FailedAt.TryGetValue(key, out var t) && Time.realtimeSinceStartup - t < 120f;
+
+        private static void Fail(App app, string key, string reason, long code)
+        {
+            FailedAt[key] = Time.realtimeSinceStartup;
+            app.Analytics.Track("room_assets_failed", ("room", key), ("reason", reason), ("code", code));
         }
 
         private static System.Collections.IEnumerator Download(App app, List<string> keys, Action<bool> done)
@@ -695,18 +705,25 @@ namespace Kilim.Game
                 Busy.Add(key);
                 string baseUrl = app.Backend.BaseUrl + "/rooms6/" + key + "/";
                 Dictionary<string, object> files = null;
-                using (var req = UnityEngine.Networking.UnityWebRequest.Get(baseUrl + "index.json"))
+                long idxCode = 0;
+                for (int attempt = 0; attempt < 2 && files == null; attempt++)
                 {
-                    req.timeout = 15;
-                    yield return req.SendWebRequest();
-                    if (req.result == UnityEngine.Networking.UnityWebRequest.Result.Success
-                        && MiniJson.Parse(req.downloadHandler.text) is Dictionary<string, object> idx)
-                        files = Data.Dict(idx, "files");
+                    if (attempt > 0) yield return new WaitForSecondsRealtime(2f);
+                    using (var req = UnityEngine.Networking.UnityWebRequest.Get(baseUrl + "index.json"))
+                    {
+                        req.timeout = 20;
+                        yield return req.SendWebRequest();
+                        idxCode = req.responseCode;
+                        if (req.result == UnityEngine.Networking.UnityWebRequest.Result.Success
+                            && MiniJson.Parse(req.downloadHandler.text) is Dictionary<string, object> idx)
+                            files = Data.Dict(idx, "files");
+                    }
                 }
-                if (files == null) { ok = false; Busy.Remove(key); app.Analytics.Track("room_assets_failed", ("room", key), ("reason", "index")); continue; }
+                if (files == null) { ok = false; Busy.Remove(key); Fail(app, key, "index", idxCode); continue; }
                 var dir = Dir(key);
                 System.IO.Directory.CreateDirectory(dir);
                 bool roomOk = true;
+                string why = "file"; long code = 0;
                 foreach (var kv in files)
                 {
                     var target = System.IO.Path.Combine(dir, kv.Key);
@@ -714,17 +731,27 @@ namespace Kilim.Game
                     if (!string.IsNullOrEmpty(tdir)) System.IO.Directory.CreateDirectory(tdir);
                     string sha = Data.Str(kv.Value as Dictionary<string, object>, "sha256", "");
                     if (System.IO.File.Exists(target) && LevelPacks.Sha256Hex(System.IO.File.ReadAllBytes(target)) == sha) continue;
-                    using (var req = UnityEngine.Networking.UnityWebRequest.Get(baseUrl + kv.Key))
+                    byte[] data = null;
+                    for (int attempt = 0; attempt < 2 && data == null; attempt++)   // yavaş/kopuk bağlantıda bir kez daha
                     {
-                        req.timeout = 30;
-                        yield return req.SendWebRequest();
-                        var data = req.result == UnityEngine.Networking.UnityWebRequest.Result.Success ? req.downloadHandler.data : null;
-                        if (data == null || LevelPacks.Sha256Hex(data) != sha) { roomOk = false; break; }
-                        System.IO.File.WriteAllBytes(target, data);
+                        if (attempt > 0) yield return new WaitForSecondsRealtime(2f);
+                        using (var req = UnityEngine.Networking.UnityWebRequest.Get(baseUrl + kv.Key))
+                        {
+                            req.timeout = 45;
+                            yield return req.SendWebRequest();
+                            code = req.responseCode;
+                            var got = req.result == UnityEngine.Networking.UnityWebRequest.Result.Success ? req.downloadHandler.data : null;
+                            if (got == null) why = "file_net";
+                            else if (LevelPacks.Sha256Hex(got) != sha) why = "file_sha";
+                            else data = got;
+                        }
                     }
+                    if (data == null) { roomOk = false; break; }
+                    try { System.IO.File.WriteAllBytes(target, data); }
+                    catch (Exception e) { Debug.LogWarning("[rooms] " + e.Message); why = "file_io"; roomOk = false; break; }
                 }
                 if (roomOk) { System.IO.File.WriteAllText(System.IO.Path.Combine(dir, ".ok"), Stamp); app.Analytics.Track("room_assets_downloaded", ("room", key)); }
-                else { ok = false; app.Analytics.Track("room_assets_failed", ("room", key), ("reason", "file")); }
+                else { ok = false; Fail(app, key, why, code); }
                 Busy.Remove(key);
             }
             done?.Invoke(ok);
