@@ -15,8 +15,10 @@ IMAGES = os.environ.get('IMAGES') == '1'
 RELEASE = os.environ.get('RELEASE', '').strip()
 FRACTION = os.environ.get('FRACTION', '').strip()
 DRY = os.environ.get('DRY') == '1'
-NOTES = {'tr-TR': "Kilim Google Play'de! Anadolu desenlerini parça parça doku, Nine'nin evini oda oda canlandır.",
-         'en-US': "Kilim is on Google Play! Weave Anatolian patterns piece by piece and restore Grandma's home room by room."}
+# Sürüm notu: iOS "yenilikler" metninden (Tools/store/listing_ios.json), Play dil kodlarıyla; en fazla 500 karakter
+_IOS = json.load(open(os.path.join(os.path.dirname(__file__), 'store', 'listing_ios.json'), encoding='utf-8'))
+_MAP = {'tr': 'tr-TR', 'en-US': 'en-US', 'de-DE': 'de-DE', 'fr-FR': 'fr-FR', 'es-ES': 'es-ES', 'es-MX': 'es-419', 'pt-BR': 'pt-BR'}
+NOTES = {_MAP[k]: v['whatsNew'][:500] for k, v in _IOS.items() if k in _MAP and isinstance(v, dict) and v.get('whatsNew')}
 
 cred = service_account.Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_PLAY_JSON']),
                                                              scopes=['https://www.googleapis.com/auth/androidpublisher'])
